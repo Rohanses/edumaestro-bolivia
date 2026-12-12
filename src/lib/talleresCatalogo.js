@@ -449,6 +449,276 @@ export const TALLERES_CATALOGO = [
       ],
     ],
   },
+  {
+    clave: 'oratoria',
+    emoji: '🎤',
+    titulo: 'Oratoria: hablo sin miedo',
+    descripcion:
+      'Aprendemos a hablar frente a otros con seguridad: respirar, usar la voz y el cuerpo, ordenar las ideas y contar historias. Sirve para exponer en clase, hablar en un acto y decir lo que pensamos con respeto.',
+    llevar:
+      'Un espejo, el celular para grabarse, una silla o banquito como escenario y la familia como público.',
+    niveles: [
+      [
+        {
+          titulo: 'Mi voz es mi herramienta',
+          texto:
+            'Nuestra voz puede ser fuerte o suave, rápida o lenta. Hablar bien no es gritar: es que todos nos escuchen y nos entiendan. Antes de hablar respiramos como si oliéramos una flor y soltamos el aire como si sopláramos una vela.',
+          actividad:
+            'Di tu nombre y tu comida favorita tres veces: susurrando, normal y con voz de presentador de la tele. ¿Cuál se entendió mejor?',
+        },
+        {
+          titulo: 'Me presento',
+          texto:
+            'Para presentarnos usamos 3 partes: cómo me llamo, qué me gusta y algo divertido de mí. Miramos a los ojos y sonreímos.',
+          actividad:
+            'Párate en el escenario y preséntate a tu familia en 3 frases. Al final, que te aplaudan.',
+        },
+        {
+          titulo: 'Cuento con las manos y la cara',
+          texto:
+            'Las manos y la cara también hablan. Si algo era grande, abrimos los brazos; si teníamos miedo, ponemos cara de susto. Así el público entiende mejor.',
+          actividad:
+            'Cuenta el cuento de los tres chanchitos usando las manos y las caras. Tu familia adivina qué emoción estás mostrando.',
+        },
+      ],
+      [
+        {
+          titulo: 'Inicio, desarrollo y final',
+          texto:
+            'Una buena exposición tiene inicio (saludo y de qué voy a hablar), desarrollo (2 o 3 ideas con un ejemplo cada una) y final (una frase para que la recuerden).',
+          actividad:
+            'Prepara 1 minuto sobre tu animal favorito con las 3 partes. Escribe una palabra clave por parte en una tarjeta.',
+        },
+        {
+          titulo: 'Voz, pausa y mirada',
+          texto:
+            'Para que nos entiendan hablamos un poco más lento, hacemos una pausa después de una idea importante y miramos a distintas personas del público, no al piso.',
+          actividad:
+            'Lee un trabalenguas despacio y luego rápido. Después lee un párrafo haciendo una pausa en cada punto.',
+        },
+        {
+          titulo: 'Vencer los nervios',
+          texto:
+            'Sentir nervios es normal: hasta los presentadores de la tele los sienten. Ayuda respirar hondo 3 veces, practicar antes y pensar que el público es amigo.',
+          actividad:
+            'Grábate con el celular dando tu minuto del animal. Mira el video y elige una cosa que hiciste bien y una para mejorar.',
+        },
+      ],
+      [
+        {
+          titulo: 'Convencer con razones',
+          texto:
+            'Para convencer damos una opinión clara y la apoyamos con 2 razones y un ejemplo. Respetamos a quien piensa distinto: discutimos ideas, no personas.',
+          actividad:
+            'Tema: ¿los niños deberían tener mascota? Escribe tu opinión con 2 razones y un ejemplo, y dila en 1 minuto.',
+        },
+        {
+          titulo: 'El debate respetuoso',
+          texto:
+            'En un debate cada uno habla en su turno, escucha sin interrumpir y responde a la idea del otro. Se gana con buenas razones, no gritando.',
+          actividad:
+            'Hagan un mini debate en familia: ¿vacaciones en el campo o en la ciudad? Cada uno habla 1 minuto por turno.',
+        },
+        {
+          titulo: 'Hablar en un acto',
+          texto:
+            'En un acto o una presentación saludamos a las autoridades y al público, hablamos con voz fuerte y clara, y cerramos agradeciendo.',
+          actividad:
+            'Prepara un discurso de 2 minutos para una fecha cívica o para el Día de la Madre, y practícalo frente al espejo.',
+        },
+      ],
+    ],
+    practicas: [
+      {
+        titulo: 'Mi primera presentación',
+        texto:
+          'Cada niño se presenta frente al grupo en 3 frases y cuenta su cuento favorito en 1 minuto. Todos aplauden y le dicen algo bonito.',
+        actividad: 'Tengan a mano un objeto favorito para mostrar al presentarse.',
+      },
+      {
+        titulo: 'Exposición de 1 minuto',
+        texto:
+          'Cada niño expone su minuto con sus tarjetas. El grupo le da una estrella (algo que hizo bien) y un deseo (algo para mejorar).',
+        actividad: 'Sus tarjetas con palabras clave y un dibujo o foto para mostrar.',
+      },
+      {
+        titulo: 'Gran debate',
+        texto:
+          'Hacemos un debate en vivo por equipos, con tiempo para cada uno. Al final cada niño da un discurso de 1 minuto.',
+        actividad: 'Su discurso escrito y un vaso de agua.',
+      },
+    ],
+    siguiente: 'Pequeño reportero',
+    ruta: [
+      {
+        icono: '🎙️',
+        titulo: 'Narrador',
+        texto: 'Contar historias de nuestra tierra.',
+        retos:
+          'Cuenta 5 cuentos o leyendas de Bolivia a tu familia.\nGrábate y escucha cómo suena tu voz.\nCuenta uno de memoria, sin leer.',
+        insignia: 'Insignia 🎙️ Narrador',
+      },
+      {
+        icono: '📰',
+        titulo: 'Presentador de noticias',
+        texto: 'Un noticiero hecho en casa.',
+        retos:
+          'Arma un noticiero familiar de 3 minutos con 3 noticias de tu casa o tu barrio.\nUsa inicio, desarrollo y final en cada noticia.\nGrábenlo como en la tele y mírenlo juntos.',
+        insignia: 'Insignia 📰 Presentador',
+      },
+      {
+        icono: '🗳️',
+        titulo: 'Debatiente',
+        texto: 'Defender una idea con respeto.',
+        retos:
+          'Participa en 3 debates en familia o en la práctica en vivo.\nPrepara razones a favor y en contra de un mismo tema.\nEscucha y responde a la idea del otro sin interrumpir.',
+        insignia: 'Insignia 🗳️ Debatiente',
+      },
+      {
+        icono: '🏅',
+        titulo: 'Orador del acto',
+        texto: 'Hablar frente a toda la escuela.',
+        retos:
+          'Pide a tu maestro una oportunidad en un acto de la escuela.\nLee un poema, presenta el acto o da un discurso corto.\nCuenta a tu familia cómo te sentiste.',
+        insignia: 'Insignia 🏆 Orador',
+      },
+    ],
+  },
+  {
+    clave: 'ia-ninos',
+    emoji: '🤖',
+    titulo: 'Inteligencia artificial para niños',
+    descripcion:
+      'Descubrimos qué es la inteligencia artificial jugando y casi sin pantallas: cómo aprende una máquina con ejemplos, por qué se equivoca y cómo usarla con cuidado y con un adulto. Prepara a los niños para el mundo que viene, con pensamiento crítico.',
+    llevar:
+      'Papel, lápices de colores, tarjetas recortadas, dibujos o figuras de animales y frutas, y el celular de un adulto.',
+    niveles: [
+      [
+        {
+          titulo: '¿Las máquinas piensan?',
+          texto:
+            'Hay máquinas que sólo siguen órdenes, como la licuadora, y otras que aprenden con ejemplos, como el celular que reconoce una cara. A eso le llamamos inteligencia artificial. No piensan ni sienten como nosotros.',
+          actividad:
+            'Busca en casa 3 máquinas que siguen órdenes y pregunta a un adulto si conoce alguna que aprenda.',
+        },
+        {
+          titulo: 'Enseño con ejemplos',
+          texto:
+            'Una máquina aprende como tú aprendiste a reconocer frutas: le muestran muchos ejemplos con su nombre hasta que encuentra el parecido.',
+          actividad:
+            'Dibuja 5 manzanas y 5 plátanos distintos. Pide a alguien que los separe. ¿Con más ejemplos es más fácil?',
+        },
+        {
+          titulo: 'El robot que sigue órdenes',
+          texto:
+            'Los robots siguen instrucciones en orden, paso a paso. Si una instrucción está mal, el robot se equivoca aunque no tenga la culpa.',
+          actividad:
+            'Juega al robot: un familiar es el robot y tú le das órdenes (2 pasos adelante, gira a la derecha) hasta llegar a la cocina.',
+        },
+      ],
+      [
+        {
+          titulo: 'Cómo aprende una máquina',
+          texto:
+            'La máquina mira muchos ejemplos, busca patrones (orejas, bigotes, alas) y después adivina con cosas nuevas. Si los ejemplos son pocos o están mal, adivina mal.',
+          actividad:
+            'Separa 10 dibujos de animales en «vuela» y «no vuela». Explica tu regla a alguien y prueben con un animal nuevo.',
+        },
+        {
+          titulo: 'Las máquinas se equivocan',
+          texto:
+            'La inteligencia artificial puede equivocarse o inventar cosas que suenan ciertas. Por eso siempre comprobamos con un libro, un maestro o un adulto.',
+          actividad:
+            'Con un adulto, pregunta a un asistente de voz algo que sepas bien, como la capital de Bolivia. ¿Acertó? Anoten una pregunta donde se equivocó.',
+        },
+        {
+          titulo: 'Mis datos se cuidan',
+          texto:
+            'Mi foto, mi nombre, mi dirección y mi colegio son datos personales. Nunca los damos a una app o a un desconocido sin preguntar a papá o mamá.',
+          actividad:
+            'Haz un cartel «Mis datos se cuidan» con 3 reglas y pégalo cerca del celular o la computadora de la casa.',
+        },
+      ],
+      [
+        {
+          titulo: 'Una ayuda, no la tarea hecha',
+          texto:
+            'La inteligencia artificial puede dar ideas o explicar algo difícil, pero si copiamos la respuesta no aprendemos. La usamos para preguntar, entender y revisar lo que hicimos nosotros.',
+          actividad:
+            'Escribe tú un párrafo sobre tu ciudad. Luego, con un adulto, pide a una IA consejos para mejorarlo y elige sólo 2 cambios.',
+        },
+        {
+          titulo: '¿Real o inventado?',
+          texto:
+            'Hoy hay fotos, audios y videos hechos por máquinas que parecen reales. Antes de creer o compartir, miramos quién lo publicó, buscamos en otra fuente y preguntamos.',
+          actividad:
+            'Con un adulto, revisen una noticia o imagen dudosa con 3 pistas: quién la publicó, la fecha y si aparece en otro lado.',
+        },
+        {
+          titulo: 'Un ayudante para mi comunidad',
+          texto:
+            'La inteligencia artificial puede ayudar en el campo, la salud o la escuela. Pensamos un problema real de nuestro barrio y cómo una máquina que aprende con ejemplos podría ayudar.',
+          actividad:
+            'Diseña en papel un ayudante con IA: qué problema resuelve, qué ejemplos necesita para aprender y qué cuidado hay que tener.',
+        },
+      ],
+    ],
+    practicas: [
+      {
+        titulo: 'El juego del robot en vivo',
+        texto:
+          'Jugamos en grupo a dar órdenes a un robot humano y a entrenar a «la máquina» con dibujos para que adivine qué es cada cosa.',
+        actividad: 'Papel, lápices y un espacio para moverse.',
+      },
+      {
+        titulo: 'Entrenamos a la máquina',
+        texto:
+          'En grupo entrenamos una máquina de juguete con tarjetas: separamos ejemplos buenos y malos y vemos cómo cambia lo que adivina.',
+        actividad: 'Tarjetas recortadas con dibujos de animales y frutas.',
+      },
+      {
+        titulo: 'Feria de inventos con IA',
+        texto:
+          'Cada niño presenta su ayudante con IA en 2 minutos y el grupo pregunta: ¿qué ejemplos necesita?, ¿qué podría salir mal?',
+        actividad: 'Su diseño en papel.',
+      },
+    ],
+    siguiente: 'Programación con Scratch',
+    ruta: [
+      {
+        icono: '🧩',
+        titulo: 'Pensador lógico',
+        texto: 'Instrucciones paso a paso, como un programador.',
+        retos:
+          'Resuelve 10 laberintos dando órdenes paso a paso.\nCrea tu propio laberinto con sus instrucciones.\nEncuentra el error en las órdenes que te dé tu familia.',
+        insignia: 'Insignia 🧩 Pensador lógico',
+      },
+      {
+        icono: '🎨',
+        titulo: 'Creador responsable',
+        texto: 'Crear con la máquina, sin dejar de pensar.',
+        retos:
+          'Con un adulto, usa una herramienta de IA para crear un cuento o un dibujo.\nEscribe qué parte hiciste tú y qué parte hizo la máquina.\nCuenta a tu familia qué cambiarías.',
+        insignia: 'Insignia 🎨 Creador responsable',
+      },
+      {
+        icono: '🔍',
+        titulo: 'Detective de noticias',
+        texto: 'Saber qué es real y qué no.',
+        retos:
+          'Revisa 5 imágenes o noticias con las 3 pistas.\nExplica a tu familia cómo saber si algo es real.\nHaz un cartel con tus consejos.',
+        insignia: 'Insignia 🔍 Detective de noticias',
+      },
+      {
+        icono: '💡',
+        titulo: 'Inventor',
+        texto: 'Un invento para tu comunidad.',
+        retos:
+          'Mejora tu ayudante con IA con lo que te dijeron en la feria.\nPresenta tu invento en la feria de tu escuela o en la práctica en vivo.\nPregunta a un adulto de tu barrio si le serviría.',
+        insignia: 'Insignia 🏆 Inventor',
+      },
+    ],
+  },
 ]
 
 /** La edad que viaja en la tabla: 1.° de Primaria → 6 años. */
@@ -529,6 +799,8 @@ const ARTE = {
   hidroponia: 'hidroponia',
   'danza-boliviana': 'danza',
   'ciencia-divertida': 'ciencia',
+  oratoria: 'oratoria',
+  'ia-ninos': 'ia',
 }
 
 /** El taller del catálogo del que salió uno publicado (por el nombre), o undefined. */
