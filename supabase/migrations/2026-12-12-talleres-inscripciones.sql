@@ -172,6 +172,14 @@ CREATE TABLE IF NOT EXISTS public.taller_talleristas (
 ALTER TABLE public.taller_talleristas ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS taller_talleristas_propio ON public.taller_talleristas;
 CREATE POLICY taller_talleristas_propio ON public.taller_talleristas
-  FOR ALL TO authenticated
-  USING (user_id = auth.uid() OR public.is_admin())
-  WITH CHECK ((user_id = auth.uid() AND estado = 'nuevo') OR public.is_admin());
+  FOR SELECT TO authenticated
+  USING (user_id = auth.uid() OR public.is_admin());
+-- El maestro la manda una vez (estado 'nuevo'); el estado lo cambia sólo el admin.
+DROP POLICY IF EXISTS taller_talleristas_enviar ON public.taller_talleristas;
+CREATE POLICY taller_talleristas_enviar ON public.taller_talleristas
+  FOR INSERT TO authenticated
+  WITH CHECK (user_id = auth.uid() AND estado = 'nuevo');
+DROP POLICY IF EXISTS taller_talleristas_admin ON public.taller_talleristas;
+CREATE POLICY taller_talleristas_admin ON public.taller_talleristas
+  FOR UPDATE TO authenticated
+  USING (public.is_admin()) WITH CHECK (public.is_admin());

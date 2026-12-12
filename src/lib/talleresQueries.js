@@ -304,9 +304,8 @@ export async function guardarPostulacion(f) {
     lugar: String(f.lugar ?? '').trim(),
     telefono: String(f.telefono ?? '').replace(/[^\d+]/g, ''),
   }
-  const { error } = await supabase
-    .from('taller_talleristas')
-    .upsert(fila, { onConflict: 'user_id' })
+  // Se manda una sola vez: después sólo el admin cambia su estado.
+  const { error } = await supabase.from('taller_talleristas').insert(fila)
   if (error) throw error
 }
 
