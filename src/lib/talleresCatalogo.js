@@ -1,485 +1,274 @@
 /**
  * Talleres listos para niños de Primaria (dueño, 11-12-2026: «quiero que tú
- * crees los talleres y yo sólo tenga que elegir»).
+ * crees los talleres y yo sólo tenga que elegir»; luego: «que abarquen más
+ * cursos y edades, y que se puedan enseñar por niveles, por ejemplo
+ * hidroponía… danza también»). De una lista de 28, el dueño dijo «continúa
+ * con tu sugerencia»: hidroponía, danza y ciencia.
  *
- * Dos por curso, de 1.° a 6.° de Primaria. Cada uno se hace en casa con
- * cosas que hay en cualquier casa boliviana: la práctica presencial es
- * opcional, el dueño la agrega después en /admin si consigue lugar y día.
- * Publicar uno desde /admin → «Talleres listos» lo copia a las tablas
- * `talleres` y `taller_lecciones`; desde ahí se edita como cualquier otro.
+ * Cada taller sirve para TODA la Primaria y se enseña en tres niveles:
+ *   Nivel 1 → 1.° y 2.° de Primaria · Nivel 2 → 3.° y 4.° · Nivel 3 → 5.° y 6.°
+ * Un niño empieza en el nivel de su curso y puede seguir subiendo, y una
+ * familia con hijos de cursos distintos hace el mismo taller junta.
  *
- * Nada de fuego, cuchillos ni enchufes: lo que necesita un adulto lo dice la
- * lección. El curso viaja como edad (grado + 5) porque la tabla no tiene
- * columna de curso; `cursoTexto` lo vuelve a escribir «1.° de Primaria».
+ * La tabla `taller_lecciones` no tiene columna de nivel: el nivel viaja al
+ * inicio del título («Nivel 2 · …») y `nivelDeLeccion` lo vuelve a leer. El
+ * curso viaja como edad (grado + 5) porque `talleres` tampoco tiene curso.
+ *
+ * Todo se hace en casa con cosas fáciles de conseguir; lo que necesita un
+ * adulto (cortar, hervir) lo dice la lección. La práctica presencial es
+ * opcional: el dueño la agrega en /admin si consigue día y lugar.
  */
 
+export const NIVELES = [
+  { n: 1, desde: 1, hasta: 2, nombre: 'Nivel 1', cursos: '1.° y 2.° de Primaria' },
+  { n: 2, desde: 3, hasta: 4, nombre: 'Nivel 2', cursos: '3.° y 4.° de Primaria' },
+  { n: 3, desde: 5, hasta: 6, nombre: 'Nivel 3', cursos: '5.° y 6.° de Primaria' },
+]
+
+/** El nivel donde empieza un niño de Primaria según su curso (1.° → 1, 6.° → 3). */
+export const nivelDelGrado = (grado) => Math.min(3, Math.max(1, Math.ceil(Number(grado) / 2)))
+
+/** «Nivel 2 · Armamos la botella» → { nivel: 2, titulo: 'Armamos la botella' }. */
+export function nivelDeLeccion(l) {
+  const m = /^Nivel ([1-3])\s*·\s*(.*)$/.exec(String(l?.titulo ?? ''))
+  return m ? { nivel: Number(m[1]), titulo: m[2] } : { nivel: 0, titulo: l?.titulo ?? '' }
+}
+
 export const TALLERES_CATALOGO = [
-  // ── 1.° de Primaria ────────────────────────────────────────────────────────
   {
-    clave: 'titeres-calcetin',
-    grado: 1,
-    emoji: '🧦',
-    titulo: 'Títeres de calcetín',
-    descripcion:
-      'Convertimos un calcetín viejo en un personaje y le damos voz. Ayuda a hablar con soltura, a inventar historias y a perder el miedo a hablar frente a otros.',
-    llevar: 'Un calcetín viejo, botones o papel de colores, goma, lana o hilo.',
-    lecciones: [
-      {
-        titulo: '¿Quién va a ser mi títere?',
-        texto:
-          'Un títere es un muñeco que cobra vida con nuestra mano y nuestra voz. Puede ser una llama, un cóndor, una abuelita o un monstruo simpático. Primero lo imaginamos: ¿cómo se llama?, ¿dónde vive?, ¿qué le gusta comer?',
-        actividad:
-          'Dibuja a tu personaje en una hoja y ponle nombre. Cuéntale a papá o mamá tres cosas de él.',
-      },
-      {
-        titulo: 'Armamos la cara',
-        texto:
-          'Metemos la mano en el calcetín: los dedos son la parte de arriba de la boca y el pulgar la de abajo. Marcamos con un lápiz dónde van los ojos. Un adulto ayuda a pegar o coser botones, lana para el pelo y papel para la lengua.',
-        actividad: 'Arma tu títere con ayuda de un adulto. Déjalo secar una noche si usaste goma.',
-      },
-      {
-        titulo: 'Le damos voz',
-        texto:
-          'Cada personaje habla distinto: grueso, finito, rápido o lento. Abre y cierra la boca del títere cada vez que dice una palabra. Practica frente al espejo para ver cómo se mueve.',
-        actividad: 'Haz que tu títere salude a toda la familia y cuente qué desayunó hoy.',
-      },
-      {
-        titulo: 'Función en casa',
-        texto:
-          'Ponemos una mesa de lado o una sábana entre dos sillas: ese es el teatrino. Inventamos un cuento corto con principio, problema y final feliz.',
-        actividad:
-          'Presenta tu función de títeres a la familia (2 o 3 minutos). Al final, todos aplauden.',
-      },
-    ],
-  },
-  {
-    clave: 'semillas-frasco',
-    grado: 1,
-    emoji: '🌱',
-    titulo: 'Mi semilla en un frasco',
-    descripcion:
-      'Hacemos germinar un frijol o un haba en un frasco y miramos cada día cómo crece. Aprenden a observar, a cuidar y a contar los días.',
-    llevar: 'Un frasco o vaso transparente, algodón o papel higiénico, 3 frijoles o habas, agua.',
-    lecciones: [
-      {
-        titulo: '¿Qué hay dentro de una semilla?',
-        texto:
-          'Dentro de cada semilla hay una plantita bebé dormida y su comida guardada. Si la remojamos una noche en agua, se pone blandita y la podemos abrir con los dedos para mirarla.',
-        actividad:
-          'Remoja dos habas una noche. Al día siguiente abre una y busca la plantita bebé.',
-      },
-      {
-        titulo: 'Preparamos el frasco',
-        texto:
-          'La semilla necesita agua, aire y calor para despertar. Ponemos algodón mojado en el frasco y las semillas pegadas al vidrio, para verlas desde afuera. El algodón debe estar húmedo, no nadando en agua.',
-        actividad: 'Arma tu frasco con 3 semillas y ponlo cerca de la ventana.',
-      },
-      {
-        titulo: 'Diario de mi plantita',
-        texto:
-          'Cada día miramos el frasco: primero sale la raíz hacia abajo, después el tallito hacia arriba y luego las hojas. Contamos los días y dibujamos lo que vemos.',
-        actividad:
-          'Dibuja tu frasco el día 1, el día 3 y el día 6. Escribe el número del día en cada dibujo.',
-      },
-      {
-        titulo: 'A la tierra',
-        texto:
-          'Cuando tenga dos hojas, la plantita ya necesita tierra para seguir creciendo. La pasamos con cuidado a una maceta o a un rincón del patio y la regamos.',
-        actividad:
-          'Trasplanta tu plantita y cuenta a la familia todo lo que pasó desde la semilla.',
-      },
-    ],
-  },
-
-  // ── 2.° de Primaria ────────────────────────────────────────────────────────
-  {
-    clave: 'cocina-sin-fuego',
-    grado: 2,
-    emoji: '🥗',
-    titulo: 'Cocinitas sin fuego',
-    descripcion:
-      'Preparamos recetas sencillas sin cocina ni cuchillo filoso: ensalada de frutas, sándwich y refresco. Practican medir, contar, leer una receta e higiene.',
-    llevar: 'Frutas de temporada, pan, queso, tomate, una cuchara, un vaso medidor y un plato.',
-    lecciones: [
-      {
-        titulo: 'Manos limpias, cocina segura',
-        texto:
-          'Antes de cocinar nos lavamos las manos con jabón mientras contamos hasta 20. Nos recogemos el pelo y limpiamos la mesa. En esta cocinita no usamos fuego ni cuchillos filosos: lo que hay que cortar lo corta un adulto.',
-        actividad: 'Lávate las manos contando hasta 20 y enseña a un hermano o hermana a hacerlo.',
-      },
-      {
-        titulo: 'Ensalada de frutas',
-        texto:
-          'Una receta tiene ingredientes (qué usamos) y pasos (qué hacemos, en orden). Con una cuchara pelamos el plátano y separamos la mandarina en gajos; el adulto pica la manzana.',
-        actividad:
-          'Prepara una ensalada con 3 frutas. Cuenta cuántos pedazos de cada fruta pusiste.',
-      },
-      {
-        titulo: 'Medimos el refresco',
-        texto:
-          'Para que un refresco salga rico hay que medir: tantos vasos de agua y tantas cucharas de azúcar o de jugo. Medir bien es usar la matemática en la cocina.',
-        actividad:
-          'Prepara una jarra de refresco de limón o de linaza con un adulto: 4 vasos de agua y 4 cucharas de azúcar. Pruébalo y di si le falta algo.',
-      },
-      {
-        titulo: 'Mi propia receta',
-        texto:
-          'Ya sabemos cómo es una receta. Ahora inventamos una: un sándwich especial con nombre propio. Escribimos los ingredientes y los pasos con números.',
-        actividad:
-          'Escribe (o dicta) la receta de tu sándwich y prepáralo para alguien de la familia.',
-      },
-    ],
-  },
-  {
-    clave: 'origami-animales',
-    grado: 2,
-    emoji: '🐸',
-    titulo: 'Origami de animales',
-    descripcion:
-      'Doblamos papel para hacer animales: perrito, rana saltarina, pez y llama. Mejora la motricidad fina, la atención y el seguir instrucciones paso a paso.',
-    llevar: 'Hojas cuadradas (se corta una hoja carta), marcadores.',
-    lecciones: [
-      {
-        titulo: 'El cuadrado mágico',
-        texto:
-          'Todo origami empieza con un cuadrado. Doblamos una esquina de la hoja carta hasta el otro borde, formamos un triángulo y cortamos la tira que sobra. Al abrirlo, tenemos un cuadrado perfecto.',
-        actividad: 'Haz 4 cuadrados de papel y guárdalos para las próximas lecciones.',
-      },
-      {
-        titulo: 'Cara de perrito',
-        texto:
-          'Doblamos el cuadrado en triángulo. Bajamos las dos puntas de los lados: son las orejas. Doblamos un poco la punta de abajo: es el hocico. Dibujamos ojos y nariz.',
-        actividad:
-          'Haz un perrito y ponle nombre. Si te sale, haz uno para cada persona de la casa.',
-      },
-      {
-        titulo: 'La rana saltarina',
-        texto:
-          'La rana se dobla en más pasos: triángulo, patas de adelante, patas de atrás y un doblez en zigzag. Al apretar su espalda con el dedo y soltar, ¡salta!',
-        actividad:
-          'Haz tu rana y juega una carrera de saltos con la familia. Mide con pasos quién llegó más lejos.',
-      },
-      {
-        titulo: 'Mi zoológico de papel',
-        texto:
-          'Con lo aprendido podemos inventar: un pez con un triángulo y una cola, una llama con un cuello largo doblado. No importa si no sale igual: cada animal es único.',
-        actividad: 'Arma un zoológico con al menos 4 animales de papel y preséntalo a la familia.',
-      },
-    ],
-  },
-
-  // ── 3.° de Primaria ────────────────────────────────────────────────────────
-  {
-    clave: 'cientificos-cocina',
-    grado: 3,
-    emoji: '🔬',
-    titulo: 'Pequeños científicos en la cocina',
-    descripcion:
-      'Experimentos seguros con cosas de la cocina: qué flota y qué se hunde, el volcán de bicarbonato, el arcoíris en un vaso. Aprenden a preguntar, adivinar y comprobar.',
-    llevar: 'Vasos, agua, sal, azúcar, bicarbonato, vinagre, colorante o jugo en sobre.',
-    lecciones: [
-      {
-        titulo: '¿Qué hace un científico?',
-        texto:
-          'Un científico se hace una pregunta, adivina la respuesta (eso se llama hipótesis), hace la prueba y mira qué pasó. Lo que pasó lo anota, aunque no sea lo que adivinó.',
-        actividad:
-          'Prepara un cuaderno de científico. En la primera hoja escribe una pregunta que tengas sobre las cosas de tu casa.',
-      },
-      {
-        titulo: '¿Flota o se hunde?',
-        texto:
-          'Juntamos objetos: una papa, una llave, un corcho, una hoja, una moneda. Antes de soltarlos en una fuente con agua, adivinamos qué hará cada uno. Luego agregamos mucha sal al agua y probamos con un huevo: ¡en agua salada flota!',
-        actividad:
-          'Haz una tabla con dos columnas: «Creí que…» y «Pasó que…». Prueba 6 objetos y el huevo.',
-      },
-      {
-        titulo: 'El volcán que burbujea',
-        texto:
-          'El bicarbonato y el vinagre, al juntarse, hacen un gas que forma burbujas. Armamos un volcán con un vaso dentro de un cerro de tierra o plastilina. Un adulto acompaña.',
-        actividad:
-          'Pon 2 cucharas de bicarbonato en el vaso y echa vinagre con colorante. Prueba otra vez con el doble de bicarbonato: ¿sale más espuma?',
-      },
-      {
-        titulo: 'Arcoíris en un vaso',
-        texto:
-          'El agua con más azúcar es más pesada y se queda abajo. Si preparamos vasos con distinta cantidad de azúcar y color, y los echamos despacito con una cuchara, se forman capas de colores.',
-        actividad:
-          'Prepara 3 vasos: con 1, 3 y 5 cucharas de azúcar, cada uno de un color. Échalos en un vaso, del más dulce al menos dulce, y muéstralo a la familia.',
-      },
-    ],
-  },
-  {
-    clave: 'cuentacuentos-bolivia',
-    grado: 3,
-    emoji: '📖',
-    titulo: 'Cuentacuentos de Bolivia',
-    descripcion:
-      'Escuchamos y contamos leyendas y cuentos de nuestra tierra: el zorro y el cóndor, la kantuta, el Ekeko. Mejora la lectura en voz alta, la expresión y la memoria.',
-    llevar: 'Un cuaderno, lápices de color y, si hay, ropa o telas para disfrazarse.',
-    lecciones: [
-      {
-        titulo: 'Los abuelos cuentan',
-        texto:
-          'Antes de los libros, los cuentos pasaban de abuelos a nietos. Cada familia guarda historias: de cómo era el pueblo, de animales del campo, de fiestas. Esas historias también son nuestras.',
-        actividad:
-          'Pídele a un abuelo, abuela o adulto de la familia que te cuente una historia de cuando era niño. Dibuja la parte que más te gustó.',
-      },
-      {
-        titulo: 'El zorro y el cóndor',
-        texto:
-          'En muchas leyendas andinas el zorro es astuto y presumido, y el cóndor es fuerte y sabio. Un cuento tiene inicio (quiénes son y dónde están), nudo (el problema) y desenlace (cómo termina).',
-        actividad:
-          'Lee o escucha una leyenda del zorro y cuéntala con tus palabras en tres partes: inicio, nudo y desenlace.',
-      },
-      {
-        titulo: 'Contar con la voz y el cuerpo',
-        texto:
-          'Un buen cuentacuentos cambia la voz para cada personaje, hace pausas antes de lo emocionante y mira a quien lo escucha. Las manos ayudan: un cóndor vuela con los brazos abiertos.',
-        actividad: 'Practica tu cuento frente al espejo: usa una voz distinta para cada personaje.',
-      },
-      {
-        titulo: 'Mi noche de cuentos',
-        texto:
-          'Apagamos la tele, nos sentamos en ronda y cada uno cuenta. Ahora tú eres el cuentacuentos de la familia.',
-        actividad:
-          'Organiza una noche de cuentos en casa: tú cuentas tu leyenda y cada familiar cuenta una historia corta.',
-      },
-    ],
-  },
-
-  // ── 4.° de Primaria ────────────────────────────────────────────────────────
-  {
-    clave: 'historieta-propia',
-    grado: 4,
-    emoji: '💬',
-    titulo: 'Dibuja tu propia historieta',
-    descripcion:
-      'Aprendemos a contar una historia en viñetas: personajes, globos de diálogo y onomatopeyas. Une la escritura con el dibujo y la creatividad.',
-    llevar: 'Hojas, lápiz, borrador, regla y lápices de color.',
-    lecciones: [
-      {
-        titulo: '¿Cómo es una historieta?',
-        texto:
-          'Una historieta cuenta una historia en cuadros llamados viñetas, que se leen de izquierda a derecha y de arriba abajo. Lo que dicen los personajes va en globos; lo que piensan, en nubes; los ruidos se escriben grandes: ¡PUM!, ¡ZAS!',
-        actividad:
-          'Busca una historieta (periódico, libro o en la app) y señala una viñeta, un globo y una onomatopeya.',
-      },
-      {
-        titulo: 'Mi personaje',
-        texto:
-          'Un personaje se dibuja fácil con figuras: círculo para la cabeza, óvalo para el cuerpo, palitos para brazos y piernas. Lo que lo hace especial son sus detalles: un chulo, unas abarcas, una mochila. También cambiamos su cara: feliz, enojado, sorprendido.',
-        actividad: 'Dibuja a tu personaje 4 veces, cada una con una cara distinta.',
-      },
-      {
-        titulo: 'El guion en 4 cuadros',
-        texto:
-          'Antes de dibujar, escribimos el guion: qué pasa en cada viñeta. Cuadro 1: presentamos al personaje. Cuadro 2: aparece un problema. Cuadro 3: intenta resolverlo. Cuadro 4: final, mejor si es sorpresa o chiste.',
-        actividad: 'Escribe el guion de tu historieta en 4 renglones, uno por viñeta.',
-      },
-      {
-        titulo: 'Manos a la obra',
-        texto:
-          'Con la regla trazamos 4 cuadros. Dibujamos primero con lápiz suave, después escribimos los globos con letra clara y al final pintamos. Revisamos la ortografía de los diálogos.',
-        actividad: 'Termina tu historieta y léela en voz alta a la familia, haciendo las voces.',
-      },
-    ],
-  },
-  {
-    clave: 'alcancia-ahorro',
-    grado: 4,
-    emoji: '🐷',
-    titulo: 'Mi alcancía y mis ahorros',
-    descripcion:
-      'Hacemos una alcancía con material reciclado y aprendemos a ahorrar con una meta. Practican sumas, restas y la diferencia entre lo que necesito y lo que quiero.',
-    llevar: 'Una botella o lata limpia, papel, goma, marcadores; monedas de juego o reales.',
-    lecciones: [
-      {
-        titulo: 'Necesito o quiero',
-        texto:
-          'Lo que necesitamos es lo que no puede faltar: comida, ropa, cuadernos. Lo que queremos es lo que nos gusta tener pero podemos esperar: un juguete, golosinas. Ahorrar es guardar hoy para algo que queremos mañana.',
-        actividad:
-          'Haz dos listas: 5 cosas que necesitas y 5 cosas que quieres. Coméntalas con tu familia.',
-      },
-      {
-        titulo: 'Construyo mi alcancía',
-        texto:
-          'Con una botella o lata limpia hacemos la alcancía. Un adulto abre la ranura para las monedas. La forramos y decoramos: puede ser un chanchito, una llama o un cofre.',
-        actividad: 'Arma y decora tu alcancía. Ponle una etiqueta con tu nombre.',
-      },
-      {
-        titulo: 'Mi meta de ahorro',
-        texto:
-          'Una meta es algo que queremos comprar y cuánto cuesta. Si cuesta Bs 20 y ahorro Bs 2 por semana, ¿cuántas semanas me faltan? Dividir la meta en partes la hace posible.',
-        actividad:
-          'Escribe tu meta y su precio. Calcula cuántas semanas necesitas si ahorras Bs 1, Bs 2 o Bs 5 por semana.',
-      },
-      {
-        titulo: 'La tablita de ahorro',
-        texto:
-          'Para no perder la cuenta anotamos cada semana cuánto pusimos y cuánto llevamos juntado. Sumar lo de cada semana es como subir una escalera hasta la meta.',
-        actividad:
-          'Haz una tabla con las columnas «Semana», «Puse» y «Llevo». Llénala durante un mes.',
-      },
-    ],
-  },
-
-  // ── 5.° de Primaria ────────────────────────────────────────────────────────
-  {
-    clave: 'programar-sin-compu',
-    grado: 5,
-    emoji: '🤖',
-    titulo: 'Programar sin computadora',
-    descripcion:
-      'Aprendemos cómo piensa una computadora con juegos de papel y de movimiento: dar órdenes exactas, repetir, decidir. Es la base de la programación y desarrolla el pensamiento lógico.',
-    llevar: 'Papel cuadriculado, lápiz, tapitas o fichas, un espacio libre en el piso.',
-    lecciones: [
-      {
-        titulo: 'La computadora obedece al pie de la letra',
-        texto:
-          'Una computadora no adivina: hace exactamente lo que le decimos, en orden. A esa lista de órdenes se le llama algoritmo. Si falta un paso o está mal, el resultado sale mal.',
-        actividad:
-          'Escribe el algoritmo para preparar un vaso de agua. Un familiar hará SOLO lo que dice tu papel: ¿funcionó?',
-      },
-      {
-        titulo: 'El robot humano',
-        texto:
-          'Usamos sólo 3 órdenes: ⬆ avanzar un paso, ↰ girar a la izquierda, ↱ girar a la derecha. Un familiar es el robot y tiene que llegar a un objeto escondido en la casa.',
-        actividad:
-          'Escribe con flechas el camino para que el robot llegue de la puerta a la cocina. Pruébalo y corrige los errores.',
-      },
-      {
-        titulo: 'Repetir sin cansarse',
-        texto:
-          'Si hay que avanzar 10 pasos, en vez de escribir 10 flechas escribimos «repetir 10 veces ⬆». Eso es un bucle. Los programadores lo usan para no escribir lo mismo muchas veces.',
-        actividad:
-          'En papel cuadriculado dibuja un cuadrado usando un bucle: «repetir 4 veces: avanzar 5, girar a la derecha».',
-      },
-      {
-        titulo: 'Si pasa esto, hago aquello',
-        texto:
-          'Las computadoras toman decisiones con «si… entonces…». Por ejemplo: SI llueve ENTONCES llevo paraguas, SI NO llevo gorra. Con eso se hacen los juegos.',
-        actividad:
-          'Inventa un juego de mesa con tapitas y 3 reglas «si… entonces…». Juégalo con la familia.',
-      },
-    ],
-  },
-  {
-    clave: 'huerto-reciclado',
-    grado: 5,
+    clave: 'hidroponia',
     emoji: '🥬',
-    titulo: 'Huerto en botellas recicladas',
+    titulo: 'Hidroponía en casa',
     descripcion:
-      'Armamos un pequeño huerto vertical con botellas plásticas y sembramos lechuga, perejil o cebollita. Aprenden sobre plantas, reciclaje y responsabilidad.',
+      'Cultivamos lechuga, albahaca o cebollita sin tierra, sólo con agua y nutrientes, en botellas recicladas. Sirve para tener verduras frescas aunque no haya patio, y enseña ciencia, medición y responsabilidad.',
     llevar:
-      'Botellas plásticas de 2 litros, tierra, semillas o almácigos, una regadera o botella con huecos.',
-    lecciones: [
-      {
-        titulo: 'Lo que botamos puede servir',
-        texto:
-          'Una botella plástica tarda cientos de años en desaparecer. Si la reutilizamos como maceta, le damos otra vida y ayudamos al planeta. Reducir, reutilizar y reciclar empieza en casa.',
-        actividad:
-          'Durante un día cuenta cuántas botellas y bolsas plásticas se usan en tu casa. Anota el número.',
-      },
-      {
-        titulo: 'Preparamos las macetas',
-        texto:
-          'Un adulto corta las botellas por la mitad o les abre una ventana a lo largo y les hace huequitos abajo para que salga el agua. Las llenamos con tierra floja, sin piedras.',
-        actividad: 'Prepara al menos 3 botellas-maceta con ayuda de un adulto.',
-      },
-      {
-        titulo: 'A sembrar',
-        texto:
-          'La semilla va a una profundidad de dos veces su tamaño. Las semillas chiquitas como la lechuga casi no se tapan. Regamos suave, sin encharcar, y ponemos el huerto donde le dé el sol de la mañana.',
-        actividad:
-          'Siembra una planta distinta en cada botella y ponle un letrero con el nombre y la fecha.',
-      },
-      {
-        titulo: 'Cuidado y cosecha',
-        texto:
-          'Cada día tocamos la tierra: si está seca, regamos. Medimos con una regla cuánto crece cada semana. En 4 a 6 semanas ya podemos cosechar las primeras hojas para la ensalada.',
-        actividad:
-          'Mide tus plantas cada semana y anota los centímetros en una tabla. ¿Cuál crece más rápido?',
-      },
+      'Botellas plásticas de 2 litros, esponja, vasitos plásticos, semillas de lechuga, solución nutritiva para hidroponía (se vende en viveros y agropecuarias), papel oscuro o cinta.',
+    niveles: [
+      [
+        {
+          titulo: '¿Una planta puede crecer sin tierra?',
+          texto:
+            'Las plantas no comen tierra: toman de ella agua y alimento. Si les damos el agua y el alimento directamente, pueden crecer sin tierra. A eso se le llama hidroponía, que quiere decir «trabajo en el agua».',
+          actividad:
+            'Pon la base de una cebollita o de una lechuga en un vaso con un poco de agua, junto a la ventana. Míralo cada día y dibuja las raíces nuevas.',
+        },
+        {
+          titulo: 'Semillas en esponja',
+          texto:
+            'Un adulto corta una esponja en cuadraditos. Los mojamos y ponemos 2 semillas de lechuga en cada uno. La esponja es la cama de la semilla: guarda el agua y deja pasar el aire.',
+          actividad:
+            'Siembra 6 cuadraditos de esponja en un plato con un poco de agua. Cuenta cuántas semillas despertaron al tercer día.',
+        },
+        {
+          titulo: 'Las raíces quieren oscuridad',
+          texto:
+            'A las raíces no les gusta la luz: en el agua con luz crecen algas verdes que les quitan el alimento. Por eso tapamos la botella con papel oscuro y dejamos que las hojas sí reciban sol.',
+          actividad:
+            'Pon un vaso con agua a la luz y otro tapado con papel oscuro. En una semana compara cuál se puso verde.',
+        },
+      ],
+      [
+        {
+          titulo: 'Armamos la botella hidropónica',
+          texto:
+            'Un adulto corta la botella en dos. La parte de arriba va al revés sobre la de abajo, como un embudo: ahí va el vasito con huecos y la esponja con la plantita. Abajo va el agua con nutrientes, y las raíces bajan solas a buscarla.',
+          actividad:
+            'Arma una botella hidropónica con una de tus plantitas. Fórrala con papel oscuro y ponle un letrero con su nombre y la fecha.',
+        },
+        {
+          titulo: 'El alimento de la planta',
+          texto:
+            'El agua sola no basta: la planta necesita nutrientes. Se compran en polvo o líquido y se mezclan con agua en la cantidad que dice la etiqueta. Más no es mejor: demasiado alimento quema las raíces.',
+          actividad:
+            'Con un adulto, lee la etiqueta de la solución nutritiva y prepara 1 litro. Anota cuánto echaste de cada parte.',
+        },
+        {
+          titulo: 'La regla del aire',
+          texto:
+            'Las raíces también respiran. Cuando la planta crece y baja el agua, queda un espacio de aire entre el vasito y el agua: ahí salen raíces que toman aire. Por eso, con la planta grande, no llenamos la botella hasta arriba.',
+          actividad:
+            'Cada 3 días marca con un plumón la altura del agua en la botella. ¿Cuántos centímetros bajó en una semana?',
+        },
+      ],
+      [
+        {
+          titulo: 'Ácido o básico: el detector de repollo',
+          texto:
+            'Las plantas en hidroponía crecen mejor si el agua no es ni muy ácida ni muy básica (eso se mide con el pH). Con agua de repollo morado vemos si algo es ácido (se pone rosado) o básico (se pone verde o azul).',
+          actividad:
+            'Un adulto hierve hojas de repollo morado y guarda el agua ya fría. Ponla en 3 vasos: con limón, con bicarbonato y con el agua de tu botella. Anota los colores.',
+        },
+        {
+          titulo: 'Un huerto de varias botellas',
+          texto:
+            'Con 4 o 6 botellas en fila, o colgadas en una pared, tenemos un pequeño huerto. Cada botella lleva el nombre de la planta, la fecha de siembra y la fecha en que cambiamos el agua (cada 2 o 3 semanas).',
+          actividad:
+            'Arma al menos 4 botellas con plantas distintas (lechuga, albahaca, perejil, cebollita) y haz una tabla para registrarlas.',
+        },
+        {
+          titulo: 'Medir, comparar y cosechar',
+          texto:
+            'Un buen cultivador mide: cuánto crece la planta, cuántas hojas tiene y cuánto gastó. La lechuga se cosecha en 5 a 7 semanas, sacando las hojas de afuera para que siga creciendo.',
+          actividad:
+            'Durante 4 semanas mide tus plantas cada domingo y haz un gráfico de barras. Al final calcula cuánto costó tu lechuga y compáralo con el precio del mercado.',
+        },
+      ],
     ],
   },
-
-  // ── 6.° de Primaria ────────────────────────────────────────────────────────
   {
-    clave: 'reportero-celular',
-    grado: 6,
-    emoji: '🎙️',
-    titulo: 'Reportero con el celular',
+    clave: 'danza-boliviana',
+    emoji: '💃',
+    titulo: 'Danzas de Bolivia',
     descripcion:
-      'Hacemos una noticia de nuestro barrio: buscamos el tema, entrevistamos, escribimos y grabamos con el celular de la familia. Desarrolla la expresión oral y escrita y el pensamiento crítico.',
-    llevar: 'El celular de un familiar (con su permiso), un cuaderno y lápiz.',
-    lecciones: [
-      {
-        titulo: '¿Qué es una noticia?',
-        texto:
-          'Una noticia cuenta algo real que pasó y que le importa a la gente. Responde seis preguntas: ¿qué pasó?, ¿quién?, ¿cuándo?, ¿dónde?, ¿cómo? y ¿por qué? Un buen reportero dice la verdad y comprueba lo que cuenta.',
-        actividad:
-          'Mira o escucha una noticia con tu familia y responde las seis preguntas en tu cuaderno.',
-      },
-      {
-        titulo: 'La entrevista',
-        texto:
-          'Para saber más, preguntamos a quien sabe. Preparamos 5 preguntas abiertas, que no se respondan con sí o no: «¿Cómo empezó…?», «¿Qué siente cuando…?». Escuchamos con atención y agradecemos al final.',
-        actividad:
-          'Entrevista a un vecino, a la casera de la tienda o a un familiar sobre su trabajo. Anota las respuestas.',
-      },
-      {
-        titulo: 'Escribo mi nota',
-        texto:
-          'La noticia empieza con lo más importante en el primer párrafo. Después vienen los detalles y lo que dijo el entrevistado entre comillas. Le ponemos un título corto que dé ganas de leer.',
-        actividad: 'Escribe tu noticia en tres párrafos con un título. Revisa la ortografía.',
-      },
-      {
-        titulo: '¡Al aire!',
-        texto:
-          'Grabamos con el celular en horizontal, en un lugar con luz y sin ruido. Hablamos despacio, mirando a la cámara. Si nos equivocamos, volvemos a empezar: así se trabaja en la tele.',
-        actividad:
-          'Graba tu noticia (máximo 1 minuto) y muéstrala a la familia. Pide que te digan una cosa que hiciste bien y una para mejorar.',
-      },
+      'Aprendemos pasos de danzas de nuestro país, del Altiplano, los valles y el oriente. Mejora la coordinación, el ritmo, la memoria y el orgullo por nuestra cultura. Se baila en familia, en la sala o el patio.',
+    llevar:
+      'Un espacio libre, el celular para la música, un pañuelo y ropa cómoda. Si hay, una pollera, un sombrero o un aguayo para la presentación.',
+    niveles: [
+      [
+        {
+          titulo: 'Sentir el ritmo',
+          texto:
+            'Toda danza tiene un ritmo, como el latido del corazón. La morenada es lenta y pesada; la cueca es alegre y saltadita. Primero aplaudimos el ritmo y después lo marcamos con los pies.',
+          actividad:
+            'Pon una morenada y aplaude al ritmo. Luego pon una cueca y marca el ritmo con los pies. ¿Cuál es más rápida?',
+        },
+        {
+          titulo: 'La llamerada',
+          texto:
+            'La llamerada recuerda a los pastores que cuidan a sus llamas en el Altiplano. Los pasos son sencillos: caminar marcando el ritmo, girar el brazo como si moviéramos una honda y saltar con los dos pies.',
+          actividad: 'Aprende 3 pasos de llamerada y báilalos con un familiar durante una canción.',
+        },
+        {
+          titulo: 'Mi primera presentación',
+          texto:
+            'Para bailar frente a otros, empezamos y terminamos con un saludo. Sonreímos, miramos al público y, si nos equivocamos, seguimos bailando: casi nadie se da cuenta.',
+          actividad: 'Presenta tu llamerada a la familia, con un saludo al empezar y al terminar.',
+        },
+      ],
+      [
+        {
+          titulo: 'La cueca y el pañuelo',
+          texto:
+            'La cueca se baila en pareja y el pañuelo «conversa»: se agita, se gira sobre la cabeza y se ofrece. Los bailarines se buscan, se esquivan y se encuentran, con alegría y respeto.',
+          actividad:
+            'Con un pañuelo, practica el paseo, la vuelta y el encuentro de la cueca con un familiar.',
+        },
+        {
+          titulo: 'El taquirari del oriente',
+          texto:
+            'El taquirari es una danza alegre del oriente boliviano. Se baila en parejas con pasos cortos y saltaditos, moviendo los hombros. Cada región de Bolivia tiene su música: el oriente suena distinto al Altiplano.',
+          actividad:
+            'Escucha un taquirari y una morenada. Escribe 3 diferencias (velocidad, instrumentos, alegría) y baila el taquirari.',
+        },
+        {
+          titulo: 'Contar los tiempos',
+          texto:
+            'Los bailarines cuentan para no perderse: «1, 2, 3, 4…» y cambian de paso cada 8 tiempos. Así todos los del grupo cambian a la vez.',
+          actividad:
+            'Arma una serie de 4 pasos de 8 tiempos cada uno y enséñasela a alguien de tu familia contando en voz alta.',
+        },
+      ],
+      [
+        {
+          titulo: 'De dónde viene cada danza',
+          texto:
+            'La diablada y la morenada son muy queridas en Oruro y La Paz; el tinku viene del norte de Potosí; los caporales tienen raíces en los Yungas; la chovena y el taquirari son del oriente. Cada danza cuenta una historia de su pueblo.',
+          actividad:
+            'Elige una danza, averigua de qué región es y qué historia cuenta. Escribe 5 líneas y dibuja su traje.',
+        },
+        {
+          titulo: 'Los caporales',
+          texto:
+            'Los caporales tienen pasos fuertes y saltos. El paso básico es un salto con giro de cadera y brazos firmes. Antes calentamos tobillos, rodillas y brazos para no lastimarnos.',
+          actividad:
+            'Calienta 3 minutos y practica el paso básico de caporales. Grábate con el celular de un familiar para ver cómo mejorar.',
+        },
+        {
+          titulo: 'Creamos una coreografía',
+          texto:
+            'Una coreografía es una danza planificada: qué pasos, en qué orden, hacia dónde nos movemos y cuándo. La dibujamos en un papel como un mapa, con flechas.',
+          actividad:
+            'Crea una coreografía de 1 minuto, dibuja su mapa y enséñala a tus hermanos o primos para bailarla juntos.',
+        },
+      ],
     ],
   },
   {
-    clave: 'feria-emprendedores',
-    grado: 6,
-    emoji: '🧺',
-    titulo: 'Pequeños emprendedores',
+    clave: 'ciencia-divertida',
+    emoji: '🔬',
+    titulo: 'Ciencia divertida',
     descripcion:
-      'Pensamos un producto sencillo, calculamos costos y precio, y hacemos una feria en casa o en el barrio. Practican porcentajes, cálculo y trabajo en equipo.',
+      'Experimentos seguros con cosas de la cocina para preguntar, adivinar y comprobar. Desarrolla el pensamiento científico jugando en casa, desde mirar qué flota hasta escribir un informe como en una feria de ciencias.',
     llevar:
-      'Cuaderno, calculadora o celular, materiales para el producto (pulseras, galletas sin horno, tarjetas…).',
-    lecciones: [
-      {
-        titulo: 'Una idea que resuelve algo',
-        texto:
-          'Emprender es crear algo que otros necesitan o les gusta. Pensamos en la gente de alrededor: ¿qué les falta?, ¿qué sabemos hacer bien? Puede ser pulseras de lana, tarjetas pintadas o separadores de libros.',
-        actividad:
-          'Escribe 3 ideas de producto y pregunta a 3 personas cuál comprarían. Elige la ganadora.',
-      },
-      {
-        titulo: '¿Cuánto me cuesta?',
-        texto:
-          'El costo es lo que gastamos en materiales. Si con Bs 10 de lana salen 5 pulseras, cada una cuesta Bs 2. Para ganar, el precio tiene que ser mayor que el costo; la diferencia es la ganancia.',
-        actividad:
-          'Calcula el costo de una unidad de tu producto y pon un precio que te deje al menos 50 % de ganancia.',
-      },
-      {
-        titulo: 'Nombre, logo y cartel',
-        texto:
-          'Un buen nombre se recuerda fácil. El logo es un dibujo sencillo que lo identifica. El cartel dice qué vendo, a cuánto y por qué es especial.',
-        actividad:
-          'Inventa el nombre y el logo de tu emprendimiento y haz un cartel para la feria.',
-      },
-      {
-        titulo: 'Día de feria',
-        texto:
-          'Atendemos con amabilidad, damos bien el cambio y anotamos cada venta. Al final contamos: ¿cuánto vendimos?, ¿cuánto gastamos?, ¿cuánto ganamos? Y pensamos qué mejorar la próxima vez.',
-        actividad:
-          'Haz tu feria con la familia o los vecinos. Anota las ventas y calcula tu ganancia al final.',
-      },
+      'Vasos, agua, sal, azúcar, bicarbonato, vinagre, colorante o jugo en sobre, papel higiénico, una botella pequeña y globos.',
+    niveles: [
+      [
+        {
+          titulo: '¿Flota o se hunde?',
+          texto:
+            'Juntamos objetos: una papa, una llave, un corcho, una hoja, una moneda. Antes de soltarlos en una fuente con agua adivinamos qué hará cada uno, y después probamos.',
+          actividad:
+            'Prueba 6 objetos y pon en dos montones los que flotaron y los que se hundieron. ¿Adivinaste bien?',
+        },
+        {
+          titulo: 'El agua que viaja',
+          texto:
+            'Si ponemos una tira de papel higiénico con una punta en un vaso con agua de color y la otra en un vaso vacío, el agua sube por el papel y viaja. Así suben el agua las plantas.',
+          actividad:
+            'Une dos vasos con una tira de papel. Revisa en 1 hora y en 1 día: ¿cuánta agua pasó?',
+        },
+        {
+          titulo: 'Mezclas de colores',
+          texto:
+            'Con tres colores, rojo, amarillo y azul, podemos hacer muchos otros. Mezclando agua con colorante descubrimos el verde, el naranja y el morado.',
+          actividad: 'Con 3 vasos de colores, crea 3 colores nuevos y ponles nombre.',
+        },
+      ],
+      [
+        {
+          titulo: 'Pregunta, hipótesis y prueba',
+          texto:
+            'Un científico se hace una pregunta, adivina la respuesta (eso es la hipótesis), hace la prueba y anota lo que pasó, aunque no sea lo que esperaba.',
+          actividad:
+            'Prueba si un huevo flota en agua sola y en agua con mucha sal. Antes escribe tu hipótesis.',
+        },
+        {
+          titulo: 'El volcán que burbujea',
+          texto:
+            'El bicarbonato y el vinagre, al juntarse, hacen un gas que forma burbujas. Armamos un volcán con un vaso dentro de un cerro de tierra o plastilina.',
+          actividad:
+            'Haz el volcán con 2 cucharas de bicarbonato y luego con 4. ¿Sale el doble de espuma?',
+        },
+        {
+          titulo: 'Inflar un globo sin soplar',
+          texto:
+            'El mismo gas del volcán puede inflar un globo. Ponemos vinagre en una botella pequeña, bicarbonato dentro del globo, y estiramos el globo sobre la boca de la botella.',
+          actividad: 'Infla un globo con la reacción. Mide con una lana cuánto creció su vuelta.',
+        },
+      ],
+      [
+        {
+          titulo: 'Arcoíris en un vaso: la densidad',
+          texto:
+            'El agua con más azúcar es más densa y se queda abajo. Si preparamos agua con distinta cantidad de azúcar y color, y la echamos despacito con una cuchara, se forman capas.',
+          actividad:
+            'Prepara 3 vasos con 1, 3 y 5 cucharas de azúcar, cada uno de un color, y forma el arcoíris. Explica por qué no se mezclan.',
+        },
+        {
+          titulo: 'Variables: cambiar sólo una cosa',
+          texto:
+            'Para saber qué causa algo, cambiamos UNA sola cosa y dejamos lo demás igual. Si cambiamos dos a la vez, no sabemos cuál fue la causa.',
+          actividad:
+            'Investiga si el azúcar se disuelve más rápido en agua tibia o fría. Escribe qué cambiaste y qué dejaste igual. El agua tibia la sirve un adulto.',
+        },
+        {
+          titulo: 'Mi informe científico',
+          texto:
+            'Los científicos comparten lo que descubren en un informe: pregunta, hipótesis, materiales, pasos, resultados (con una tabla o un gráfico) y conclusión.',
+          actividad:
+            'Escribe el informe de tu mejor experimento y preséntalo a la familia como en una feria de ciencias.',
+        },
+      ],
     ],
   },
 ]
@@ -488,16 +277,16 @@ export const TALLERES_CATALOGO = [
 export const edadDelGrado = (grado) => Number(grado) + 5
 
 /**
- * Lo que se guarda en `talleres` al publicar uno del catálogo: gratis,
- * publicado y sin práctica presencial (el dueño la agrega si la consigue).
+ * Lo que se guarda en `talleres` al publicar uno del catálogo: para toda la
+ * Primaria (6 a 11 años), gratis, publicado y sin práctica presencial.
  */
 export function filaDelCatalogo(c, orden = 0) {
   return {
     titulo: c.titulo,
     descripcion: c.descripcion,
     emoji: c.emoji,
-    edad_min: edadDelGrado(c.grado),
-    edad_max: edadDelGrado(c.grado),
+    edad_min: edadDelGrado(1),
+    edad_max: edadDelGrado(6),
     precio_bs: 0,
     dia_practica: '',
     lugar: '',
@@ -511,6 +300,12 @@ export function filaDelCatalogo(c, orden = 0) {
     orden,
   }
 }
+
+/** Las lecciones a guardar, en orden, con su nivel al inicio del título. */
+export const leccionesDelCatalogo = (c) =>
+  c.niveles.flatMap((ls, i) =>
+    ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
+  )
 
 /** ¿Este taller del catálogo ya está en la base? Se reconoce por el nombre. */
 export const yaPublicado = (c, talleres) =>
