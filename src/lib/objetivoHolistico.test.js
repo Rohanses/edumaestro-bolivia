@@ -181,3 +181,23 @@ describe('dimensiones del objetivo holístico', () => {
     expect(regla.ayuda).toMatch(/Ser, Saber, Hacer y Decidir/)
   })
 })
+
+describe('seeds del catálogo — cada holístico trimestral se puede recortar a los temas del PDC', () => {
+  // Si la base no tiene «…, <gerundio> <temas>, mediante/para …», el PDC conserva
+  // los temas de otras semanas y anexa «a partir de los contenidos …» al final.
+  it('los 72 holísticos de Primaria (CyL, Mat, CN, CS) tienen la estructura de enumeración', async () => {
+    const { readFileSync } = await import('node:fs')
+    const sql = readFileSync(
+      new URL('../../supabase/seeds/holisticos-primaria-core.sql', import.meta.url),
+      'utf8',
+    )
+    const textos = [
+      ...sql.matchAll(/\('Primaria',\s*'[^']+',\s*'\d°',\s*\d,\s*'((?:[^']|'')*)'/g),
+    ].map((m) => m[1])
+    expect(textos).toHaveLength(72)
+    const sinEstructura = textos.filter((t) =>
+      holisticoParaTemas(t, ['Tema de prueba']).includes('a partir de'),
+    )
+    expect(sinEstructura).toEqual([])
+  })
+})
