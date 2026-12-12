@@ -109,7 +109,9 @@ describe('el rincón del explorador (banderas y capitales)', () => {
   it('globo: tocar el país o cerca de su capital vale; el globo no da ni quita sellos', () => {
     const [q] = armarRonda('sud', 'globo')
     expect(tocoElPais(q.pais, q.pais.iso, 20)).toBe(true)
-    expect(tocoElPais(q.pais, null, 1)).toBe(true)
+    // Dentro de su margen, no a 1° fijo: Buenos Aires y Montevideo están a ~2°,
+    // así que su margen es menor que 1° y el test fallaba cuando salía uno de los dos.
+    expect(tocoElPais(q.pais, null, margenDe(q.pais) * 0.9)).toBe(true)
     expect(tocoElPais(q.pais, '999', 10)).toBe(false)
     // Tocar la forma de otro país del juego nunca vale, aunque esté cerca.
     const otro = TODOS.find((p) => p.cod !== q.pais.cod && !SIN_FORMA.includes(p.cod))
