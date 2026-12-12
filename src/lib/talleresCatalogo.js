@@ -340,6 +340,7 @@ export function arteDelTaller(t) {
   return {
     portada: `${dir}/${base}.webp`,
     video: `${dir}/${base}.mp4`,
+    subtitulos: `${dir}/${base}.vtt`,
     niveles: [1, 2, 3].map((n) => `${dir}/${base}-${n}.webp`),
   }
 }
