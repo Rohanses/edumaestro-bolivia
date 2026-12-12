@@ -28,6 +28,7 @@ import {
   nivelDelGrado,
 } from '../../lib/talleresCatalogo.js'
 import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
+import { useTalleres } from './useTalleres.js'
 
 const TONO = {
   gratis: 'bg-amber-200 text-amber-900',
@@ -227,21 +228,6 @@ function FilaTaller({ t, onAbrir }) {
   )
 }
 
-/** Los talleres publicados y sin vencer; [] mientras no exista la tabla. */
-function useTalleres() {
-  const [talleres, setTalleres] = useState(null)
-  useEffect(() => {
-    let vivo = true
-    fetchTalleres()
-      .then((l) => vivo && setTalleres(talleresVigentes(l)))
-      .catch(() => vivo && setTalleres([]))
-    return () => {
-      vivo = false
-    }
-  }, [])
-  return talleres
-}
-
 export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTalleres }) {
   const grupos = useMemo(() => productosParaHijos(hijos, estadoDe), [hijos, estadoDe])
   const todos = useTalleres()
@@ -282,7 +268,7 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
             </span>
           </h3>
           <p className="px-1 text-xs text-slate-500">
-            La teoría en la app y la práctica en persona, un día a la semana.
+            La teoría en la app y la práctica en vivo, presencial o por clase virtual.
           </p>
           <div className="grid gap-2 md:grid-cols-2">
             {talleres.slice(0, 2).map((t) => (

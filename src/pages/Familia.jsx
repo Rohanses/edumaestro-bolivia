@@ -71,6 +71,7 @@ import { fetchMisPromosAprobadas } from '../lib/pagosQueries.js'
 import { QUE_ES, QUE_ES_SECUNDARIA, REGLAS } from '../lib/guiaFamilia.js'
 import { INVITA_EN_CERO } from '../lib/juegosFamilia/kusiHabla.js'
 import { PantallaNino, QuienJuega, ResumenPapas } from '../components/familia/InicioFamilia.jsx'
+import BurbujaTalleres from '../components/familia/BurbujaTalleres.jsx'
 import TodoParaTuFamilia, {
   FranjaPase,
   Talleres,
@@ -605,7 +606,24 @@ export default function Familia() {
             onPatio={() => abrirHijo(elegido.id, 'patio')}
             onAldea={() => abrirHijo(elegido.id, 'aldea')}
           />
-        ) : jugadores.length ? (
+        ) : null
+      ) : null}
+      {/* La burbuja de los talleres de vacaciones: en la pantalla del niño y en la de papás. */}
+      {hayHijos && vista === 'inicio' && elegido ? (
+        <BurbujaTalleres modo="nino" hijos={[elegido]} />
+      ) : null}
+      {hayHijos && vista === 'papas' ? (
+        <BurbujaTalleres
+          modo="papas"
+          hijos={jugadores}
+          onVer={() => {
+            setTallerInicial('')
+            setVista('talleres')
+          }}
+        />
+      ) : null}
+      {hayHijos && vista === 'inicio' && !elegido ? (
+        jugadores.length ? (
           <QuienJuega jugadores={jugadores} onElegir={(h) => abrirHijo(h.id, 'inicio')} />
         ) : (
           tarjetasDelCodigo
