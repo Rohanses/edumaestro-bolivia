@@ -315,3 +315,31 @@ export const yaPublicado = (c, talleres) =>
         .trim()
         .toLowerCase() === c.titulo.trim().toLowerCase(),
   )
+
+/**
+ * Ilustraciones 3D y video de presentación de cada taller del catálogo
+ * (public/familia/talleres/). El dueño pidió que se vea «atractivo, con
+ * imágenes y hasta video» (11-12-2026). Van en el código y no en la base:
+ * el taller publicado se reconoce por su nombre; uno que cargue el dueño a
+ * mano sigue mostrándose con su emoji.
+ */
+const ARTE = {
+  hidroponia: 'hidroponia',
+  'danza-boliviana': 'danza',
+  'ciencia-divertida': 'ciencia',
+}
+
+export function arteDelTaller(t) {
+  const titulo = String(t?.titulo ?? '')
+    .trim()
+    .toLowerCase()
+  const c = TALLERES_CATALOGO.find((x) => x.titulo.toLowerCase() === titulo)
+  const base = c && ARTE[c.clave]
+  if (!base) return null
+  const dir = '/familia/talleres'
+  return {
+    portada: `${dir}/${base}.webp`,
+    video: `${dir}/${base}.mp4`,
+    niveles: [1, 2, 3].map((n) => `${dir}/${base}-${n}.webp`),
+  }
+}

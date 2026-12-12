@@ -15,6 +15,7 @@ import { cursoTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleres
 import {
   NIVELES,
   TALLERES_CATALOGO,
+  arteDelTaller,
   filaDelCatalogo,
   leccionesDelCatalogo,
   yaPublicado,
@@ -430,9 +431,17 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
             return (
               <div key={c.clave} className="rounded-xl bg-slate-50 p-2.5">
                 <div className="flex items-start gap-2.5">
-                  <span aria-hidden="true" className="text-2xl">
-                    {c.emoji}
-                  </span>
+                  {arteDelTaller(c) ? (
+                    <img
+                      src={arteDelTaller(c).portada}
+                      alt=""
+                      className="h-16 w-28 shrink-0 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="text-2xl">
+                      {c.emoji}
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-800">{c.titulo}</p>
                     <p className="text-xs leading-snug text-slate-600">{c.descripcion}</p>

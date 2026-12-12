@@ -131,3 +131,17 @@ describe('catálogo de talleres listos (por niveles)', () => {
     expect(nivelDeLeccion({ titulo: 'Sin nivel' })).toEqual({ nivel: 0, titulo: 'Sin nivel' })
   })
 })
+
+describe('arte de los talleres del catálogo', () => {
+  it('cada taller del catálogo tiene portada, video e imagen por nivel en public/', async () => {
+    const { existsSync } = await import('node:fs')
+    const { TALLERES_CATALOGO, arteDelTaller } = await import('./talleresCatalogo.js')
+    for (const c of TALLERES_CATALOGO) {
+      const a = arteDelTaller({ titulo: c.titulo })
+      expect(a).toBeTruthy()
+      for (const f of [a.portada, a.video, ...a.niveles])
+        expect(existsSync(`public${f}`), f).toBe(true)
+    }
+    expect(arteDelTaller({ titulo: 'Un taller cargado a mano' })).toBeNull()
+  })
+})
