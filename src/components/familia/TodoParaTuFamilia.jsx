@@ -41,6 +41,8 @@ import {
 } from '../../lib/talleresQueries.js'
 import { OFERTA_TALLERES, ofertaVigente } from '../../lib/talleresOferta.js'
 import { useTalleres } from './useTalleres.js'
+import MuroLogros from './MuroLogros.jsx'
+import VotarTaller from './VotarTaller.jsx'
 
 const TONO = {
   gratis: 'bg-amber-200 text-amber-900',
@@ -517,8 +519,8 @@ function RutaTaller({ lecciones, hechas, onMarcar, nombreHijo, siguiente, termin
       </ol>
       {siguiente ? (
         <p className="mt-2 rounded-xl bg-primary/5 p-2.5 text-xs text-slate-700">
-          ➡️ Al terminar la ruta, el taller que recomendamos: <b>{siguiente}</b>. Vota por él en
-          «¿Qué taller quieres?».
+          ➡️ Al terminar la ruta, el taller que recomendamos: <b>{siguiente}</b>. Vota por él abajo,
+          en «¿Qué taller quieres?».
         </p>
       ) : null}
     </section>
@@ -680,6 +682,7 @@ function DetalleTaller({
   insc,
   inscritos,
   onInscribir,
+  lista = [],
 }) {
   // La ruta para seguir mejorando va aparte, después de los niveles.
   const delTaller = (t.lecciones ?? []).filter((l) => !nivelDeLeccion(l).ruta)
@@ -839,6 +842,7 @@ function DetalleTaller({
           terminoTaller={av.total > 0 && av.hechas === av.total}
         />
       ) : null}
+      {inscritosAqui.length ? <MuroLogros t={t} inscritos={inscritosAqui} /> : null}
       <section className="flex flex-col gap-1.5 rounded-2xl bg-amber-50 p-3.5">
         <h3 className="font-display text-base font-black text-slate-800">👐 La práctica en vivo</h3>
         {pr.pendiente ? (
@@ -890,6 +894,7 @@ function DetalleTaller({
           Inscribir por WhatsApp
         </a>
       ) : null}
+      <VotarTaller talleres={lista} />
     </div>
   )
 }
@@ -965,6 +970,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           insc={insc}
           inscritos={conteo[t.id] ?? 0}
           onInscribir={alInscribir}
+          lista={lista}
         />
       </div>
     )
@@ -976,9 +982,12 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
         : lista
   if (!lista.length)
     return (
-      <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
-        Todavía no hay talleres abiertos. Pronto vas a ver aquí los nuevos.
-      </p>
+      <div className="flex flex-col gap-3">
+        <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
+          Todavía no hay talleres abiertos. Pronto vas a ver aquí los nuevos.
+        </p>
+        <VotarTaller talleres={lista} />
+      </div>
     )
   return (
     <div className="flex flex-col gap-3">
@@ -1093,6 +1102,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           )
         })}
       </div>
+      <VotarTaller talleres={lista} />
     </div>
   )
 }

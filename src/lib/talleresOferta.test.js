@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { TALLERES_CATALOGO } from './talleresCatalogo.js'
 import {
+  IDEAS_TALLER,
+  ideasParaVotar,
   avisarAPapas,
   borrarAviso,
   burbujaEscondidaHoy,
@@ -47,5 +50,18 @@ describe('oferta y burbuja de los talleres de vacaciones', () => {
   it('nombres en castellano', () => {
     expect(nombres(['Lucía'])).toBe('Lucía')
     expect(nombres(['Lucía', 'Mateo', 'Ana'])).toBe('Lucía, Mateo y Ana')
+  })
+})
+
+describe('ideas para votar', () => {
+  it('saca las que ya son taller y ordena por votos', () => {
+    const r = ideasParaVotar([{ titulo: 'Pequeño Reportero' }], { ajedrez: 5, huerto: 2 })
+    expect(r.some((i) => i.idea === 'reportero')).toBe(false)
+    expect(r[0].idea).toBe('ajedrez')
+    expect(r[1].idea).toBe('huerto')
+  })
+  it('el taller que recomienda cada ruta está entre las ideas', () => {
+    const titulos = new Set(IDEAS_TALLER.map((i) => i.titulo))
+    for (const t of TALLERES_CATALOGO) expect(titulos.has(t.siguiente)).toBe(true)
   })
 })
