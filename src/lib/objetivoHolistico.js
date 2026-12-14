@@ -13,11 +13,10 @@
  * el docente mejore la redacción. Heurística en español, tolerante a acentos.
  */
 
-const sinAcentos = (s) =>
-  (s ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+const sinAcentos = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+/** Lista de palabras escrita como texto: más fácil de leer y de ampliar. */
+const palabras = (texto) => texto.trim().split(/\s+/)
 
 // Pistas léxicas por dimensión (marco SEP). No son exhaustivas: orientan al docente.
 const PISTAS_DIMENSIONES = {
@@ -46,6 +45,10 @@ const PISTAS_DIMENSIONES = {
     'pensamiento',
     'reflexion',
     'cognitiv',
+    'reconoc',
+    'identific',
+    'estudi',
+    'investig',
   ],
   hacer: [
     'practic',
@@ -58,6 +61,15 @@ const PISTAS_DIMENSIONES = {
     'experiment',
     'construy',
     'desarroll',
+    // Verbos de hacer propios de Música, Artes, Ed. Física y Matemática: sin
+    // ellos el checklist marcaba «falta Hacer» a holísticos que sí lo tienen.
+    'resolv',
+    'cantand',
+    'entona',
+    'dibuj',
+    'crea',
+    'interpret',
+    'ejecut',
   ],
   decidir: [
     'decision',
@@ -81,25 +93,27 @@ export const ETIQUETAS_DIMENSION = {
 }
 
 // Palabras vacías: no aportan al "tema" del plan, se descartan al extraer claves.
-const STOPWORDS = new Set([
-  'de', 'del', 'la', 'las', 'el', 'los', 'un', 'una', 'unos', 'unas', 'en', 'y', 'o', 'a',
-  'al', 'con', 'para', 'por', 'su', 'sus', 'se', 'que', 'lo', 'le', 'les', 'como', 'desde',
-  'entre', 'sobre', 'sin', 'mas', 'muy', 'sus', 'este', 'esta', 'estos', 'estas',
-])
+const STOPWORDS = new Set(
+  palabras(`
+  de del la las el los un una unos unas en y o a al con para por su sus se que lo le les
+  como desde entre sobre sin mas muy sus este esta estos estas
+`),
+)
 
 // Términos pedagógicos genéricos que aparecen en CASI TODO holístico (las pistas de
 // dimensión y similares). No sirven para decidir si el TEMA concreto está nombrado:
 // si el tema sólo coincide en estas, no cuenta como mencionado.
-const GENERICO_TEMA = new Set([
-  'comprension', 'comprensiva', 'comprensivo', 'comprende', 'practica', 'produccion',
-  'desarrollo', 'desarrollar', 'conocimiento', 'conocimientos', 'saber', 'saberes',
-  'teoria', 'teorias', 'valor', 'valores', 'principio', 'principios', 'comunidad',
-  'comunitario', 'comunitarios', 'comunitaria', 'pensamiento', 'critico', 'critica',
-  'decision', 'decisiones', 'habilidad', 'habilidades', 'destreza', 'destrezas',
-  'aplicacion', 'integral', 'espiritualidad', 'respeto', 'identidad', 'convivencia',
-  'reciprocidad', 'etico', 'moral', 'cognitivo', 'reflexion', 'voluntad', 'compromiso',
-  'social', 'transformar', 'autodeterminacion', 'autonomia', 'cualidades', 'capacidades',
-])
+const GENERICO_TEMA = new Set(
+  palabras(`
+  comprension comprensiva comprensivo comprende practica produccion desarrollo desarrollar
+  conocimiento conocimientos saber saberes teoria teorias valor valores principio
+  principios comunidad comunitario comunitarios comunitaria pensamiento critico critica
+  decision decisiones habilidad habilidades destreza destrezas aplicacion integral
+  espiritualidad respeto identidad convivencia reciprocidad etico moral cognitivo
+  reflexion voluntad compromiso social transformar autodeterminacion autonomia cualidades
+  capacidades
+`),
+)
 
 /** Palabras significativas (≥4 letras, sin stopwords) de un título de contenido. */
 function clavesDeTema(titulo) {
@@ -125,7 +139,11 @@ function temaMencionado(textoNorm, titulo) {
     return frase ? textoNorm.includes(frase) : false
   }
   return distintivas.some(
-    (c) => textoNorm.includes(c) || (c.length >= 7 && textoNorm.includes(c.slice(0, 6))),
+    (c) =>
+      textoNorm.includes(c) ||
+      (c.length >= 7 && textoNorm.includes(c.slice(0, 6))) ||
+      // «Sumamos y restamos» va al holístico como «sumando y restando».
+      (VERBO_NOSOTROS.test(c) && textoNorm.includes(sinAcentos(aGerundio(c)))),
   )
 }
 
@@ -136,7 +154,8 @@ function temaMencionado(textoNorm, titulo) {
  */
 function analizarPersona(texto) {
   const limpio = sinAcentos(texto).trim()
-  if (!limpio) return { estado: 'falta', ayuda: 'Empieza con un verbo: "Fortalecemos…", "Formamos…".' }
+  if (!limpio)
+    return { estado: 'falta', ayuda: 'Empieza con un verbo: "Fortalecemos…", "Formamos…".' }
   const primera = limpio.split(/\s+/)[0] ?? ''
   const esFuturo = /remos$/.test(primera) // formaremos, fortaleceremos
   const esPasado = /(bamos|iamos)$/.test(primera) // formábamos, fortalecíamos
@@ -146,8 +165,7 @@ function analizarPersona(texto) {
       estado: 'aviso',
       ayuda: 'Parece futuro ("…remos"). Usa presente: "Formamos", no "Formaremos".',
     }
-  if (esPasado)
-    return { estado: 'aviso', ayuda: 'Parece pasado. Usa presente de indicativo.' }
+  if (esPasado) return { estado: 'aviso', ayuda: 'Parece pasado. Usa presente de indicativo.' }
   if (esPlural) return { estado: 'ok', ayuda: '' }
   return {
     estado: 'falta',
@@ -236,7 +254,11 @@ export function componerHolisticoConTema(base, temas) {
   const faltantes = lista.filter((t) => !temaMencionado(norm, t))
   if (faltantes.length === 0) return texto
 
-  const fragmento = `a partir del contenido ${faltantes.map((t) => `«${t}»`).join(' y ')}`
+  const citados = faltantes.map((t) => `«${t}»`)
+  const fragmento =
+    citados.length === 1
+      ? `a partir del contenido ${citados[0]}`
+      : `a partir de los contenidos ${unirSerie(citados)}`
   const idx = norm.lastIndexOf(' para ')
   if (idx > 0) {
     const izq = texto.slice(0, idx).replace(/[,\s]+$/, '')
@@ -255,19 +277,284 @@ const GERUNDIO_ENUMERACION =
 // Dónde termina la enumeración: el conector de la dimensión Hacer o la finalidad.
 const FIN_ENUMERACION = /,\s*(mediante\s|aplicándol\w*\s|aplicandol\w*\s|para\s)/i
 
-/** Baja la inicial del título salvo siglas o nombres propios (GeoGebra, APA…). */
-function tituloEnFrase(titulo) {
-  const t = (titulo ?? '').trim().replace(/\.\s*$/, '')
-  if (!t) return t
-  const [primera, ...resto] = t.split(' ')
-  const esPropia = primera.length > 1 && primera.slice(1) !== primera.slice(1).toLowerCase()
-  return esPropia ? t : primera.toLowerCase() + (resto.length ? ' ' + resto.join(' ') : '')
+// ── Cómo entra cada título del catálogo en la oración del holístico ──────────
+// Los títulos se escribieron para una lista, no para una oración: traen dos
+// puntos («Voleibol: sistemas de juego»), comas propias, verbos conjugados
+// («Formamos oraciones…») y la 1.ª persona del singular («mi comunidad»).
+// Pegados tal cual, el holístico salía como una ristra difícil de leer y a
+// veces agramatical («…, leyendo formamos oraciones…»).
+
+// Nombres propios que abren títulos del catálogo: van con mayúscula y sin artículo.
+const PROPIOS = new Set(
+  palabras(`
+  bolivia dios jesus jesucristo america sudamerica latinoamerica europa asia africa
+  oceania abya pachamama tawantinsuyu tiwanaku grecia mesopotamia uyuni platon aristoteles
+  socrates kant hegel nietzsche kusch tamayo lakatos ivanovic marx descartes san bartolome
+  genoveva juancito adela rodolfo enrique hannah simon avelino antonio jerusalen internet
+  excel
+`),
+)
+// Sustantivos comunes que el catálogo escribe con mayúscula (épocas, instituciones):
+// conservan la mayúscula y SÍ llevan artículo («el Estado Plurinacional», «la Edad Media»).
+const MAYUS_CON_ARTICULO = new Set(
+  palabras(`
+  estado himno edad ley ilustracion oriente clasicismo biblia revolucion guerra
+  independencia constitucion colonia republica renacimiento barroco romanticismo imperio
+`),
+)
+// Primeras palabras que no admiten artículo delante (adjetivos, numerales, verbos,
+// preguntas, palabras en inglés de Lengua Extranjera…).
+const SIN_ARTICULO = new Set(
+  palabras(`
+  mini dos tres cuatro cinco grandes diferentes diversas diversos distintos distintas
+  algunos algunas otros otras varios varias nuevas nuevos principales del de que como
+  cuando donde por para con en desde entre hacia sobre sin ser somos construyo escribo
+  cuido leo botar repaso there someone for used my the what how i we you present past
+  future simple daily
+`),
+)
+const ARTICULOS = new Set(
+  palabras(`
+  el la los las un una unos unas lo nuestro nuestra nuestros nuestras su sus este esta
+  estos estas ese esa cada todo toda todos todas
+`),
+)
+
+// Verbo en 1.ª persona del plural del presente («cuidamos», «leemos», «escribimos»).
+const VERBO_NOSOTROS = /^[a-záéíóúñü]{2,}(amos|emos|imos)$/i
+const GERUNDIO_IRREGULAR = {
+  leemos: 'leyendo',
+  creemos: 'creyendo',
+  seguimos: 'siguiendo',
+  conseguimos: 'consiguiendo',
+  medimos: 'midiendo',
+  pedimos: 'pidiendo',
+  decimos: 'diciendo',
+  servimos: 'sirviendo',
+  repetimos: 'repitiendo',
+  vestimos: 'vistiendo',
+  sentimos: 'sintiendo',
+  dormimos: 'durmiendo',
+  elegimos: 'eligiendo',
+  corregimos: 'corrigiendo',
+  competimos: 'compitiendo',
+  construimos: 'construyendo',
+  distribuimos: 'distribuyendo',
+  contribuimos: 'contribuyendo',
+  incluimos: 'incluyendo',
+  destruimos: 'destruyendo',
+  oimos: 'oyendo',
+  reimos: 'riendo',
+  sonreimos: 'sonriendo',
+  vamos: 'yendo',
+  somos: 'siendo',
+  hacemos: 'haciendo',
 }
 
-function listarTemas(temas) {
-  const partes = temas.map(tituloEnFrase)
-  if (partes.length === 1) return partes[0]
-  return `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`
+/** «Cuidamos» → «cuidando», «leemos» → «leyendo», «escribimos» → «escribiendo». */
+function aGerundio(verbo) {
+  const v = verbo.toLowerCase()
+  const irregular = GERUNDIO_IRREGULAR[sinAcentos(v)]
+  if (irregular) return irregular
+  if (v.endsWith('amos')) return v.slice(0, -4) + 'ando'
+  return v.slice(0, -4) + 'iendo'
+}
+
+// Género de un sustantivo español por su terminación, con las excepciones que
+// aparecen en el catálogo. Se usa para «mi» → «nuestro/a» y para el artículo.
+const MASCULINOS_EN_A = new Set(
+  palabras(`
+  dia mapa planeta problema sistema idioma clima programa tema poema esquema teorema
+  dilema drama panorama diagrama crucigrama pictograma histograma organigrama fonema
+  morfema lexema emblema enigma dogma paradigma prisma axioma sintoma cronograma
+  ecosistema aroma trabalenguas
+`),
+)
+const FEMENINOS_SUELTOS = new Set(
+  palabras(`
+  mano radio foto moto fuente gente mente noche nieve clase parte muerte leche suerte
+  sangre tarde calle carne frase base llave fe luz paz voz raiz cruz nariz red pared sed
+  ley imagen piel miel sal flor labor cancion hipotesis sintesis tesis crisis dosis
+  genesis catarsis metamorfosis fotosintesis dieresis higiene razon corriente constante
+  matriz clave moral serpiente variable tilde
+`),
+)
+const MASCULINOS_SUELTOS = new Set(
+  palabras(`
+  avion camion analisis enfasis parentesis ajedrez lapiz maiz tenis atlas virus arroz pez
+`),
+)
+// Femeninos que empiezan con «a» tónica: en singular llevan «el» (el agua, el área).
+const A_TONICA = new Set(
+  palabras(`
+  agua aula area algebra aguila alma arma hambre habla ave asa
+`),
+)
+
+function esFemenino(sustantivo) {
+  const s = sinAcentos(sustantivo)
+  if (FEMENINOS_SUELTOS.has(s)) return true
+  if (MASCULINOS_SUELTOS.has(s) || MASCULINOS_EN_A.has(s)) return false
+  return /(a|dad|tad|ud|ion|umbre|ie|itis|ez)$/.test(s)
+}
+
+/** { singular, plural } de la palabra que abre el título (heurística). */
+function numeroDe(palabra) {
+  const p = sinAcentos(palabra)
+  const singularEnS =
+    /(sis|itis)$/.test(p) ||
+    MASCULINOS_SUELTOS.has(p) ||
+    MASCULINOS_EN_A.has(p) ||
+    /[áéíóú]s$/i.test(palabra) // compás, país, interés
+  if (!p.endsWith('s') || singularEnS) return { singular: p, plural: false }
+  if (/ces$/.test(p)) return { singular: p.slice(0, -3) + 'z', plural: true }
+  // «valores» → «valor», pero «costumbres» → «costumbre» (no termina en dos consonantes).
+  if (/[^aeiou]es$/.test(p) && !/[^aeiou]{2}es$/.test(p))
+    return { singular: p.slice(0, -2), plural: true }
+  return { singular: p.slice(0, -1), plural: true }
+}
+
+/** Artículo determinado para la palabra que abre el título, o '' si no corresponde. */
+function articuloPara(palabra) {
+  const p = sinAcentos(palabra)
+  if (!/^[a-zñ]{3,}$/.test(p) || SIN_ARTICULO.has(p) || ARTICULOS.has(p)) return ''
+  if (/(ndo|mente)$/.test(p)) return '' // gerundios y adverbios
+  if (
+    /(ar|er|ir)$/.test(p) &&
+    !/(lugar|hogar|mujer|taller|poder|placer|altar|collar|telar|militar)$/.test(p)
+  )
+    return '' // infinitivos
+  const { singular, plural } = numeroDe(palabra)
+  const fem = esFemenino(singular)
+  if (plural) return fem ? 'las' : 'los'
+  if (fem) return A_TONICA.has(singular) ? 'el' : 'la'
+  return 'el'
+}
+
+/**
+ * El holístico va en «nosotros»: «mi comunidad» → «nuestra comunidad»,
+ * «mis derechos» → «nuestros derechos». Sólo el posesivo; el resto no se toca.
+ */
+function aNosotros(texto) {
+  return texto.replace(/\b(mi|mis)\s+([a-záéíóúñü]+)/gi, (todo, pos, sust) => {
+    const plural = pos.toLowerCase() === 'mis'
+    const fem = esFemenino(sust)
+    const nuestro = `nuestr${fem ? 'a' : 'o'}${plural ? 's' : ''}`
+    return `${pos[0] === 'M' ? nuestro[0].toUpperCase() + nuestro.slice(1) : nuestro} ${sust}`
+  })
+}
+
+/**
+ * Prepara el título para ir dentro de la oración: baja la inicial salvo siglas
+ * y nombres propios (GeoGebra, APA, Bolivia, Genoveva Ríos…) y antepone el
+ * artículo que le falta («Adición de números…» → «la adición de números…»).
+ */
+function enMinusculaConArticulo(t) {
+  const partes = t.split(' ')
+  const [primeraCruda, segunda = ''] = partes
+  // «Voleibol: sistemas…», «Platón, Aristóteles…»: la puntuación no es parte de la palabra.
+  const primera = primeraCruda.replace(/[:;,.]+$/, '')
+  const clave = sinAcentos(primera)
+  const esSigla = primera.length > 1 && primera.slice(1) !== primera.slice(1).toLowerCase()
+  if (esSigla || PROPIOS.has(clave)) return t
+  if (MAYUS_CON_ARTICULO.has(clave)) {
+    const art = articuloPara(primera)
+    return art ? `${art} ${t}` : t
+  }
+  // «Genoveva Ríos y Juancito Pinto…»: dos mayúsculas seguidas fuera de un artículo = nombre.
+  // «Del Bicentenario…» no es un nombre: la preposición baja igual.
+  if (!ARTICULOS.has(clave) && !SIN_ARTICULO.has(clave) && /^[A-ZÁÉÍÓÚÑ]/.test(segunda)) return t
+  const minuscula = [primeraCruda.toLowerCase(), ...partes.slice(1)].join(' ')
+  const art = articuloPara(primera)
+  return art ? `${art} ${minuscula}` : minuscula
+}
+
+/**
+ * Un título como pieza de la oración: { cabeza, detalle, verbal }.
+ *  - «Voleibol: sistemas de juego» → cabeza «voleibol», detalle «sistemas de juego».
+ *  - «Formamos oraciones…» → «formando oraciones…», verbal (no puede ir tras otro gerundio).
+ */
+function piezaDeTema(titulo) {
+  let t = aNosotros((titulo ?? '').trim().replace(/\.\s*$/, ''))
+  const palabras = t.split(' ')
+  const verbal = VERBO_NOSOTROS.test(palabras[0] ?? '')
+  if (verbal) {
+    // El verbo que abre y los que se coordinan con él: «Escuchamos y seguimos…».
+    palabras[0] = aGerundio(palabras[0])
+    for (let i = 1; i < palabras.length - 1; i++) {
+      if (palabras[i] === 'y' && VERBO_NOSOTROS.test(palabras[i + 1]))
+        palabras[i + 1] = aGerundio(palabras[i + 1])
+    }
+    t = palabras.join(' ')
+  } else {
+    t = enMinusculaConArticulo(t)
+  }
+  const dosPuntos = t.indexOf(': ')
+  if (dosPuntos > 0)
+    return { cabeza: t.slice(0, dosPuntos), detalle: t.slice(dosPuntos + 2), verbal }
+  return { cabeza: t, detalle: '', verbal }
+}
+
+/** ¿Tiene una coma fuera de paréntesis? Entonces la serie se separa con punto y coma. */
+const comaSuelta = (s) => /,/.test(s.replace(/\([^)]*\)/g, ''))
+
+/** «a, b y c»; si alguna pieza ya trae comas: «a; b; y c» (RAE, serie compleja). */
+function unirSerie(partes) {
+  if (partes.length <= 1) return partes[0] ?? ''
+  if (partes.some(comaSuelta)) return `${partes.slice(0, -1).join('; ')}; y ${partes.at(-1)}`
+  return `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`
+}
+
+/**
+ * Las piezas de la misma cabeza se juntan: «voleibol: rotación…», «voleibol:
+ * sistemas de juego» → «voleibol (rotación…; sistemas de juego)».
+ */
+function enFrase(piezas) {
+  const grupos = []
+  for (const p of piezas) {
+    const previo = grupos.find((g) => sinAcentos(g.cabeza) === sinAcentos(p.cabeza))
+    if (previo && p.detalle) previo.detalles.push(p.detalle)
+    else grupos.push({ cabeza: p.cabeza, detalles: p.detalle ? [p.detalle] : [] })
+  }
+  return unirSerie(
+    grupos.map((g) => (g.detalles.length ? `${g.cabeza} (${g.detalles.join('; ')})` : g.cabeza)),
+  )
+}
+
+// Gerundios de la enumeración según la dimensión que aportan.
+const ANCLA_HACER =
+  /^(practicando|resolviendo|cantando|entonando|dibujando|trazando|creando|elaborando|disfrutando|explorando|leyendo)$/i
+const ANCLA_SABER = /^(comprendiendo|conociendo|analizando|reconociendo|estudiando|valorando)$/i
+
+/**
+ * Reemplaza la enumeración trimestral por los temas del plan. Si al recortar el
+ * texto queda sin Saber o sin Hacer (p. ej. el Saber de Ed. Física vivía en los
+ * títulos que se quitaron), el gerundio lo recupera: «practicando…» →
+ * «comprendiendo y practicando…». RM 0001/2026 Art. 29 II evalúa las tres.
+ */
+function recortarEnumeracion(texto, inicio, desde, hasta, temas) {
+  const piezas = temas.map(piezaDeTema)
+  const nominales = piezas.filter((p) => !p.verbal)
+  const verbales = piezas.filter((p) => p.verbal)
+  const resto = texto.slice(hasta)
+  const antes = texto.slice(0, inicio.index)
+  let ancla = inicio[1]
+
+  const armar = (a) => {
+    const tramos = []
+    if (nominales.length) tramos.push(`${a} ${enFrase(nominales)}`)
+    if (verbales.length) tramos.push(enFrase(verbales))
+    return `${antes}, ${tramos.join(', ')}${resto}`
+  }
+
+  let recortado = armar(ancla)
+  if (!nominales.length) return recortado
+  const queda = dimensionesPresentes(recortado)
+  const minus = ancla.toLowerCase()
+  if (!queda.saber && ANCLA_HACER.test(minus)) ancla = `comprendiendo y ${minus}`
+  else if (!queda.hacer && ANCLA_SABER.test(minus)) ancla = `${minus} y aplicando`
+  if (ancla !== inicio[1]) recortado = armar(ancla)
+  return recortado
 }
 
 /**
@@ -291,7 +578,7 @@ export function holisticoParaTemas(base, temas) {
   if (!finRel) return componerHolisticoConTema(texto, lista)
   const hasta = desde + finRel.index
 
-  const recortado = `${texto.slice(0, desde)}${listarTemas(lista)}${texto.slice(hasta)}`
+  const recortado = recortarEnumeracion(texto, inicio, desde, hasta, lista)
   // Red de seguridad: el recorte debe seguir nombrando todos los temas.
   const norm = sinAcentos(recortado)
   if (lista.some((t) => !temaMencionado(norm, t))) return componerHolisticoConTema(texto, lista)
