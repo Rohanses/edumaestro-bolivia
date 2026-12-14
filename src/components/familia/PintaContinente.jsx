@@ -26,6 +26,25 @@ import {
   pintadosDe,
   pistaPinta,
 } from '../../lib/juegosFamilia/pintaContinente.js'
+import { DEPARTAMENTOS_JUEGO, departamentoPorClave } from '../../lib/juegosFamilia/departamentos.js'
+import {
+  PREGUNTAS_PRUEBA,
+  armarPractica,
+  armarPrueba,
+  capitalesAbiertas,
+  conMedalla,
+  conPractica,
+  datosMedalla,
+  guardarMedallas,
+  hayCapitales,
+  leerMedallas,
+  listaMedallas,
+  medallaPor,
+  mejorMedalla,
+  pruebaAbierta,
+  repetir,
+} from '../../lib/juegosFamilia/medallas.js'
+import MapaBoliviaJuego from './MapaBoliviaJuego.jsx'
 import { img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import { useMascota } from '../../lib/juegosFamilia/mascota.js'
 
@@ -37,6 +56,95 @@ const GloboPerezoso = (props) => (
 )
 
 const PUNTOS = TODOS.filter((p) => SIN_FORMA.includes(p.cod))
+// Países y departamentos de Bolivia: todo lo que se puede pintar.
+const LUGARES = [...TODOS, ...DEPARTAMENTOS_JUEGO]
+const lugarPorIso = (iso) => paisPorIso(iso) ?? departamentoPorClave(iso)
+const esDepartamento = (p) => DEPARTAMENTOS_JUEGO.includes(p)
+
+// El borde de lo pintado con el color de la mejor medalla de su región.
+const COLOR_MEDALLA = { oro: '#d4a017', plata: '#8f9aa3', bronce: '#b87333' }
+function bordesDe(medallas) {
+  const b = {}
+  for (const c of CONTINENTES) {
+    const m = mejorMedalla(medallas[c.k]?.banderas, medallas[c.k]?.capitales)
+    if (m) for (const p of c.paises) b[p.cod] = COLOR_MEDALLA[m]
+  }
+  return b
+}
+
+/** Unas notas de festejo (sin archivos de sonido: el propio celular las toca). */
+function sonar(bien = true) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext
+    if (!Ctx) return
+    const ctx = new Ctx()
+    const notas = bien ? [523, 659, 784, 1047] : [392, 330]
+    notas.forEach((f, i) => {
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.type = 'triangle'
+      o.frequency.value = f
+      const t = ctx.currentTime + i * 0.13
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
+      o.connect(g).connect(ctx.destination)
+      o.start(t)
+      o.stop(t + 0.32)
+    })
+    setTimeout(() => ctx.close?.(), 1500)
+  } catch {
+    // sin sonido
+  }
+}
+
+const COLORES_PAPELITOS = ['#e63946', '#f4a261', '#2a9d8f', '#ffd166', '#457b9d', '#8ac926']
+/** Papelitos que caen cuando gana una medalla. */
+function Papelitos() {
+  return (
+    <div className="pinta-papelitos" aria-hidden="true">
+      {Array.from({ length: 36 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            left: `${(i * 37) % 100}%`,
+            background: COLORES_PAPELITOS[i % COLORES_PAPELITOS.length],
+            animationDelay: `${(i % 9) * 0.12}s`,
+            animationDuration: `${1.8 + (i % 5) * 0.3}s`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** Las medallas ganadas, en fila. */
+function Vitrina({ medallas }) {
+  const lista = listaMedallas(medallas, CONTINENTES)
+  const exploradorBolivia = medallas.bol?.banderas === 'oro'
+  return (
+    <div className="pinta-vitrina" aria-label="Mis medallas">
+      <b>🏆 Mis medallas</b>
+      {lista.length ? (
+        <div>
+          {exploradorBolivia ? (
+            <span className="especial" title="Oro en los 9 departamentos">
+              🇧🇴 Explorador de Bolivia
+            </span>
+          ) : null}
+          {lista.map((m) => (
+            <span key={`${m.region.k}-${m.tipo}`} className={m.medalla}>
+              {datosMedalla(m.medalla).ic} {m.region.nombre}
+              {m.tipo === 'capitales' ? ' · capitales' : ''}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <small>Practica una región y da su prueba para ganar tu primera medalla.</small>
+      )}
+    </div>
+  )
+}
 
 function decir(texto) {
   try {
@@ -113,17 +221,43 @@ export default function PintaContinente({ hijo, onVolver }) {
   const chico = esChico(hijo.grado)
   const [pintados, setPintadosS] = useState(() => leerPintados(hijo))
   const [contK, setContK] = useState(() => continenteActual(leerPintados(hijo)))
+  const [medallas, setMedallasS] = useState(() => leerMedallas(hijo))
   const [juego, setJuego] = useState(null)
   const cont = continenteDe(contK)
   const setPintados = (p) => {
     setPintadosS(p)
     guardarPintados(hijo, p)
   }
-  const listaPintados = TODOS.filter((p) => pintados[p.cod])
-  const vistaCont = { centro: cont.centro, zoomBase: cont.zoom, puntos: PUNTOS }
+  const setMedallas = (m) => {
+    setMedallasS(m)
+    guardarMedallas(hijo, m)
+  }
+  const listaPintados = LUGARES.filter((p) => pintados[p.cod])
+  const bolivia = cont.mapa === 'bolivia'
+  // Bolivia se juega en su mapa plano; los continentes, en el globo.
+  const Mapa = bolivia ? MapaBoliviaJuego : GloboPerezoso
+  const enMapa = bolivia ? 'en el mapa' : 'en el globo'
+  const uno = bolivia ? 'departamento' : 'país'
+  const varios = bolivia ? 'departamentos' : 'países'
+  const vistaCont = {
+    centro: cont.centro,
+    zoomBase: cont.zoom,
+    puntos: PUNTOS,
+    bordes: bordesDe(medallas),
+  }
+
+  const medallaDe = (k) => mejorMedalla(medallas[k]?.banderas, medallas[k]?.capitales)
 
   const it = juego?.tramo[juego.i]
-  const repaso = it?.tipo === 'repaso'
+  // Repaso, práctica y prueba son una sola pregunta por país.
+  const repaso = it?.tipo === 'repaso' || it?.tipo === 'practica' || it?.tipo === 'prueba'
+  const unaVez = it?.tipo === 'practica' || it?.tipo === 'prueba'
+  const prefijo =
+    it?.tipo === 'prueba'
+      ? `Prueba, pregunta ${juego.i + 1} de ${juego.tramo.length}.`
+      : it?.tipo === 'practica'
+        ? 'Práctica.'
+        : 'Repaso.'
   // El primer paso de cada país. El repaso es una sola pregunta, que va
   // cambiando: bandera, globo o capital.
   const paso = juego?.paso ?? (it ? (repaso ? it.modo : 'bandera') : null)
@@ -132,18 +266,18 @@ export default function PintaContinente({ hijo, onVolver }) {
     ? ''
     : repaso && paso !== 'listo'
       ? paso === 'globo'
-        ? `Repaso. ¿Dónde está ${it.pais.nombre}? Tócalo en el globo.`
+        ? `${prefijo} ¿Dónde está ${it.pais.nombre}? Tócalo ${enMapa}.`
         : paso === 'capital'
-          ? `Repaso. ¿Cuál es la capital de ${it.pais.nombre}?`
+          ? `${prefijo} ¿Cuál es la capital de ${it.pais.nombre}?`
           : chico
-            ? `Repaso. ¿Cuál es la bandera de ${it.pais.nombre}?`
-            : 'Repaso. ¿De qué país es esta bandera?'
+            ? `${prefijo} ¿Cuál es la bandera de ${it.pais.nombre}?`
+            : `${prefijo} ¿De qué ${uno} es esta bandera?`
       : paso === 'bandera'
         ? chico
           ? `Busca la bandera de ${it.pais.nombre}.`
-          : '¿De qué país es esta bandera?'
+          : `¿De qué ${uno} es esta bandera?`
         : paso === 'globo'
-          ? `Eso es, ${it.pais.nombre}. Ahora búscalo en el globo y tócalo.`
+          ? `Eso es, ${it.pais.nombre}. Ahora búscalo ${enMapa} y tócalo.`
           : paso === 'capital'
             ? chico
               ? `La capital de ${it.pais.nombre} es ${it.pais.capital}. Dilo en voz alta con tu papá o tu mamá.`
@@ -153,15 +287,24 @@ export default function PintaContinente({ hijo, onVolver }) {
     if (chico && consigna) decir(consigna)
   }, [chico, consigna])
 
-  const empezar = (k = contK) =>
+  const empezar = (k = contK, clase = 'pintar', tipoPrueba = 'banderas') =>
     setJuego({
-      tramo: armarTramo(k, pintados, hijo.grado),
+      clase,
+      tipoPrueba,
+      tramo:
+        clase === 'practica'
+          ? armarPractica(continenteDe(k), hijo.grado)
+          : clase === 'prueba'
+            ? armarPrueba(continenteDe(k), tipoPrueba, hijo.grado)
+            : armarTramo(k, pintados, hijo.grado),
       i: 0,
       paso: null,
       malas: [],
       fallos: 0,
       primera: {},
       nuevos: 0,
+      aciertos: 0,
+      fin: null,
       completoAntes: completo(k, pintados),
     })
   // ---------- fuera del juego: el continente y su globo ----------
@@ -178,10 +321,11 @@ export default function PintaContinente({ hijo, onVolver }) {
         <header className="pinta-cab">
           <h2>🎨 Pinta tu continente</h2>
           <p>
-            Por cada país: reconoce su bandera, búscalo en el globo y {chico ? 'escucha' : 'elige'}{' '}
-            su capital. Entonces se pinta con su bandera.
+            Por cada {uno}: reconoce su bandera, búscalo {enMapa} y {chico ? 'escucha' : 'elige'} su
+            capital. Entonces se pinta con su bandera. Practica y da la prueba para ganar medallas.
           </p>
         </header>
+        <Vitrina medallas={medallas} />
         <div className="pinta-grupos" role="group" aria-label="Continente">
           {GRUPOS.map((g) => {
             const n = g.regiones.reduce((a, c) => a + pintadosDe(c.k, pintados), 0)
@@ -197,7 +341,7 @@ export default function PintaContinente({ hijo, onVolver }) {
                   setContK((g.regiones.find((c) => !completo(c.k, pintados)) ?? g.regiones[0]).k)
                 }
               >
-                <span aria-hidden="true">{grupoCompleto(g.k, pintados) ? '🏅' : g.ic}</span>{' '}
+                <span aria-hidden="true">{grupoCompleto(g.k, pintados) ? '✅' : g.ic}</span>{' '}
                 {g.nombre}{' '}
                 <small>
                   {n} / {total}
@@ -216,43 +360,190 @@ export default function PintaContinente({ hijo, onVolver }) {
               className={`expl-viaje ${c.k === contK ? 'activo' : ''}`}
               onClick={() => setContK(c.k)}
             >
-              <span aria-hidden="true">{completo(c.k, pintados) ? '🏅' : c.ic}</span>
-              <b>{c.nombre}</b>
+              <span aria-hidden="true">
+                {medallaDe(c.k)
+                  ? datosMedalla(medallaDe(c.k)).ic
+                  : completo(c.k, pintados)
+                    ? '✅'
+                    : c.ic}
+              </span>
+              <b>{c.corto ?? c.nombre}</b>
               <small>
                 {pintadosDe(c.k, pintados)} / {c.paises.length}
               </small>
             </button>
           ))}
         </div>
-        <GloboPerezoso key={contK} pintados={listaPintados} {...vistaCont} />
+        <Mapa key={contK} pintados={listaPintados} {...vistaCont} />
         <Tira cont={cont} pintados={pintados} />
         <Dice
           voz={
             lleno
               ? `¡Completaste ${cont.nombre}! Puedes repasarlo cuando quieras.`
-              : `Te faltan ${faltan} países para completar ${cont.nombre}.`
+              : `Te faltan ${faltan} ${faltan === 1 ? uno : varios} para completar ${cont.nombre}.`
           }
         >
           {lleno ? (
             <>
-              ¡Completaste <b>{cont.nombre}</b>! 🏅 Puedes repasarlo cuando quieras.
+              ¡Completaste <b>{cont.nombre}</b>! ✅ Ahora practica y gana su medalla.
             </>
           ) : n === 0 ? (
             <>
-              Vamos a pintar <b>{cont.nombre}</b>: {total} países.
+              Vamos a pintar <b>{cont.nombre}</b>: {total} {varios}.
             </>
           ) : (
             <>
-              Te faltan <b>{faltan}</b> {faltan === 1 ? 'país' : 'países'} para completar{' '}
+              Te faltan <b>{faltan}</b> {faltan === 1 ? uno : varios} para completar{' '}
               <b>{cont.nombre}</b>.
             </>
           )}
         </Dice>
         <button type="button" className="expl-btn" onClick={() => empezar()}>
           {lleno
-            ? `Repasar ${cont.nombre}`
-            : `▶ Pintar ${Math.min(4, faltan)} ${Math.min(4, faltan) === 1 ? 'país' : 'países'}`}
+            ? `🔁 Repasar ${cont.nombre}`
+            : `🎨 Pintar ${Math.min(4, faltan)} ${Math.min(4, faltan) === 1 ? uno : varios}`}
         </button>
+        <div className="pinta-medallas-bot">
+          <button
+            type="button"
+            className="expl-btn claro"
+            onClick={() => empezar(contK, 'practica')}
+          >
+            🏋️ Practicar {cont.nombre}
+            <small>Sin apuro: si fallas, te muestra la respuesta y vuelve a salir.</small>
+          </button>
+          <button
+            type="button"
+            className="expl-btn claro"
+            disabled={!pruebaAbierta(medallas, contK)}
+            onClick={() => empezar(contK, 'prueba', 'banderas')}
+          >
+            {pruebaAbierta(medallas, contK) ? '🏅' : '🔒'} Prueba de banderas
+            {medallas[contK]?.banderas ? ` ${datosMedalla(medallas[contK].banderas).ic}` : ''}
+            <small>
+              {pruebaAbierta(medallas, contK)
+                ? `${PREGUNTAS_PRUEBA} preguntas sin pistas: 🥉 con 6, 🥈 con 8, 🥇 con 10.`
+                : 'Se abre cuando termines una práctica.'}
+            </small>
+          </button>
+          {hayCapitales(hijo.grado) ? (
+            <button
+              type="button"
+              className="expl-btn claro"
+              disabled={!capitalesAbiertas(medallas, contK, hijo.grado)}
+              onClick={() => empezar(contK, 'prueba', 'capitales')}
+            >
+              {capitalesAbiertas(medallas, contK, hijo.grado) ? '🏛️' : '🔒'} Prueba de capitales
+              {medallas[contK]?.capitales ? ` ${datosMedalla(medallas[contK].capitales).ic}` : ''}
+              <small>
+                {capitalesAbiertas(medallas, contK, hijo.grado)
+                  ? `${PREGUNTAS_PRUEBA} capitales sin pistas.`
+                  : 'Se abre con 🥇 en la prueba de banderas.'}
+              </small>
+            </button>
+          ) : null}
+        </div>
+      </section>
+    )
+  }
+
+  // ---------- fin de la práctica o de la prueba ----------
+  if (!it && juego.fin) {
+    const f = juego.fin
+    const md = datosMedalla(f.medalla)
+    const mejoro = f.medalla && f.medalla !== f.antes
+    const datoBolivia = f.dato
+    return (
+      <section className="expl pinta">
+        {f.medalla ? <Papelitos /> : null}
+        <div className="expl-fin">
+          <div className="expl-fin-ic" aria-hidden="true">
+            {f.clase === 'practica' ? '🏋️' : md ? md.ic : '💪'}
+          </div>
+          {f.clase === 'practica' ? (
+            <>
+              <h2>¡Práctica terminada!</h2>
+              <p>
+                Acertaste {f.aciertos} de {cont.paises.length} a la primera.{' '}
+                {f.abrio
+                  ? 'Ya puedes dar la prueba de banderas y ganar tu medalla.'
+                  : 'Puedes practicar otra vez o dar la prueba.'}
+              </p>
+            </>
+          ) : md ? (
+            <>
+              <h2>{mejoro ? `¡Ganaste la medalla de ${md.nombre}!` : `¡Otra vez ${md.nombre}!`}</h2>
+              <p>
+                Acertaste <b>{f.aciertos}</b> de {PREGUNTAS_PRUEBA} en la prueba de{' '}
+                {f.tipo === 'capitales' ? 'capitales' : 'banderas'} de {cont.nombre}.{' '}
+                {f.medalla === 'oro'
+                  ? f.tipo === 'banderas' && hayCapitales(hijo.grado)
+                    ? 'Se abrió la prueba de capitales.'
+                    : ''
+                  : `Con ${f.medalla === 'plata' ? 10 : 8} aciertos subes de medalla.`}
+              </p>
+              {bolivia && f.medalla === 'oro' && f.tipo === 'banderas' ? (
+                <p className="pinta-insignia">
+                  🇧🇴 ¡Eres <b>Explorador de Bolivia</b>!
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <h2>¡Buen intento!</h2>
+              <p>
+                Acertaste <b>{f.aciertos}</b> de {PREGUNTAS_PRUEBA}. Con 6 ganas la de bronce.
+                Practica un poco más y vuelve a intentarlo: puedes dar la prueba las veces que
+                quieras.
+              </p>
+            </>
+          )}
+          {datoBolivia ? (
+            <p className="expl-nota">
+              💡 Dato curioso de {datoBolivia.nombre}: {datoBolivia.dato}
+            </p>
+          ) : null}
+        </div>
+        <Mapa pintados={listaPintados} {...vistaCont} girando={Boolean(f.medalla)} />
+        <div className="expl-fin-botones">
+          {f.clase === 'practica' ? (
+            <button
+              type="button"
+              className="expl-btn"
+              onClick={() => empezar(contK, 'prueba', 'banderas')}
+            >
+              🏅 Dar la prueba
+            </button>
+          ) : f.tipo === 'banderas' && f.medalla === 'oro' && hayCapitales(hijo.grado) ? (
+            <button
+              type="button"
+              className="expl-btn"
+              onClick={() => empezar(contK, 'prueba', 'capitales')}
+            >
+              🏛️ Prueba de capitales
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="expl-btn"
+              onClick={() => empezar(contK, f.medalla === 'oro' ? 'prueba' : 'practica', f.tipo)}
+            >
+              {f.medalla === 'oro' ? '🔁 Dar la prueba otra vez' : '🏋️ Practicar'}
+            </button>
+          )}
+          {f.clase === 'prueba' && f.medalla !== 'oro' ? (
+            <button
+              type="button"
+              className="expl-btn claro"
+              onClick={() => empezar(contK, 'prueba', f.tipo)}
+            >
+              Intentar la prueba otra vez
+            </button>
+          ) : null}
+          <button type="button" className="expl-btn claro" onClick={() => setJuego(null)}>
+            Ver mis medallas
+          </button>
+        </div>
       </section>
     )
   }
@@ -285,19 +576,19 @@ export default function PintaContinente({ hijo, onVolver }) {
             </p>
           ) : recien ? (
             <p>
-              Todos sus países están pintados con su bandera. Ganaste la insignia{' '}
+              Todos sus {varios} están pintados con su bandera. Ganaste la insignia{' '}
               <b>Explorador de {cont.nombre}</b>.
             </p>
           ) : (
             <p>
               {juego.nuevos > 0
-                ? `Pintaste ${juego.nuevos} ${juego.nuevos === 1 ? 'país nuevo' : 'países nuevos'}. `
+                ? `Pintaste ${juego.nuevos} ${juego.nuevos === 1 ? `${uno} nuevo` : `${varios} nuevos`}. `
                 : ''}
               Llevas {n} de {cont.paises.length} en {cont.nombre}.
             </p>
           )}
         </div>
-        <GloboPerezoso pintados={listaPintados} {...vistaCont} girando={recien} />
+        <Mapa pintados={listaPintados} {...vistaCont} girando={recien} />
         <div className="expl-fin-botones">
           {recien && sig ? (
             <button
@@ -312,7 +603,7 @@ export default function PintaContinente({ hijo, onVolver }) {
             </button>
           ) : completo(contK, pintados) ? null : (
             <button type="button" className="expl-btn" onClick={() => empezar()}>
-              Pintar más países
+              Pintar más {varios}
             </button>
           )}
           <button type="button" className="expl-btn claro" onClick={() => setJuego(null)}>
@@ -336,18 +627,42 @@ export default function PintaContinente({ hijo, onVolver }) {
   const marcarPrimera = (que) => ({ primera: { ...juego.primera, [que]: malas.length === 0 } })
 
   const pintar = (primera) => {
-    // También cuenta para el pasaporte: bandera y capital a la primera.
-    let s = leerSellos(hijo)
-    s = anotar(s, { modo: 'bandera', pais: p }, primera.bandera, { soloBandera: chico })
-    if (!chico) s = anotar(s, { modo: 'capital', pais: p }, primera.capital)
-    guardarSellos(hijo, s)
+    // También cuenta para el pasaporte (sólo los países: los departamentos no
+    // tienen viaje): bandera y capital a la primera.
+    if (!esDepartamento(p)) {
+      let s = leerSellos(hijo)
+      s = anotar(s, { modo: 'bandera', pais: p }, primera.bandera, { soloBandera: chico })
+      if (!chico) s = anotar(s, { modo: 'capital', pais: p }, primera.capital)
+      guardarSellos(hijo, s)
+    }
     // 1 + los errores que tuvo con este país: el repaso empieza por los que más costaron.
     setPintados({ ...pintados, [p.cod]: 1 + juego.fallos })
     setJuego({ ...juego, paso: 'listo', malas: [], primera, nuevos: juego.nuevos + 1 })
   }
 
+  // Práctica y prueba: una sola respuesta. Si falla, ve la correcta; en la
+  // práctica ese país vuelve a salir al final, hasta que lo acierte.
+  const vuelve = it.tipo === 'practica' && (it.vez ?? 1) < 3
+  const responder = (bien, tocado = null) => {
+    const extra = { paso: 'listo', malas: [], resultado: bien ? 'bien' : 'mal', tocado }
+    if (bien && !it.otraVez) extra.aciertos = juego.aciertos + 1
+    // Hasta 3 veces el mismo país: que no se vuelva una práctica sin fin.
+    if (!bien && vuelve)
+      extra.tramo = [...juego.tramo, { ...repetir(it, cont, hijo.grado), vez: (it.vez ?? 1) + 1 }]
+    if (chico)
+      decir(
+        bien
+          ? '¡Muy bien!'
+          : paso === 'globo'
+            ? `Mira, ${p.nombre} está aquí.`
+            : `No era. Es ${p.nombre}.`,
+      )
+    setJuego({ ...juego, ...extra })
+  }
+
   const elegir = (op) => {
     if (paso === 'listo' || malas.includes(op.cod)) return
+    if (unaVez) return responder(op.cod === p.cod, op.cod)
     if (op.cod !== p.cod) {
       // En 1.° y 2.° sólo hay banderas para elegir (la capital se escucha).
       if (chico) decir(`Esa es la bandera de ${op.nombre}. Busca otra.`)
@@ -363,6 +678,7 @@ export default function PintaContinente({ hijo, onVolver }) {
 
   const tocarGlobo = (iso, grados) => {
     if (paso !== 'globo') return
+    if (unaVez) return responder(tocoElPais(p, iso, grados), iso)
     if (!tocoElPais(p, iso, grados)) {
       if (chico) decir(textoGlobo(iso ?? 'mar', malas.length + 1))
       return mal(iso ?? 'mar')
@@ -372,15 +688,41 @@ export default function PintaContinente({ hijo, onVolver }) {
     avanzar('capital')
   }
   function textoGlobo(tocado, n) {
-    const otro = tocado !== 'mar' ? paisPorIso(tocado) : null
+    const otro = tocado !== 'mar' ? lugarPorIso(tocado) : null
     const dicho =
-      tocado === 'mar' ? 'Ahí es el mar.' : otro ? `Ese es ${otro.nombre}.` : 'Ese no es.'
+      tocado === 'mar'
+        ? bolivia
+          ? 'Ahí ya no es Bolivia.'
+          : 'Ahí es el mar.'
+        : otro
+          ? `Ese es ${otro.nombre}.`
+          : 'Ese no es.'
     if (n >= 3) return `${dicho} Mira el país que brilla: ahí está ${p.nombre}. Tócalo.`
     return `${dicho} Pista: ${pistaPinta(p, pintados)}`
   }
 
-  const siguiente = () =>
-    setJuego({ ...juego, i: juego.i + 1, paso: null, malas: [], fallos: 0, primera: {} })
+  const siguiente = () => {
+    const prox = { ...juego, i: juego.i + 1, paso: null, malas: [], fallos: 0, primera: {} }
+    if (prox.i >= juego.tramo.length && juego.clase !== 'pintar') {
+      let m = medallas
+      const fin = { clase: juego.clase, tipo: juego.tipoPrueba, aciertos: juego.aciertos }
+      if (juego.clase === 'practica') {
+        fin.abrio = !pruebaAbierta(m, contK)
+        m = conPractica(m, contK)
+      } else {
+        fin.medalla = medallaPor(juego.aciertos)
+        fin.antes = m[contK]?.[juego.tipoPrueba] ?? null
+        if (fin.medalla) m = conMedalla(m, contK, juego.tipoPrueba, fin.medalla)
+        sonar(Boolean(fin.medalla))
+        // Con medalla en Bolivia, un dato curioso de algún departamento.
+        if (bolivia && fin.medalla)
+          fin.dato = DEPARTAMENTOS_JUEGO[Math.floor(Math.random() * DEPARTAMENTOS_JUEGO.length)]
+      }
+      setMedallas(m)
+      prox.fin = fin
+    }
+    setJuego(prox)
+  }
   const opsBanderas = paso === 'bandera' && chico
   const opsCapital = paso === 'capital'
   let error = null
@@ -388,7 +730,7 @@ export default function PintaContinente({ hijo, onVolver }) {
   // «Esa es la bandera de Argentina» con la de Bolivia en la pantalla.
   let banderaMala = null
   if (ultima !== undefined) {
-    const o = TODOS.find((x) => x.cod === ultima)
+    const o = LUGARES.find((x) => x.cod === ultima)
     if (paso === 'globo') error = textoGlobo(ultima, malas.length)
     else if (opsCapital && o) error = `${o.capital} es la capital de ${o.nombre}. Prueba otra vez.`
     else if (o && chico) error = `Esa es la bandera de ${o.nombre}. Busca otra.`
@@ -409,18 +751,28 @@ export default function PintaContinente({ hijo, onVolver }) {
           ‹ Salir
         </button>
         <span>
-          {cont.ic} {pintadosDe(contK, pintados)} de {cont.paises.length} pintados
+          {juego.clase === 'prueba'
+            ? `🏅 Prueba · ${juego.aciertos} ✓`
+            : juego.clase === 'practica'
+              ? `🏋️ Práctica · ${juego.i + 1} de ${juego.tramo.length}`
+              : `${cont.ic} ${pintadosDe(contK, pintados)} de ${cont.paises.length} pintados`}
         </span>
       </div>
       <Tira cont={cont} pintados={pintados} />
       {/* Chico mientras elige (para que las opciones entren en la pantalla del
           celular); grande cuando hay que tocarlo o cuando se pinta. */}
       <div className={`pinta-globo ${paso === 'globo' || paso === 'listo' ? '' : 'mini'}`}>
-        <GloboPerezoso
+        <Mapa
           foco={p}
           mostrarFoco={paso === 'listo'}
           onTocar={paso === 'globo' ? tocarGlobo : undefined}
-          marcado={paso === 'globo' ? ultima : null}
+          marcado={
+            paso === 'globo'
+              ? ultima
+              : paso === 'listo' && juego.resultado === 'mal'
+                ? juego.tocado
+                : null
+          }
           brilla={paso === 'globo' && malas.length >= 3 ? p.iso : null}
           // En el repaso del globo, el país que busca no muestra su bandera:
           // si no, bastaría con reconocer la bandera pintada.
@@ -432,11 +784,41 @@ export default function PintaContinente({ hijo, onVolver }) {
           {...vistaCont}
         />
       </div>
-      {it.tipo === 'pintar' ? <Pasos paso={paso} /> : <p className="pinta-repaso">🔁 Repaso</p>}
+      {it.tipo === 'pintar' ? (
+        <Pasos paso={paso} />
+      ) : (
+        <p className="pinta-repaso">
+          {it.tipo === 'prueba'
+            ? `🏅 Prueba · ${juego.i + 1} de ${juego.tramo.length}`
+            : it.tipo === 'practica'
+              ? `🏋️ Práctica${it.otraVez ? ' · otra vez' : ''}`
+              : '🔁 Repaso'}
+        </p>
+      )}
 
       {paso === 'bandera' && !chico ? <Bandera cod={p.cod} grande /> : null}
 
-      {paso === 'listo' ? (
+      {paso === 'listo' && unaVez ? (
+        <Dice
+          voz={
+            juego.resultado === 'bien'
+              ? `¡Correcto! Es ${p.nombre} y su capital es ${p.capital}.`
+              : `No era. Es ${p.nombre} y su capital es ${p.capital}.`
+          }
+        >
+          {juego.resultado === 'bien' ? (
+            <>
+              ✅ ¡Correcto! Es <b>{p.nombre}</b> y su capital es <b>{p.capital}</b>.
+            </>
+          ) : (
+            <>
+              ❌ No era. {it.modo === 'globo' ? `Mira dónde está ${p.nombre}: ` : 'La respuesta: '}
+              <b>{p.nombre}</b>, capital <b>{p.capital}</b>.
+              {vuelve ? ' Va a salir otra vez al final.' : ''}
+            </>
+          )}
+        </Dice>
+      ) : paso === 'listo' ? (
         <Dice
           voz={
             it.tipo === 'repaso'
@@ -457,7 +839,13 @@ export default function PintaContinente({ hijo, onVolver }) {
       ) : (
         <Dice voz={consigna}>{consigna}</Dice>
       )}
+      {paso === 'listo' && unaVez && juego.resultado === 'mal' && it.modo !== 'globo' ? (
+        <Bandera cod={p.cod} />
+      ) : null}
       {paso === 'listo' && p.nota ? <p className="expl-nota">📌 {p.nota}</p> : null}
+      {paso === 'listo' && it.tipo === 'pintar' && p.dato ? (
+        <p className="expl-nota">💡 Dato curioso: {p.dato}</p>
+      ) : null}
 
       {paso === 'capital' && chico && !repaso ? (
         <button
@@ -488,7 +876,7 @@ export default function PintaContinente({ hijo, onVolver }) {
         </div>
       ) : null}
 
-      {paso === 'globo' && !malas.length ? (
+      {paso === 'globo' && !malas.length && !bolivia ? (
         <p className="expl-nota">Gira el globo con el dedo. Con ＋ lo acercas.</p>
       ) : null}
       {error && paso !== 'listo' ? (

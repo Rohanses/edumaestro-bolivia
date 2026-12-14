@@ -11,6 +11,7 @@ import {
   modosRepaso,
   armarTramo,
   completo,
+  continenteDe,
   continenteActual,
   otrasOpciones,
   pistaPinta,
@@ -20,6 +21,7 @@ import {
 const america = CONTINENTES.filter((c) => c.grupo === 'ame').flatMap((c) => c.paises)
 const europa = CONTINENTES.filter((c) => c.grupo === 'eur').flatMap((c) => c.paises)
 const todos = CONTINENTES.flatMap((c) => c.paises)
+const bolivia = CONTINENTES.filter((c) => c.grupo === 'bol').flatMap((c) => c.paises)
 
 describe('Pinta tu continente', () => {
   it('toda América: los 35 países, cada uno en un solo continente y con su bandera', () => {
@@ -35,7 +37,7 @@ describe('Pinta tu continente', () => {
   })
 
   it('empieza por casa: Bolivia y después sus 5 vecinos', () => {
-    const sud = CONTINENTES[0]
+    const sud = continenteDe('sud')
     expect(sud.orden[0]).toBe('bo')
     expect(sud.orden.slice(1, 6).sort()).toEqual(['ar', 'br', 'cl', 'pe', 'py'])
     expect(vecinosDe('bo').sort()).toEqual(['ar', 'br', 'cl', 'pe', 'py'])
@@ -89,7 +91,7 @@ describe('Pinta tu continente', () => {
   })
 
   it('desde 5.° de Primaria entran juntas las banderas parecidas', () => {
-    const sud = CONTINENTES[0]
+    const sud = continenteDe('sud')
     const co = sud.paises.find((p) => p.cod === 'co')
     for (let i = 0; i < 20; i++) {
       const cods = otrasOpciones(co, sud, 5).map((o) => o.cod)
@@ -107,16 +109,18 @@ describe('Pinta tu continente', () => {
     expect(t1.filter((x) => x.tipo === 'repaso')).toHaveLength(2)
     expect(t1.filter((x) => x.tipo === 'repaso').every((x) => pint[x.pais.cod])).toBe(true)
     expect(t1.filter((x) => x.tipo === 'pintar').map((x) => x.pais.cod)).toEqual(
-      CONTINENTES[0].orden.slice(4, 4 + POR_TRAMO),
+      continenteDe('sud').orden.slice(4, 4 + POR_TRAMO),
     )
   })
 
   it('completo el continente: el tramo es sólo repaso y se pasa al siguiente', () => {
-    const todo = Object.fromEntries(CONTINENTES[0].orden.map((c) => [c, true]))
+    const todo = Object.fromEntries(continenteDe('sud').orden.map((c) => [c, true]))
     expect(completo('sud', todo)).toBe(true)
     expect(armarTramo('sud', todo).every((x) => x.tipo === 'repaso')).toBe(true)
-    expect(continenteActual(todo)).toBe(CONTINENTES[1].k)
-    expect(continenteActual({})).toBe('sud')
+    // Bolivia va primero; con Bolivia y Sudamérica pintadas sigue Centroamérica.
+    const bol = Object.fromEntries(continenteDe('bol').orden.map((c) => [c, true]))
+    expect(continenteActual({ ...bol, ...todo })).toBe('cen')
+    expect(continenteActual({})).toBe('bol')
   })
 
   it('la pista usa un vecino ya pintado; si no hay, dice dónde está', () => {
@@ -126,7 +130,7 @@ describe('Pinta tu continente', () => {
   })
 
   it('el repaso empieza por lo que más le costó y cambia de pregunta', () => {
-    const sud = CONTINENTES[0]
+    const sud = continenteDe('sud')
     // Bolivia le costó 4 errores; los demás, ninguno.
     const pint = Object.fromEntries(sud.orden.slice(0, 6).map((c) => [c, 1]))
     pint.bo = 5
@@ -155,6 +159,26 @@ describe('Pinta tu continente', () => {
     const todo = Object.fromEntries(america.map((p) => [p.cod, true]))
     expect(grupoCompleto('ame', todo)).toBe(true)
     expect(grupoCompleto('eur', todo)).toBe(false)
-    expect(continenteActual(todo)).toBe('eoes')
+    const bol = Object.fromEntries(continenteDe('bol').orden.map((c) => [c, true]))
+    expect(continenteActual({ ...bol, ...todo })).toBe('eoes')
+  })
+
+  it('Mundo Bolivia: los 9 departamentos, con bandera, capital y dato curioso', () => {
+    expect(bolivia).toHaveLength(9)
+    expect(bolivia.every(Boolean)).toBe(true)
+    for (const d of bolivia) {
+      expect(existsSync(`public${banderaDe(d.cod)}`), d.cod).toBe(true)
+      expect(d.capital, d.cod).toBeTruthy()
+      expect(d.dato?.length, d.cod).toBeGreaterThan(20)
+    }
+    const cap = Object.fromEntries(bolivia.map((d) => [d.nombre, d.capital]))
+    expect(cap).toMatchObject({
+      Chuquisaca: 'Sucre',
+      'La Paz': 'La Paz',
+      Beni: 'Trinidad',
+      Pando: 'Cobija',
+      'Santa Cruz': 'Santa Cruz de la Sierra',
+    })
+    expect(GRUPOS[0].k).toBe('bol')
   })
 })

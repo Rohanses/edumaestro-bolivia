@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { pistaDelError, restaAlReves } from './pistasError.js'
 import { clasificar, informe, porqueError } from './escalera.js'
 
-const q = (pregunta, correcta, extra = {}) => ({ pregunta, correcta, pista: 'La pista de siempre.', ...extra })
+const q = (pregunta, correcta, extra = {}) => ({
+  pregunta,
+  correcta,
+  pista: 'La pista de siempre.',
+  ...extra,
+})
 
 describe('pistas según el error', () => {
   it('suma: distingue restar, olvidar la llevada y quedarse por uno', () => {
@@ -55,8 +60,12 @@ describe('pistas según el error', () => {
     const quita = q('Había 9 naranjas. Se comieron 4. ¿Cuántas quedan?', 5)
     expect(pistaDelError(quita, 13)).toMatchObject({ tipo: 'sumaEnResta' })
     expect(pistaDelError(quita, 4).texto).toContain('se quita')
-    expect(pistaDelError(q('3 bolsas con 6 panes cada una. ¿Cuántos panes?', 18), 9)).toMatchObject({ tipo: 'suma' })
-    expect(pistaDelError(q('12 cuadernos para 3 cursos, igual para todos. ¿Cuántos a cada uno?', 4), 9)).toMatchObject({
+    expect(pistaDelError(q('3 bolsas con 6 panes cada una. ¿Cuántos panes?', 18), 9)).toMatchObject(
+      { tipo: 'suma' },
+    )
+    expect(
+      pistaDelError(q('12 cuadernos para 3 cursos, igual para todos. ¿Cuántos a cada uno?', 4), 9),
+    ).toMatchObject({
       tipo: 'resta',
     })
   })
@@ -72,7 +81,9 @@ describe('pistas según el error', () => {
     expect(porqueError(q('47 + 25 = ?', 72), 22)).toContain('Restaste')
     expect(porqueError(q('47 + 25 = ?', 72), 40)).toBe('La pista de siempre.')
     // La multiplicación con maple sigue mostrando su dibujo explicado.
-    expect(porqueError({ op: 'mul', ayudaTipo: 'maple', f: 3, c: 4, a: 3, b: 4, p: 12 }, 7)).toContain('3 filas de 4')
+    expect(
+      porqueError({ op: 'mul', ayudaTipo: 'maple', f: 3, c: 4, a: 3, b: 4, p: 12 }, 7),
+    ).toContain('3 filas de 4')
   })
 
   it('el informe del papá cuenta estos errores, sin mezclarlos con las tablas', () => {
