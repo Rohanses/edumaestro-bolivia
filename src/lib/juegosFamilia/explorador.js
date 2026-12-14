@@ -7,8 +7,8 @@
  * aparte, con su propio premio (un sello en el pasaporte por cada país que ya
  * reconoce por su bandera y su capital). Sirve a Ciencias Sociales.
  *
- * Tres viajes, de lo cercano a lo lejano: Sudamérica (los vecinos), América y
- * el mundo. Las capitales son las que se enseñan en Bolivia; donde hay una
+ * Cuatro viajes, de lo cercano a lo lejano: Sudamérica (los vecinos), América,
+ * Europa y el resto del mundo. Las capitales son las que se enseñan en Bolivia; donde hay una
  * aclaración que el niño debe saber (Sucre y La Paz) va en `nota`.
  *
  * Las banderas son SVG de flag-icons (licencia MIT), copiadas en
@@ -74,6 +74,34 @@ const GEO = {
   pl: ['616', 21.01, 52.23],
   gr: ['300', 23.73, 37.98],
   ru: ['643', 37.62, 55.76],
+  // Europa completa (11-12-2026, «Pinta tu continente»).
+  lu: ['442', 6.13, 49.61],
+  is: ['352', -21.94, 64.15],
+  ee: ['233', 24.75, 59.44],
+  lv: ['428', 24.11, 56.95],
+  lt: ['440', 25.28, 54.69],
+  cz: ['203', 14.42, 50.08],
+  sk: ['703', 17.11, 48.15],
+  hu: ['348', 19.04, 47.5],
+  si: ['705', 14.51, 46.06],
+  hr: ['191', 15.98, 45.81],
+  ba: ['070', 18.41, 43.86],
+  rs: ['688', 20.46, 44.82],
+  me: ['499', 19.26, 42.44],
+  al: ['008', 19.82, 41.33],
+  mk: ['807', 21.43, 42.0],
+  ua: ['804', 30.52, 50.45],
+  by: ['112', 27.56, 53.9],
+  md: ['498', 28.86, 47.01],
+  ro: ['642', 26.1, 44.43],
+  bg: ['100', 23.32, 42.7],
+  // Los países chiquitos de Europa que el mapa de 110m no trae: un punto.
+  ad: ['020', 1.52, 42.51],
+  li: ['438', 9.52, 47.14],
+  mc: ['492', 7.42, 43.73],
+  sm: ['674', 12.45, 43.94],
+  va: ['336', 12.45, 41.9],
+  mt: ['470', 14.51, 35.9],
   tr: ['792', 32.85, 39.93],
   eg: ['818', 31.24, 30.04],
   ma: ['504', -6.84, 34.02],
@@ -145,29 +173,68 @@ export const VIAJES = [
     ],
   },
   {
-    k: 'mun',
-    nombre: 'El mundo',
-    d: 'Europa, Asia, África y Oceanía',
-    ic: '✈️',
+    k: 'eur',
+    nombre: 'Europa',
+    d: 'De España hasta Rusia',
+    ic: '🏰',
     paises: [
       ['es', 'España', 'Madrid'],
       ['pt', 'Portugal', 'Lisboa'],
       ['fr', 'Francia', 'París'],
-      ['de', 'Alemania', 'Berlín'],
-      ['it', 'Italia', 'Roma'],
       ['gb', 'Reino Unido', 'Londres'],
       ['ie', 'Irlanda', 'Dublín'],
-      ['nl', 'Países Bajos', 'Ámsterdam'],
       ['be', 'Bélgica', 'Bruselas'],
-      ['ch', 'Suiza', 'Berna'],
-      ['at', 'Austria', 'Viena'],
-      ['se', 'Suecia', 'Estocolmo'],
+      ['nl', 'Países Bajos', 'Ámsterdam'],
+      ['lu', 'Luxemburgo', 'Luxemburgo'],
+      ['mc', 'Mónaco', 'Mónaco'],
+      ['ad', 'Andorra', 'Andorra la Vieja'],
       ['no', 'Noruega', 'Oslo'],
+      ['se', 'Suecia', 'Estocolmo'],
       ['fi', 'Finlandia', 'Helsinki'],
       ['dk', 'Dinamarca', 'Copenhague'],
+      ['is', 'Islandia', 'Reikiavik'],
+      ['ee', 'Estonia', 'Tallin'],
+      ['lv', 'Letonia', 'Riga'],
+      ['lt', 'Lituania', 'Vilna'],
+      ['de', 'Alemania', 'Berlín'],
       ['pl', 'Polonia', 'Varsovia'],
+      ['cz', 'Chequia', 'Praga'],
+      ['sk', 'Eslovaquia', 'Bratislava'],
+      ['hu', 'Hungría', 'Budapest'],
+      ['at', 'Austria', 'Viena'],
+      ['ch', 'Suiza', 'Berna'],
+      ['li', 'Liechtenstein', 'Vaduz'],
+      ['it', 'Italia', 'Roma'],
+      ['sm', 'San Marino', 'San Marino'],
+      [
+        'va',
+        'Ciudad del Vaticano',
+        'Ciudad del Vaticano',
+        'Es el país más chico del mundo y está dentro de Roma, la capital de Italia.',
+      ],
+      ['mt', 'Malta', 'La Valeta'],
       ['gr', 'Grecia', 'Atenas'],
+      ['si', 'Eslovenia', 'Liubliana'],
+      ['hr', 'Croacia', 'Zagreb'],
+      ['ba', 'Bosnia y Herzegovina', 'Sarajevo'],
+      ['rs', 'Serbia', 'Belgrado'],
+      ['me', 'Montenegro', 'Podgorica'],
+      ['al', 'Albania', 'Tirana'],
+      ['mk', 'Macedonia del Norte', 'Skopie'],
       ['ru', 'Rusia', 'Moscú'],
+      ['ua', 'Ucrania', 'Kiev'],
+      ['by', 'Bielorrusia', 'Minsk'],
+      ['md', 'Moldavia', 'Chisináu'],
+      ['ro', 'Rumania', 'Bucarest'],
+      ['bg', 'Bulgaria', 'Sofía'],
+    ],
+  },
+  {
+    k: 'mun',
+    nombre: 'El mundo',
+    d: 'Asia, África y Oceanía',
+    ic: '✈️',
+    paises: [
       ['tr', 'Turquía', 'Ankara'],
       ['eg', 'Egipto', 'El Cairo'],
       ['ma', 'Marruecos', 'Rabat'],
@@ -256,8 +323,25 @@ export function tocoElPais(pais, isoTocado, distanciaCapitalGrados) {
   return distanciaCapitalGrados <= margenDe(pais)
 }
 
-/** Las islitas que el mapa de 110m no dibuja: el globo las muestra como un punto. */
-export const SIN_FORMA = ['bb', 'lc', 'gd', 'ag', 'dm', 'kn', 'vc']
+/**
+ * Las islitas y los países chiquitos de Europa que el mapa de 110m no dibuja:
+ * el globo los muestra como un punto.
+ */
+export const SIN_FORMA = [
+  'bb',
+  'lc',
+  'gd',
+  'ag',
+  'dm',
+  'kn',
+  'vc',
+  'ad',
+  'li',
+  'mc',
+  'sm',
+  'va',
+  'mt',
+]
 
 /** El país cuyo punto (islita) quedó bajo el dedo, si tocó el mar. */
 export function islitaEn(lonlat) {

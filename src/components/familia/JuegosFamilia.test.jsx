@@ -418,7 +418,8 @@ describe('JuegosFamilia', () => {
       'La radio',
       'Cronómetro',
     ])
-    expect(escena[2].getAttribute('aria-label')).toBe('La balanza de la feria')
+    // El «juego de hoy» cambia con la fecha y suma «, el de hoy» a su nombre.
+    expect(escena[2].getAttribute('aria-label')).toMatch(/^La balanza de la feria(, el de hoy)?$/)
     expect(escena[2].querySelector('svg')).toBeTruthy()
     fireEvent.click(escena[2])
     expect(document.querySelector('.juego-balanza')).toBeTruthy()

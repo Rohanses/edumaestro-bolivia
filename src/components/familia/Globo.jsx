@@ -64,6 +64,7 @@ function zoomPara(f) {
 }
 
 const ZOOM_MAX = 12
+const radioPunto = (z) => Math.max(3.5, Math.min(7, z * 0.9))
 
 // La rotación que pone [lon, lat] al centro del globo.
 const rotacionHacia = ([lon, lat]) => [-lon, -lat]
@@ -243,11 +244,12 @@ export default function Globo({
       if (!xy) return null
       const conBandera =
         pintados.some((x) => x.cod === p.cod) || (foco && mostrarFoco && foco.cod === p.cod)
-      const r = Math.max(3.5, Math.min(7, z * 0.9))
+      const r = radioPunto(z)
       const id = `terraqueo-punto-${p.cod}`
       return (
         <g
           key={p.cod}
+          data-cod={p.cod}
           className={`terraqueo-punto ${brilla === p.iso ? 'brilla' : ''} ${marcado === p.iso ? 'marcado' : ''}`}
           pointerEvents="none"
         >
@@ -295,8 +297,22 @@ export default function Globo({
     const a = arrastre.current
     arrastre.current = null
     if (!a || a.movio || !onTocar || !paises) return
-    const lonlat = proy.invert(punto(ev))
+    const xy = punto(ev)
+    const lonlat = proy.invert(xy)
     if (!lonlat || geoDistance(centro0, lonlat) > Math.PI / 2) return
+    // Un punto (islita o país chiquito) gana a la forma que tiene debajo: el
+    // Vaticano está dentro de Roma y San Marino dentro de Italia. Se mide en la
+    // pantalla, con el tamaño del punto más un margen para el dedo.
+    const r = radioPunto(z) + 5
+    const enPunto = puntos.find((p) => {
+      if (geoDistance(centro0, p.capitalEn) > Math.PI / 2 - 0.02) return false
+      const q = proy(p.capitalEn)
+      return q && Math.hypot(q[0] - xy[0], q[1] - xy[1]) <= r
+    })
+    if (enPunto) {
+      const grados = foco ? (geoDistance(lonlat, foco.capitalEn) * 180) / Math.PI : Infinity
+      return onTocar(enPunto.iso, enPunto.cod === foco?.cod ? 0 : grados, lonlat)
+    }
     const f = paises.find((p) => geoContains(p, lonlat))
     const grados = foco ? (geoDistance(lonlat, foco.capitalEn) * 180) / Math.PI : Infinity
     onTocar(f?.id ?? islitaEn(lonlat)?.iso ?? null, grados, lonlat)
