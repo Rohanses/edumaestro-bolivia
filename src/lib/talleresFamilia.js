@@ -120,3 +120,64 @@ export function avanceDelTaller(lecciones, hechas) {
   const sigue = orden.find((l) => !set.has(l.id)) ?? null
   return { total: orden.length, hechas: n, sigue, orden }
 }
+
+/**
+ * La tabla guarda edades, pero el dueño pide decir el curso con su nivel
+ * («1.° de Primaria», regla del 24-11-2026). En Primaria la edad es el grado
+ * + 5, así que 6 a 9 años se lee «1.° a 4.° de Primaria». Fuera de Primaria
+ * (o sin edades) se queda la edad.
+ */
+export function cursoTexto(t) {
+  const min = Number(t?.edad_min) || 0
+  const max = Number(t?.edad_max) || min
+  const g1 = min - 5
+  const g2 = max - 5
+  if (!min || g1 < 1 || g2 > 6 || g2 < g1) return edadTexto(t)
+  return g1 === g2 ? `${g1}.° de Primaria` : `${g1}.° a ${g2}.° de Primaria`
+}
+
+/** Edad aproximada de un hijo por su curso (para cruzarla con el taller). */
+export function edadDelHijo(h) {
+  const g = Number(h?.grado) || 0
+  if (!g) return 0
+  if (h?.nivel === 'Inicial') return g + 3
+  if (h?.nivel === 'Secundaria') return g + 11
+  return g + 5
+}
+
+/** ¿El taller es para el curso de este hijo? Sin edades, es para todos. */
+export function tallerParaHijo(t, h) {
+  const min = Number(t?.edad_min) || 0
+  const max = Number(t?.edad_max) || 0
+  if (!min && !max) return true
+  const e = edadDelHijo(h)
+  if (!e) return true
+  return (!min || e >= min) && (!max || e <= max)
+}
+
+/** Los talleres de los cursos de estos hijos (si no hay hijos, todos). */
+export const talleresDeLosHijos = (lista, hijos) =>
+  hijos?.length
+    ? (lista ?? []).filter((t) => hijos.some((h) => tallerParaHijo(t, h)))
+    : (lista ?? [])
+
+/**
+ * La segunda parte del taller (dueño, 12-12-2026: «de manera mixta… una parte
+ * teórica en la plataforma y otra presencial o a través de una clase virtual,
+ * dando la opción de copiar el link»). Presencial si tiene lugar, virtual si
+ * tiene link, las dos si tiene ambos; sin nada, la práctica está por anunciar.
+ */
+export function practicaDe(t) {
+  const presencial = Boolean(String(t?.lugar ?? '').trim())
+  const link = String(t?.clase_url ?? '').trim()
+  const virtual = /^https?:\/\//i.test(link)
+  const modo =
+    presencial && virtual
+      ? 'Presencial o virtual'
+      : presencial
+        ? 'Presencial'
+        : virtual
+          ? 'Clase virtual'
+          : ''
+  return { presencial, virtual, link: virtual ? link : '', modo, pendiente: !modo }
+}
