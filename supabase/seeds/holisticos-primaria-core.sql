@@ -7,10 +7,12 @@
 -- CÓMO SE GENERÓ: cada texto se redactó a partir del objetivo de aprendizaje
 -- (variante 1) y los títulos de contenidos del contexto en los seeds
 -- iteracion-2a…2r, siguiendo el marco SEP/MESCP: 1ª persona plural en presente,
--- integra Ser·Saber·Hacer·Decidir, nombra los temas del trimestre y cierra con
+-- integra Ser·Saber·Hacer (RM 0001/2026 Art. 29 II; el «para decidir…» del
+-- cierre es la finalidad, no una dimensión evaluada), nombra los temas del trimestre y cierra con
 -- la finalidad ("…para …"). Los 72 pasan el validador de la app
--- (src/lib/objetivoHolistico.js): persona OK · evaluable OK · 3/3 temas · 4/4
--- dimensiones.
+-- (src/lib/objetivoHolistico.js): persona OK · evaluable OK · 3/3 temas · 3/3
+-- dimensiones. 2026-12-12: 8 textos reescritos con el gerundio de la
+-- enumeración (ver migrations/2026-12-12-holisticos-primaria-estructura.sql).
 --
 -- PRERREQUISITO: migración 2026-06-27-objetivos-holisticos-por-contexto.sql
 -- (crea cat_objetivos_holisticos). Idempotente: ON CONFLICT DO NOTHING respeta
@@ -38,7 +40,7 @@ VALUES
    'Fortalecemos hábitos de cuidado y respeto por la salud y el medio ambiente, comprendiendo el funcionamiento de nuestro cuerpo y los estados de la materia, mediante la observación y la experimentación sencilla, para decidir acciones que protejan la vida y la Madre Tierra en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Naturales', '3°', 1,
-   'Desarrollamos saberes sobre los seres vivos y su diversidad, el cuerpo humano y su cuidado, y el agua, el suelo y el aire de la Madre Tierra, mediante la observación, la experimentación y el diálogo comunitario, con actitudes de respeto por la vida, para tomar decisiones que fortalezcan la salud y el cuidado de nuestro entorno.',
+   'Desarrollamos actitudes de respeto por la vida y cuidado de la Madre Tierra, comprendiendo los seres vivos y su diversidad, el cuerpo humano y su cuidado, y el agua, el suelo y el aire, mediante la observación, la experimentación y el diálogo comunitario, para tomar decisiones que fortalezcan la salud y el cuidado de nuestro entorno.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Naturales', '3°', 2,
    'Valoramos la vida en todas sus formas, comprendiendo el ciclo y los estados del agua, las partes y funciones de las plantas y la clasificación de los animales y sus hábitats, mediante la observación y la experimentación sencilla, para asumir compromisos comunitarios de cuidado de la Madre Tierra.',
@@ -59,7 +61,7 @@ VALUES
    'Desarrollamos el pensamiento científico y el respeto por la vida, analizando la célula como unidad fundamental, los sistemas locomotor y nervioso del cuerpo humano y el equilibrio de los ecosistemas bolivianos con sus cadenas tróficas, mediante la observación y la experimentación, para asumir decisiones de cuidado de la salud y del medio ambiente en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Naturales', '5°', 2,
-   'Investigamos con curiosidad y responsabilidad las propiedades y los cambios físicos y químicos de la materia, las formas de la energía con la electricidad y el magnetismo, y la Tierra en el universo, mediante la experimentación y el análisis de fenómenos naturales, para tomar decisiones de uso responsable de la energía en nuestra comunidad, valorando los saberes propios y de la ciencia.',
+   'Investigamos con curiosidad y respeto por los saberes propios y de la ciencia, comprendiendo los sistemas circulatorio, digestivo y respiratorio, la materia y sus cambios, la energía y la medicina natural y convencional, mediante la experimentación y el análisis de fenómenos naturales y del cuerpo humano, para tomar decisiones de cuidado de la salud y uso responsable de la energía en nuestra comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Naturales', '5°', 3,
    'Asumimos con respeto por la vida el cuidado integral de la salud, comprendiendo los sistemas de nutrición del cuerpo humano, las enfermedades comunes y su prevención, y el clima y los fenómenos naturales de Bolivia, mediante la indagación y la práctica de hábitos saludables, para decidir acciones de prevención de riesgos en armonía con la Madre Tierra y la comunidad.',
@@ -92,7 +94,7 @@ VALUES
    'Valoramos la diversidad cultural de Bolivia y la historia de nuestra comunidad, conociendo el municipio y sus servicios y el paso del tiempo en nuestro entorno, mediante la indagación, los relatos y prácticas de convivencia, para fortalecer con decisión la identidad y la pertenencia al lugar donde vivimos.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Sociales', '3°', 1,
-   'Reconocemos y valoramos la organización de la familia, la escuela y el barrio, y la diversidad de Bolivia, nuestro país, con sus símbolos patrios, mediante el diálogo, los dibujos y prácticas de convivencia, para asumir decisiones que fortalezcan la identidad y la vida armónica en la comunidad.',
+   'Fortalecemos la identidad y la vida armónica con valores de respeto, reconociendo la organización de la familia, la escuela y el barrio, la diversidad de Bolivia y sus símbolos patrios, mediante el diálogo, los dibujos y prácticas de convivencia, para asumir decisiones que fortalezcan la convivencia en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Ciencias Sociales', '3°', 2,
    'Fortalecemos la identidad y el respeto a la diversidad, conociendo el pasado de nuestra comunidad, las regiones de Bolivia —altiplano, valles y llanos— y sus fiestas, danzas y tradiciones, mediante la indagación con la familia, la lectura de mapas y la práctica de expresiones culturales, para decidir formas de valorar y difundir nuestra cultura plurinacional.',
@@ -134,7 +136,7 @@ VALUES
    'Fortalecemos la comunicación con valores de escucha y respeto, leyendo palabras y oraciones con sentido, comprendiendo y contando cuentos, y escribiendo nuestras primeras ideas, mediante juegos y prácticas de lectura y escritura, para expresarnos con decisión en la familia, la escuela y la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '1°', 3,
-   'Consolidamos la lectoescritura con alegría y valores de convivencia: leemos y comprendemos textos cortos, disfrutamos poemas, rimas y adivinanzas, y escribimos nuestras experiencias, mediante prácticas lúdicas de lectura y escritura, para comunicarnos con decisión al concluir el primer grado.',
+   'Consolidamos la lectoescritura con alegría y valores de convivencia, comprendiendo textos cortos, poemas, rimas y adivinanzas, mediante prácticas lúdicas de lectura y la escritura de nuestras experiencias, para comunicarnos con decisión al concluir el primer año de escolaridad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '2°', 1,
    'Fortalecemos la comunicación con respeto y escucha activa, leyendo con fluidez oraciones y textos breves, comprendiendo textos descriptivos sobre personas, animales y objetos del entorno, y produciendo escritos cortos con sentido completo, mediante prácticas cotidianas de lectura y escritura, para expresarnos con decisión en la vida familiar y comunitaria.',
@@ -143,13 +145,13 @@ VALUES
    'Desarrollamos la expresión oral y escrita con valores de escucha y respeto, comprendiendo y creando cuentos, produciendo notas, listas e invitaciones para comunicarnos, y jugando con las palabras, el abecedario, las sílabas y los signos, para decidir qué y cómo comunicar en la familia y la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '2°', 3,
-   'Disfrutamos y creamos poemas y rimas, comprendemos y producimos textos instructivos para seguir y dar instrucciones, y fortalecemos la comprensión lectora de textos breves, mediante la lectura y la escritura creativa con valores de respeto y escucha, para comunicarnos con decisión al concluir el segundo grado.',
+   'Disfrutamos la lectura y la escritura con valores de respeto y escucha, comprendiendo poemas, rimas y textos instructivos para seguir y dar instrucciones, mediante la lectura en voz alta y la producción creativa de textos, para comunicarnos con decisión al concluir el segundo año de escolaridad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '3°', 1,
    'Desarrollamos actitudes de respeto y responsabilidad en la convivencia comunitaria, comprendiendo las características y los saberes de los textos narrativos de nuestra tradición oral, mediante la lectura y la producción escrita creativa, para comunicarnos con claridad y asumir decisiones que valoren y fortalezcan la diversidad lingüística y cultural de nuestra comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '3°', 2,
-   'Desarrollamos la producción de textos propios —cartas, noticias y cuentos—, el conocimiento del sustantivo, el adjetivo y el verbo en la oración, y la comprensión lectora de textos expositivos y narrativos, mediante la escritura creativa y la lectura activa con valores de respeto, para decidir qué comunicar y fortalecer la convivencia en la comunidad.',
+   'Desarrollamos valores de respeto en la comunicación, comprendiendo la producción de cartas, noticias y cuentos, el sustantivo, el adjetivo y el verbo en la oración, y la lectura de textos expositivos y narrativos, mediante la escritura creativa y la lectura activa, para decidir qué comunicar y fortalecer la convivencia en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '3°', 3,
    'Fortalecemos la identidad plurilingüe y el respeto por la diversidad, conociendo nuestras lenguas originarias, aplicando la ortografía y los signos de puntuación en la escritura cuidada, y creando poesía con rimas, versos y adivinanzas, mediante prácticas de expresión artística y diálogo intercultural, para decidir con orgullo cómo comunicar nuestra cultura en la comunidad.',
@@ -179,7 +181,7 @@ VALUES
    'Valoramos la diversidad lingüística y las lenguas de Bolivia, analizando la oración simple y compuesta de la gramática, y leyendo críticamente los mensajes de los medios de comunicación, mediante prácticas de reflexión sobre la lengua, para decidir una comunicación consciente que fortalezca nuestra identidad plurilingüe en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Comunicación y Lenguajes', '6°', 3,
-   'Culminamos la primaria fortaleciendo el pensamiento crítico y los valores de trabajo comunitario: apreciamos la literatura y sus géneros, producimos textos argumentativos para opinar con argumentos, y elaboramos el periódico escolar como proyecto comunicativo, para decidir con autonomía cómo comunicar nuestras ideas a la comunidad.',
+   'Culminamos la primaria fortaleciendo el pensamiento crítico y los valores de trabajo comunitario, comprendiendo la literatura y sus géneros, los textos argumentativos y el periódico escolar, mediante la producción de textos y la elaboración del periódico como proyecto comunicativo, para decidir con autonomía cómo comunicar nuestras ideas a la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Matemática', '1°', 1,
    'Desarrollamos el pensamiento lógico-matemático con valores de trabajo comunitario, conociendo los números naturales del 0 al 20 con su conteo, lectura y escritura, la comparación y el orden de cantidades, y la adición sencilla, mediante juegos y materiales del entorno, para decidir soluciones a situaciones cotidianas de la familia y la comunidad.',
@@ -188,7 +190,7 @@ VALUES
    'Fortalecemos el razonamiento matemático con alegría y respeto por los ritmos de cada quien, conociendo los números hasta 50, practicando la resta hasta 20 y reconociendo figuras, patrones y tamaños del entorno, mediante juegos y material concreto, para decidir soluciones a situaciones sencillas de la vida diaria en la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Matemática', '1°', 3,
-   'Consolidamos el razonamiento matemático del primer grado con valores de ayuda mutua: conocemos los números hasta 100, sumamos y restamos hasta 50, y medimos y comparamos objetos del entorno, mediante juegos y prácticas con material concreto, para decidir soluciones a situaciones cotidianas de la comunidad.',
+   'Consolidamos el razonamiento matemático con valores de ayuda mutua, comprendiendo los números hasta 100, la suma y la resta hasta 50, y la medición y comparación de objetos del entorno, mediante juegos y prácticas con material concreto, para decidir soluciones a situaciones cotidianas de la comunidad.',
    'Borrador derivado del catálogo (objetivo y contenidos del contexto) — revisar.'),
   ('Primaria', 'Matemática', '2°', 1,
    'Desarrollamos el razonamiento matemático y la autonomía en el cálculo con valores de trabajo comunitario, comprendiendo los números hasta 100 con el valor posicional de decenas y unidades, y practicando la adición y la sustracción sin reagrupación, para decidir soluciones a situaciones problemáticas de la familia y la comunidad.',
