@@ -167,7 +167,7 @@ describe('objetivos y criterios desde la etapa', () => {
   it('el objetivo del PDC de un módulo nombra los temas elegidos y conserva las 4 dimensiones', () => {
     const base = holisticoBaseHumanistica(APLICADOS, 'Matemática')
     const r = holisticoParaTemas(base, ['Operaciones algebraicas', 'Fracciones algebraicas'])
-    expect(r).toContain('comprendiendo operaciones algebraicas y fracciones algebraicas,')
+    expect(r).toContain('comprendiendo las operaciones algebraicas y las fracciones algebraicas,')
     expect(r).not.toContain('los contenidos del módulo')
     expect(r).toContain('mediante la aplicación del cálculo')
     expect(

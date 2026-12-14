@@ -418,7 +418,7 @@ describe('JuegosFamilia', () => {
       'La radio',
       'Cronómetro',
     ])
-    // El «juego de hoy» cambia con la fecha y suma «, el de hoy» a su nombre.
+    // Si la balanza es el juego del día, el rótulo suma «, el de hoy» (PR #184).
     expect(escena[2].getAttribute('aria-label')).toMatch(/^La balanza de la feria(, el de hoy)?$/)
     expect(escena[2].querySelector('svg')).toBeTruthy()
     fireEvent.click(escena[2])

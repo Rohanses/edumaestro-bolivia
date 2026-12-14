@@ -1,3 +1,4 @@
+import { holisticosDelDocumento } from './holisticoDocumento.js'
 import { obtenerIdentidad } from './identidadInstitucional.js'
 import { hex, paletaDe, quiereColor } from './paletaDocumentos.js'
 import { encabezadoInstitucional } from './membreteDocx.js'
@@ -1345,18 +1346,11 @@ async function armarDocxPDC(datos, orientacion) {
     }
     hijos.push(tablaGlobalizado({ ...d, _incluirAdaptacion: true }), parrafo(''))
   } else {
-    // Objetivo holístico POR ÁREA, pero sin repetir: si todas las áreas comparten
-    // el mismo (caso típico: caen al de nivel), se imprime UNA sola vez arriba; si
-    // alguna difiere, se imprime dentro de cada área.
-    const holisticoDeArea = (a) => a.objetivoHolistico?.trim() || objetivoHolistico
-    const distintos = [...new Set(areasParaTabla.map(holisticoDeArea).filter(Boolean))]
-    const holisticoUnico = distintos.length <= 1
-    if (holisticoUnico) {
-      hijos.push(
-        parrafo('Objetivo holístico', { bold: true }),
-        parrafo(distintos[0] || objetivoHolistico, { size: 18 }),
-        parrafo(''),
-      )
+    // Plantilla oficial 2026: «Objetivo holístico de nivel» arriba; el del área
+    // va debajo (una vez si todas lo comparten, o dentro de cada área).
+    const hol = holisticosDelDocumento({ nivel: d.nivel, objetivoHolistico: d.objetivoHolistico, areas: areasParaTabla })
+    for (const h of [hol.deNivel, hol.delAreaUnico].filter(Boolean)) {
+      hijos.push(parrafo(h.rotulo, { bold: true }), parrafo(h.texto, { size: 18 }), parrafo(''))
     }
 
     // La nota de adaptaciones generales es única del plan: va en la PRIMERA área
@@ -1376,12 +1370,9 @@ async function armarDocxPDC(datos, orientacion) {
           }),
         )
       }
-      if (!holisticoUnico) {
-        hijos.push(
-          parrafo('Objetivo holístico', { bold: true }),
-          parrafo(holisticoDeArea(a), { size: 18 }),
-          parrafo(''),
-        )
+      const holArea = hol.delArea(a)
+      if (holArea) {
+        hijos.push(parrafo(holArea.rotulo, { bold: true }), parrafo(holArea.texto, { size: 18 }), parrafo(''))
       }
       hijos.push(
         tablaPrincipal({
