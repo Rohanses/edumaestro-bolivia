@@ -1,0 +1,424 @@
+/**
+ * Talleres listos para niños de Primaria (dueño, 11-12-2026: «quiero que tú
+ * crees los talleres y yo sólo tenga que elegir»; luego: «que abarquen más
+ * cursos y edades, y que se puedan enseñar por niveles, por ejemplo
+ * hidroponía… danza también»). De una lista de 28, el dueño dijo «continúa
+ * con tu sugerencia»: hidroponía, danza y ciencia.
+ *
+ * Cada taller sirve para TODA la Primaria y se enseña en tres niveles:
+ *   Nivel 1 → 1.° y 2.° de Primaria · Nivel 2 → 3.° y 4.° · Nivel 3 → 5.° y 6.°
+ * Un niño empieza en el nivel de su curso y puede seguir subiendo, y una
+ * familia con hijos de cursos distintos hace el mismo taller junta.
+ *
+ * La tabla `taller_lecciones` no tiene columna de nivel: el nivel viaja al
+ * inicio del título («Nivel 2 · …») y `nivelDeLeccion` lo vuelve a leer. El
+ * curso viaja como edad (grado + 5) porque `talleres` tampoco tiene curso.
+ *
+ * Cada taller es MIXTO (dueño, 12-12-2026): una primera parte teórica en la
+ * plataforma (las lecciones de cada nivel, con cosas fáciles de conseguir) y
+ * una práctica en vivo, presencial o por clase virtual. La práctica de cada
+ * nivel viaja como una lección más, «Nivel N · Práctica · …», para que el
+ * dueño la pueda editar en /admin como cualquier otra; el día, el lugar y el
+ * link de la clase virtual los pone el dueño al publicar.
+ */
+
+export const NIVELES = [
+  { n: 1, desde: 1, hasta: 2, nombre: 'Nivel 1', cursos: '1.° y 2.° de Primaria' },
+  { n: 2, desde: 3, hasta: 4, nombre: 'Nivel 2', cursos: '3.° y 4.° de Primaria' },
+  { n: 3, desde: 5, hasta: 6, nombre: 'Nivel 3', cursos: '5.° y 6.° de Primaria' },
+]
+
+/** El nivel donde empieza un niño de Primaria según su curso (1.° → 1, 6.° → 3). */
+export const nivelDelGrado = (grado) => Math.min(3, Math.max(1, Math.ceil(Number(grado) / 2)))
+
+/** «Nivel 2 · Armamos la botella» → { nivel: 2, titulo: 'Armamos la botella' }. */
+export function nivelDeLeccion(l) {
+  const m = /^Nivel ([1-3])\s*·\s*(.*)$/.exec(String(l?.titulo ?? ''))
+  const resto = m ? m[2] : String(l?.titulo ?? '')
+  const p = /^Práctica\s*·\s*(.*)$/.exec(resto)
+  return { nivel: m ? Number(m[1]) : 0, titulo: p ? p[1] : resto, practica: Boolean(p) }
+}
+
+export const TALLERES_CATALOGO = [
+  {
+    clave: 'hidroponia',
+    emoji: '🥬',
+    titulo: 'Hidroponía en casa',
+    descripcion:
+      'Cultivamos lechuga, albahaca o cebollita sin tierra, sólo con agua y nutrientes, en botellas recicladas. Sirve para tener verduras frescas aunque no haya patio, y enseña ciencia, medición y responsabilidad.',
+    llevar:
+      'Botellas plásticas de 2 litros, esponja, vasitos plásticos, semillas de lechuga, solución nutritiva para hidroponía (se vende en viveros y agropecuarias), papel oscuro o cinta.',
+    practicas: [
+      {
+        titulo: 'Sembramos juntos',
+        texto:
+          'En la práctica, presencial o por clase virtual, la profe muestra cómo cortar la esponja y poner las semillas. Cada niño siembra sus cuadraditos al mismo tiempo y los muestra al grupo.',
+        actividad: 'Tengan a mano: una esponja, semillas de lechuga, un plato y un poco de agua.',
+      },
+      {
+        titulo: 'Armamos la botella juntos',
+        texto:
+          'Armamos paso a paso la botella hidropónica con la guía de la profe. Revisamos juntos que la mecha toque el agua y que el agua no cubra el cuello de la planta.',
+        actividad:
+          'Tengan a mano: una botella de 2 litros cortada por un adulto, un cordón o tira de tela, la plantita de la esponja y la solución nutritiva.',
+      },
+      {
+        titulo: 'Feria del huerto',
+        texto:
+          'Cada niño muestra su huerto de botellas y su tabla de medidas. Comparamos qué botella creció más y conversamos por qué: luz, aire o alimento.',
+        actividad: 'Tengan a mano: su tabla de medidas, una regla y la botella o una foto de ella.',
+      },
+    ],
+    niveles: [
+      [
+        {
+          titulo: '¿Una planta puede crecer sin tierra?',
+          texto:
+            'Las plantas no comen tierra: toman de ella agua y alimento. Si les damos el agua y el alimento directamente, pueden crecer sin tierra. A eso se le llama hidroponía, que quiere decir «trabajo en el agua».',
+          actividad:
+            'Pon la base de una cebollita o de una lechuga en un vaso con un poco de agua, junto a la ventana. Míralo cada día y dibuja las raíces nuevas.',
+        },
+        {
+          titulo: 'Semillas en esponja',
+          texto:
+            'Un adulto corta una esponja en cuadraditos. Los mojamos y ponemos 2 semillas de lechuga en cada uno. La esponja es la cama de la semilla: guarda el agua y deja pasar el aire.',
+          actividad:
+            'Siembra 6 cuadraditos de esponja en un plato con un poco de agua. Cuenta cuántas semillas despertaron al tercer día.',
+        },
+        {
+          titulo: 'Las raíces quieren oscuridad',
+          texto:
+            'A las raíces no les gusta la luz: en el agua con luz crecen algas verdes que les quitan el alimento. Por eso tapamos la botella con papel oscuro y dejamos que las hojas sí reciban sol.',
+          actividad:
+            'Pon un vaso con agua a la luz y otro tapado con papel oscuro. En una semana compara cuál se puso verde.',
+        },
+      ],
+      [
+        {
+          titulo: 'Armamos la botella hidropónica',
+          texto:
+            'Un adulto corta la botella en dos. La parte de arriba va al revés sobre la de abajo, como un embudo: ahí va el vasito con huecos y la esponja con la plantita. Abajo va el agua con nutrientes, y las raíces bajan solas a buscarla.',
+          actividad:
+            'Arma una botella hidropónica con una de tus plantitas. Fórrala con papel oscuro y ponle un letrero con su nombre y la fecha.',
+        },
+        {
+          titulo: 'El alimento de la planta',
+          texto:
+            'El agua sola no basta: la planta necesita nutrientes. Se compran en polvo o líquido y se mezclan con agua en la cantidad que dice la etiqueta. Más no es mejor: demasiado alimento quema las raíces.',
+          actividad:
+            'Con un adulto, lee la etiqueta de la solución nutritiva y prepara 1 litro. Anota cuánto echaste de cada parte.',
+        },
+        {
+          titulo: 'La regla del aire',
+          texto:
+            'Las raíces también respiran. Cuando la planta crece y baja el agua, queda un espacio de aire entre el vasito y el agua: ahí salen raíces que toman aire. Por eso, con la planta grande, no llenamos la botella hasta arriba.',
+          actividad:
+            'Cada 3 días marca con un plumón la altura del agua en la botella. ¿Cuántos centímetros bajó en una semana?',
+        },
+      ],
+      [
+        {
+          titulo: 'Ácido o básico: el detector de repollo',
+          texto:
+            'Las plantas en hidroponía crecen mejor si el agua no es ni muy ácida ni muy básica (eso se mide con el pH). Con agua de repollo morado vemos si algo es ácido (se pone rosado) o básico (se pone verde o azul).',
+          actividad:
+            'Un adulto hierve hojas de repollo morado y guarda el agua ya fría. Ponla en 3 vasos: con limón, con bicarbonato y con el agua de tu botella. Anota los colores.',
+        },
+        {
+          titulo: 'Un huerto de varias botellas',
+          texto:
+            'Con 4 o 6 botellas en fila, o colgadas en una pared, tenemos un pequeño huerto. Cada botella lleva el nombre de la planta, la fecha de siembra y la fecha en que cambiamos el agua (cada 2 o 3 semanas).',
+          actividad:
+            'Arma al menos 4 botellas con plantas distintas (lechuga, albahaca, perejil, cebollita) y haz una tabla para registrarlas.',
+        },
+        {
+          titulo: 'Medir, comparar y cosechar',
+          texto:
+            'Un buen cultivador mide: cuánto crece la planta, cuántas hojas tiene y cuánto gastó. La lechuga se cosecha en 5 a 7 semanas, sacando las hojas de afuera para que siga creciendo.',
+          actividad:
+            'Durante 4 semanas mide tus plantas cada domingo y haz un gráfico de barras. Al final calcula cuánto costó tu lechuga y compáralo con el precio del mercado.',
+        },
+      ],
+    ],
+  },
+  {
+    clave: 'danza-boliviana',
+    emoji: '💃',
+    titulo: 'Danzas de Bolivia',
+    descripcion:
+      'Aprendemos pasos de danzas de nuestro país, del Altiplano, los valles y el oriente. Mejora la coordinación, el ritmo, la memoria y el orgullo por nuestra cultura. Se baila en familia, en la sala o el patio.',
+    llevar:
+      'Un espacio libre, el celular para la música, un pañuelo y ropa cómoda. Si hay, una pollera, un sombrero o un aguayo para la presentación.',
+    practicas: [
+      {
+        titulo: 'Bailamos la llamerada juntos',
+        texto:
+          'Con la profe calentamos, repasamos el ritmo con aplausos y bailamos la llamerada en ronda. En la clase virtual, cada familia baila frente a la cámara.',
+        actividad: 'Ropa cómoda y un espacio libre; si hay, un aguayo.',
+      },
+      {
+        titulo: 'Cueca en pareja',
+        texto:
+          'Practicamos la cueca con pañuelo en pareja y el paso básico del taquirari. La profe corrige las vueltas y el movimiento del pañuelo.',
+        actividad:
+          'Un pañuelo, zapatos cómodos y una pareja de baile, que puede ser alguien de la familia.',
+      },
+      {
+        titulo: 'Presentamos la coreografía',
+        texto:
+          'Cada grupo o familia presenta su coreografía de caporales. Los demás aplauden y dicen una cosa que les gustó.',
+        actividad: 'La música de su coreografía en el celular y, si hay, un sombrero o cascabeles.',
+      },
+    ],
+    niveles: [
+      [
+        {
+          titulo: 'Sentir el ritmo',
+          texto:
+            'Toda danza tiene un ritmo, como el latido del corazón. La morenada es lenta y pesada; la cueca es alegre y saltadita. Primero aplaudimos el ritmo y después lo marcamos con los pies.',
+          actividad:
+            'Pon una morenada y aplaude al ritmo. Luego pon una cueca y marca el ritmo con los pies. ¿Cuál es más rápida?',
+        },
+        {
+          titulo: 'La llamerada',
+          texto:
+            'La llamerada recuerda a los pastores que cuidan a sus llamas en el Altiplano. Los pasos son sencillos: caminar marcando el ritmo, girar el brazo como si moviéramos una honda y saltar con los dos pies.',
+          actividad: 'Aprende 3 pasos de llamerada y báilalos con un familiar durante una canción.',
+        },
+        {
+          titulo: 'Mi primera presentación',
+          texto:
+            'Para bailar frente a otros, empezamos y terminamos con un saludo. Sonreímos, miramos al público y, si nos equivocamos, seguimos bailando: casi nadie se da cuenta.',
+          actividad: 'Presenta tu llamerada a la familia, con un saludo al empezar y al terminar.',
+        },
+      ],
+      [
+        {
+          titulo: 'La cueca y el pañuelo',
+          texto:
+            'La cueca se baila en pareja y el pañuelo «conversa»: se agita, se gira sobre la cabeza y se ofrece. Los bailarines se buscan, se esquivan y se encuentran, con alegría y respeto.',
+          actividad:
+            'Con un pañuelo, practica el paseo, la vuelta y el encuentro de la cueca con un familiar.',
+        },
+        {
+          titulo: 'El taquirari del oriente',
+          texto:
+            'El taquirari es una danza alegre del oriente boliviano. Se baila en parejas con pasos cortos y saltaditos, moviendo los hombros. Cada región de Bolivia tiene su música: el oriente suena distinto al Altiplano.',
+          actividad:
+            'Escucha un taquirari y una morenada. Escribe 3 diferencias (velocidad, instrumentos, alegría) y baila el taquirari.',
+        },
+        {
+          titulo: 'Contar los tiempos',
+          texto:
+            'Los bailarines cuentan para no perderse: «1, 2, 3, 4…» y cambian de paso cada 8 tiempos. Así todos los del grupo cambian a la vez.',
+          actividad:
+            'Arma una serie de 4 pasos de 8 tiempos cada uno y enséñasela a alguien de tu familia contando en voz alta.',
+        },
+      ],
+      [
+        {
+          titulo: 'De dónde viene cada danza',
+          texto:
+            'La diablada y la morenada son muy queridas en Oruro y La Paz; el tinku viene del norte de Potosí; los caporales tienen raíces en los Yungas; la chovena y el taquirari son del oriente. Cada danza cuenta una historia de su pueblo.',
+          actividad:
+            'Elige una danza, averigua de qué región es y qué historia cuenta. Escribe 5 líneas y dibuja su traje.',
+        },
+        {
+          titulo: 'Los caporales',
+          texto:
+            'Los caporales tienen pasos fuertes y saltos. El paso básico es un salto con giro de cadera y brazos firmes. Antes calentamos tobillos, rodillas y brazos para no lastimarnos.',
+          actividad:
+            'Calienta 3 minutos y practica el paso básico de caporales. Grábate con el celular de un familiar para ver cómo mejorar.',
+        },
+        {
+          titulo: 'Creamos una coreografía',
+          texto:
+            'Una coreografía es una danza planificada: qué pasos, en qué orden, hacia dónde nos movemos y cuándo. La dibujamos en un papel como un mapa, con flechas.',
+          actividad:
+            'Crea una coreografía de 1 minuto, dibuja su mapa y enséñala a tus hermanos o primos para bailarla juntos.',
+        },
+      ],
+    ],
+  },
+  {
+    clave: 'ciencia-divertida',
+    emoji: '🔬',
+    titulo: 'Ciencia divertida',
+    descripcion:
+      'Experimentos seguros con cosas de la cocina para preguntar, adivinar y comprobar. Desarrolla el pensamiento científico jugando en casa, desde mirar qué flota hasta escribir un informe como en una feria de ciencias.',
+    llevar:
+      'Vasos, agua, sal, azúcar, bicarbonato, vinagre, colorante o jugo en sobre, papel higiénico, una botella pequeña y globos.',
+    practicas: [
+      {
+        titulo: 'Laboratorio de flota o se hunde',
+        texto:
+          'Con la profe probamos objetos en un balde y anotamos en una tabla grande qué flota y qué se hunde. Después vemos juntos el agua que viaja por el papel.',
+        actividad: 'Un vaso o balde con agua, 5 objetos pequeños, papel higiénico y colorante.',
+      },
+      {
+        titulo: 'Volcán y globo, todos a la vez',
+        texto:
+          'Hacemos el volcán y el globo que se infla solo al mismo tiempo, cambiando la cantidad de bicarbonato para comparar qué pasa.',
+        actividad: 'Bicarbonato, vinagre, una botella pequeña, un globo y una cuchara.',
+      },
+      {
+        titulo: 'Feria de ciencias',
+        texto:
+          'Cada niño presenta su informe científico en 2 minutos: su pregunta, su hipótesis, cómo lo probó y qué descubrió.',
+        actividad: 'Su informe escrito y el experimento, o fotos de él, para mostrar.',
+      },
+    ],
+    niveles: [
+      [
+        {
+          titulo: '¿Flota o se hunde?',
+          texto:
+            'Juntamos objetos: una papa, una llave, un corcho, una hoja, una moneda. Antes de soltarlos en una fuente con agua adivinamos qué hará cada uno, y después probamos.',
+          actividad:
+            'Prueba 6 objetos y pon en dos montones los que flotaron y los que se hundieron. ¿Adivinaste bien?',
+        },
+        {
+          titulo: 'El agua que viaja',
+          texto:
+            'Si ponemos una tira de papel higiénico con una punta en un vaso con agua de color y la otra en un vaso vacío, el agua sube por el papel y viaja. Así suben el agua las plantas.',
+          actividad:
+            'Une dos vasos con una tira de papel. Revisa en 1 hora y en 1 día: ¿cuánta agua pasó?',
+        },
+        {
+          titulo: 'Mezclas de colores',
+          texto:
+            'Con tres colores, rojo, amarillo y azul, podemos hacer muchos otros. Mezclando agua con colorante descubrimos el verde, el naranja y el morado.',
+          actividad: 'Con 3 vasos de colores, crea 3 colores nuevos y ponles nombre.',
+        },
+      ],
+      [
+        {
+          titulo: 'Pregunta, hipótesis y prueba',
+          texto:
+            'Un científico se hace una pregunta, adivina la respuesta (eso es la hipótesis), hace la prueba y anota lo que pasó, aunque no sea lo que esperaba.',
+          actividad:
+            'Prueba si un huevo flota en agua sola y en agua con mucha sal. Antes escribe tu hipótesis.',
+        },
+        {
+          titulo: 'El volcán que burbujea',
+          texto:
+            'El bicarbonato y el vinagre, al juntarse, hacen un gas que forma burbujas. Armamos un volcán con un vaso dentro de un cerro de tierra o plastilina.',
+          actividad:
+            'Haz el volcán con 2 cucharas de bicarbonato y luego con 4. ¿Sale el doble de espuma?',
+        },
+        {
+          titulo: 'Inflar un globo sin soplar',
+          texto:
+            'El mismo gas del volcán puede inflar un globo. Ponemos vinagre en una botella pequeña, bicarbonato dentro del globo, y estiramos el globo sobre la boca de la botella.',
+          actividad: 'Infla un globo con la reacción. Mide con una lana cuánto creció su vuelta.',
+        },
+      ],
+      [
+        {
+          titulo: 'Arcoíris en un vaso: la densidad',
+          texto:
+            'El agua con más azúcar es más densa y se queda abajo. Si preparamos agua con distinta cantidad de azúcar y color, y la echamos despacito con una cuchara, se forman capas.',
+          actividad:
+            'Prepara 3 vasos con 1, 3 y 5 cucharas de azúcar, cada uno de un color, y forma el arcoíris. Explica por qué no se mezclan.',
+        },
+        {
+          titulo: 'Variables: cambiar sólo una cosa',
+          texto:
+            'Para saber qué causa algo, cambiamos UNA sola cosa y dejamos lo demás igual. Si cambiamos dos a la vez, no sabemos cuál fue la causa.',
+          actividad:
+            'Investiga si el azúcar se disuelve más rápido en agua tibia o fría. Escribe qué cambiaste y qué dejaste igual. El agua tibia la sirve un adulto.',
+        },
+        {
+          titulo: 'Mi informe científico',
+          texto:
+            'Los científicos comparten lo que descubren en un informe: pregunta, hipótesis, materiales, pasos, resultados (con una tabla o un gráfico) y conclusión.',
+          actividad:
+            'Escribe el informe de tu mejor experimento y preséntalo a la familia como en una feria de ciencias.',
+        },
+      ],
+    ],
+  },
+]
+
+/** La edad que viaja en la tabla: 1.° de Primaria → 6 años. */
+export const edadDelGrado = (grado) => Number(grado) + 5
+
+/**
+ * Lo que se guarda en `talleres` al publicar uno del catálogo: para toda la
+ * Primaria (6 a 11 años), gratis y publicado. Día, lugar y link de la
+ * práctica quedan vacíos: los pone el dueño (se ven «por anunciar»).
+ */
+export function filaDelCatalogo(c, orden = 0) {
+  return {
+    titulo: c.titulo,
+    descripcion: c.descripcion,
+    emoji: c.emoji,
+    edad_min: edadDelGrado(1),
+    edad_max: edadDelGrado(6),
+    precio_bs: 0,
+    dia_practica: '',
+    lugar: '',
+    mapa_url: '',
+    clase_url: '',
+    llevar: c.llevar,
+    fecha_inicio: '',
+    fecha_fin: '',
+    cupos: '',
+    whatsapp: '',
+    publicado: true,
+    orden,
+  }
+}
+
+/** Las lecciones a guardar, en orden, con su nivel al inicio del título. */
+export const leccionesDelCatalogo = (c) =>
+  c.niveles.flatMap((ls, i) => [
+    ...ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
+    ...(c.practicas?.[i]
+      ? [
+          {
+            ...c.practicas[i],
+            titulo: `${NIVELES[i].nombre} · Práctica · ${c.practicas[i].titulo}`,
+            video_url: '',
+          },
+        ]
+      : []),
+  ])
+
+/** ¿Este taller del catálogo ya está en la base? Se reconoce por el nombre. */
+export const yaPublicado = (c, talleres) =>
+  (talleres ?? []).some(
+    (t) =>
+      String(t.titulo ?? '')
+        .trim()
+        .toLowerCase() === c.titulo.trim().toLowerCase(),
+  )
+
+/**
+ * Ilustraciones 3D y video de presentación de cada taller del catálogo
+ * (public/familia/talleres/). El dueño pidió que se vea «atractivo, con
+ * imágenes y hasta video» (11-12-2026). Van en el código y no en la base:
+ * el taller publicado se reconoce por su nombre; uno que cargue el dueño a
+ * mano sigue mostrándose con su emoji.
+ */
+const ARTE = {
+  hidroponia: 'hidroponia',
+  'danza-boliviana': 'danza',
+  'ciencia-divertida': 'ciencia',
+}
+
+export function arteDelTaller(t) {
+  const titulo = String(t?.titulo ?? '')
+    .trim()
+    .toLowerCase()
+  const c = TALLERES_CATALOGO.find((x) => x.titulo.toLowerCase() === titulo)
+  const base = c && ARTE[c.clave]
+  if (!base) return null
+  const dir = '/familia/talleres'
+  return {
+    portada: `${dir}/${base}.webp`,
+    video: `${dir}/${base}.mp4`,
+    subtitulos: `${dir}/${base}.vtt`,
+    niveles: [1, 2, 3].map((n) => `${dir}/${base}-${n}.webp`),
+  }
+}

@@ -11,7 +11,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
-  edadTexto,
+  cursoTexto,
+  practicaDe,
+  talleresDeLosHijos,
   enlaceInscripcion,
   esGratis,
   fechasTexto,
@@ -19,6 +21,12 @@ import {
   precioTexto,
   talleresVigentes,
 } from '../../lib/talleresFamilia.js'
+import {
+  NIVELES,
+  arteDelTaller,
+  nivelDeLeccion,
+  nivelDelGrado,
+} from '../../lib/talleresCatalogo.js'
 import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
 
 const TONO = {
@@ -171,6 +179,28 @@ export function FranjaPase({ hijos, estadoDe, ilimitado, admin, vence, onRenovar
   )
 }
 
+/** La ilustración del taller, o su emoji si no tiene (los que carga el dueño a mano). */
+function Miniatura({ t, className = '' }) {
+  const arte = arteDelTaller(t)
+  if (arte)
+    return (
+      <img
+        src={arte.portada}
+        alt=""
+        loading="lazy"
+        className={`shrink-0 bg-success/10 object-cover ${className}`}
+      />
+    )
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 place-items-center bg-success/10 ${className}`}
+    >
+      {t.emoji || '🎨'}
+    </span>
+  )
+}
+
 /** Un taller en una fila: dibujo, nombre, cuándo y precio. */
 function FilaTaller({ t, onAbrir }) {
   return (
@@ -179,18 +209,15 @@ function FilaTaller({ t, onAbrir }) {
       onClick={() => onAbrir(t)}
       className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-sm"
     >
-      <span
-        aria-hidden="true"
-        className="grid h-14 w-20 shrink-0 place-items-center rounded-xl bg-success/10 text-3xl"
-      >
-        {t.emoji || '🎨'}
-      </span>
+      <Miniatura t={t} className="h-14 w-20 rounded-xl text-3xl" />
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[15px] font-extrabold leading-tight text-slate-800">
           {t.titulo}
         </span>
         <span className="block text-xs leading-snug text-slate-500">
-          {[t.dia_practica, edadTexto(t)].filter(Boolean).join(' · ')}
+          {['App + práctica', t.dia_practica || practicaDe(t).modo, cursoTexto(t)]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </span>
       <Etiqueta
@@ -217,7 +244,9 @@ function useTalleres() {
 
 export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTalleres }) {
   const grupos = useMemo(() => productosParaHijos(hijos, estadoDe), [hijos, estadoDe])
-  const talleres = useTalleres()
+  const todos = useTalleres()
+  // Sólo los del curso de sus hijos: a un papá de 1.° no le sirve uno de 6.°.
+  const talleres = todos && talleresDeLosHijos(todos, hijos)
   return (
     <section className="flex flex-col gap-3">
       <h2 className="px-1 pt-2 font-display text-2xl font-black text-slate-800">
@@ -277,6 +306,7 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
 
 function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
   const yt = idYoutube(l.video_url)
+  const practica = nivelDeLeccion(l).practica
   return (
     <li className="border-b border-border last:border-b-0">
       <button
@@ -290,9 +320,16 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
             hecha ? 'bg-success text-white' : 'bg-slate-100 text-slate-500'
           }`}
         >
-          {hecha ? '✓' : n}
+          {hecha ? '✓' : practica ? '👐' : n}
         </span>
-        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">{l.titulo}</span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">
+          {practica ? (
+            <span className="mr-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+              Práctica en vivo
+            </span>
+          ) : null}
+          {nivelDeLeccion(l).titulo}
+        </span>
         <span aria-hidden="true" className="text-primary">
           {abierta ? '▴' : '▾'}
         </span>
@@ -324,7 +361,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
           ) : null}
           {l.actividad ? (
             <p className="rounded-xl bg-primary/5 p-2.5 text-sm leading-relaxed text-slate-700">
-              <b>✏️ Para hacer:</b> {l.actividad}
+              <b>{practica ? '🎒 Para la práctica:' : '✏️ Para hacer:'}</b> {l.actividad}
             </p>
           ) : null}
           <button
@@ -344,12 +381,97 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
   )
 }
 
-function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
+/**
+ * Las lecciones agrupadas por nivel («Nivel 2 · …» en el título). Un taller
+ * sin niveles queda como un solo grupo sin encabezado.
+ */
+function porNiveles(orden) {
+  const grupos = []
+  for (const l of orden) {
+    const { nivel } = nivelDeLeccion(l)
+    const g = grupos.at(-1)
+    if (g && g.nivel === nivel) g.lecciones.push(l)
+    else grupos.push({ nivel, lecciones: [l] })
+  }
+  return grupos
+}
+
+/** El link de la clase virtual: se copia para pegarlo en WhatsApp o se abre directo. */
+function ClaseVirtual({ link }) {
+  const [copiado, setCopiado] = useState(false)
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch {
+      // Sin permiso de portapapeles (algunos celulares): se selecciona a mano.
+      window.prompt('Copia el link de la clase:', link)
+      return
+    }
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 2500)
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-sm text-slate-700">
+        💻 <b>Clase virtual:</b>
+      </p>
+      <p className="break-all rounded-xl bg-card px-3 py-2 font-mono text-xs text-slate-700">
+        {link}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={copiar}
+          className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-sm font-bold text-primary"
+        >
+          {copiado ? '✓ Copiado' : '📋 Copiar link'}
+        </button>
+        <a
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl bg-primary py-2.5 text-center text-sm font-bold text-white"
+        >
+          Entrar a la clase
+        </a>
+      </div>
+    </div>
+  )
+}
+function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   const av = avanceDelTaller(t.lecciones, hechas)
-  const [abierta, setAbierta] = useState(av.sigue?.id ?? '')
+  const grupos = porNiveles(av.orden)
+  // Un niño de Primaria empieza en el nivel de su curso: a uno de 5.° no se
+  // le abre la lección de 1.°. Con varios hijos, la primera sin hacer.
+  const suNivel = hijo?.nivel === 'Primaria' && hijo.grado ? nivelDelGrado(hijo.grado) : 0
+  const sigueEnSuNivel = suNivel
+    ? av.orden.find((l) => nivelDeLeccion(l).nivel === suNivel && !hechas.has(l.id))
+    : null
+  // Lo que el niño lee en la app antes de la práctica: las lecciones de su nivel.
+  const teoria = av.orden.filter((l) => {
+    const x = nivelDeLeccion(l)
+    return !x.practica && (!suNivel || !x.nivel || x.nivel === suNivel)
+  }).length
+  const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
+  const pr = practicaDe(t)
+  const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
+      {arte ? (
+        // preload="none": el video (~4 MB) sólo baja si el papá le da play.
+        // Lleva voz en off; los subtítulos quedan a mano para ver el video sin sonido.
+        <video
+          src={arte.video}
+          poster={arte.portada}
+          controls
+          playsInline
+          preload="none"
+          className="aspect-video w-full rounded-2xl bg-slate-900 object-cover shadow-sm"
+        >
+          <track kind="captions" src={arte.subtitulos} srcLang="es" label="Español" />
+        </video>
+      ) : null}
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
         <span aria-hidden="true" className="text-4xl">
           {t.emoji || '🎨'}
@@ -359,7 +481,7 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
             {t.titulo}
           </h2>
           <p className="text-xs text-slate-500">
-            {[edadTexto(t), fechasTexto(t)].filter(Boolean).join(' · ')}
+            {[cursoTexto(t), fechasTexto(t)].filter(Boolean).join(' · ')}
           </p>
         </div>
         <Etiqueta
@@ -373,15 +495,16 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
       ) : null}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-primary/5 p-3 text-xs leading-snug text-slate-700">
-          <b className="block font-display text-sm text-slate-800">📱 En la app</b>
+          <b className="block font-display text-sm text-slate-800">📱 1.ª parte · Teoría</b>
           {av.total
-            ? `${av.total} ${av.total === 1 ? 'lección corta' : 'lecciones cortas'} antes de la práctica.`
-            : 'Las lecciones se publican pronto.'}
+            ? `En la app: ${teoria} ${teoria === 1 ? 'lección corta' : 'lecciones cortas'} para leer juntos, a su ritmo.`
+            : 'En la app. Las lecciones se publican pronto.'}
         </div>
         <div className="rounded-2xl bg-amber-50 p-3 text-xs leading-snug text-slate-700">
-          <b className="block font-display text-sm text-slate-800">👐 En persona</b>
-          {t.dia_practica || 'Un día a la semana'}
-          {t.lugar ? `, ${t.lugar}` : ''}.
+          <b className="block font-display text-sm text-slate-800">👐 2.ª parte · Práctica</b>
+          {pr.pendiente
+            ? 'Presencial o por clase virtual. Pronto avisamos día y hora.'
+            : `${pr.modo}${t.dia_practica ? `, ${t.dia_practica}` : ''}.`}
         </div>
       </div>
       {av.total ? (
@@ -395,43 +518,80 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
               style={{ width: `${Math.round((av.hechas / av.total) * 100)}%` }}
             />
           </div>
-          <ol className="mt-1">
-            {av.orden.map((l, i) => (
-              <Leccion
-                key={l.id}
-                l={l}
-                n={i + 1}
-                hecha={hechas.has(l.id)}
-                abierta={abierta === l.id}
-                onAbrir={() => setAbierta((x) => (x === l.id ? '' : l.id))}
-                onMarcar={() => onMarcar(l.id, !hechas.has(l.id))}
-              />
-            ))}
-          </ol>
+          {grupos.map((g) => {
+            const info = NIVELES.find((x) => x.n === g.nivel)
+            return (
+              <div key={g.nivel} className="mt-2">
+                {info && arte ? (
+                  <img
+                    src={arte.niveles[g.nivel - 1]}
+                    alt=""
+                    loading="lazy"
+                    className="mb-1.5 aspect-[4/3] max-h-48 w-full rounded-xl object-cover"
+                  />
+                ) : null}
+                {info ? (
+                  <p className="flex flex-wrap items-center gap-1.5 px-1 pt-1 text-xs font-bold text-slate-600">
+                    <span className="text-sm font-black text-slate-800">{info.nombre}</span>·{' '}
+                    {info.cursos}
+                    {g.nivel === suNivel ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800">
+                        Aquí empieza {nombreHijo || 'tu hijo'}
+                      </span>
+                    ) : null}
+                  </p>
+                ) : null}
+                <ol>
+                  {g.lecciones.map((l, i) => (
+                    <Leccion
+                      key={l.id}
+                      l={l}
+                      n={i + 1}
+                      hecha={hechas.has(l.id)}
+                      abierta={abierta === l.id}
+                      onAbrir={() => setAbierta((x) => (x === l.id ? '' : l.id))}
+                      onMarcar={() => onMarcar(l.id, !hechas.has(l.id))}
+                    />
+                  ))}
+                </ol>
+              </div>
+            )
+          })}
         </section>
       ) : null}
-      <section className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-3.5">
-        <h3 className="font-display text-base font-black text-slate-800">👐 La práctica</h3>
+      <section className="flex flex-col gap-1.5 rounded-2xl bg-amber-50 p-3.5">
+        <h3 className="font-display text-base font-black text-slate-800">👐 La práctica en vivo</h3>
+        {pr.pendiente ? (
+          <p className="text-sm text-slate-700">
+            Será presencial o por clase virtual. Pronto avisamos el día, la hora y el lugar o el
+            link.
+          </p>
+        ) : null}
         {t.dia_practica ? (
           <p className="text-sm text-slate-700">
-            <b>{t.dia_practica}</b>
+            🗓️ <b>{t.dia_practica}</b>
             {fechasTexto(t) ? ` · ${fechasTexto(t)}` : ''}
           </p>
         ) : null}
-        {t.lugar ? <p className="text-sm text-slate-700">📍 {t.lugar}</p> : null}
-        {t.llevar ? <p className="text-sm text-slate-700">🎒 Llevar: {t.llevar}</p> : null}
+        {pr.presencial ? (
+          <p className="text-sm text-slate-700">
+            📍 <b>Presencial:</b> {t.lugar}
+          </p>
+        ) : null}
+        {pr.presencial && t.mapa_url ? (
+          <a
+            href={t.mapa_url}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-center text-sm font-bold text-primary"
+          >
+            📍 Ver en el mapa
+          </a>
+        ) : null}
+        {pr.virtual ? <ClaseVirtual link={pr.link} /> : null}
+        {t.llevar ? <p className="text-sm text-slate-700">🎒 Qué necesitan: {t.llevar}</p> : null}
         {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
       </section>
-      {t.mapa_url ? (
-        <a
-          href={t.mapa_url}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-xl border-[1.5px] border-border bg-card py-2.5 text-center text-sm font-bold text-primary"
-        >
-          📍 Ver en el mapa
-        </a>
-      ) : null}
       {wa ? (
         <a
           href={wa}
@@ -447,11 +607,11 @@ function DetalleTaller({ t, nombreHijo, hechas, onMarcar }) {
 }
 
 /** La lista de talleres y, al tocar uno, su página. */
-export function Talleres({ inicial = '', nombreHijo = '' }) {
+export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   const [lista, setLista] = useState(null)
   const [hechas, setHechas] = useState(() => new Set())
   const [abierto, setAbierto] = useState(inicial)
-  const [soloGratis, setSoloGratis] = useState(false)
+  const [filtro, setFiltro] = useState(hijos.length ? 'curso' : 'todos')
   useEffect(() => {
     let vivo = true
     Promise.all([fetchTalleres(), fetchMiAvanceTalleres().catch(() => [])])
@@ -488,10 +648,21 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
         >
           ← Todos los talleres
         </button>
-        <DetalleTaller t={t} nombreHijo={nombreHijo} hechas={hechas} onMarcar={marcar} />
+        <DetalleTaller
+          t={t}
+          nombreHijo={nombreHijo}
+          hijo={hijos.length === 1 ? hijos[0] : null}
+          hechas={hechas}
+          onMarcar={marcar}
+        />
       </div>
     )
-  const visibles = soloGratis ? lista.filter(esGratis) : lista
+  const visibles =
+    filtro === 'gratis'
+      ? lista.filter(esGratis)
+      : filtro === 'curso'
+        ? talleresDeLosHijos(lista, hijos)
+        : lista
   if (!lista.length)
     return (
       <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
@@ -502,27 +673,45 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
     <div className="flex flex-col gap-3">
       <div className="flex gap-1.5">
         {[
-          [false, 'Todos'],
-          [true, 'Gratis'],
+          ...(hijos.length
+            ? [['curso', hijos.length === 1 ? 'De su curso' : 'De sus cursos']]
+            : []),
+          ['todos', 'Todos'],
+          ['gratis', 'Gratis'],
         ].map(([v, txt]) => (
           <button
-            key={txt}
+            key={v}
             type="button"
-            onClick={() => setSoloGratis(v)}
+            onClick={() => setFiltro(v)}
             className={`rounded-full px-3 py-1.5 text-xs font-bold ${
-              soloGratis === v ? 'bg-slate-800 text-white' : 'bg-card text-slate-600 shadow-sm'
+              filtro === v ? 'bg-slate-800 text-white' : 'bg-card text-slate-600 shadow-sm'
             }`}
           >
             {txt}
           </button>
         ))}
       </div>
+      {!visibles.length ? (
+        <p className="rounded-2xl bg-card p-4 text-center text-sm text-slate-600 shadow-sm">
+          Todavía no hay talleres de este curso. Toca «Todos» para ver los demás.
+        </p>
+      ) : null}
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
           const wa = enlaceInscripcion(x, nombreHijo)
-          const n = x.lecciones?.length ?? 0
+          const n = (x.lecciones ?? []).filter((l) => !nivelDeLeccion(l).practica).length
           return (
             <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
+              {arteDelTaller(x) ? (
+                <button type="button" onClick={() => setAbierto(x.id)} className="-mx-3.5 -mt-3.5">
+                  <img
+                    src={arteDelTaller(x).portada}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-video w-full rounded-t-2xl object-cover"
+                  />
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setAbierto(x.id)}
@@ -547,16 +736,24 @@ export function Talleres({ inicial = '', nombreHijo = '' }) {
                 </span>
               </button>
               <ul className="flex flex-col gap-0.5 text-[13px] leading-snug text-slate-700">
-                {edadTexto(x) || x.cupos ? (
+                {cursoTexto(x) || x.cupos ? (
                   <li>
                     👧{' '}
-                    {[edadTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
+                    {[cursoTexto(x), x.cupos ? `${x.cupos} cupos` : ''].filter(Boolean).join(' · ')}
                   </li>
                 ) : null}
-                {n ? <li>📱 {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li> : null}
-                {x.dia_practica || x.lugar ? (
-                  <li>📍 {[x.dia_practica, x.lugar].filter(Boolean).join(' · ')}</li>
+                {n ? (
+                  <li>📱 1.ª parte: {n === 1 ? '1 lección' : `${n} lecciones`} en la app</li>
                 ) : null}
+                <li>
+                  👐 2.ª parte:{' '}
+                  {[
+                    practicaDe(x).modo || 'práctica presencial o virtual, por anunciar',
+                    x.dia_practica,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </li>
                 {fechasTexto(x) ? <li>🗓️ {fechasTexto(x)}</li> : null}
               </ul>
               <div className="grid grid-cols-2 gap-2">
