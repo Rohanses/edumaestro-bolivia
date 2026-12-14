@@ -11,7 +11,21 @@ import {
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
-import { edadTexto, fechasTexto, idYoutube, precioTexto } from '../lib/talleresFamilia.js'
+import {
+  cursoTexto,
+  fechasTexto,
+  idYoutube,
+  practicaDe,
+  precioTexto,
+} from '../lib/talleresFamilia.js'
+import {
+  NIVELES,
+  TALLERES_CATALOGO,
+  arteDelTaller,
+  filaDelCatalogo,
+  leccionesDelCatalogo,
+  yaPublicado,
+} from '../lib/talleresCatalogo.js'
 
 const tallerNuevo = () => ({
   titulo: '',
@@ -23,6 +37,7 @@ const tallerNuevo = () => ({
   dia_practica: '',
   lugar: '',
   mapa_url: '',
+  clase_url: '',
   llevar: '',
   fecha_inicio: '',
   fecha_fin: '',
@@ -38,7 +53,8 @@ const AREA =
 /**
  * Pestaña «Talleres» de /admin (dueño, 24-11-2026): el dueño carga los
  * talleres para niños que ven las familias en «Todo para tu familia». Cada uno
- * con su teoría (lecciones en la app) y su práctica presencial semanal.
+ * es mixto: teoría en la app (lecciones) y práctica presencial, por clase
+ * virtual o las dos (dueño, 12-12-2026).
  */
 export default function AdminTalleres() {
   const { toast, confirmar } = useToast()
@@ -131,8 +147,17 @@ export default function AdminTalleres() {
     onChange: (e) => setLeccion({ ...leccion, [k]: e.target.value }),
   })
 
+  const publicarListo = (c) =>
+    conGuardado(async () => {
+      const orden = (datos.talleres.at(-1)?.orden ?? 0) + 1
+      const id = await guardarTaller(null, filaDelCatalogo(c, orden))
+      for (const [i, l] of leccionesDelCatalogo(c).entries())
+        await guardarLeccion(id, null, { ...l, orden: i + 1 })
+    }, `«${c.titulo}» publicado ✓`)
+
   return (
     <div className="space-y-3">
+      <TalleresListos talleres={datos.talleres} guardando={guardando} onPublicar={publicarListo} />
       <button
         type="button"
         onClick={() => setTaller(tallerNuevo())}
@@ -164,7 +189,13 @@ export default function AdminTalleres() {
                 </div>
                 <p className="mt-1 text-sm font-semibold text-slate-800">{t.titulo}</p>
                 <p className="text-xs text-slate-500">
-                  {[edadTexto(t), t.dia_practica, t.lugar, fechasTexto(t)]
+                  {[
+                    cursoTexto(t),
+                    practicaDe(t).modo || 'práctica sin anunciar',
+                    t.dia_practica,
+                    t.lugar,
+                    fechasTexto(t),
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
@@ -275,17 +306,36 @@ export default function AdminTalleres() {
               step="0.5"
               {...campo('precio_bs')}
             />
-            <Input
-              label="Día y hora de la práctica"
-              placeholder="Sábados 10:00"
-              {...campo('dia_practica')}
-            />
-            <Input label="Lugar" placeholder="U.E. Bolívar, El Alto · aula 3" {...campo('lugar')} />
-            <Input
-              label="Enlace del mapa (opcional)"
-              placeholder="https://maps.app.goo.gl/…"
-              {...campo('mapa_url')}
-            />
+            <div className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3">
+              <p className="text-sm font-semibold text-slate-800">👐 2.ª parte · La práctica</p>
+              <p className="text-xs text-slate-600">
+                La 1.ª parte (teoría) son las lecciones de la app. Para la práctica llena el lugar
+                si es presencial, el link si es por clase virtual, o los dos. Vacío, las familias
+                ven «pronto avisamos».
+              </p>
+              <Input
+                label="Día y hora de la práctica"
+                placeholder="Sábados 10:00"
+                {...campo('dia_practica')}
+              />
+              <Input
+                label="Lugar (presencial)"
+                placeholder="U.E. Bolívar, El Alto · aula 3"
+                {...campo('lugar')}
+              />
+              <Input
+                label="Enlace del mapa (opcional)"
+                placeholder="https://maps.app.goo.gl/…"
+                {...campo('mapa_url')}
+              />
+              <Input
+                label="Link de la clase virtual"
+                placeholder="https://meet.google.com/abc-defg-hij"
+                inputMode="url"
+                helper="Meet, Zoom o el que uses. Las familias lo copian con un toque o entran directo."
+                {...campo('clase_url')}
+              />
+            </div>
             <Input
               label="Qué llevar (opcional)"
               placeholder="Un vaso de yogur vacío"
@@ -368,5 +418,122 @@ export default function AdminTalleres() {
         )}
       </Modal>
     </div>
+  )
+}
+
+/**
+ * Los talleres que Claude dejó escritos (lib/talleresCatalogo.js): el dueño
+ * sólo elige cuáles publicar (11-12-2026). Cada uno es para toda la Primaria,
+ * en tres niveles. Publicar copia el taller y sus lecciones a la base; después
+ * se edita, oculta o borra como cualquier otro.
+ */
+function TalleresListos({ talleres, guardando, onPublicar }) {
+  const [abierto, setAbierto] = useState(true)
+  const [ver, setVer] = useState('')
+  const faltan = TALLERES_CATALOGO.filter((c) => !yaPublicado(c, talleres)).length
+  return (
+    <Card className="space-y-2 p-3">
+      <button
+        type="button"
+        onClick={() => setAbierto((x) => !x)}
+        aria-expanded={abierto}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span>
+          <span className="block text-sm font-semibold text-slate-800">
+            ✨ Talleres listos para elegir
+          </span>
+          <span className="block text-xs text-slate-500">
+            {TALLERES_CATALOGO.length} talleres para 1.° a 6.° de Primaria, en 3 niveles · {faltan}{' '}
+            sin publicar
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto ? (
+        <>
+          <p className="text-xs text-slate-500">
+            Toca «Publicar» en los que quieras: las familias los ven al momento, gratis. Cada taller
+            es mixto: la teoría en la app (cada niño empieza en el nivel de su curso) y una práctica
+            por nivel, presencial o por clase virtual. Después edita el taller abajo para poner día
+            y hora, el lugar o el link de la clase.
+          </p>
+          {TALLERES_CATALOGO.map((c) => {
+            const listo = yaPublicado(c, talleres)
+            return (
+              <div key={c.clave} className="rounded-xl bg-slate-50 p-2.5">
+                <div className="flex items-start gap-2.5">
+                  {arteDelTaller(c) ? (
+                    <img
+                      src={arteDelTaller(c).portada}
+                      alt=""
+                      className="h-16 w-28 shrink-0 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="text-2xl">
+                      {c.emoji}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-800">{c.titulo}</p>
+                    <p className="text-xs leading-snug text-slate-600">{c.descripcion}</p>
+                    <button
+                      type="button"
+                      onClick={() => setVer((x) => (x === c.clave ? '' : c.clave))}
+                      className="mt-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      {ver === c.clave ? 'Ocultar lecciones' : 'Ver las lecciones por nivel'}
+                    </button>
+                  </div>
+                  {listo ? (
+                    <Badge variant="green">publicado</Badge>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={guardando}
+                      onClick={() => onPublicar(c)}
+                      className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-dark disabled:opacity-50"
+                    >
+                      Publicar
+                    </button>
+                  )}
+                </div>
+                {ver === c.clave ? (
+                  <div className="mt-2 space-y-2 border-t border-border pt-2 text-xs text-slate-700">
+                    <p className="text-slate-500">🎒 {c.llevar}</p>
+                    {c.niveles.map((ls, i) => (
+                      <div key={NIVELES[i].n}>
+                        <p className="font-bold text-slate-800">
+                          {NIVELES[i].nombre} · {NIVELES[i].cursos}
+                        </p>
+                        <ol className="ml-4 list-decimal space-y-1">
+                          {ls.map((l) => (
+                            <li key={l.titulo}>
+                              <b>{l.titulo}</b> — {l.texto}
+                              <span className="block text-slate-500">✏️ {l.actividad}</span>
+                            </li>
+                          ))}
+                        </ol>
+                        {c.practicas?.[i] ? (
+                          <p className="ml-1 mt-1 rounded-lg bg-amber-50 p-1.5">
+                            👐 <b>Práctica en vivo: {c.practicas[i].titulo}</b> —{' '}
+                            {c.practicas[i].texto}
+                            <span className="block text-slate-500">
+                              🎒 {c.practicas[i].actividad}
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+        </>
+      ) : null}
+    </Card>
   )
 }
