@@ -5287,3 +5287,9 @@
   min-width: 0;
   overflow-wrap: break-word;
 }
+
+/* Insignias que faltan: en gris, como figuritas por pegar (12-12-2026). */
+.juegos-familia .ins-grid .ins:not(.ganada) {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
