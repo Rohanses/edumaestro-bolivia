@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import { TIPOS_NEE } from './AdaptacionesCurriculares.jsx'
+import { TIPOS_NEE } from '../lib/adaptacionesVacias.js'
 import { fetchAdaptaciones } from '../lib/catalogoQueries.js'
 import { subtiposDe } from '../lib/adaptacionesBanco.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'

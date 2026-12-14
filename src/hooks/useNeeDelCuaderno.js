@@ -1,3 +1,4 @@
+import { hoyEnBolivia } from '../lib/fechaBolivia.js'
 import { useCarga } from './useCarga.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 import { PREFIJO_CUADERNO, desempaquetarCuaderno } from '../lib/cuadernoPaquete.js'
@@ -19,8 +20,8 @@ import { cursosDeTodasLasUnidades, necesidadesParaPdc } from '../lib/neeCuaderno
 export function ventanaDelPdc({ fechaInicio, fechaFin, hoy = new Date() } = {}) {
   if (fechaInicio && fechaFin && fechaFin >= fechaInicio)
     return { desde: fechaInicio, hasta: fechaFin }
-  const iso = (d) => d.toISOString().slice(0, 10)
-  return { desde: iso(hoy), hasta: iso(new Date(hoy.getTime() + 35 * 86400000)) }
+  // En hora de Bolivia: después de las 20:00 la fecha UTC ya es la de mañana.
+  return { desde: hoyEnBolivia(hoy), hasta: hoyEnBolivia(hoy.getTime() + 35 * 86400000) }
 }
 
 /** El cuaderno guardado del maestro: el del equipo o, si no hay, el de la cuenta. */

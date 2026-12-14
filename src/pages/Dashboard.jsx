@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { orientacionDe } from '../lib/formatoPreferido.js'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { usePDC } from '../hooks/usePDC.js'
@@ -27,69 +26,12 @@ import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
 import { cuadernoPrimero } from '../lib/ordenInicio.js'
 import useAhora from '../hooks/useAhora.js'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
-import { formatoGuardadoAlDocumento } from '../lib/formatoGuardado.js'
 import { areasDePDC, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { leerBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
 import { borradoresVigentes, hayBorradorDe } from '../lib/borradoresVigentes.js'
 import { restaurarBorradorDeCuenta } from '../lib/borradorNuevoPDC.js'
 import { useToast } from '../components/ui/Toast.jsx'
-
-// Convierte un PDC guardado (fila de la tabla `pdcs`) al formato que espera el
-// generador de .docx. Reutilizado por la descarga y por el compartir por WhatsApp.
-export async function pdcGuardadoAFormato(pdc) {
-  // Carga diferida: `docx` (la dependencia más pesada) solo se carga al exportar.
-  const { parsePDC } = await import('../lib/docxGenerator.js')
-  const parseado =
-    pdc.semanas && pdc.criterios
-      ? {
-          semanas: pdc.semanas,
-          criterios: pdc.criterios,
-          objetivoAprendizaje: pdc.objetivo_aprendizaje,
-        }
-      : parsePDC(pdc.texto_generado || '')
-  return {
-    ...pdc,
-    objetivoAprendizaje: parseado.objetivoAprendizaje || pdc.objetivo_aprendizaje,
-    objetivoHolistico: parseado.objetivoHolistico,
-    semanas: parseado.semanas,
-    criterios: parseado.criterios,
-    // `pdc_areas` es como se llama la columna, pero el generador lee `areas`:
-    // sin este puente, un PDC de varias áreas —los de Inicial traen cuatro
-    // campos— se re-descargaba con UNA sola tabla, la de los campos planos.
-    ...(Array.isArray(pdc.pdc_areas) && pdc.pdc_areas.length > 0 ? { areas: pdc.pdc_areas } : {}),
-    // El formato elegido y lo que sólo él calcula. Va al final para que mande
-    // sobre lo de arriba: es lo que el maestro vio en la vista previa.
-    ...formatoGuardadoAlDocumento(pdc.formato_salida),
-    // El formato de hoja de la cuenta manda sobre el guardado en el PDC: así
-    // todos salen iguales (05-10-2026). Sin preferencia, el del PDC.
-    orientacion: orientacionDe(pdc),
-  }
-}
-
-export async function descargarPDCGuardado(pdc) {
-  // Los niveles con formato propio guardan su payload completo en `pdc_areas`
-  // bajo su clave y usan su propio generador (parrillas A4 apaisado). El resto
-  // pasa por el generador estándar.
-  if (pdc.nivel === 'Especial' && pdc.pdc_areas?.especial) {
-    const { generarYDescargarDocxEspecial } = await import('../lib/docxGeneratorEspecial.js')
-    return generarYDescargarDocxEspecial(pdc.pdc_areas.especial)
-  }
-  if (pdc.nivel === 'Modular' && pdc.pdc_areas?.modular) {
-    const { generarYDescargarDocxModular } = await import('../lib/docxGeneratorModular.js')
-    return generarYDescargarDocxModular(pdc.pdc_areas.modular)
-  }
-  if (pdc.nivel === 'CEA' && pdc.pdc_areas?.cea_semestral) {
-    const { generarYDescargarDocxCEASemestral } = await import('../lib/docxCEASemestral.js')
-    return generarYDescargarDocxCEASemestral(pdc.pdc_areas.cea_semestral)
-  }
-  if (pdc.nivel === 'Multigrado' && pdc.pdc_areas?.multigrado) {
-    const { generarYDescargarDocxMultigrado } = await import('../lib/docxGeneratorMultigrado.js')
-    return generarYDescargarDocxMultigrado(pdc.pdc_areas.multigrado)
-  }
-  const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
-  return generarYDescargarDocx(await pdcGuardadoAFormato(pdc))
-}
 
 // Íconos de trazo; heredan el color del círculo que los contiene.
 export default function Dashboard() {
@@ -294,7 +236,9 @@ export default function Dashboard() {
         {conClasesHoy || pendientesCuaderno.length ? '¿Qué más necesitas?' : '¿Qué necesitas hoy?'}
       </h2>
       <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
-        {!conClasesHoy && cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+        {!conClasesHoy && cuadernoPrimero(hoy) && (
+          <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />
+        )}
         <TarjetaProducto
           imagen="/familia/3d/ic-escribir.webp"
           eyebrow="Planificar"
@@ -339,7 +283,9 @@ export default function Dashboard() {
             </AccionesChicas>
           )}
         </TarjetaProducto>
-        {!conClasesHoy && !cuadernoPrimero(hoy) && <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />}
+        {!conClasesHoy && !cuadernoPrimero(hoy) && (
+          <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />
+        )}
       </div>
 
       <MasHerramientas />
@@ -371,7 +317,8 @@ export default function Dashboard() {
         >
           <img src="/familia/3d/ic-brujula.webp" alt="" className="h-8 w-8 shrink-0" />
           <span className="min-w-0 flex-1">
-            <b className="text-slate-900">Apoyo en casa</b> · Estrategia Nacional, con tu misma cuenta
+            <b className="text-slate-900">Apoyo en casa</b> · Estrategia Nacional, con tu misma
+            cuenta
           </span>
           <span className="shrink-0 font-bold text-estrategia-strong">Entrar ›</span>
         </Link>

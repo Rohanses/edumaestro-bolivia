@@ -73,14 +73,15 @@ import {
 import AreasSinCatalogo from '../components/AreasSinCatalogo.jsx'
 import MembreteDelPDC from '../components/MembreteDelPDC.jsx'
 import StepIndicator from '../components/StepIndicator.jsx'
-import EditorPDCTabla, { areaVacia } from '../components/EditorPDCTabla.jsx'
+import EditorPDCTabla from '../components/EditorPDCTabla.jsx'
+import { areaVacia } from '../lib/pdcAreasVacias.js'
 import {
   construirSemanasGlobalizado,
   resumenCampos,
   objetivosGlobalizado,
   perfilDeSalida,
 } from '../lib/globalizado.js'
-import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
+import { adaptacionesVacias } from '../lib/adaptacionesVacias.js'
 import SelectorOrientacion from '../components/SelectorOrientacion.jsx'
 import VistaPreviaPDC from '../components/VistaPreviaPDC.jsx'
 import SelectorFormatoPDC from '../components/SelectorFormatoPDC.jsx'

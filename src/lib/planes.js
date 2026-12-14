@@ -7,20 +7,25 @@
 // existe: el proyecto no tiene ninguna Edge Function desplegada. Quien fuera a
 // tocar el cobro confiando en ese comentario habría buscado donde no era.)
 
-/** ¿El plan de pago sigue vigente? Pro/Institucional con plan_vence >= hoy. */
-export function planVigente(profile) {
+import { hoyEnBolivia } from './fechaBolivia.js'
+
+/**
+ * ¿El plan de pago sigue vigente? Pro/Institucional con plan_vence >= hoy.
+ * «Hoy» es el de Bolivia: el plan vale hasta la medianoche de su último día.
+ */
+export function planVigente(profile, ahora = Date.now()) {
   if (!profile) return false
   if (profile.plan === 'free') return false
   if (!profile.plan_vence) return profile.plan !== 'free' // institucional sin vencimiento
-  return profile.plan_vence >= new Date().toISOString().slice(0, 10)
+  return profile.plan_vence >= hoyEnBolivia(ahora)
 }
 
 /** Plan efectivo tras aplicar el vencimiento: 'free' si el Pro/Inst. ya venció. */
-export function planEfectivo(profile) {
+export function planEfectivo(profile, ahora = Date.now()) {
   if (!profile) return 'free'
   if (profile.plan === 'free') return 'free'
   // Si hay fecha y ya pasó, vuelve a free.
-  if (profile.plan_vence && profile.plan_vence < new Date().toISOString().slice(0, 10)) {
+  if (profile.plan_vence && profile.plan_vence < hoyEnBolivia(ahora)) {
     return 'free'
   }
   return profile.plan

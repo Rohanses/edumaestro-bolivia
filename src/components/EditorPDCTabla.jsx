@@ -38,21 +38,7 @@ import { esCeaHumanistica, holisticoBaseHumanistica } from '../lib/ceaHumanistic
 import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 
-const SEMANAS_VACIAS = () => [
-  { contenido: null, secuencia: null, periodos: null },
-  { contenido: null, secuencia: null, periodos: null },
-  { contenido: null, secuencia: null, periodos: null },
-  { contenido: null, secuencia: null, periodos: null },
-]
-
-export const areaVacia = (area) => ({
-  area,
-  objetivo: null,
-  objetivoHolistico: '', // editable; se rellena del catálogo al autocompletar
-  temas: [], // contenidos elegidos (1–3) que se desarrollan en el plan
-  periodos: null, // períodos/semana del área (auto desde la carga horaria)
-  semanas: SEMANAS_VACIAS(),
-})
+import { areaVacia } from '../lib/pdcAreasVacias.js'
 
 /**
  * Editor visual del PDC en formato "tabla viva" multi-área.

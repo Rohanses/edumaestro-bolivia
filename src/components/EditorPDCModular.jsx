@@ -6,28 +6,7 @@ import Logo from './Logo.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
 
-// ── Estado vacío del área modular ────────────────────────────────────────────
-export const anioVacio = (semanasCount) => ({
-  objetivo: '',
-  contenidos: Array(semanasCount).fill(''),
-  saber: '',
-  hacer: '',
-})
-
-export const semanaModularVacia = (anios) => ({
-  inicio: '',
-  porAnio: Object.fromEntries(anios.map((a) => [a, ''])),
-  recursos: '',
-  periodos: 2,
-})
-
-export const areaModularVacia = (area, anios, semanasCount) => ({
-  area,
-  porAnio: Object.fromEntries(anios.map((a) => [a, anioVacio(semanasCount)])),
-  semanas: Array.from({ length: semanasCount }, () => semanaModularVacia(anios)),
-  ser: '',
-  perfilSalida: '', // precargado del catálogo (perfil de salida de nivel del área)
-})
+import { anioVacio, semanaModularVacia } from '../lib/pdcAreasVacias.js'
 
 const Textarea = ({ value, onChange, rows = 2, placeholder = '' }) => (
   <textarea

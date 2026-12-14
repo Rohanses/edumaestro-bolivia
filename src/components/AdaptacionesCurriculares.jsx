@@ -16,6 +16,7 @@ import {
 } from '../lib/adaptacionesBanco.js'
 import { adaptacionesDelCuaderno, nombreNecesidad, pdcCubre } from '../lib/neeCuaderno.js'
 import { estudianteVacio } from '../lib/adaptacionesEnCuaderno.js'
+import { TIPOS_NEE, adaptacionesVacias } from '../lib/adaptacionesVacias.js'
 
 /**
  * Las adaptaciones curriculares del PDC (ver el componente, más abajo).
@@ -30,21 +31,6 @@ import { estudianteVacio } from '../lib/adaptacionesEnCuaderno.js'
  * valor = { general: string, significativas: [{ contenido, tipo, subtipo, tipoOtro, adaptacion, criterio, … }] }
  */
 
-// Los grupos que nombra la RM 0001/2026: discapacidad (art. 34), talento
-// extraordinario (art. 36), dificultades de aprendizaje generales y específicas
-// (art. 35), TEA (art. 37) y vulnerabilidad o desventaja social (art. 38). Las
-// situaciones temporales —enfermedad, embarazo, duelo, movilidad— también
-// generan necesidades educativas y faltaban en la lista.
-export const TIPOS_NEE = [
-  'Discapacidad',
-  'Dificultad de aprendizaje',
-  'TEA',
-  'TDAH',
-  'Talento extraordinario',
-  'Vulnerabilidad',
-  'Situación temporal',
-  'Otro',
-]
 
 const ICONO_NEE = {
   Discapacidad: '♿',
@@ -77,7 +63,6 @@ const CAT_LABEL = {
 // la producción.
 const MOMENTOS_ADAPTACION = ['Práctica', 'Teoría', 'Valoración', 'Producción', 'Evaluación']
 
-export const adaptacionesVacias = () => ({ general: '', significativas: [] })
 // `barrera`, `momento`, `responsable` e `indicador` son los que pide la guía
 // 2026 (§8): sin ellos una adaptación no se puede aplicar ni comprobar. Van
 // después de los campos de siempre para que un PDC guardado antes siga

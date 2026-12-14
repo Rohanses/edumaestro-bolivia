@@ -3255,7 +3255,7 @@ function CuadernoEditor({ userId }) {
         import("../lib/evaluacionCierre.js"),
         import("../lib/evaluacionCierrePdf.js"),
         import("../lib/demostracionPdf.js"),
-        import("./Dashboard.jsx"),
+        import("../lib/pdcGuardado.js"),
       ]);
     const docs = [];
     // alPoner: quien cuenta las hojas sabe de qué parte es cada documento. Al
@@ -3657,7 +3657,7 @@ function CuadernoEditor({ userId }) {
     if (descargandoPdc) return;
     setDescargandoPdc(p.id);
     try {
-      const { descargarPDCGuardado } = await import("./Dashboard.jsx");
+      const { descargarPDCGuardado } = await import("../lib/pdcGuardado.js");
       await descargarPDCGuardado(p);
       track("docx_descargado_cuaderno", { nivel: p.nivel });
       registrar(`pdc|${p.id}`, {

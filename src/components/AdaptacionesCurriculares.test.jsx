@@ -83,8 +83,8 @@ vi.mock('../lib/catalogoQueries.js', () => ({
   fetchAdaptaciones: () => Promise.resolve(BANCO),
 }))
 
-const { default: AdaptacionesCurriculares, adaptacionesVacias } =
-  await import('./AdaptacionesCurriculares.jsx')
+const { default: AdaptacionesCurriculares } = await import('./AdaptacionesCurriculares.jsx')
+const { adaptacionesVacias } = await import('../lib/adaptacionesVacias.js')
 
 const PLAN = [
   { area: 'Matemática', titulo: 'La multiplicación' },

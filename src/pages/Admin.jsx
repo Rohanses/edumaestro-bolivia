@@ -17,7 +17,7 @@ import {
   VENCE_TEXTO,
 } from '../lib/promoIlimitado.js'
 import { colegiosDeFamilias } from '../lib/familiaQueries.js'
-import { TIPOS_NEE } from '../components/AdaptacionesCurriculares.jsx'
+import { TIPOS_NEE } from '../lib/adaptacionesVacias.js'
 import {
   fetchMetricas,
   fetchEventosResumen,

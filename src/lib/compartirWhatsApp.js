@@ -1,4 +1,4 @@
-import { pdcGuardadoAFormato } from '../pages/Dashboard.jsx'
+import { pdcGuardadoAFormato } from './pdcGuardado.js'
 
 const MIME_DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
