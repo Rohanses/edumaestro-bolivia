@@ -11,8 +11,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
+  cupoDelTaller,
   cursoTexto,
+  enlaceInvitar,
   practicaDe,
+  tallerParaHijo,
   talleresDeLosHijos,
   enlaceInscripcion,
   esGratis,
@@ -24,10 +27,22 @@ import {
 import {
   NIVELES,
   arteDelTaller,
+  delCatalogo,
   nivelDeLeccion,
   nivelDelGrado,
 } from '../../lib/talleresCatalogo.js'
-import { fetchMiAvanceTalleres, fetchTalleres, marcarLeccion } from '../../lib/talleresQueries.js'
+import {
+  fetchConteoInscritos,
+  fetchMiAvanceTalleres,
+  fetchMisInscripciones,
+  fetchTalleres,
+  inscribir,
+  marcarLeccion,
+} from '../../lib/talleresQueries.js'
+import { OFERTA_TALLERES, nombres, primerTallerGratis } from '../../lib/talleresOferta.js'
+import { useTalleres } from './useTalleres.js'
+import MuroLogros from './MuroLogros.jsx'
+import VotarTaller from './VotarTaller.jsx'
 
 const TONO = {
   gratis: 'bg-amber-200 text-amber-900',
@@ -227,21 +242,6 @@ function FilaTaller({ t, onAbrir }) {
   )
 }
 
-/** Los talleres publicados y sin vencer; [] mientras no exista la tabla. */
-function useTalleres() {
-  const [talleres, setTalleres] = useState(null)
-  useEffect(() => {
-    let vivo = true
-    fetchTalleres()
-      .then((l) => vivo && setTalleres(talleresVigentes(l)))
-      .catch(() => vivo && setTalleres([]))
-    return () => {
-      vivo = false
-    }
-  }, [])
-  return talleres
-}
-
 export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTalleres }) {
   const grupos = useMemo(() => productosParaHijos(hijos, estadoDe), [hijos, estadoDe])
   const todos = useTalleres()
@@ -282,7 +282,7 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
             </span>
           </h3>
           <p className="px-1 text-xs text-slate-500">
-            La teoría en la app y la práctica en persona, un día a la semana.
+            La teoría en la app y la práctica en vivo, presencial o por clase virtual.
           </p>
           <div className="grid gap-2 md:grid-cols-2">
             {talleres.slice(0, 2).map((t) => (
@@ -325,7 +325,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
         <span className="min-w-0 flex-1 text-sm font-semibold text-slate-800">
           {practica ? (
             <span className="mr-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-              Práctica en vivo
+              {l.video_url ? '🎥 Grabada' : 'Práctica en vivo'}
             </span>
           ) : null}
           {nivelDeLeccion(l).titulo}
@@ -336,6 +336,11 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
       </button>
       {abierta ? (
         <div className="flex flex-col gap-2.5 px-1 pb-3">
+          {practica && l.video_url ? (
+            <p className="text-xs font-bold text-slate-600">
+              🎥 La grabación de la clase, para quien faltó o quiere repasar:
+            </p>
+          ) : null}
           {yt ? (
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
               <iframe
@@ -353,7 +358,7 @@ function Leccion({ l, n, hecha, abierta, onAbrir, onMarcar }) {
               rel="noreferrer"
               className="text-sm font-bold text-primary underline"
             >
-              ▶ Ver el video
+              {practica ? '▶ Ver la grabación de la clase' : '▶ Ver el video'}
             </a>
           ) : null}
           {l.texto ? (
@@ -438,8 +443,256 @@ function ClaseVirtual({ link }) {
     </div>
   )
 }
-function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
-  const av = avanceDelTaller(t.lecciones, hechas)
+
+/**
+ * La ruta para seguir mejorando (dueño, 12-12-2026): etapas más grandes después
+ * del nivel 3, cada una con su insignia. Nada está bloqueado (regla del Espacio
+ * familia); sólo se recomienda empezarla al terminar el taller.
+ */
+function RutaTaller({ lecciones, hechas, onMarcar, nombreHijo, siguiente, terminoTaller }) {
+  const [abierta, setAbierta] = useState('')
+  const ganadas = lecciones.filter((l) => hechas.has(l.id)).length
+  const aqui = lecciones.find((l) => !hechas.has(l.id))
+  return (
+    <section className="rounded-2xl bg-card p-3.5 shadow-sm">
+      <h3 className="font-display text-lg font-black text-slate-800">
+        🧭 La ruta para seguir mejorando
+      </h3>
+      <p className="text-xs text-slate-500">
+        {terminoTaller
+          ? `¡Terminaron el taller! Ahora ${nombreHijo || 'tu hijo'} puede seguir con retos más grandes.`
+          : 'Cuando terminen los niveles, el taller sigue con retos más grandes.'}{' '}
+        🏅 {ganadas} de {lecciones.length} insignias.
+      </p>
+      <ol className="relative mt-2 flex flex-col gap-1 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-1 before:rounded before:bg-slate-100">
+        {lecciones.map((l) => {
+          const hecha = hechas.has(l.id)
+          const [icono, ...resto] = nivelDeLeccion(l).titulo.split(' ')
+          const abierto = abierta === l.id
+          return (
+            <li key={l.id} className="relative">
+              <button
+                type="button"
+                onClick={() => setAbierta(abierto ? '' : l.id)}
+                aria-expanded={abierto}
+                className="flex w-full items-center gap-2.5 py-1.5 text-left"
+              >
+                <span
+                  className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full border-[3px] border-white text-lg shadow ${
+                    hecha ? 'bg-success text-white' : l === aqui ? 'bg-amber-300' : 'bg-slate-100'
+                  }`}
+                >
+                  {hecha ? '✓' : icono}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-sm text-slate-800">{resto.join(' ')}</b>
+                  {l === aqui && terminoTaller ? (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                      Aquí va {nombreHijo || 'tu hijo'}
+                    </span>
+                  ) : hecha ? (
+                    <span className="text-[11px] font-bold text-success">{l.actividad}</span>
+                  ) : null}
+                </span>
+                <span aria-hidden="true" className="text-primary">
+                  {abierto ? '▴' : '▾'}
+                </span>
+              </button>
+              {abierto ? (
+                <div className="mb-2 ml-12 flex flex-col gap-2 text-sm text-slate-700">
+                  <p className="whitespace-pre-line leading-relaxed">{l.texto}</p>
+                  <p className="rounded-xl bg-amber-50 p-2 text-xs font-bold">🏅 {l.actividad}</p>
+                  <button
+                    type="button"
+                    onClick={() => onMarcar(l.id, !hecha)}
+                    className={`rounded-xl py-2.5 text-sm font-bold ${
+                      hecha ? 'bg-slate-100 text-slate-600' : 'bg-success text-white'
+                    }`}
+                  >
+                    {hecha ? 'Desmarcar' : '✓ ¡Lo logramos! Ganar la insignia'}
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ol>
+      {siguiente ? (
+        <p className="mt-2 rounded-xl bg-primary/5 p-2.5 text-xs text-slate-700">
+          ➡️ Al terminar la ruta, el taller que recomendamos: <b>{siguiente}</b>. Vota por él abajo,
+          en «¿Qué taller quieres?».
+        </p>
+      ) : null}
+    </section>
+  )
+}
+
+/** Al terminar un nivel (práctica incluida), su diploma para imprimir. */
+function BotonDiploma({ t, nivel, apodo, insignias, portada }) {
+  const [estado, setEstado] = useState('')
+  const bajar = async () => {
+    setEstado('Armando el diploma…')
+    try {
+      const [{ diplomaTallerPdf, nombreArchivoDiplomaTaller, portadaJpeg }, { descargarPdf }] =
+        await Promise.all([
+          import('../../lib/diplomaTallerPdf.js'),
+          import('../../lib/descargarArchivo.js'),
+        ])
+      const imagen = portada ? await portadaJpeg(portada) : null
+      descargarPdf(
+        diplomaTallerPdf({
+          apodo,
+          taller: t.titulo,
+          nivel: nivel.nombre,
+          cursos: nivel.cursos,
+          insignias,
+          imagen,
+        }),
+        nombreArchivoDiplomaTaller(apodo, t.titulo, nivel.n),
+      )
+      setEstado('¡Listo! Revisa tus descargas.')
+    } catch {
+      setEstado('No se pudo armar el diploma. Vuelve a intentar.')
+    }
+  }
+  return (
+    <div className="mx-1 my-1.5">
+      <button
+        type="button"
+        onClick={bajar}
+        disabled={estado === 'Armando el diploma…'}
+        className="w-full rounded-xl bg-amber-100 py-2.5 text-sm font-bold text-amber-900"
+      >
+        🎓 ¡Nivel terminado! Descargar el diploma
+      </button>
+      {estado ? <p className="mt-1 text-center text-xs text-slate-500">{estado}</p> : null}
+    </div>
+  )
+}
+
+/**
+ * Inscribirse con un toque (dueño, 12-12-2026): la app ya sabe quién es el niño y
+ * su curso, el papá no llena nada. Con mínimo de inscritos, muestra cuántos
+ * faltan para empezar la práctica y deja invitar a otra familia.
+ */
+function Inscripcion({ t, hijos, inscritos, todas, cupo, onInscribir }) {
+  const [ocupado, setOcupado] = useState('')
+  const [error, setError] = useState('')
+  // «Primer taller gratuito» (dueño, 12-12-2026): gratis el primero de cada niño;
+  // desde el segundo, el precio del taller (si tiene).
+  const gratis = (h) => primerTallerGratis(h.id, t.id, todas)
+  const precio = (h) => (gratis(h) || esGratis(t) ? '' : ` · ${precioTexto(t.precio_bs)}`)
+  const toca = async (h, si) => {
+    setOcupado(h.id)
+    setError('')
+    try {
+      await onInscribir(t.id, h.id, si)
+    } catch {
+      setError('No se pudo guardar. Revisa tu internet y vuelve a intentar.')
+    } finally {
+      setOcupado('')
+    }
+  }
+  const faltan = hijos.filter((h) => !inscritos.includes(h))
+  return (
+    <section className="flex flex-col gap-2">
+      {cupo.minimo ? (
+        <div className="rounded-2xl bg-card p-3 shadow-sm">
+          <div className="h-3 overflow-hidden rounded-full bg-slate-100">
+            <i
+              className="block h-full rounded-full bg-success"
+              style={{ width: `${cupo.porcentaje}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-sm text-slate-700">
+            <b>
+              {cupo.inscritos} de {cupo.minimo} inscritos
+            </b>
+            {cupo.listo
+              ? ' · ¡ya somos suficientes! La práctica en vivo va a empezar.'
+              : ` · ${cupo.faltan === 1 ? 'falta 1' : `faltan ${cupo.faltan}`} para empezar la práctica en vivo`}
+          </p>
+          {!cupo.listo ? (
+            <p className="text-xs text-slate-500">
+              Mientras, la teoría ya está abierta en la app. Cuando lleguemos, avisamos el día y la
+              hora.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {faltan.length ? (
+        <div className="flex flex-col gap-2 rounded-2xl bg-success p-3 text-center text-white">
+          {faltan.some(gratis) ? (
+            <p className="font-display text-base font-black">
+              🎁 {OFERTA_TALLERES.titulo}
+              <span className="block text-xs font-semibold opacity-90">
+                {faltan.every(gratis)
+                  ? `Es el primer taller de ${nombres(faltan.map((h) => h.apodo))}: no cuesta nada.`
+                  : `Gratis para ${nombres(faltan.filter(gratis).map((h) => h.apodo))}, que todavía no está en otro taller.`}
+              </span>
+            </p>
+          ) : null}
+          {faltan.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              disabled={Boolean(ocupado)}
+              onClick={() => toca(h, true)}
+              className="rounded-xl bg-amber-300 py-3 font-display text-base font-black text-slate-900 disabled:opacity-60"
+            >
+              {ocupado === h.id ? 'Inscribiendo…' : `✋ Inscribir a ${h.apodo}${precio(h)}`}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {inscritos.map((h) => (
+        <div
+          key={h.id}
+          className="flex items-center gap-2 rounded-2xl border-2 border-success/40 bg-success/10 px-3 py-2.5 text-sm"
+        >
+          <span className="min-w-0 flex-1">
+            <b>✅ {h.apodo} ya tiene su lugar</b>
+          </span>
+          <button
+            type="button"
+            disabled={Boolean(ocupado)}
+            onClick={() => toca(h, false)}
+            className="text-xs font-bold text-slate-500 underline"
+          >
+            Quitar
+          </button>
+        </div>
+      ))}
+      {error ? <p className="text-center text-sm font-bold text-danger">{error}</p> : null}
+      {cupo.minimo && !cupo.listo ? (
+        <a
+          href={enlaceInvitar(t)}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-xl bg-[#25a35a] py-2.5 text-center text-sm font-bold text-white"
+        >
+          💬 Invitar a otra familia
+        </a>
+      ) : null}
+    </section>
+  )
+}
+function DetalleTaller({
+  t,
+  nombreHijo,
+  hijo,
+  hijos = [],
+  hechas,
+  onMarcar,
+  insc,
+  inscritos,
+  onInscribir,
+  lista = [],
+}) {
+  // La ruta para seguir mejorando va aparte, después de los niveles.
+  const delTaller = (t.lecciones ?? []).filter((l) => !nivelDeLeccion(l).ruta)
+  const ruta = (t.lecciones ?? []).filter((l) => nivelDeLeccion(l).ruta)
+  const av = avanceDelTaller(delTaller, hechas)
   const grupos = porNiveles(av.orden)
   // Un niño de Primaria empieza en el nivel de su curso: a uno de 5.° no se
   // le abre la lección de 1.°. Con varios hijos, la primera sin hacer.
@@ -450,11 +703,18 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
   // Lo que el niño lee en la app antes de la práctica: las lecciones de su nivel.
   const teoria = av.orden.filter((l) => {
     const x = nivelDeLeccion(l)
-    return !x.practica && (!suNivel || !x.nivel || x.nivel === suNivel)
+    return !x.practica && !x.ruta && (!suNivel || !x.nivel || x.nivel === suNivel)
   }).length
   const [abierta, setAbierta] = useState((sigueEnSuNivel ?? av.sigue)?.id ?? '')
   const wa = enlaceInscripcion(t, nombreHijo)
   const pr = practicaDe(t)
+  // Sin la tabla de inscripciones (insc null) todo queda como antes: link a la vista.
+  const paraEste = hijos.filter((h) => tallerParaHijo(t, h))
+  const inscritosAqui = insc
+    ? paraEste.filter((h) => insc.some((i) => i.taller_id === t.id && i.hijo_id === h.id))
+    : []
+  const veLink = !insc || inscritosAqui.length > 0
+  const cupo = cupoDelTaller(t, inscritos)
   const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
@@ -507,6 +767,16 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
             : `${pr.modo}${t.dia_practica ? `, ${t.dia_practica}` : ''}.`}
         </div>
       </div>
+      {insc ? (
+        <Inscripcion
+          t={t}
+          hijos={paraEste}
+          inscritos={inscritosAqui}
+          todas={insc}
+          cupo={cupo}
+          onInscribir={onInscribir}
+        />
+      ) : null}
       {av.total ? (
         <section className="rounded-2xl bg-card px-3 py-2.5 shadow-sm">
           <p className="px-1 font-display text-base font-black text-slate-800">
@@ -541,6 +811,15 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
                     ) : null}
                   </p>
                 ) : null}
+                {info && g.lecciones.every((l) => hechas.has(l.id)) ? (
+                  <BotonDiploma
+                    t={t}
+                    nivel={info}
+                    apodo={g.nivel === suNivel || !suNivel ? nombreHijo : ''}
+                    insignias={ruta.filter((l) => hechas.has(l.id)).length}
+                    portada={arte?.portada}
+                  />
+                ) : null}
                 <ol>
                   {g.lecciones.map((l, i) => (
                     <Leccion
@@ -559,6 +838,17 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
           })}
         </section>
       ) : null}
+      {ruta.length ? (
+        <RutaTaller
+          lecciones={ruta}
+          hechas={hechas}
+          onMarcar={onMarcar}
+          nombreHijo={nombreHijo}
+          siguiente={delCatalogo(t)?.siguiente ?? ''}
+          terminoTaller={av.total > 0 && av.hechas === av.total}
+        />
+      ) : null}
+      {inscritosAqui.length ? <MuroLogros t={t} inscritos={inscritosAqui} /> : null}
       <section className="flex flex-col gap-1.5 rounded-2xl bg-amber-50 p-3.5">
         <h3 className="font-display text-base font-black text-slate-800">👐 La práctica en vivo</h3>
         {pr.pendiente ? (
@@ -588,11 +878,19 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
             📍 Ver en el mapa
           </a>
         ) : null}
-        {pr.virtual ? <ClaseVirtual link={pr.link} /> : null}
+        {pr.virtual ? (
+          veLink ? (
+            <ClaseVirtual link={pr.link} />
+          ) : (
+            <p className="text-sm text-slate-700">
+              💻 <b>Clase virtual:</b> el link aparece aquí cuando inscribas a tu hijo.
+            </p>
+          )
+        ) : null}
         {t.llevar ? <p className="text-sm text-slate-700">🎒 Qué necesitan: {t.llevar}</p> : null}
         {t.cupos ? <p className="text-xs text-slate-500">{t.cupos} cupos</p> : null}
       </section>
-      {wa ? (
+      {wa && !insc ? (
         <a
           href={wa}
           target="_blank"
@@ -602,6 +900,7 @@ function DetalleTaller({ t, nombreHijo, hijo, hechas, onMarcar }) {
           Inscribir por WhatsApp
         </a>
       ) : null}
+      <VotarTaller talleres={lista} />
     </div>
   )
 }
@@ -612,13 +911,22 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   const [hechas, setHechas] = useState(() => new Set())
   const [abierto, setAbierto] = useState(inicial)
   const [filtro, setFiltro] = useState(hijos.length ? 'curso' : 'todos')
+  const [insc, setInsc] = useState(null)
+  const [conteo, setConteo] = useState({})
   useEffect(() => {
     let vivo = true
-    Promise.all([fetchTalleres(), fetchMiAvanceTalleres().catch(() => [])])
-      .then(([l, a]) => {
+    Promise.all([
+      fetchTalleres(),
+      fetchMiAvanceTalleres().catch(() => []),
+      fetchMisInscripciones().catch(() => null),
+      fetchConteoInscritos().catch(() => ({})),
+    ])
+      .then(([l, a, i, c]) => {
         if (!vivo) return
         setLista(talleresVigentes(l))
         setHechas(new Set(a))
+        setInsc(i)
+        setConteo(c)
       })
       .catch(() => vivo && setLista([]))
     return () => {
@@ -634,6 +942,16 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
     else nuevo.delete(id)
     setHechas(nuevo)
     marcarLeccion(id, hecha).catch(() => setHechas(antes))
+  }
+
+  const alInscribir = async (tallerId, hijoId, si) => {
+    await inscribir(tallerId, hijoId, si)
+    setInsc((xs) =>
+      si
+        ? [...(xs ?? []), { taller_id: tallerId, hijo_id: hijoId }]
+        : (xs ?? []).filter((x) => !(x.taller_id === tallerId && x.hijo_id === hijoId)),
+    )
+    setConteo((c) => ({ ...c, [tallerId]: Math.max(0, (c[tallerId] ?? 0) + (si ? 1 : -1)) }))
   }
 
   if (!lista) return <p className="py-10 text-center text-slate-500">Cargando…</p>
@@ -652,8 +970,13 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           t={t}
           nombreHijo={nombreHijo}
           hijo={hijos.length === 1 ? hijos[0] : null}
+          hijos={hijos}
           hechas={hechas}
           onMarcar={marcar}
+          insc={insc}
+          inscritos={conteo[t.id] ?? 0}
+          onInscribir={alInscribir}
+          lista={lista}
         />
       </div>
     )
@@ -665,9 +988,12 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
         : lista
   if (!lista.length)
     return (
-      <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
-        Todavía no hay talleres abiertos. Pronto vas a ver aquí los nuevos.
-      </p>
+      <div className="flex flex-col gap-3">
+        <p className="rounded-2xl bg-card p-5 text-center text-sm text-slate-600 shadow-sm">
+          Todavía no hay talleres abiertos. Pronto vas a ver aquí los nuevos.
+        </p>
+        <VotarTaller talleres={lista} />
+      </div>
     )
   return (
     <div className="flex flex-col gap-3">
@@ -699,7 +1025,10 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
           const wa = enlaceInscripcion(x, nombreHijo)
-          const n = (x.lecciones ?? []).filter((l) => !nivelDeLeccion(l).practica).length
+          const n = (x.lecciones ?? []).filter((l) => {
+            const y = nivelDeLeccion(l)
+            return !y.practica && !y.ruta
+          }).length
           return (
             <article key={x.id} className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 shadow-sm">
               {arteDelTaller(x) ? (
@@ -779,6 +1108,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
           )
         })}
       </div>
+      <VotarTaller talleres={lista} />
     </div>
   )
 }

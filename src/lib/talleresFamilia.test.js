@@ -122,8 +122,12 @@ describe('catálogo de talleres listos (por niveles)', () => {
       // Recién publicado, la práctica está por anunciar: el dueño pone día, lugar o link.
       expect(practicaDe(fila).pendiente).toBe(true)
       // El nivel viaja en el título y se vuelve a leer igual; la práctica cierra cada nivel.
-      const ls = leccionesDelCatalogo(c)
-      expect(ls).toHaveLength(12)
+      const todas = leccionesDelCatalogo(c)
+      // Después de los 3 niveles, las 4 etapas de la ruta para seguir mejorando.
+      expect(todas).toHaveLength(16)
+      expect(todas.slice(12).every((l) => nivelDeLeccion(l).ruta)).toBe(true)
+      expect(c.siguiente).toBeTruthy()
+      const ls = todas.slice(0, 12)
       expect(ls.map((l) => nivelDeLeccion(l).nivel)).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3])
       expect(ls.map((l) => nivelDeLeccion(l).practica)).toEqual(
         [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1].map(Boolean),
@@ -139,6 +143,7 @@ describe('catálogo de talleres listos (por niveles)', () => {
       nivel: 0,
       titulo: 'Sin nivel',
       practica: false,
+      ruta: false,
     })
   })
 })

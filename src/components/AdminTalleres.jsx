@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Card from './ui/Card.jsx'
+import { ideasParaVotar } from '../lib/talleresOferta.js'
 import Badge from './ui/Badge.jsx'
 import Input from './ui/Input.jsx'
 import Modal from './ui/Modal.jsx'
@@ -7,12 +8,19 @@ import { useToast } from './ui/Toast.jsx'
 import {
   borrarLeccion,
   borrarTaller,
+  fetchInscritosAdmin,
   fetchTalleresAdmin,
+  fetchVotos,
+  fetchPostulaciones,
+  estadoPostulacion,
   guardarLeccion,
   guardarTaller,
 } from '../lib/talleresQueries.js'
 import {
+  avisoInscritos,
+  cupoDelTaller,
   cursoTexto,
+  enlaceWhatsApp,
   fechasTexto,
   idYoutube,
   practicaDe,
@@ -38,6 +46,7 @@ const tallerNuevo = () => ({
   lugar: '',
   mapa_url: '',
   clase_url: '',
+  minimo_inscritos: 0,
   llevar: '',
   fecha_inicio: '',
   fecha_fin: '',
@@ -65,8 +74,15 @@ export default function AdminTalleres() {
   const [guardando, setGuardando] = useState(false)
 
   const cargar = () =>
-    fetchTalleresAdmin()
-      .then(setDatos)
+    Promise.all([
+      fetchTalleresAdmin(),
+      fetchInscritosAdmin().catch(() => null),
+      fetchVotos().catch(() => null),
+      fetchPostulaciones().catch(() => null),
+    ])
+      .then(([d, inscritos, votos, talleristas]) =>
+        setDatos({ ...d, inscritos, votos, talleristas }),
+      )
       .catch((e) => setError(e.message))
   useEffect(() => {
     cargar()
@@ -158,6 +174,8 @@ export default function AdminTalleres() {
   return (
     <div className="space-y-3">
       <TalleresListos talleres={datos.talleres} guardando={guardando} onPublicar={publicarListo} />
+      {datos.votos ? <PedidosFamilias talleres={datos.talleres} votos={datos.votos} /> : null}
+      {datos.talleristas?.length ? <Talleristas lista={datos.talleristas} /> : null}
       <button
         type="button"
         onClick={() => setTaller(tallerNuevo())}
@@ -166,9 +184,9 @@ export default function AdminTalleres() {
         + Nuevo taller
       </button>
       <p className="text-xs text-slate-500">
-        Las familias ven los talleres publicados en «Para papá y mamá → Todo para tu familia». La
-        inscripción es por WhatsApp al número que pongas. Un taller con la fecha de fin pasada ya no
-        se muestra.
+        Las familias ven los talleres publicados en «Para papá y mamá → Todo para tu familia». Se
+        inscriben en la app con un toque (si falta la tabla de inscripciones, por WhatsApp al número
+        que pongas). Un taller con la fecha de fin pasada ya no se muestra.
       </p>
 
       {datos.talleres.map((t) => (
@@ -230,6 +248,9 @@ export default function AdminTalleres() {
               </button>
             </div>
           </div>
+          {datos.inscritos ? (
+            <Inscritos t={t} lista={datos.inscritos.filter((i) => i.taller_id === t.id)} />
+          ) : null}
           <ol className="divide-y divide-border rounded-xl bg-slate-50 px-3">
             {t.lecciones.map((l, i) => (
               <li key={l.id} className="flex items-center gap-2 py-2 text-sm">
@@ -329,6 +350,13 @@ export default function AdminTalleres() {
                 {...campo('mapa_url')}
               />
               <Input
+                label="Mínimo de inscritos para empezar la práctica"
+                type="number"
+                min="0"
+                helper="0 = sin mínimo. Las familias ven «7 de 10 inscritos» y pueden invitar a otras."
+                {...campo('minimo_inscritos')}
+              />
+              <Input
                 label="Link de la clase virtual"
                 placeholder="https://meet.google.com/abc-defg-hij"
                 inputMode="url"
@@ -394,7 +422,9 @@ export default function AdminTalleres() {
               helper={
                 leccion.video_url && !idYoutube(leccion.video_url)
                   ? 'No es de YouTube: se mostrará como enlace.'
-                  : 'Un enlace de YouTube se ve dentro de la app.'
+                  : /·\s*Práctica\s*·/.test(leccion.titulo)
+                    ? 'Es una práctica: después de la clase virtual pega aquí la grabación (YouTube «no listado») para quien faltó.'
+                    : 'Un enlace de YouTube se ve dentro de la app.'
               }
               {...campoL('video_url')}
             />
@@ -527,6 +557,22 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
                         ) : null}
                       </div>
                     ))}
+                    {c.ruta?.length ? (
+                      <div>
+                        <p className="font-bold text-slate-800">🧭 Ruta para seguir mejorando</p>
+                        <ol className="ml-4 list-decimal space-y-1">
+                          {c.ruta.map((e) => (
+                            <li key={e.titulo}>
+                              <b>
+                                {e.icono} {e.titulo}
+                              </b>{' '}
+                              — {e.texto} <span className="text-slate-500">🏅 {e.insignia}</span>
+                            </li>
+                          ))}
+                        </ol>
+                        <p className="mt-1 text-slate-500">➡️ Siguiente taller: {c.siguiente}</p>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -534,6 +580,245 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
           })}
         </>
       ) : null}
+    </Card>
+  )
+}
+
+/**
+ * Los inscritos de un taller (dueño, 12-12-2026): cuántos van frente al mínimo,
+ * quién es cada niño y el WhatsApp del papá. «Avisar a todos» deja el mensaje
+ * escrito y un botón por familia: WhatsApp no deja mandar a varios de una vez.
+ */
+function Inscritos({ t, lista }) {
+  const [abierto, setAbierto] = useState(false)
+  const [avisar, setAvisar] = useState(false)
+  const [texto, setTexto] = useState(() => avisoInscritos(t))
+  const cupo = cupoDelTaller(t, lista.length)
+  // Un mensaje por familia, aunque tenga dos hijos inscritos.
+  const familias = [...new Map(lista.map((i) => [i.telefono || i.email || i.hijo_id, i])).values()]
+  const hijosDe = (f) =>
+    lista
+      .filter((i) => (i.telefono || i.email || i.hijo_id) === (f.telefono || f.email || f.hijo_id))
+      .map((i) => i.apodo)
+  return (
+    <div className="rounded-xl border border-border p-2.5 text-sm">
+      <button
+        type="button"
+        onClick={() => setAbierto((x) => !x)}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span>
+          <b>
+            👧 {lista.length}
+            {cupo.minimo ? ` de ${cupo.minimo}` : ''} inscritos
+          </b>
+          {cupo.listo ? (
+            <span className="ml-1.5 text-xs font-semibold text-success">✅ listo para empezar</span>
+          ) : cupo.minimo ? (
+            <span className="ml-1.5 text-xs text-slate-500">faltan {cupo.faltan}</span>
+          ) : null}
+        </span>
+        <span aria-hidden="true" className="text-primary">
+          {abierto ? '▴' : '▾'}
+        </span>
+      </button>
+      {abierto ? (
+        <div className="mt-2 space-y-2">
+          {lista.length ? (
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-slate-500">
+                  <th className="py-1">Niño</th>
+                  <th>Curso</th>
+                  <th>Papá o mamá</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lista.map((i) => {
+                  const wa = enlaceWhatsApp(
+                    i.telefono,
+                    `¡Hola! Te escribimos del taller «${t.titulo}».`,
+                  )
+                  return (
+                    <tr key={i.hijo_id} className="border-t border-border">
+                      <td className="py-1.5 font-semibold">{i.apodo}</td>
+                      <td>
+                        {i.grado}.° de {i.nivel}
+                      </td>
+                      <td>
+                        {i.padre || i.email}
+                        {wa ? (
+                          <a
+                            href={wa}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ml-1.5 font-bold text-success"
+                          >
+                            WhatsApp
+                          </a>
+                        ) : (
+                          <span className="ml-1.5 text-slate-400">sin celular</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-xs text-slate-500">Todavía nadie se inscribió.</p>
+          )}
+          {familias.length ? (
+            <button
+              type="button"
+              onClick={() => setAvisar((x) => !x)}
+              className="w-full rounded-lg bg-primary/10 py-2 text-xs font-bold text-primary"
+            >
+              📣 Avisar a todos
+            </button>
+          ) : null}
+          {avisar ? (
+            <div className="space-y-1.5 rounded-lg bg-slate-50 p-2">
+              <textarea
+                rows={5}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                className={AREA}
+              />
+              <p className="text-[11px] text-slate-500">
+                Toca cada familia: se abre WhatsApp con el mensaje listo para enviar.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {familias.map((f) => {
+                  const wa = enlaceWhatsApp(f.telefono, texto)
+                  return wa ? (
+                    <a
+                      key={f.hijo_id}
+                      href={wa}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-success px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      {f.padre || hijosDe(f).join(', ')}
+                    </a>
+                  ) : (
+                    <span
+                      key={f.hijo_id}
+                      className="rounded-full bg-slate-200 px-2.5 py-1 text-xs text-slate-500"
+                    >
+                      {f.padre || f.email}: sin celular
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** Lo que votan las familias en «¿Qué taller quieres?», el más pedido primero. */
+function PedidosFamilias({ talleres, votos }) {
+  const ideas = ideasParaVotar(talleres, votos.conteo)
+  const total = ideas.reduce((n, i) => n + i.votos, 0)
+  return (
+    <Card className="space-y-2 p-3">
+      <p className="text-sm font-semibold text-slate-800">🙋 Lo que piden las familias</p>
+      {!total ? (
+        <p className="text-xs text-slate-500">
+          Todavía nadie votó. Las familias votan en Talleres → «¿Qué taller quieres?».
+        </p>
+      ) : (
+        <ol className="space-y-1 text-sm">
+          {ideas
+            .filter((i) => i.votos)
+            .map((i) => (
+              <li key={i.idea} className="flex items-center gap-2">
+                <span aria-hidden="true">{i.emoji}</span>
+                <span className="min-w-0 flex-1 text-slate-700">{i.titulo}</span>
+                <Badge>{i.votos === 1 ? '1 familia' : `${i.votos} familias`}</Badge>
+              </li>
+            ))}
+        </ol>
+      )}
+    </Card>
+  )
+}
+
+const ESTADOS_TALLERISTA = [
+  ['nuevo', 'Nuevo'],
+  ['contactado', 'Contactado'],
+  ['aceptado', 'Aceptado'],
+  ['descartado', 'Descartado'],
+]
+
+/** Maestros que se ofrecieron (desde su Perfil) para dar la práctica de un taller. */
+function Talleristas({ lista }) {
+  const { toast } = useToast()
+  const [estados, setEstados] = useState(() =>
+    Object.fromEntries(lista.map((x) => [x.id, x.estado])),
+  )
+  const cambiar = async (id, estado) => {
+    const antes = estados[id]
+    setEstados((e) => ({ ...e, [id]: estado }))
+    try {
+      await estadoPostulacion(id, estado)
+    } catch (e) {
+      setEstados((x) => ({ ...x, [id]: antes }))
+      toast(e.message, 'error')
+    }
+  }
+  const nuevos = lista.filter((x) => estados[x.id] === 'nuevo').length
+  return (
+    <Card className="space-y-2 p-3">
+      <p className="text-sm font-semibold text-slate-800">
+        🎨 Maestros que quieren dar talleres
+        {nuevos ? ` · ${nuevos} ${nuevos === 1 ? 'nuevo' : 'nuevos'}` : ''}
+      </p>
+      <ul className="space-y-2">
+        {lista.map((x) => (
+          <li key={x.id} className="rounded-lg border border-border p-2.5 text-sm">
+            <p className="font-medium text-slate-800">
+              {x.users?.nombre_completo || x.users?.email || 'Maestro'}
+            </p>
+            <p className="text-slate-700">{x.talleres}</p>
+            <p className="text-xs text-slate-500">
+              {[x.modalidad === 'las dos' ? 'presencial o virtual' : x.modalidad, x.lugar]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+            {x.experiencia ? <p className="mt-1 text-xs text-slate-600">{x.experiencia}</p> : null}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {enlaceWhatsApp(x.telefono, '') ? (
+                <a
+                  href={enlaceWhatsApp(
+                    x.telefono,
+                    `Hola, ${x.users?.nombre_completo || ''}. Vimos que quieres dar un taller para niños en pdcfaster (${x.talleres}). ¿Podemos coordinar?`,
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg bg-[#25a35a] px-3 py-1.5 text-xs font-bold text-white"
+                >
+                  💬 WhatsApp
+                </a>
+              ) : null}
+              <select
+                value={estados[x.id]}
+                onChange={(e) => cambiar(x.id, e.target.value)}
+                className="rounded-lg border border-border bg-card px-2 py-1.5 text-xs"
+              >
+                {ESTADOS_TALLERISTA.map(([v, txt]) => (
+                  <option key={v} value={v}>
+                    {txt}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }

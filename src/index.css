@@ -194,8 +194,12 @@ body::before {
   --cabecera-brillo: #3b4fa8;
   --cabecera-a: #1b2560;
   --cabecera-b: #0a1025;
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--cabecera-brillo) 0%, var(--cabecera-a) 50%, var(--cabecera-b) 100%);
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    var(--cabecera-brillo) 0%,
+    var(--cabecera-a) 50%,
+    var(--cabecera-b) 100%
+  );
   color: #fff;
 }
 :root[data-tema='oscuro'] .cabecera-inicio {
@@ -383,4 +387,61 @@ body::before {
 .boton-familia:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-success) 55%, transparent);
   outline-offset: 2px;
+}
+
+/* Burbuja de los talleres de vacaciones (components/familia/BurbujaTalleres.jsx):
+   flota, el letrero gira despacio, el regalo se menea y el globo se abre de golpe. */
+@keyframes burbuja-flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes burbuja-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes burbuja-regalo {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes burbuja-globo {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.burbuja-flota {
+  animation: burbuja-flota 2.6s ease-in-out infinite;
+}
+.burbuja-gira {
+  animation: burbuja-gira 16s linear infinite;
+}
+.burbuja-regalo {
+  animation: burbuja-regalo 1.3s ease-in-out infinite;
+}
+.burbuja-globo {
+  animation: burbuja-globo 0.3s ease-out;
+  transform-origin: bottom right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .burbuja-flota,
+  .burbuja-gira,
+  .burbuja-regalo,
+  .burbuja-globo {
+    animation: none;
+  }
 }
