@@ -9,7 +9,7 @@
  *
  * Los juegos que no son del grado no se dibujan: queda pasto, no un hueco.
  */
-import { ICONO_ESCALON, img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
+import { img3d } from '../../../lib/juegosFamilia/imagenes3d.js'
 import './patio.css'
 
 // Los dibujos van en un cuadro de 120 × 120. Colores de feria, no del tema:
@@ -398,21 +398,27 @@ function Fondo() {
     >
       <defs>
         <linearGradient id="pe-cielo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fd3ff" />
-          <stop offset="1" stopColor="#d9f2ff" />
+          <stop offset="0" stopColor="#4dabf7" />
+          <stop offset="1" stopColor="#c5ecff" />
         </linearGradient>
         <linearGradient id="pe-pasto" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#9be07a" />
-          <stop offset="1" stopColor="#6cc45a" />
+          <stop offset="0" stopColor="#8ce06a" />
+          <stop offset="1" stopColor="#4fb043" />
         </linearGradient>
       </defs>
       <rect width="360" height="520" fill="url(#pe-cielo)" />
       <circle cx="304" cy="40" r="22" fill="#ffd43b" />
       <circle cx="304" cy="40" r="30" fill="#ffd43b" opacity="0.25" />
-      <g fill="#fff" opacity="0.9">
+      <g className="pe-nubes" fill="#fff" opacity="0.9">
         <ellipse cx="70" cy="34" rx="26" ry="10" />
         <ellipse cx="92" cy="28" rx="18" ry="10" />
         <ellipse cx="210" cy="22" rx="20" ry="8" />
+        <ellipse cx="226" cy="18" rx="12" ry="7" />
+      </g>
+      {/* Dos pajaritos lejos, en el cielo */}
+      <g fill="none" stroke="#1d3557" strokeWidth="1.6" strokeLinecap="round" opacity="0.55">
+        <path d="M130 30 q4 -4 8 0 q4 -4 8 0" />
+        <path d="M152 44 q3 -3 6 0 q3 -3 6 0" />
       </g>
       {/* El Illimani, con sus tres picos nevados */}
       <path
@@ -432,6 +438,26 @@ function Fondo() {
         strokeWidth="26"
         strokeLinecap="round"
       />
+      {/* Árboles y arbustos en los bordes: enmarcan la plaza sin tapar juegos */}
+      {[
+        [14, 150, 1],
+        [346, 168, 0.9],
+        [8, 400, 1.1],
+        [352, 420, 1],
+      ].map(([x, y, k]) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
+          <rect x="-3" y="0" width="6" height="18" rx="2" fill="#8a5a33" />
+          <circle cx="0" cy="-8" r="16" fill="#3f9b4a" />
+          <circle cx="-8" cy="-2" r="10" fill="#4fb35a" />
+          <circle cx="7" cy="-14" r="9" fill="#5fc46a" />
+        </g>
+      ))}
+      <g fill="#58b85c">
+        <ellipse cx="40" cy="250" rx="16" ry="8" />
+        <ellipse cx="322" cy="330" rx="18" ry="8" />
+        <ellipse cx="96" cy="508" rx="20" ry="9" />
+        <ellipse cx="270" cy="510" rx="18" ry="8" />
+      </g>
       <g fill="#f783ac">
         <circle cx="22" cy="300" r="4" />
         <circle cx="340" cy="250" r="4" />
@@ -447,6 +473,53 @@ function Fondo() {
   )
 }
 
+const ESTRELLAS = { P: 1, L: 2, OK: 3 }
+
+/** Banderines de aguayo colgados de lado a lado, arriba de la plaza. */
+function Banderines() {
+  const n = 14
+  return (
+    <svg
+      className="pe-banderines"
+      viewBox="0 0 360 40"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M0 6 Q180 30 360 6" fill="none" stroke="#5b3a1f" strokeWidth="1.5" />
+      {Array.from({ length: n }, (_, i) => {
+        const x = 12 + i * (336 / (n - 1))
+        const t = x / 360
+        const y = 6 + 4 * 24 * t * (1 - t)
+        return (
+          <path
+            key={i}
+            d={`M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 16} z`}
+            fill={AGUAYO[i % AGUAYO.length]}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
+/** La cerca de madera al pie de la plaza. */
+function Cerca() {
+  return (
+    <svg className="pe-cerca" viewBox="0 0 360 36" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="12" width="360" height="5" fill="#fff8e6" />
+      <rect x="0" y="24" width="360" height="5" fill="#fff8e6" />
+      {Array.from({ length: 19 }, (_, i) => (
+        <path
+          key={i}
+          d={`M${4 + i * 19.5} 36 V6 l5 -5 l5 5 V36 z`}
+          fill="#fff8e6"
+          stroke="#d9c7a8"
+        />
+      ))}
+    </svg>
+  )
+}
+
 export default function PatioEscena({
   juegos,
   buscar,
@@ -454,6 +527,7 @@ export default function PatioEscena({
   nivelDe,
   onJugar,
   rincon = false,
+  hoy = null,
 }) {
   return (
     <div
@@ -462,6 +536,9 @@ export default function PatioEscena({
       aria-label={rincon ? 'Rincón de lectura' : 'Patio de juegos'}
     >
       <Fondo />
+      <span className="pe-rayos" aria-hidden="true" />
+      <Banderines />
+      <Cerca />
       <p className="pe-titulo">{rincon ? '📚 Rincón de lectura' : '¡Vamos a jugar!'}</p>
       <p className="pe-sub">{rincon ? 'Juegos de Lenguaje' : 'Toca un juego para jugar'}</p>
       <div className="pe-juegos">
@@ -476,25 +553,36 @@ export default function PatioEscena({
               <button
                 key={j.id}
                 type="button"
-                className={`pe-juego pe-${j.id}`}
+                className={`pe-juego pe-${j.id} ${hoy === j.id ? 'hoy' : ''}`}
                 onClick={() => onJugar(j)}
-                aria-label={`${j.nombre}${candado ? ' (con el Pase familia)' : ''}`}
+                aria-label={`${j.nombre}${hoy === j.id ? ', el de hoy' : ''}${candado ? ' (con el Pase familia)' : ''}`}
               >
+                {hoy === j.id ? (
+                  <span className="pe-hoy" aria-hidden="true">
+                    ⭐ ¡Hoy!
+                  </span>
+                ) : null}
                 <span className="pe-dibujo">
                   <Dibujo />
                   {j.animal ? (
                     <img className="pe-animal" src={img3d(j.animal)} alt="" loading="lazy" />
                   ) : null}
-                  {/* El escalón de su aprendizaje, como en las paradas del camino. */}
-                  {nivel ? (
-                    <span className="pe-medalla">
-                      <img src={img3d(ICONO_ESCALON[nivel])} alt="" />
-                    </span>
-                  ) : null}
                 </span>
                 <span className="pe-cartel">
                   {candado ? '🔒 ' : ''}
                   {j.corto ?? j.nombre}
+                </span>
+                {/* Estrellas como en un videojuego (dueño, 12-12-2026): una por
+                    escalón subido de su aprendizaje; grises antes de jugar. */}
+                <span className="pe-estrellas" aria-hidden="true">
+                  {[1, 2, 3].map((k) => (
+                    <i key={k} className={(ESTRELLAS[nivel] ?? 0) >= k ? 'llena' : ''}>
+                      ★
+                    </i>
+                  ))}
+                </span>
+                <span className="pe-jugar" aria-hidden="true">
+                  ▶ Jugar
                 </span>
               </button>
             )
@@ -503,3 +591,6 @@ export default function PatioEscena({
     </div>
   )
 }
+
+/** ¿Este juego se dibuja en el patio? (El «¡Hoy!» sólo puede caer en uno visible.) */
+PatioEscena.tieneDibujo = (id) => Boolean(DIBUJO[id])
