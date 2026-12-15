@@ -80,6 +80,7 @@ const rotacionHacia = ([lon, lat]) => [-lon, -lat]
  * `brilla`: iso del país que se ilumina (la ayuda después de 3 errores).
  * `centro` y `zoomBase`: a dónde mira el globo cuando no muestra un país
  * (el continente que se está pintando, acercado para el celular).
+ * `bordes`: { cod: color } — el borde con el color de la medalla ganada.
  * `girando`: da una vuelta de festejo cuando se completa el continente.
  */
 export default function Globo({
@@ -93,6 +94,7 @@ export default function Globo({
   centro = [-64, -15],
   zoomBase = 1,
   girando = false,
+  bordes = {},
 }) {
   const [paises, setPaises] = useState(null)
   const [vista, setVista] = useState(() => ({
@@ -216,7 +218,12 @@ export default function Globo({
             </g>
           )
         })}
-        <path d={d} className="terraqueo-borde" />
+        <path
+          d={d}
+          className="terraqueo-borde"
+          // El color de la medalla de la región (oro, plata, bronce).
+          style={bordes[pais.cod] ? { stroke: bordes[pais.cod], strokeWidth: 2.2 } : undefined}
+        />
       </g>
     )
   }

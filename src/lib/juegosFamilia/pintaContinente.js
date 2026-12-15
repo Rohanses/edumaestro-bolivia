@@ -20,10 +20,24 @@
  * premio es ver el continente pintado y la insignia del pasaporte.
  */
 import { TODOS } from './explorador.js'
+import { DEPARTAMENTOS_JUEGO } from './departamentos.js'
 
-const pais = (cod) => TODOS.find((p) => p.cod === cod)
+// Países y departamentos de Bolivia: el juego los trata igual.
+const LUGARES = [...TODOS, ...DEPARTAMENTOS_JUEGO]
+const pais = (cod) => LUGARES.find((p) => p.cod === cod)
 
 export const CONTINENTES = [
+  // «Mundo Bolivia» (14-12-2026): primero los nueve departamentos, en el mapa
+  // plano de Bolivia; después los continentes.
+  {
+    k: 'bol',
+    grupo: 'bol',
+    nombre: 'Departamentos de Bolivia',
+    corto: 'Departamentos',
+    ic: '🏔️',
+    mapa: 'bolivia',
+    orden: ['bo-lp', 'bo-or', 'bo-cb', 'bo-po', 'bo-ch', 'bo-tj', 'bo-sc', 'bo-be', 'bo-pd'],
+  },
   {
     k: 'sud',
     nombre: 'Sudamérica',
@@ -109,6 +123,7 @@ export const CONTINENTES = [
 
 /** Los continentes grandes; cada uno se pinta por regiones cortas. */
 export const GRUPOS = [
+  { k: 'bol', nombre: 'Bolivia', ic: '🏔️' },
   { k: 'ame', nombre: 'América', ic: '🌎' },
   { k: 'eur', nombre: 'Europa', ic: '🏰' },
 ].map((g) => ({ ...g, regiones: CONTINENTES.filter((c) => c.grupo === g.k) }))
@@ -123,6 +138,18 @@ export const continenteDe = (k) => CONTINENTES.find((c) => c.k === k) ?? CONTINE
  * ningún vecino. En las islas, «vecinos» son las islas de al lado.
  */
 const DONDE = {
+  'bo-lp': [['bo-pd', 'bo-be', 'bo-cb', 'bo-or'], 'a la izquierda, junto al lago Titicaca'],
+  'bo-or': [['bo-lp', 'bo-cb', 'bo-po'], 'abajo de La Paz, en el altiplano'],
+  'bo-po': [
+    ['bo-or', 'bo-cb', 'bo-ch', 'bo-tj'],
+    'abajo a la izquierda, donde está el Salar de Uyuni',
+  ],
+  'bo-cb': [['bo-lp', 'bo-be', 'bo-sc', 'bo-ch', 'bo-po', 'bo-or'], 'en el centro de Bolivia'],
+  'bo-ch': [['bo-cb', 'bo-sc', 'bo-tj', 'bo-po'], 'abajo de Cochabamba, entre Potosí y Santa Cruz'],
+  'bo-tj': [['bo-po', 'bo-ch', 'bo-sc'], 'abajo de todo, en el sur'],
+  'bo-sc': [['bo-be', 'bo-cb', 'bo-ch', 'bo-tj'], 'a la derecha; es el departamento más grande'],
+  'bo-be': [['bo-pd', 'bo-lp', 'bo-cb', 'bo-sc'], 'arriba, en el centro'],
+  'bo-pd': [['bo-lp', 'bo-be'], 'arriba de todo, en la punta de la izquierda'],
   bo: [['pe', 'br', 'py', 'ar', 'cl'], 'en el centro de Sudamérica, sin mar'],
   pe: [['ec', 'co', 'br', 'bo', 'cl'], 'a la izquierda de Bolivia, junto al mar'],
   br: [
@@ -220,6 +247,12 @@ export const dondeEsta = (cod) => DONDE[cod]?.[1] ?? ''
  * opciones, a propósito, y el juego dice en qué se diferencian.
  */
 const PARECIDAS = {
+  'bo-lp': ['bo-or', 'bo-pd'],
+  'bo-or': ['bo-lp', 'bo-tj'],
+  'bo-tj': ['bo-po', 'bo-or'],
+  'bo-po': ['bo-tj'],
+  'bo-pd': ['bo-sc', 'bo-lp'],
+  'bo-sc': ['bo-pd'],
   co: ['ec', 've'],
   ec: ['co', 've'],
   ve: ['co', 'ec'],
@@ -261,6 +294,12 @@ const PARECIDAS = {
   ad: ['ro', 'md'],
 }
 export const DIFERENCIA = {
+  'bo-lp': 'La Paz es roja arriba y verde abajo.',
+  'bo-or': 'Oruro es toda roja.',
+  'bo-tj': 'Tarija es roja arriba y blanca abajo.',
+  'bo-po': 'Potosí tiene cuatro cuadros, rojos y blancos.',
+  'bo-pd': 'Pando es blanca arriba y verde abajo.',
+  'bo-sc': 'Santa Cruz es verde, blanca y verde.',
   ec: 'Ecuador lleva un escudo en el centro.',
   co: 'Colombia no lleva escudo ni estrellas, y su amarillo es más ancho.',
   ve: 'Venezuela lleva estrellas blancas en la franja azul.',

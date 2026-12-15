@@ -667,3 +667,125 @@
 .juegos-familia .pinta-globo.mini .terraqueo {
   width: min(190px, 52vw);
 }
+/* «Mundo Bolivia» (14-12-2026): el mapa plano usa el marco del globo, pero alto. */
+.juegos-familia .terraqueo.mapa-bolivia {
+  aspect-ratio: 100 / 121;
+  border-radius: 18px;
+  background: #dff0f8;
+}
+.juegos-familia .terraqueo.mapa-bolivia svg {
+  border-radius: 18px;
+}
+.juegos-familia .mapa-bolivia .terraqueo-pais {
+  stroke-width: 0.35;
+}
+.juegos-familia .mapa-bolivia .terraqueo-borde {
+  stroke-width: 0.6;
+}
+.juegos-familia .mapa-bolivia .terraqueo-capital circle {
+  stroke-width: 0.6;
+}
+.juegos-familia .mapa-bolivia .terraqueo-capital text {
+  font-size: 4.2px;
+  stroke-width: 1px;
+}
+.juegos-familia .terraqueo.mapa-bolivia svg {
+  cursor: default;
+}
+
+/* ---------- Práctica, prueba y medallas (14-12-2026) ---------- */
+.juegos-familia .pinta-vitrina {
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 14px;
+  background: #fff8e6;
+  border: 2px solid #f1d58a;
+}
+.juegos-familia .pinta-vitrina > b {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+}
+.juegos-familia .pinta-vitrina > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.juegos-familia .pinta-vitrina span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #ddd;
+}
+.juegos-familia .pinta-vitrina span.oro {
+  border-color: #d4a017;
+}
+.juegos-familia .pinta-vitrina span.plata {
+  border-color: #8f9aa3;
+}
+.juegos-familia .pinta-vitrina span.bronce {
+  border-color: #b87333;
+}
+.juegos-familia .pinta-vitrina span.especial {
+  background: #d4a017;
+  border-color: #b8860b;
+  color: #fff;
+}
+.juegos-familia .pinta-vitrina small {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.juegos-familia .pinta-medallas-bot {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.juegos-familia .pinta-medallas-bot .expl-btn small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-top: 0.15rem;
+}
+.juegos-familia .pinta-medallas-bot .expl-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.juegos-familia .pinta-insignia {
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 12px;
+  background: #d4a017;
+  color: #fff;
+}
+.juegos-familia .pinta-papelitos {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.juegos-familia .pinta-papelitos i {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: pinta-cae;
+  animation-timing-function: linear;
+  animation-iteration-count: 2;
+  animation-fill-mode: forwards;
+}
+@keyframes pinta-cae {
+  to {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juegos-familia .pinta-papelitos {
+    display: none;
+  }
+}

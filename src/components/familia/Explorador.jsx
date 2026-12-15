@@ -24,6 +24,7 @@ import {
   leerPintados,
   pintadosDe,
 } from '../../lib/juegosFamilia/pintaContinente.js'
+import { datosMedalla, leerMedallas, listaMedallas } from '../../lib/juegosFamilia/medallas.js'
 import PintaContinente from './PintaContinente.jsx'
 import './explorador.css'
 
@@ -61,6 +62,8 @@ function TarjetaPinta({ hijo, onAbrir }) {
   const pintados = leerPintados(hijo)
   const c = continenteDe(continenteActual(pintados))
   const insignias = CONTINENTES.filter((x) => completo(x.k, pintados))
+  const medallas = listaMedallas(leerMedallas(hijo), CONTINENTES)
+  const unidad = c.mapa === 'bolivia' ? 'departamentos pintados' : 'países pintados'
   return (
     <button type="button" className="pinta-tarjeta" onClick={onAbrir}>
       <span className="pinta-tarjeta-ic" aria-hidden="true">
@@ -70,10 +73,13 @@ function TarjetaPinta({ hijo, onAbrir }) {
         <b>Pinta tu continente</b>
         <small>
           {insignias.length === CONTINENTES.length
-            ? '¡América y Europa pintadas! 🏅 Repásalas cuando quieras'
-            : `${c.nombre}: ${pintadosDe(c.k, pintados)} de ${c.paises.length} países pintados`}
-          {insignias.length && insignias.length < CONTINENTES.length
-            ? ` · ${'🏅'.repeat(insignias.length)}`
+            ? '¡Bolivia, América y Europa pintadas! ✅ Ahora a ganar medallas'
+            : `${c.nombre}: ${pintadosDe(c.k, pintados)} de ${c.paises.length} ${unidad}`}
+          {medallas.length
+            ? ` · ${medallas
+                .slice(0, 6)
+                .map((m) => datosMedalla(m.medalla).ic)
+                .join('')}${medallas.length > 6 ? '…' : ''}`
             : ''}
         </small>
       </span>
