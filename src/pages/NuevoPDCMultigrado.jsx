@@ -29,7 +29,7 @@ import {
   periodosDeAnio,
 } from '../lib/multigradoAutocompletar.js'
 import EditorMultigrado from '../components/EditorMultigrado.jsx'
-import { adaptacionesVacias } from '../components/AdaptacionesCurriculares.jsx'
+import { adaptacionesVacias } from '../lib/adaptacionesVacias.js'
 import StepIndicator from '../components/StepIndicator.jsx'
 import AvisoActivar from '../components/AvisoActivar.jsx'
 import Card from '../components/ui/Card.jsx'

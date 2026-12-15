@@ -33,7 +33,7 @@ import { useId } from 'react'
  * llevan esta misma cara, plana (ver scripts/generar-iconos.mjs — regenerarlos
  * si cambia este diseño).
  */
-export const COLORES_BOLIVIA = { rojo: '#DA291C', amarillo: '#FFD100', verde: '#007A33' }
+const COLORES_BOLIVIA = { rojo: '#DA291C', amarillo: '#FFD100', verde: '#007A33' }
 
 // El rayo. Mismo gesto de siempre, algo más estilizado.
 export const RAYO = 'M8.5 26.5 28.8 4.6 24.4 20.6h15.9L20 43.2l4.4-16.7H8.5Z'

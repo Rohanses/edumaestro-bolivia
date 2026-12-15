@@ -17,45 +17,7 @@ import TabsAreas from './TabsAreas.jsx'
 import AdaptacionesCurriculares from './AdaptacionesCurriculares.jsx'
 import Icono from './ui/Icono.jsx'
 
-// ── Estado vacío de una etapa del Plan Pedagógico Individual (Guía 2026,
-// 1.3.1.2): cada etapa dura de 30 a 60 días calendario ────────────────────────
-export const etapaVacia = () => ({
-  objetivoProducto: '', // objetivo por producto (verbo infinitivo, operativo)
-  contenido: '',
-  tiempo: '', // fecha de inicio y fin de la etapa (máx. 60 días)
-  actividades: '',
-  resultados: '',
-})
-
-// ── Estado vacío del área según el instrumento de la atención ────────────────
-export const areaEspecialVacia = (area, instrumento) =>
-  instrumento === 'plan-pedagogico-etapas'
-    ? { area, etapas: [etapaVacia()] }
-    : instrumento === 'plan-anual-trimestralizado'
-      ? {
-          area,
-          contenidos: '', // contenidos y ejes articuladores (uno por línea)
-          objetivoHolistico: '', // objetivo holístico del área en el trimestre
-          actividades: '',
-        }
-      : instrumento === 'plan-modular-semestral'
-        ? {
-            area, // nombre del MÓDULO
-            objetivoHolistico: '', // objetivo holístico del módulo
-            contenidos: '', // contenidos del módulo
-            estrategias: '', // orientaciones metodológicas
-            materiales: '', // recursos
-            criterios: '', // criterios de evaluación
-            producto: '', // producto del módulo
-          }
-        : {
-            area,
-            contenidos: '', // contenidos del trimestre (uno por línea)
-            estrategias: '', // estrategias metodológicas
-            materiales: '', // materiales educativos
-            criterios: '', // criterios de evaluación
-            resultados: '', // resultados (se llenan durante/al cierre del trimestre)
-          }
+import { etapaVacia } from '../lib/pdcAreasVacias.js'
 
 // Ayudas y ejemplos de cada columna de la parrilla (la etiqueta la pone el
 // instrumento, ver COLUMNAS_PARRILLA en constants/especial.js).

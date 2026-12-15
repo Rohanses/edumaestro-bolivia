@@ -44,7 +44,12 @@ export default [
       'react/prop-types': 'off',
       // Regla cosmética (comillas/apóstrofos literales en JSX): no aporta en español.
       'react/no-unescaped-entities': 'off',
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // useToast va junto a su ToastProvider a propósito (mismo contexto, ~50
+      // pantallas lo importan de ahí): es el patrón de React para un hook de contexto.
+      'react-refresh/only-export-components': [
+        'warn',
+        { allowConstantExport: true, allowExportNames: ['useToast'] },
+      ],
       // Permite descartar variables intencionalmente (p.ej. errores capturados sin usar).
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       // Regla nueva de react-hooks v7 (estilo React Compiler). El código actual usa
