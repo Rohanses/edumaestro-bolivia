@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth.js'
 import { TourProvider } from './hooks/useTour.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -11,6 +11,12 @@ import Logo from './components/Logo.jsx'
 import { hayBienvenida } from './lib/registroPasos.js'
 import { puedeEntrarAFamilia } from './lib/familiaCerrada.js'
 import FamiliaCerrada from './components/FamiliaCerrada.jsx'
+import IrAChispa, { IrAMaestros } from './components/IrAChispa.jsx'
+import { CHISPA_ACTIVA, URL_MAESTROS, esChispa, esRutaDeMaestro } from './lib/sitio.js'
+
+// ¿pdcfaster.com (maestros) o chispa.pdcfaster.com (niños y familias)? Se
+// decide una vez, al abrir: la dirección no cambia sin recargar la página.
+const EN_CHISPA = esChispa()
 
 // Páginas con carga diferida (code-splitting): cada ruta es su propio chunk.
 const Landing = lazy(() => import('./pages/Landing.jsx'))
@@ -99,6 +105,48 @@ function FamiliaEntrarRuta() {
   return <FamiliaEntrar />
 }
 
+// El pase se paga con créditos: la recarga por QR va aquí también.
+const EspacioFamilia = () => (
+  <FamiliaAbierta>
+    <RecargaProvider>
+      <Familia />
+    </RecargaProvider>
+  </FamiliaAbierta>
+)
+
+const EntradaFamilia = () => (
+  <FamiliaAbierta>
+    <FamiliaEntrarRuta />
+  </FamiliaAbierta>
+)
+
+// En CHISPA, una pantalla del maestro (un enlace viejo, «Soy maestro») se abre
+// en pdcfaster.com; cualquier otra cosa vuelve a la portada de CHISPA.
+function FueraDeChispa() {
+  const { pathname, search } = useLocation()
+  if (esRutaDeMaestro(pathname)) return <IrAMaestros url={`${URL_MAESTROS}${pathname}${search}`} />
+  return <Navigate to="/" replace />
+}
+
+/**
+ * CHISPA (chispa.pdcfaster.com): sólo la entrada de familias, su espacio y lo
+ * legal. Nada del maestro, para que nadie se confunda de puerta (dueño,
+ * 16-12-2026). La portada ES la entrada: con sesión, directo al espacio.
+ */
+function RutasChispa() {
+  return (
+    <Routes>
+      <Route path="/" element={<EntradaFamilia />} />
+      <Route path="/familia" element={<EspacioFamilia />} />
+      <Route path="/familia/entrar" element={<Navigate to="/" replace />} />
+      <Route path="/restablecer" element={<RestablecerPassword />} />
+      <Route path="/terminos" element={<Terminos />} />
+      <Route path="/privacidad" element={<Privacidad />} />
+      <Route path="*" element={<FueraDeChispa />} />
+    </Routes>
+  )
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -108,97 +156,90 @@ export default function App() {
           <AuthProvider>
             <TourProvider>
               <Suspense fallback={<Cargando />}>
-                <Routes>
-                  {/* Portada pública: presenta la app a quien llega sin sesión. */}
-                  <Route
-                    path="/"
-                    element={
-                      <RutaPublica>
-                        <Landing />
-                      </RutaPublica>
-                    }
-                  />
-                  <Route
-                    path="/login"
-                    element={
-                      <RutaPublica>
-                        <Login />
-                      </RutaPublica>
-                    }
-                  />
-                  <Route
-                    path="/register"
-                    element={
-                      <RutaPublica>
-                        <Register />
-                      </RutaPublica>
-                    }
-                  />
-                  {/* Pasos 2 y 3 del registro: con sesión pero sin el menú. */}
-                  <Route
-                    path="/bienvenida"
-                    element={
-                      <RutaProtegida>
-                        <Bienvenida />
-                      </RutaProtegida>
-                    }
-                  />
-                  <Route path="/restablecer" element={<RestablecerPassword />} />
-                  {/* Espacio familia: el padre con su cuenta, sin el menú del maestro. */}
-                  <Route
-                    path="/familia"
-                    element={
-                      // El pase se paga con créditos: la recarga por QR va aquí también.
-                      <FamiliaAbierta>
-                        <RecargaProvider>
-                          <Familia />
-                        </RecargaProvider>
-                      </FamiliaAbierta>
-                    }
-                  />
-                  <Route
-                    path="/familia/entrar"
-                    element={
-                      <FamiliaAbierta>
-                        <FamiliaEntrarRuta />
-                      </FamiliaAbierta>
-                    }
-                  />
-                  {/* Páginas legales: accesibles con o sin sesión. */}
-                  <Route path="/terminos" element={<Terminos />} />
-                  <Route path="/privacidad" element={<Privacidad />} />
-                  <Route
-                    element={
-                      <RutaProtegida conBienvenida>
-                        <Layout />
-                      </RutaProtegida>
-                    }
-                  >
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/nuevo-pdc" element={<NuevoPDC />} />
-                    <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
-                    <Route path="/nuevo-pdc-multigrado" element={<NuevoPDCMultigrado />} />
-                    <Route path="/plan-semestral-cea" element={<NuevoPlanSemestralCEA />} />
-                    <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
-                    <Route path="/historial" element={<Historial />} />
-                    <Route path="/cuaderno" element={<CuadernoPedagogico />} />
-                    <Route path="/biblioteca" element={<Biblioteca />} />
-                    <Route path="/packs" element={<PacksDidacticos />} />
-                    <Route path="/tutoriales" element={<Tutoriales />} />
-                    <Route path="/perfil" element={<Perfil />} />
-                    <Route path="/suscripcion" element={<Suscripcion />} />
-                    <Route path="/ayuda" element={<CentroAyuda />} />
+                {EN_CHISPA ? (
+                  <RutasChispa />
+                ) : (
+                  <Routes>
+                    {/* Portada pública: presenta la app a quien llega sin sesión. */}
                     <Route
-                      path="/admin"
+                      path="/"
                       element={
-                        <RutaAdmin>
-                          <Admin />
-                        </RutaAdmin>
+                        <RutaPublica>
+                          <Landing />
+                        </RutaPublica>
                       }
                     />
-                  </Route>
-                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
-                </Routes>
+                    <Route
+                      path="/login"
+                      element={
+                        <RutaPublica>
+                          <Login />
+                        </RutaPublica>
+                      }
+                    />
+                    <Route
+                      path="/register"
+                      element={
+                        <RutaPublica>
+                          <Register />
+                        </RutaPublica>
+                      }
+                    />
+                    {/* Pasos 2 y 3 del registro: con sesión pero sin el menú. */}
+                    <Route
+                      path="/bienvenida"
+                      element={
+                        <RutaProtegida>
+                          <Bienvenida />
+                        </RutaProtegida>
+                      }
+                    />
+                    <Route path="/restablecer" element={<RestablecerPassword />} />
+                    {/* Espacio familia: el padre con su cuenta, sin el menú del maestro. */}
+                    <Route
+                      path="/familia"
+                      element={CHISPA_ACTIVA ? <IrAChispa /> : <EspacioFamilia />}
+                    />
+                    <Route
+                      path="/familia/entrar"
+                      element={CHISPA_ACTIVA ? <IrAChispa /> : <EntradaFamilia />}
+                    />
+                    {/* Páginas legales: accesibles con o sin sesión. */}
+                    <Route path="/terminos" element={<Terminos />} />
+                    <Route path="/privacidad" element={<Privacidad />} />
+                    <Route
+                      element={
+                        <RutaProtegida conBienvenida>
+                          <Layout />
+                        </RutaProtegida>
+                      }
+                    >
+                      <Route path="/dashboard" element={<Dashboard />} />
+                      <Route path="/nuevo-pdc" element={<NuevoPDC />} />
+                      <Route path="/nuevo-pdc-modular" element={<NuevoPDCModular />} />
+                      <Route path="/nuevo-pdc-multigrado" element={<NuevoPDCMultigrado />} />
+                      <Route path="/plan-semestral-cea" element={<NuevoPlanSemestralCEA />} />
+                      <Route path="/nuevo-pdc-especial" element={<NuevoPDCEspecial />} />
+                      <Route path="/historial" element={<Historial />} />
+                      <Route path="/cuaderno" element={<CuadernoPedagogico />} />
+                      <Route path="/biblioteca" element={<Biblioteca />} />
+                      <Route path="/packs" element={<PacksDidacticos />} />
+                      <Route path="/tutoriales" element={<Tutoriales />} />
+                      <Route path="/perfil" element={<Perfil />} />
+                      <Route path="/suscripcion" element={<Suscripcion />} />
+                      <Route path="/ayuda" element={<CentroAyuda />} />
+                      <Route
+                        path="/admin"
+                        element={
+                          <RutaAdmin>
+                            <Admin />
+                          </RutaAdmin>
+                        }
+                      />
+                    </Route>
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                  </Routes>
+                )}
               </Suspense>
             </TourProvider>
           </AuthProvider>

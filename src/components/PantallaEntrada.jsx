@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import MarcaChispa from './MarcaChispa.jsx'
+import { esChispa } from '../lib/sitio.js'
 import LegalFooter from './LegalFooter.jsx'
 import { CREDITOS_BIENVENIDA } from '../lib/planes.js'
 
@@ -23,7 +25,9 @@ export default function PantallaEntrada({
 }) {
   return (
     <div className="min-h-screen bg-surface">
-      <header className={`cabecera-inicio ${familia ? 'cabecera-familia' : ''} relative overflow-hidden rounded-b-[32px] px-5 pb-24 pt-6 md:rounded-b-[48px]`}>
+      <header
+        className={`cabecera-inicio ${familia ? 'cabecera-familia' : ''} relative overflow-hidden rounded-b-[32px] px-5 pb-24 pt-6 md:rounded-b-[48px]`}
+      >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/[0.07]"
@@ -32,12 +36,16 @@ export default function PantallaEntrada({
           <div
             className={`flex items-center gap-3 ${centrado ? 'justify-center' : 'justify-between'}`}
           >
-            <div className="flex items-center gap-2.5">
-              <Logo size={40} />
-              <span className="font-display text-lg font-extrabold text-white">
-                PDCFast Bolivia
-              </span>
-            </div>
+            {familia && esChispa() ? (
+              <MarcaChispa alto={48} />
+            ) : (
+              <div className="flex items-center gap-2.5">
+                <Logo size={40} />
+                <span className="font-display text-lg font-extrabold text-white">
+                  PDCFast Bolivia
+                </span>
+              </div>
+            )}
             {paso && !centrado && <span className="text-xs text-white/80">Paso {paso} de 3</span>}
           </div>
           {paso && <PasosBarra paso={paso} />}

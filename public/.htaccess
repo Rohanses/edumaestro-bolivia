@@ -25,6 +25,17 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # CHISPA (chispa.pdcfaster.com, 16-12-2026): la misma app en otra carpeta
+  # (public_html/chispa, la que crea Hostinger para el subdominio) y este mismo
+  # archivo. Ahí la portada es chispa.html —título, imagen y descripción de
+  # CHISPA para WhatsApp y Google— y el manifest, el de CHISPA: así el ícono que
+  # queda en el celular de la familia es el de CHISPA, no el de PDCFast.
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^manifest\.webmanifest$ /chispa.webmanifest [L]
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^(index\.html)?$ /chispa.html [L]
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^familia/?$ /chispa.html [L]
   RewriteRule ^index\.html$ - [L]
   # /packs es una pantalla de la app Y una carpeta real (public/packs: los PDF y
   # las hojas de los Packs didácticos). Sin esto, abrir pdcfaster.com/packs
@@ -39,6 +50,11 @@ DirectoryIndex index.html index.php
   # la app no podía darse cuenta de que tenía que recargar (02-10-2026).
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^assets/ - [R=404,L]
+  # En CHISPA, cualquier otra pantalla también abre con la portada de CHISPA.
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /chispa.html [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
@@ -54,7 +70,7 @@ DirectoryIndex index.html index.php
   <FilesMatch "\.(js|css|woff2|png|jpg|jpeg|svg|webp|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "(index\.html|sw\.js|manifest\.webmanifest)$">
+  <FilesMatch "(index\.html|chispa\.html|sw\.js|manifest\.webmanifest|chispa\.webmanifest)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>

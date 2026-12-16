@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { esChispa, guardarDatosTraidos, leerTraspaso } from './sitio.js'
 
 // Validación formal de las variables de entorno requeridas. Se ejecuta al
 // importar el módulo (es decir, al arrancar la app). Devuelve los valores
@@ -43,7 +44,22 @@ export const supabase = createClient(
 // `authReady` se resuelve cuando la sesión inicial ya se restauró desde el
 // almacenamiento. Las consultas al catálogo la esperan para no salir como
 // anónimas (RLS las dejaría vacías) durante la carga/refresco de la página.
-export const authReady = supabase.auth
-  .getSession()
+//
+// En CHISPA, si se llegó desde pdcfaster.com, el enlace trae en el `#` lo del
+// celular y, a veces, la sesión (ver lib/sitio.js). Se guarda, se borra de la
+// barra —que no quede en el historial ni en una captura— y la sesión se pone
+// ANTES de que la app decida si hay alguien adentro.
+function recibirTraspaso() {
+  if (typeof window === 'undefined' || !esChispa()) return Promise.resolve()
+  const t = leerTraspaso(window.location.hash)
+  if (!t) return Promise.resolve()
+  guardarDatosTraidos(t.datos)
+  window.history.replaceState(null, '', window.location.pathname + window.location.search)
+  if (!t.sesion) return Promise.resolve()
+  return supabase.auth.setSession(t.sesion).catch(() => {})
+}
+
+export const authReady = recibirTraspaso()
+  .then(() => supabase.auth.getSession())
   .then(() => true)
   .catch(() => true)

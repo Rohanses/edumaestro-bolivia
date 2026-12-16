@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { origenFamilias } from '../lib/sitio.js'
 import Card from './ui/Card.jsx'
 import Badge from './ui/Badge.jsx'
 import Button from './ui/Button.jsx'
@@ -48,7 +49,7 @@ const DEPARTAMENTOS = [
 
 const listaApodos = (inv) => (inv.hijos ?? []).map((h) => h.apodo).join(' y ')
 
-const origen = () => (typeof window !== 'undefined' ? window.location.origin : undefined)
+const origen = () => origenFamilias()
 
 /**
  * Importar familias vendidas fuera de la plataforma (dueño, 15-11-2026).
@@ -249,7 +250,7 @@ export default function AdminImportarFamilias() {
   const borrarTodo = async (inv) => {
     const ok = await confirmar({
       titulo: 'Borrar todo',
-      mensaje: `Se borran ${listaApodos(inv)} de la cuenta de ${inv.email ?? inv.tutor}, con TODO su avance (juegos, monedas, actividades), y esta invitación. No se puede deshacer. La cuenta del papá o la mamá queda.`,
+      mensaje: `Se borran ${listaApodos(inv)} de la cuenta de ${inv.email ?? inv.tutor}, con TODO su avance (juegos, chispas, actividades), y esta invitación. No se puede deshacer. La cuenta del papá o la mamá queda.`,
       textoConfirmar: 'Borrar para siempre',
       peligro: true,
     })

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { URL_MAESTROS, esChispa } from '../lib/sitio.js'
 
 /**
  * Maestros y familias tienen entradas distintas (/login y /familia/entrar).
@@ -7,6 +8,17 @@ import { Link } from 'react-router-dom'
  */
 export default function OtraEntrada({ hacia }) {
   const familia = hacia === 'familia'
+  // En CHISPA, la entrada del maestro está en otra dirección: enlace común.
+  if (!familia && esChispa()) {
+    return (
+      <p className="mt-4 rounded-xl border border-border bg-card/70 px-3 py-2.5 text-center text-sm text-slate-600">
+        ¿Eres maestra o maestro?{' '}
+        <a href={`${URL_MAESTROS}/login`} className="font-semibold text-primary hover:underline">
+          Tu entrada está en pdcfaster.com
+        </a>
+      </p>
+    )
+  }
   return (
     <p className="mt-4 rounded-xl border border-border bg-card/70 px-3 py-2.5 text-center text-sm text-slate-600">
       {familia ? '¿Eres mamá o papá? ' : '¿Eres maestra o maestro? '}

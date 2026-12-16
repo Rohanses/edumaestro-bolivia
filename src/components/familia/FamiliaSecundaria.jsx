@@ -804,7 +804,7 @@ function MapaSec({
           <Ic n={ICONO.volver} />
         </button>
         <span className="m-pill m-tit">🎯 Capacidades · {hijo.grado}.°</span>
-        <span className="m-pill m-mon" title="Monedas">
+        <span className="m-pill m-mon" title="Chispas">
           <Ic n={ICONO.moneda} /> {total}
         </span>
         <span className="m-pill" title={`${hechos} de ${lista.length} superadas`}>
@@ -883,7 +883,7 @@ function TarjetaCap({ c, pr, hoy, candado = () => false, onJugar, onCasa, onNive
           <h3>{c.nombre}</h3>
           <span className="dom">
             {c.modo === 'juego' ? `🎮 ${c.juego}` : '🏠 En casa'}
-            {pr.monedas ? <span className="p-mon"> · 🪙 {pr.monedas}</span> : null}
+            {pr.monedas ? <span className="p-mon"> · ✨ {pr.monedas}</span> : null}
           </span>
         </div>
       </div>
@@ -1435,7 +1435,7 @@ function Resultado({
         <div className="eti">Ahora, sin pantalla</div>
         <h3>La actividad en casa de este nivel</h3>
         <div className="ficha">
-          El juego calienta; lo que hacen juntos en la casa es lo que consolida. Les da monedas
+          El juego calienta; lo que hacen juntos en la casa es lo que consolida. Les da chispas
           también.
         </div>
         <button type="button" className="jugar" onClick={onCasa}>
@@ -1559,7 +1559,7 @@ function Bolsa({ hijo, total, onAlbum }) {
   return (
     <div className="monedero">
       <div className="b-fila">
-        <span className="b-eti">Monedas de {hijo.apodo}</span>
+        <span className="b-eti">Chispas de {hijo.apodo}</span>
         {onAlbum ? (
           <button type="button" className="b-album" onClick={onAlbum}>
             🗺️ Lugares · {al.ganadas} de {LUGARES.length}
@@ -1567,7 +1567,7 @@ function Bolsa({ hijo, total, onAlbum }) {
         ) : null}
       </div>
       <div className="b-fila">
-        <span className="b-total">🪙 {total}</span>
+        <span className="b-total">✨ {total}</span>
         <small>
           {al.completo
             ? '¡Colección completa! 🎉'
@@ -1587,7 +1587,7 @@ function MonedasSec({ m, total }) {
     return (
       <div className="ganadas-mon">
         <p className="mini">
-          Hoy ya jugó sus {minutosConMonedas()} minutos con monedas. La ronda cuenta igual para su
+          Hoy ya jugó sus {minutosConMonedas()} minutos con chispas. La ronda cuenta igual para su
           escalera; mañana gana más. 🌙
         </p>
       </div>
@@ -1596,7 +1596,7 @@ function MonedasSec({ m, total }) {
   const al = albumDe(total, LUGARES)
   return (
     <div className="ganadas-mon">
-      <div className="gm-num">+{m.ganadas} 🪙</div>
+      <div className="gm-num">+{m.ganadas} ✨</div>
       <div className="gm-det">
         {m.detalle.map(([t, n]) => (
           <div key={t}>
@@ -1606,7 +1606,7 @@ function MonedasSec({ m, total }) {
         ))}
       </div>
       <div className="b-fila">
-        <span className="b-total chico">🪙 {total}</span>
+        <span className="b-total chico">✨ {total}</span>
         <small>{al.completo ? '¡Colección completa!' : `Faltan ${al.faltan} para el lugar`}</small>
       </div>
       <div className="b-barra" aria-hidden="true">
@@ -1626,7 +1626,7 @@ function Coleccion({ hijo, total, onVolver }) {
       </button>
       <h2>🗺️ Lugares de Bolivia de {hijo.apodo}</h2>
       <p className="mini">
-        {al.ganadas} de {LUGARES.length}. Un lugar nuevo cada {POR_FIGURITA} monedas. Toquen uno
+        {al.ganadas} de {LUGARES.length}. Un lugar nuevo cada {POR_FIGURITA} chispas. Toquen uno
         para leer su dato juntos: ¿alguien de la familia lo conoce?
       </p>
       <Bolsa hijo={hijo} total={total} />
@@ -1643,7 +1643,7 @@ function Coleccion({ hijo, total, onVolver }) {
               onClick={() => setAbierta(f)}
             >
               <span aria-hidden="true">{f.e}</span>
-              <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * POR_FIGURITA}` : '?'}</small>
+              <small>{tiene ? f.n : i === al.ganadas ? `✨ ${(i + 1) * POR_FIGURITA}` : '?'}</small>
             </button>
           )
         })}
@@ -1664,7 +1664,7 @@ function Coleccion({ hijo, total, onVolver }) {
         </div>
       ) : null}
       <p className="ficha">
-        Las monedas nunca se pierden y no se comparan con otros estudiantes. Son para motivar: no
+        Las chispas nunca se pierden y no se comparan con otros estudiantes. Son para motivar: no
         cambian la escalera ni la nota del colegio.
       </p>
     </section>

@@ -113,7 +113,7 @@ export function diplomaPrimariaPdf({
   // Lo que logró, en una línea dorada bajo la frase.
   const partes = [
     ...logros.map((l) => `${l.nombre}: ${l.hechos} de ${l.total}`),
-    `${monedas} monedas`,
+    `${monedas} chispas`,
   ]
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)

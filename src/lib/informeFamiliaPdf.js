@@ -458,7 +458,7 @@ function hoja2(doc, inf, img) {
   const w3 = (ancho - 6) / 3
   const minis = [
     [img.racha, `${inf.racha} ${inf.racha === 1 ? 'día' : 'días'}`, 'Su racha más larga', VERDE_SUAVE],
-    [img.moneda, String(inf.monedas), 'Monedas ganadas', SOL_SUAVE],
+    [img.moneda, String(inf.monedas), 'Chispas ganadas', SOL_SUAVE],
     [img.animal, `${inf.album.ganadas} de ${inf.album.total}`, T.album ?? `Láminas del álbum de ${REGIONES[inf.region].album}`, CIELO_SUAVE],
   ]
   minis.forEach(([ic, v, t, fondo], k) => {

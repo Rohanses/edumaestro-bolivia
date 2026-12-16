@@ -31,7 +31,7 @@ export function TarjetaAldea({ total, onAbrir }) {
         <small>
           {a.completa
             ? '¡Tienes las 20 figuras para armar!'
-            : `${a.abiertas} de ${ALDEA.length} figuras · Faltan ${a.faltan} 🪙 para ${a.proxima.nombre}`}
+            : `${a.abiertas} de ${ALDEA.length} figuras · Faltan ${a.faltan} ✨ para ${a.proxima.nombre}`}
         </small>
       </span>
       <i aria-hidden="true">›</i>
@@ -79,7 +79,7 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
         <p>
           {a.abiertas} de {ALDEA.length} figuras de {hijo.apodo}. La casa es de regalo y cada{' '}
           {MONEDAS_POR_FIGURA}
-          monedas abren una figura más. Las monedas no se gastan.
+          chispas abren una figura más. Las chispas no se gastan.
         </p>
         <div className="aldea-barra" aria-hidden="true">
           <i style={{ width: `${(a.abiertas / ALDEA.length) * 100}%` }} />
@@ -127,14 +127,14 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
               className={`aldea-fig ${tiene ? '' : 'falta'} ${a.proxima?.n === fig.n ? 'prox' : ''}`}
               onClick={() => setVista(fig)}
               aria-label={
-                tiene ? fig.nombre : `${fig.nombre}: se abre con ${monedasPara(fig.n)} monedas`
+                tiene ? fig.nombre : `${fig.nombre}: se abre con ${monedasPara(fig.n)} chispas`
               }
             >
               <img src={fig.img} alt="" loading="lazy" />
               <small>
                 {fig.n}. {fig.nombre}
               </small>
-              {tiene ? null : <span className="aldea-candado">🔒 🪙 {monedasPara(fig.n)}</span>}
+              {tiene ? null : <span className="aldea-candado">🔒 ✨ {monedasPara(fig.n)}</span>}
             </button>
           )
         })}
@@ -181,7 +181,7 @@ export default function AldeaNavidena({ hijo, total, onVolver }) {
               </>
             ) : (
               <p className="aldea-falta">
-                Se abre con {monedasPara(vista.n)} monedas. Te faltan{' '}
+                Se abre con {monedasPara(vista.n)} chispas. Te faltan{' '}
                 {monedasPara(vista.n) - Math.floor(total || 0)}: ¡a jugar!
               </p>
             )}

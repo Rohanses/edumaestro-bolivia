@@ -3,6 +3,8 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import Logo from '../components/Logo.jsx'
+import MarcaChispa from '../components/MarcaChispa.jsx'
+import { esChispa } from '../lib/sitio.js'
 import Button from '../components/ui/Button.jsx'
 import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
 import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
@@ -761,12 +763,16 @@ function Pantalla({
     <div className="min-h-screen bg-surface pb-24">
       <header className="cabecera-inicio cabecera-familia rounded-b-[28px] px-5 pb-8 pt-5 text-white md:px-0 md:pb-10 md:pt-6">
         <div className={`mx-auto flex ${ancho} items-center justify-between gap-3 md:px-6`}>
-          <div className="flex items-center gap-2">
-            <Logo size={30} />
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
-              {subtitulo}
-            </span>
-          </div>
+          {esChispa() ? (
+            <MarcaChispa alto={34} />
+          ) : (
+            <div className="flex items-center gap-2">
+              <Logo size={30} />
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/80">
+                {subtitulo}
+              </span>
+            </div>
+          )}
           {accion ? (
             accion
           ) : esMaestro ? (
@@ -2175,7 +2181,7 @@ function DatosJuego({ prog, casa = [] }) {
   const enCasa = semanaDe(casa)
   const diasSemana = juego.filter((d, i) => d || enCasa[i]).length
   const datos = [
-    ['ic-moneda', totalMonedas(prog), 'monedas', INVITA_EN_CERO.monedas],
+    ['ic-chispa', totalMonedas(prog), 'chispas', INVITA_EN_CERO.monedas],
     [
       'ic-trofeo',
       Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length,

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { origenFamilias } from '../lib/sitio.js'
 import { formatoCodigo } from '../lib/familia.js'
 import {
   NOMBRE_NIVEL,
@@ -73,7 +74,7 @@ export function EnviarFamilias({ curso, areaClave, maestro, esp, filas, onHoja, 
     aprendizaje,
     maestro: maestro ? `Prof. ${maestro}` : '',
     filas: conCodigo.map((f) => ({ nombre: f.estudiante.name, codigo: f.codigo })),
-    origen: window.location.origin,
+    origen: origenFamilias(),
   })
   const copiar = async () => {
     try {
@@ -212,7 +213,7 @@ export function EnviarFamilias({ curso, areaClave, maestro, esp, filas, onHoja, 
                         aprendizaje,
                         maestro: maestro ? `Prof. ${maestro}` : '',
                         filas: [{ nombre: f.estudiante.name, codigo: f.codigo }],
-                        origen: window.location.origin,
+                        origen: origenFamilias(),
                       }),
                     )}`}
                     target="_blank"

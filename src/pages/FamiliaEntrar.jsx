@@ -16,6 +16,7 @@ import { avisoContrasenaFiltrada, vecesFiltrada } from '../lib/contrasenaFiltrad
 import { traducirError } from '../lib/traducirError.js'
 import { codigoPendiente } from '../lib/codigoPendiente.js'
 import { formatoCodigo } from '../lib/familia.js'
+import { esChispa } from '../lib/sitio.js'
 
 /**
  * Crear cuenta o ingresar al Espacio familia. Sólo el papá o la mamá tiene
@@ -247,7 +248,7 @@ export default function FamiliaEntrar() {
   return (
     <PantallaEntrada
       familia
-      titulo="Espacio familia"
+      titulo={esChispa() ? 'Aprender jugando ✨' : 'Espacio familia'}
       subtitulo="Actividades de 10 a 15 minutos para acompañar en casa los aprendizajes fundamentales de tu hijo, basadas en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026 del Ministerio de Educación."
     >
       {avisoCodigo}
