@@ -29,6 +29,5 @@ export const ACCIONES = [
   { id: 'tutoriales', grupo: 'Cuenta', icono: '🎬', titulo: 'Tutoriales', que: 'Videos cortos de cómo se usa cada parte.', claves: 'videos aprender ayuda como', a: '/tutoriales' },
   { id: 'ayuda', grupo: 'Cuenta', icono: '💬', titulo: 'Ayuda y soporte', que: 'Escríbenos: te respondemos aquí mismo.', claves: 'soporte problema error contacto whatsapp', a: '/ayuda' },
   { id: 'escudo', grupo: 'Cuenta', icono: '🏫', titulo: 'Escudo y membrete de mi colegio', que: 'Sale solo en tus PDC y en la carátula del Cuaderno.', claves: 'escudo membrete logo insignia caratula colegio unidad educativa identidad', a: '/perfil#identidad' },
-  { id: 'mis-hijos', grupo: 'Cuenta', icono: '👨‍👩‍👧', titulo: 'Apoyo familiar en casa (Estrategia Nacional)', que: 'Actividades para hacer en casa con tus hijos de Inicial, Primaria o Secundaria.', claves: 'hijo hija familia padre madre mama papa casa espacio fortalecimiento', a: '/familia' },
   { id: 'perfil', grupo: 'Cuenta', icono: '👤', titulo: 'Mi perfil', que: 'Tu nombre, unidad educativa y foto para los documentos.', claves: 'datos unidad educativa nombre foto tema oscuro', a: '/perfil' },
 ]

@@ -77,7 +77,7 @@ describe('CHISPA con estilo de videojuego (dueño, 17-12-2026)', () => {
 
   it('el manifest de CHISPA es de app propia: íconos y capturas existen', () => {
     const m = JSON.parse(readFileSync('public/chispa.webmanifest', 'utf8'))
-    expect(m.short_name).toBe('CHISPA')
+    expect(m.short_name).toBe('CHISPAS') // dueño, 17-12-2026: «aumenta una s»
     expect(m.display).toBe('standalone')
     const usos = m.icons.map((i) => i.purpose)
     // «any maskable» en un mismo archivo recorta a Chispi o lo deja chiquito:

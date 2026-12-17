@@ -6,7 +6,7 @@ export default function MarcaChispa({ alto = 40, className = '' }) {
   return (
     <img
       src="/marca-chispa/logo.webp"
-      alt="CHISPA"
+      alt="CHISPAS"
       width={Math.round(alto * (480 / 225))}
       height={alto}
       style={{ height: alto, width: 'auto' }}

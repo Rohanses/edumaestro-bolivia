@@ -291,8 +291,8 @@ export default function Dashboard() {
       <MasHerramientas />
 
       {/* UNA novedad a la vez, en una línea. La promoción manda mientras se
-          pueda comprar (lib/promoIlimitado.js); si no, el Apoyo en casa, que el
-          dueño pidió «que sea algo visible» (07-11-2026). */}
+          pueda comprar (lib/promoIlimitado.js). El Apoyo en casa ya no se ofrece al
+          maestro: es de las familias, en CHISPAS (dueño, 17-12-2026). */}
       {profile && !ilimitado && promoAbierta() ? (
         <button
           type="button"
@@ -310,19 +310,7 @@ export default function Dashboard() {
           </span>
           <span className="shrink-0 text-sm font-semibold text-accent-strong">Ver →</span>
         </button>
-      ) : (
-        <Link
-          to="/familia"
-          className="flex items-center gap-3 rounded-2xl border border-estrategia/40 bg-estrategia/5 px-4 py-3 text-sm text-slate-700 transition-colors hover:border-estrategia"
-        >
-          <img src="/familia/3d/ic-brujula.webp" alt="" className="h-8 w-8 shrink-0" />
-          <span className="min-w-0 flex-1">
-            <b className="text-slate-900">Apoyo en casa</b> · Estrategia Nacional, con tu misma
-            cuenta
-          </span>
-          <span className="shrink-0 font-bold text-estrategia-strong">Entrar ›</span>
-        </Link>
-      )}
+      ) : null}
     </div>
   )
 }

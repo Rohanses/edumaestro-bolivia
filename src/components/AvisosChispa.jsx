@@ -44,7 +44,7 @@ export default function AvisosChispa() {
         <span className="text-2xl" aria-hidden="true">
           ✨
         </span>
-        <p className="flex-1 text-sm font-bold">¡Hay una versión nueva de CHISPA!</p>
+        <p className="flex-1 text-sm font-bold">¡Hay una versión nueva de CHISPAS!</p>
         <button
           type="button"
           className="aviso-chispa-boton"
@@ -73,7 +73,7 @@ export default function AvisosChispa() {
       >
         <div className="aviso-chispa aviso-chispa-novedad">
           <img src="/marca-chispa/app-gamer-192.png" alt="" className="h-16 w-16 rounded-2xl" />
-          <p className="aviso-chispa-etiqueta">¡CHISPA se actualizó!</p>
+          <p className="aviso-chispa-etiqueta">¡CHISPAS se actualizó!</p>
           <h2 id="novedad-chispa" className="text-xl">
             {novedad.titulo}
           </h2>
@@ -100,11 +100,11 @@ export default function AvisosChispa() {
       <div
         className="aviso-chispa aviso-chispa-instalar"
         role="dialog"
-        aria-label="Instalar CHISPA"
+        aria-label="Instalar CHISPAS"
       >
         <img src="/marca-chispa/app-gamer-192.png" alt="" className="h-12 w-12 rounded-xl" />
         <div className="flex-1">
-          <p className="text-sm font-bold">Instala CHISPA en tu celular</p>
+          <p className="text-sm font-bold">Instala CHISPAS en tu celular</p>
           {verIOS ? (
             <p className="text-xs">
               Toca <b>Compartir</b> (el cuadrado con flecha) y luego <b>«Agregar a inicio»</b>.

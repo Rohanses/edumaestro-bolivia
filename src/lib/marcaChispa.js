@@ -10,7 +10,7 @@
  * chispa.webmanifest), porque el navegador lo lee antes que este código.
  */
 export const COLOR_CHISPA = '#0b0720'
-export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
+export const TITULO_CHISPA = 'CHISPAS — Aprender jugando en casa'
 /** Ícono de la app instalada: sólo letras de globo sobre negro (n.° 8 de la lámina); dentro de la app
  * los avisos usan la versión con fondo gamer (app-gamer-192.png)
  * (dueño, 17-12-2026: «con las letras que ya tenemos»), en alta, sin puntitos. */
@@ -51,7 +51,7 @@ export function aplicarMarcaChispa(doc = globalThis.document) {
   poner(
     'meta[name="description"]',
     'content',
-    'CHISPA: juegos de 10 minutos para que niñas y niños de Primaria y Secundaria practiquen en casa con su familia, basados en la Estrategia Nacional 2026.',
+    'CHISPAS: juegos de 10 minutos para que niñas y niños de Primaria y Secundaria practiquen en casa con su familia, basados en la Estrategia Nacional 2026.',
   )
   let apple = doc.querySelector('link[rel="apple-touch-icon"]')
   if (!apple) {
@@ -79,15 +79,15 @@ export function htmlDeChispa(html) {
     [/(<link rel="icon"[^>]*href=")[^"]*/, `$1${ICONO_CHISPA}`],
     // iPhone no lee el manifest para el ícono: usa éste al «Agregar a inicio».
     [/(<link rel="icon"[^>]*>)/, `$1<link rel="apple-touch-icon" href="${ICONO_APPLE_CHISPA}" />`],
-    [/(<meta property="og:site_name" content=")[^"]*/, '$1CHISPA'],
-    [/(<meta property="og:title" content=")[^"]*/, '$1CHISPA — Aprender jugando en casa'],
+    [/(<meta property="og:site_name" content=")[^"]*/, '$1CHISPAS'],
+    [/(<meta property="og:title" content=")[^"]*/, '$1CHISPAS — Aprender jugando en casa'],
     [/(<meta\s+property="og:description"\s+content=")[^"]*/, `$1${desc}`],
     [/(<meta property="og:url" content=")[^"]*/, '$1https://chispa.pdcfaster.com/'],
     [
       /(<meta property="og:image" content=")[^"]*/,
       '$1https://chispa.pdcfaster.com/marca-chispa/og-chispa.jpg',
     ],
-    [/(<meta name="twitter:title" content=")[^"]*/, '$1CHISPA — Aprender jugando en casa'],
+    [/(<meta name="twitter:title" content=")[^"]*/, '$1CHISPAS — Aprender jugando en casa'],
     [/(<meta\s+name="twitter:description"\s+content=")[^"]*/, `$1${desc}`],
     [
       /(<meta name="twitter:image" content=")[^"]*/,

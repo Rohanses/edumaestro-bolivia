@@ -153,3 +153,23 @@ describe('chispa.html y el servidor', () => {
     expect(mapa).not.toContain('https://pdcfaster.com/')
   })
 })
+
+describe('maestros y familias separados (dueño, 17-12-2026)', () => {
+  it('el maestro ya no tiene entradas al espacio de las familias', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const f of [
+      'src/components/Layout.jsx',
+      'src/components/inicio/MasHerramientas.jsx',
+      'src/lib/accionesInicio.js',
+      'src/pages/Dashboard.jsx',
+    ])
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/['"]\/familia['"]/)
+  })
+  it('en CHISPAS sólo entran familias y en pdcfaster.com el maestro vuelve a su Inicio', async () => {
+    const { readFileSync } = await import('node:fs')
+    const app = readFileSync('src/App.jsx', 'utf8')
+    expect(app).toMatch(/<SoloFamilias>\s*<EspacioFamilia \/>/)
+    expect(app).toMatch(/<SoloFamilias>\s*<EntradaFamilia \/>/)
+    expect(app).toMatch(/CHISPA_ACTIVA \? <PuertaFamilias \/>/)
+  })
+})

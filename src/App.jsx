@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth.js'
 import { TourProvider } from './hooks/useTour.jsx'
@@ -11,7 +11,8 @@ import Logo from './components/Logo.jsx'
 import { hayBienvenida } from './lib/registroPasos.js'
 import { puedeEntrarAFamilia } from './lib/familiaCerrada.js'
 import FamiliaCerrada from './components/FamiliaCerrada.jsx'
-import IrAChispa, { IrAMaestros } from './components/IrAChispa.jsx'
+import IrAChispa, { CuentaDeMaestro, IrAMaestros } from './components/IrAChispa.jsx'
+import { marcarCuentaFamilia } from './lib/familiaQueries.js'
 import AvisosChispa from './components/AvisosChispa.jsx'
 import { CHISPA_ACTIVA, URL_MAESTROS, esChispa, esRutaDeMaestro } from './lib/sitio.js'
 
@@ -121,6 +122,51 @@ const EntradaFamilia = () => (
   </FamiliaAbierta>
 )
 
+// Separación de maestros y familias (dueño, 17-12-2026: «sepáralo bien para
+// los usuarios»: el maestro nunca ve CHISPAS y la familia nunca ve las
+// pantallas del maestro). El administrador ve las dos.
+const veLasDos = (perfil) => perfil?.rol === 'admin'
+
+/**
+ * En CHISPAS sólo entran cuentas de familia. Una cuenta recién creada aquí
+ * todavía puede venir como de maestro (Google la crea antes de marcarla):
+ * se intenta marcar una vez; la base sólo lo acepta en una cuenta nueva y sin
+ * PDC, así que un maestro de verdad queda como maestro y se le indica el camino.
+ */
+function SoloFamilias({ children }) {
+  const { user, identidad, loading, refreshProfile } = useAuth()
+  const [revisado, setRevisado] = useState(false)
+  const pasa = !user || esFamilia(identidad) || veLasDos(identidad)
+  useEffect(() => {
+    if (loading || pasa || !identidad || revisado) return
+    let vivo = true
+    marcarCuentaFamilia()
+      .then(async (ok) => {
+        if (ok) await refreshProfile?.()
+      })
+      .finally(() => vivo && setRevisado(true))
+    return () => {
+      vivo = false
+    }
+  }, [loading, pasa, identidad, revisado, refreshProfile])
+  if (loading || (user && !identidad)) return <Cargando />
+  if (pasa) return children
+  if (!revisado) return <Cargando />
+  return <CuentaDeMaestro />
+}
+
+/**
+ * En pdcfaster.com, /familia lleva a CHISPAS a las familias y a quien llega
+ * sin sesión (un enlace de invitación). Un maestro con sesión vuelve a su Inicio.
+ */
+function PuertaFamilias() {
+  const { user, identidad, loading } = useAuth()
+  if (loading || (user && !identidad)) return <Cargando />
+  if (user && !esFamilia(identidad) && !veLasDos(identidad))
+    return <Navigate to="/dashboard" replace />
+  return <IrAChispa />
+}
+
 // En CHISPA, una pantalla del maestro (un enlace viejo, «Soy maestro») se abre
 // en pdcfaster.com; cualquier otra cosa vuelve a la portada de CHISPA.
 function FueraDeChispa() {
@@ -137,8 +183,22 @@ function FueraDeChispa() {
 function RutasChispa() {
   return (
     <Routes>
-      <Route path="/" element={<EntradaFamilia />} />
-      <Route path="/familia" element={<EspacioFamilia />} />
+      <Route
+        path="/"
+        element={
+          <SoloFamilias>
+            <EntradaFamilia />
+          </SoloFamilias>
+        }
+      />
+      <Route
+        path="/familia"
+        element={
+          <SoloFamilias>
+            <EspacioFamilia />
+          </SoloFamilias>
+        }
+      />
       <Route path="/familia/entrar" element={<Navigate to="/" replace />} />
       <Route path="/restablecer" element={<RestablecerPassword />} />
       <Route path="/terminos" element={<Terminos />} />
@@ -200,11 +260,11 @@ export default function App() {
                     {/* Espacio familia: el padre con su cuenta, sin el menú del maestro. */}
                     <Route
                       path="/familia"
-                      element={CHISPA_ACTIVA ? <IrAChispa /> : <EspacioFamilia />}
+                      element={CHISPA_ACTIVA ? <PuertaFamilias /> : <EspacioFamilia />}
                     />
                     <Route
                       path="/familia/entrar"
-                      element={CHISPA_ACTIVA ? <IrAChispa /> : <EntradaFamilia />}
+                      element={CHISPA_ACTIVA ? <PuertaFamilias /> : <EntradaFamilia />}
                     />
                     {/* Páginas legales: accesibles con o sin sesión. */}
                     <Route path="/terminos" element={<Terminos />} />

@@ -5,7 +5,6 @@ import ProgresoPerfil from '../ProgresoPerfil.jsx'
 
 const HERRAMIENTAS = [
   { a: '/packs', icono: '🧰', titulo: 'Packs didácticos' },
-  { a: '/familia', icono: '🧭', titulo: 'Apoyo en casa', detalle: 'Estrategia Nacional' },
   { a: '/cuaderno', estado: { herramienta: 'ruta' }, icono: '🗺️', titulo: 'Ruta de refuerzo' },
   { a: '/biblioteca', icono: '📚', titulo: 'Formatos' },
   { a: '/suscripcion', icono: '🧾', titulo: 'Mis créditos' },
@@ -30,7 +29,10 @@ export default function MasHerramientas() {
         <span>
           <span aria-hidden="true">🧰 </span>Más herramientas
         </span>
-        <span aria-hidden="true" className={`text-lg transition-transform ${abierto ? 'rotate-90' : ''}`}>
+        <span
+          aria-hidden="true"
+          className={`text-lg transition-transform ${abierto ? 'rotate-90' : ''}`}
+        >
           ›
         </span>
       </button>

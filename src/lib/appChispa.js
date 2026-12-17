@@ -11,11 +11,19 @@
  */
 export const NOVEDADES_CHISPA = [
   {
+    id: '2026-12-17b',
+    titulo: 'Ahora nos llamamos CHISPAS ✨',
+    puntos: [
+      'El mismo lugar, los mismos juegos y tus chispas de siempre.',
+      'Sábado 19 a las 15:00: taller en vivo y gratis «Aprende a usar la plataforma». Inscríbete en Talleres.',
+    ],
+  },
+  {
     id: '2026-12-17',
-    titulo: 'CHISPA estrena look de videojuego',
+    titulo: 'CHISPAS estrena look de videojuego',
     puntos: [
       'Pantallas nuevas con colores neón y letras de anime.',
-      'CHISPA ya se instala como app propia, con su propio ícono.',
+      'CHISPAS ya se instala como app propia, con su propio ícono.',
       'Pon tu foto o elige una mascota en «¿Quién juega hoy?».',
       'Cuando haya algo nuevo, te avisamos aquí mismo.',
     ],
