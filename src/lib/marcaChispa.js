@@ -12,10 +12,25 @@
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
 
+/** Letras del estilo de videojuego (styles/chispaGamer.css): sólo en CHISPA,
+ * así el maestro no descarga fuentes que nunca ve. */
+export const FUENTES_CHISPA =
+  'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap'
+
 export function aplicarMarcaChispa(doc = globalThis.document) {
   if (!doc) return
   doc.title = TITULO_CHISPA
   doc.documentElement?.setAttribute('data-sitio', 'chispa')
+  // CHISPA es siempre de noche (estilo videojuego, dueño 17-12-2026): así
+  // los arreglos de modo oscuro de los juegos valen también aquí.
+  doc.documentElement?.setAttribute('data-tema', 'oscuro')
+  if (doc.head && !doc.querySelector('link[data-fuentes-chispa]')) {
+    const f = doc.createElement('link')
+    f.setAttribute('rel', 'stylesheet')
+    f.setAttribute('href', FUENTES_CHISPA)
+    f.setAttribute('data-fuentes-chispa', '')
+    doc.head.appendChild(f)
+  }
   const poner = (selector, atributo, valor) => {
     const el = doc.querySelector(selector)
     if (el) el.setAttribute(atributo, valor)
