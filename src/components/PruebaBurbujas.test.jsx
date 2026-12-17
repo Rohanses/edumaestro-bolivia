@@ -6,6 +6,18 @@ import PruebaBurbujas from './PruebaBurbujas.jsx'
 import { crearPrueba, guardarLectura } from '../lib/pruebasBurbujas.js'
 import { claveEstudiante } from '../lib/asistenciaCuaderno.js'
 
+// El banco de preguntas se carga aparte (import dinámico): en CI tarda más de
+// 50 ms, sobre todo el de Educación Física con dibujos. Se espera a que las
+// preguntas lleguen, no un tiempo fijo.
+async function hastaQueLleguenLasPreguntas(limiteMs = 5000) {
+  const inicio = Date.now()
+  const llegaron = () =>
+    document.querySelector('textarea[aria-label^="Pregunta "]')?.value?.length > 0
+  while (!llegaron() && Date.now() - inicio < limiteMs) {
+    await new Promise((r) => setTimeout(r, 20))
+  }
+}
+
 afterEach(cleanup)
 
 const curso = {
@@ -144,7 +156,7 @@ describe('la prueba con hoja de burbujas', () => {
     )
     await act(async () => {
       fireEvent.click(screen.getByText('✨ Sugerir preguntas de estos contenidos'))
-      await new Promise((r) => setTimeout(r, 50))
+      await hastaQueLleguenLasPreguntas()
     })
     const textos = [...document.querySelectorAll('textarea[aria-label^="Pregunta "]')].map(
       (i) => i.value,
@@ -183,7 +195,7 @@ describe('la prueba con hoja de burbujas', () => {
     )
     await act(async () => {
       fireEvent.click(screen.getByText('✨ Sugerir preguntas de estos contenidos'))
-      await new Promise((r) => setTimeout(r, 50))
+      await hastaQueLleguenLasPreguntas()
     })
     const textos = [...document.querySelectorAll('textarea[aria-label^="Pregunta "]')].map(
       (i) => i.value,
