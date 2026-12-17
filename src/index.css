@@ -220,6 +220,14 @@ body::before {
   --cabecera-b: #05140e;
 }
 
+/* CHISPA (chispa.pdcfaster.com): noche violeta, como el fondo del logo, para
+   que las letras de colores brillen. Ver lib/marcaChispa.js. */
+:root[data-sitio='chispa'] .cabecera-inicio.cabecera-familia {
+  --cabecera-brillo: #3b2a8c;
+  --cabecera-a: #1a1150;
+  --cabecera-b: #0b0720;
+}
+
 /* --- Animaciones ----------------------------------------------------------- */
 @keyframes aparecer {
   from {

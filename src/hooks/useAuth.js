@@ -7,14 +7,16 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { supabase } from '../lib/supabase.js'
+import { authReady, supabase } from '../lib/supabase.js'
 import { LEGAL } from '../constants/legal.js'
 import { guardarPerfil, leerPerfil, olvidarTodo } from '../lib/respaldoLocal.js'
 import { olvidarIdentidad, registrarCargadorIdentidad } from '../lib/identidadInstitucional.js'
 
 // Los generadores de Word y PDF piden la identidad institucional (escudos,
 // membrete) recién cuando arman un documento; quién la sabe leer se registra aquí.
-registrarCargadorIdentidad(() => import('../lib/identidadQueries.js').then((m) => m.cargarIdentidadParaDocumentos()))
+registrarCargadorIdentidad(() =>
+  import('../lib/identidadQueries.js').then((m) => m.cargarIdentidadParaDocumentos()),
+)
 
 const AuthContext = createContext(null)
 
@@ -58,12 +60,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let activo = true
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!activo) return
-      setUser(session?.user ?? null)
-      if (session?.user) fetchProfile(session.user.id)
-      setLoading(false)
-    })
+    // `authReady` espera la sesión que trae el enlace al llegar a CHISPA.
+    authReady
+      .then(() => supabase.auth.getSession())
+      .then(({ data: { session } }) => {
+        if (!activo) return
+        setUser(session?.user ?? null)
+        if (session?.user) fetchProfile(session.user.id)
+        setLoading(false)
+      })
 
     const {
       data: { subscription },

@@ -164,7 +164,7 @@ function PasePromo({ hijo, pase, pagados = 0, onVolver, onRecargar }) {
         <ul>
           <li>🎮 Todos los juegos de cada hijo que pague</li>
           <li>🎈 Globos y ¿Verdad o mentira? en cada juego</li>
-          <li>🪙 Monedas y álbum de figuritas</li>
+          <li>✨ Chispas y álbum de figuritas</li>
         </ul>
         <h3>Siempre gratis</h3>
         <ul className="gratis">
@@ -279,7 +279,7 @@ function PaseConCreditos({ hijo, pase, saldo, admin, onVolver, onPagado, onRecar
             <ul>
               <li>🎮 Todos los juegos de {hijo.apodo}</li>
               <li>🎈 Globos y ¿Verdad o mentira? en cada juego</li>
-              <li>🪙 Monedas y álbum de figuritas</li>
+              <li>✨ Chispas y álbum de figuritas</li>
             </ul>
             <h3>Siempre gratis</h3>
             <ul className="gratis">

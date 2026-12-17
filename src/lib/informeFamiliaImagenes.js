@@ -60,7 +60,7 @@ const ICONOS = {
   racha: 'ic-racha',
   mando: 'ic-mando',
   estrella: 'ic-estrella',
-  moneda: 'ic-moneda',
+  moneda: 'ic-chispa',
   lupa: 'ic-lupa',
   planta: 'ic-planta',
 }

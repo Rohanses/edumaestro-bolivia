@@ -77,7 +77,7 @@ export function fraseKusi({
  * no empezó desanima; una invitación, no.
  */
 export const INVITA_EN_CERO = {
-  monedas: '¡Gana tu primera moneda!',
+  monedas: '¡Gana tu primera chispa!',
   superados: 'Tu primer trofeo te espera',
   dias: '¡Hoy puede ser tu primer día!',
 }

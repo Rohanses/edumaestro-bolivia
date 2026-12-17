@@ -114,3 +114,56 @@ jobs:
           local-dir: ./dist/
           server-dir: ./
           timeout: 120000
+
+      # ── CHISPA: la misma app, en la carpeta del subdominio ─────────────────
+      #
+      # chispa.pdcfaster.com (el espacio de niños y familias, 16-12-2026) se
+      # sirve desde public_html/chispa, la carpeta que Hostinger crea para el
+      # subdominio. Es el MISMO dist/: la app mira la dirección y abre CHISPA
+      # (src/lib/sitio.js), y el .htaccess le da su portada y su manifest.
+      # Va DESPUÉS de pdcfaster.com: si esta subida fallara, los maestros ya
+      # tienen la versión nueva. Lleva su propio estado de sincronización
+      # dentro de chispa/, así que las dos subidas no se pisan.
+      - name: Subir CHISPA por FTP
+        id: chispa1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./chispa/
+          timeout: 120000
+
+      - name: Esperar antes del segundo intento (CHISPA)
+        if: steps.chispa1.outcome == 'failure'
+        run: sleep 60
+
+      - name: Subir CHISPA por FTP — segundo intento
+        id: chispa2
+        if: steps.chispa1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./chispa/
+          timeout: 120000
+
+      - name: Esperar antes del tercer intento (CHISPA)
+        if: steps.chispa1.outcome == 'failure' && steps.chispa2.outcome == 'failure'
+        run: sleep 120
+
+      - name: Subir CHISPA por FTP — tercer intento
+        if: steps.chispa1.outcome == 'failure' && steps.chispa2.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./chispa/
+          timeout: 120000

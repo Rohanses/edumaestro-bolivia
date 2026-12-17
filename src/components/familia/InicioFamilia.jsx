@@ -111,17 +111,17 @@ function Tesoro({ hijo, prog, chico }) {
     ? '¡Llenaste tu álbum!'
     : !total
       ? sig
-        ? `¡Gana monedas y llévate ${premio}!`
-        : '¡Gana monedas para tu primera tarjeta!'
+        ? `¡Gana chispas y llévate ${premio}!`
+        : '¡Gana chispas para tu primera tarjeta!'
       : sig
-        ? `¡${album.faltan} ${album.faltan === 1 ? 'moneda' : 'monedas'} más y ganas ${premio}!`
-        : `${album.faltan} monedas para tu próxima tarjeta`
+        ? `¡${album.faltan} ${album.faltan === 1 ? 'chispa' : 'chispas'} más y ganas ${premio}!`
+        : `${album.faltan} chispas para tu próxima tarjeta`
   return (
     <div className="flex items-center gap-3">
       <span
         className={`flex shrink-0 items-center gap-1 font-display font-black text-slate-900 ${chico ? 'text-3xl' : 'text-2xl'}`}
       >
-        <img src={img3d('ic-moneda')} alt="Monedas" className={chico ? 'h-10 w-10' : 'h-9 w-9'} />
+        <img src={img3d('ic-chispa')} alt="Chispas" className={chico ? 'h-10 w-10' : 'h-9 w-9'} />
         {prog === null ? '·' : total || null}
       </span>
       <div className="min-w-0 flex-1">

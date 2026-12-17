@@ -1058,7 +1058,7 @@ function JugarHoy({ plan, propuesta, buscar, onEmpezar, onSeguir }) {
           <span>
             {listo
               ? enTemporadaNavidad()
-                ? `Hicieron los juegos de hoy. 🎄 ¿Quiere seguir? Hasta ${minutosConMonedas()} minutos al día gana monedas para la aldea navideña.`
+                ? `Hicieron los juegos de hoy. 🎄 ¿Quiere seguir? Hasta ${minutosConMonedas()} minutos al día gana chispas para la aldea navideña.`
                 : 'Hicieron los juegos de hoy. Si quieren, otra vuelta.'
               : repasoAño
                 ? `¡Superó todo su curso! Cada día ${items.length} juegos de lo que hace más tiempo no practica, para no olvidar nada.`
@@ -1396,7 +1396,7 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplora
         />
       ) : null}
       {/* Dueño, 19-11-2026: banderas y capitales. No es de la Estrategia: va
-          aparte, sin monedas. En 1.° y 2.°, versión con voz y sin capitales. */}
+          aparte, sin chispas. En 1.° y 2.°, versión con voz y sin capitales. */}
       {onExplorador ? <TarjetaExplorador hijo={hijo} onAbrir={onExplorador} /> : null}
       <MetaCurso hijo={hijo} prog={prog} />
       {/* La lista sigue para el papá: qué hace cada juego y a qué aprendizaje suma. */}
@@ -1527,7 +1527,7 @@ function Materias({
                   <b>
                     Reto: {m.nombre} de {g}.°
                   </b>
-                  <small>¡Lo abriste con tus monedas!</small>
+                  <small>¡Lo abriste con tus chispas!</small>
                 </button>
               ) : (
                 <div key={`reto-${area}`} className="reto-grado">
@@ -1537,7 +1537,7 @@ function Materias({
                       {m.nombre} de {g}.°
                     </b>
                     <small>
-                      Se abre con {MONEDAS_PARA_RETO} monedas de {m.nombre}. Te faltan {r.faltan}.
+                      Se abre con {MONEDAS_PARA_RETO} chispas de {m.nombre}. Te faltan {r.faltan}.
                     </small>
                     <i className="reto-barra">
                       <i
@@ -2017,7 +2017,7 @@ function Camino({
             <Ic n={ICONO_MATERIA[area]} /> {m.nombre} · {hijo.grado}.°
           </span>
         )}
-        <span className="m-pill m-mon" title="Monedas en esta materia">
+        <span className="m-pill m-mon" title="Chispas en esta materia">
           <Ic n={ICONO.moneda} /> {monedas}
         </span>
         <span className="m-pill" title={`${hechos} de ${lista.length} superados`}>
@@ -2776,7 +2776,7 @@ function Bolsa({ hijo, total, onAlbum }) {
   return (
     <div className="monedero">
       <div className="b-fila">
-        <span className="b-eti">Monedas de {hijo.apodo}</span>
+        <span className="b-eti">Chispas de {hijo.apodo}</span>
         {onAlbum ? (
           <button type="button" className="b-album" onClick={onAlbum}>
             <Ic n={ICONO.medalla} /> Álbum · {al.ganadas} de {ALBUM.length}
@@ -2820,8 +2820,8 @@ export function BarraTiempo({ min, base = 10, casa = 'la actividad en casa' }) {
             ? `¡${base} min! Ahora, ${casa}`
             : `${Math.floor(min)} de ${base} min`
           : min >= tope
-            ? `¡${tope} min! Mañana gana más monedas`
-            : `Tiempo extra navideño: ${Math.floor(min)} de ${tope} min con monedas`}
+            ? `¡${tope} min! Mañana gana más chispas`
+            : `Tiempo extra navideño: ${Math.floor(min)} de ${tope} min con chispas`}
       </span>
     </div>
   )
@@ -2834,7 +2834,7 @@ function MonedasGanadas({ m, total }) {
     return (
       <div className="ganadas-mon">
         <p className="mini">
-          Hoy ya jugó sus {minutosConMonedas()} minutos con monedas. La ronda cuenta igual para su
+          Hoy ya jugó sus {minutosConMonedas()} minutos con chispas. La ronda cuenta igual para su
           escalera; mañana gana más. 🌙
         </p>
       </div>
@@ -2843,7 +2843,7 @@ function MonedasGanadas({ m, total }) {
   const al = albumDe(total)
   return (
     <div className="ganadas-mon">
-      <div className="gm-num">+{m.ganadas} 🪙</div>
+      <div className="gm-num">+{m.ganadas} ✨</div>
       <div className="gm-det">
         {m.detalle.map(([t, n]) => (
           <div key={t}>
@@ -2853,7 +2853,7 @@ function MonedasGanadas({ m, total }) {
         ))}
       </div>
       <div className="b-fila">
-        <span className="b-total chico">🪙 {total}</span>
+        <span className="b-total chico">✨ {total}</span>
         <small>{al.completo ? '¡Álbum completo!' : `Faltan ${al.faltan} para la figurita`}</small>
       </div>
       <div className="b-barra" aria-hidden="true">
@@ -2903,7 +2903,7 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
           )
         ) : null}
         <button type="button" className="jugar" onClick={() => onListo(true)}>
-          ¡Lo hicimos!{conMonedas ? ` +${MONEDAS.miniReto} 🪙` : ''}
+          ¡Lo hicimos!{conMonedas ? ` +${MONEDAS.miniReto} ✨` : ''}
         </button>
         {onOtro ? (
           <button type="button" className="sec" onClick={onOtro}>
@@ -2914,7 +2914,7 @@ function MiniReto({ reto, sorpresa, conMonedas, onListo, onOtro }) {
           {sorpresa ? 'Ahora no, seguir jugando' : 'Ahora no'}
         </button>
         {!conMonedas ? (
-          <p className="mini">Hoy ya ganó las monedas de los mini retos; igual vale jugarlo.</p>
+          <p className="mini">Hoy ya ganó las chispas de los mini retos; igual vale jugarlo.</p>
         ) : null}
       </div>
     </div>
@@ -2940,7 +2940,7 @@ function RetoSecundaria({ aprendizajes, prog, onAbrir }) {
       <span>
         <b>1.° de Secundaria</b>
         <small>
-          Se abre con {MONEDAS_PARA_RETO} monedas de 6.°. Te faltan {r.faltan}.
+          Se abre con {MONEDAS_PARA_RETO} chispas de 6.°. Te faltan {r.faltan}.
         </small>
         <i className="reto-barra">
           <i style={{ width: `${Math.min(100, (r.monedas * 100) / MONEDAS_PARA_RETO)}%` }} />
@@ -3179,7 +3179,7 @@ function Album({ hijo, total, onVolver }) {
         <Ic n={ICONO.medalla} /> Álbum de {hijo.apodo}
       </h2>
       <p className="mini">
-        Animales de Bolivia · {al.ganadas} de {ALBUM.length}. Una figurita cada 20 monedas. Toquen
+        Animales de Bolivia · {al.ganadas} de {ALBUM.length}. Una figurita cada 20 chispas. Toquen
         una para leer su dato juntos y, si quieren, elegirla de mascota: los acompaña en los juegos
         en lugar de Kusi.
       </p>
@@ -3200,7 +3200,7 @@ function Album({ hijo, total, onVolver }) {
               }}
             >
               <Figurita f={f} />
-              <small>{tiene ? f.n : i === al.ganadas ? `🪙 ${(i + 1) * 20}` : '?'}</small>
+              <small>{tiene ? f.n : i === al.ganadas ? `✨ ${(i + 1) * 20}` : '?'}</small>
               {tiene && (mascota.figurita ?? 'Llama') === f.n ? (
                 <span className="a-mascota">Mascota</span>
               ) : null}
@@ -3237,7 +3237,7 @@ function Album({ hijo, total, onVolver }) {
         </div>
       ) : null}
       <p className="ficha">
-        Las monedas nunca se pierden y no se comparan con otros niños. Son para motivar: no cambian
+        Las chispas nunca se pierden y no se comparan con otros niños. Son para motivar: no cambian
         la escalera ni la nota de la escuela.
       </p>
     </section>
@@ -4213,7 +4213,7 @@ function MetaCurso({ hijo, prog }) {
           </span>
           <strong className="mc-total">
             <Ic n={ICONO.moneda} /> {meta.monedas.toLocaleString('es-BO')}{' '}
-            <small>monedas entre todos</small>
+            <small>chispas entre todos</small>
           </strong>
           <div className="mc-barra" aria-hidden="true">
             <i style={{ width: `${Math.min(100, (meta.monedas / proxima) * 100)}%` }} />

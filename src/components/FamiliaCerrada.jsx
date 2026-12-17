@@ -15,7 +15,7 @@ export default function FamiliaCerrada() {
           Estamos preparando novedades para ti
         </h1>
         <p className="text-slate-600 dark:text-slate-300 mb-6">
-          El Espacio familia vuelve mañana con sorpresas para tus hijos. Sus monedas y
+          El Espacio familia vuelve mañana con sorpresas para tus hijos. Sus chispas y
           su avance están guardados.
         </p>
         <Link to="/" className="text-blue-700 dark:text-blue-300 underline">

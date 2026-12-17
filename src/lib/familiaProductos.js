@@ -67,7 +67,7 @@ export const PRODUCTOS = [
     grupo: 'jugar',
     niveles: ['Primaria', 'Secundaria'],
     titulo: 'Aldea navideña',
-    detalle: 'Arma casitas de papel con sus monedas',
+    detalle: 'Arma casitas de papel con sus chispas',
     img: 'aldea',
     vista: 'aldea',
     cobro: 'pase',

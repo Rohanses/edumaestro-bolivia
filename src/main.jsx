@@ -5,6 +5,11 @@ import App from './App.jsx'
 import { conectarServiceWorker, versionNuevaLista } from './lib/versionNueva.js'
 import { recargarUnaVez } from './lib/recargaPorVersion.js'
 import './index.css'
+import { esChispa } from './lib/sitio.js'
+import { aplicarMarcaChispa } from './lib/marcaChispa.js'
+
+// chispa.pdcfaster.com: la misma app con la cara de CHISPA (ver lib/sitio.js).
+if (esChispa()) aplicarMarcaChispa()
 
 // Retirar la caché REST antigua: las respuestas autenticadas no se comparten
 // entre sesiones. La persistencia educativa está separada por usuario en IndexedDB.

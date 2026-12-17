@@ -67,7 +67,7 @@ export default function PasarDeCurso({ hijo, onCambiado }) {
     <div className="mt-2 rounded-xl bg-primary/5 p-3 text-sm">
       <p className="font-bold text-slate-800">Pasar de curso a {hijo.apodo}</p>
       <p className="mt-1 text-xs leading-snug text-slate-600">
-        Se quedan sus monedas, su álbum, las figuras de la Aldea y los días de pase. Lo que avanzó
+        Se quedan sus chispas, su álbum, las figuras de la Aldea y los días de pase. Lo que avanzó
         en {cursoDelHijo({ ...hijo, paralelo: '' })} queda guardado.
       </p>
       <div className="mt-2 flex gap-2">

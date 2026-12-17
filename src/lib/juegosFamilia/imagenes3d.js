@@ -27,7 +27,7 @@ export const ICONO_ESCALON = {
 }
 
 export const ICONO = {
-  moneda: 'ic-moneda',
+  moneda: 'ic-chispa',
   racha: 'ic-racha',
   jugar: 'ic-jugar',
   pista: 'ic-pista',

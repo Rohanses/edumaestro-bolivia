@@ -3,6 +3,20 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { htmlDeChispa } from './src/lib/marcaChispa.js'
+
+// CHISPA (chispa.pdcfaster.com) se sirve desde dist/chispa.html: el mismo
+// index.html con el título y la imagen de CHISPA para quien comparte el enlace.
+// Va al final del build, cuando index.html ya tiene sus scripts y el manifest.
+const paginaChispa = () => ({
+  name: 'pagina-chispa',
+  apply: 'build',
+  closeBundle() {
+    const html = readFileSync('dist/index.html', 'utf8')
+    writeFileSync('dist/chispa.html', htmlDeChispa(html))
+  },
+})
 
 // Qué versión es ésta, para que se pueda VER en la app. Sin esto, «no me llegan
 // los cambios» no se puede comprobar ni desmentir: el maestro mira la misma
@@ -33,6 +47,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    paginaChispa(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -65,7 +80,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
         // La imagen que muestran WhatsApp y Facebook al compartir el enlace: la
         // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
-        globIgnores: ['**/og-imagen.png'],
+        globIgnores: ['**/og-imagen.png', '**/marca-chispa/**'],
         cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
         // LOS ARCHIVOS DEL SITIO NO SON PANTALLAS DE LA APP (17-11-2026). Sin esto,
         // con la app instalada, abrir /aldea/01-casa-navidena.pdf (o un PDF de los
