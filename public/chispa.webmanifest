@@ -1,21 +1,29 @@
 {
+  "id": "/",
   "name": "CHISPA — Aprender jugando",
   "short_name": "CHISPA",
-  "description": "Juegos de 10 minutos para practicar en casa con la familia: Crear, Hablar, Imaginar, Saber, Pensar, Aprender.",
+  "description": "Juegos de 10 minutos para que niñas y niños practiquen en casa con su familia: Crear, Hablar, Imaginar, Saber, Pensar, Aprender. Basado en la Estrategia Nacional 2026.",
   "theme_color": "#0b0720",
-  "background_color": "#0b0720",
+  "background_color": "#0c0a18",
   "display": "standalone",
+  "orientation": "portrait",
   "start_url": "/",
   "scope": "/",
-  "lang": "es",
+  "lang": "es-BO",
+  "dir": "ltr",
+  "categories": ["education", "kids", "games"],
   "icons": [
-    { "src": "/marca-chispa/icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/marca-chispa/icono-512.png", "sizes": "512x512", "type": "image/png" },
-    {
-      "src": "/marca-chispa/icono-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/marca-chispa/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/marca-chispa/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/marca-chispa/app-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/marca-chispa/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/marca-chispa/captura-1.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Hola, Ana: el inicio de cada niña o niño" },
+    { "src": "/marca-chispa/captura-2.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Jugar hoy: 3 juegos cortos, unos 10 minutos" },
+    { "src": "/marca-chispa/captura-3.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Entrar con la cuenta de la familia" }
+  ],
+  "shortcuts": [
+    { "name": "¿Quién juega hoy?", "short_name": "Jugar", "url": "/familia", "icons": [{ "src": "/marca-chispa/app-192.png", "sizes": "192x192" }] }
   ]
 }

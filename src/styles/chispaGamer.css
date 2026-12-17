@@ -1,0 +1,477 @@
+/* ---------------------------------------------------------------------------
+   CHISPA con estilo de videojuego y anime (dueño, 17-12-2026: «el aspecto
+   gamer lo quiero para todas las pantallas que ahora se llamarán chispa»).
+   Prototipos que sirvieron de guía: https://claude.ai/artifact/QSYXjHDkRsFM3MAERKoqov
+
+   Todo cuelga de `:root[data-sitio='chispa'][data-tema]` (lo estampa lib/marcaChispa.js),
+   así pdcfaster.com, el lado de los maestros, no cambia ni un pixel.
+
+   CHISPA va SIEMPRE en oscuro (noche violeta, el fondo del logo): marcaChispa
+   pone data-tema="oscuro" y useTema no lo deja volver al claro. Así cada
+   arreglo que ya existe para el modo oscuro en los juegos sirve también aquí,
+   y encima sólo se cambian los colores a la paleta neón del logo.
+
+   La receta, en tres trazos que se repiten en todo:
+   - contorno grueso de tinta (--tinta) y sombra dura abajo: se ve «sticker»;
+   - colores del logo (amarillo, rosa, celeste, verde, violeta) brillando;
+   - títulos en letra gruesa de manga (Dela Gothic One) y texto redondeado
+     (M PLUS Rounded 1c): se cargan sólo en CHISPA, desde marcaChispa.
+--------------------------------------------------------------------------- */
+
+:root[data-sitio='chispa'][data-tema] {
+  --tinta: #0b0720;
+  --neon-amarillo: #ffd23f;
+  --neon-rosa: #ff3ea5;
+  --neon-celeste: #22d3ee;
+  --neon-verde: #7cff4f;
+  --neon-violeta: #8b5cf6;
+
+  /* La rampa slate en violeta: el texto claro sobre la noche. Mismo truco que
+     el modo oscuro de index.css, con otro tinte. */
+  --color-slate-50: #120b30;
+  --color-slate-100: #1d1450;
+  --color-slate-200: #2b2070;
+  --color-slate-300: #43358f;
+  --color-slate-400: #a79ce0;
+  --color-slate-500: #b9b0ec;
+  --color-slate-600: #cdc6f5;
+  --color-slate-700: #ddd8fb;
+  --color-slate-800: #eeebff;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #ffffff;
+
+  --color-surface: #140b34;
+  --color-card: #1f1655;
+  --color-border: #3d2d99;
+  /* El violeta del logo para botones con letras blancas (5,9:1). */
+  --color-primary: #7c4dff;
+  --color-primary-dark: #5b2fd6;
+  --color-primary-light: #a78bfa;
+  --color-accent: #ffb020;
+  --color-accent-strong: #ffd23f;
+  --color-accent-soft: #3a2a12;
+  /* Verde que aguanta letras blancas; el neón va en degradados y bordes. */
+  --color-success: #1f9d48;
+  --color-danger: #ff5c7a;
+  --color-estrategia: #ffd23f;
+  --color-estrategia-strong: #ffd23f;
+
+  --font-sans: 'M PLUS Rounded 1c', 'Nunito', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'M PLUS Rounded 1c', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-gamer: 'Dela Gothic One', 'M PLUS Rounded 1c', 'Nunito', sans-serif;
+
+  --glass-bg: var(--color-card);
+  --glass-border: var(--color-border);
+  --glass-shadow: 0 0 0 2px var(--color-border), 0 6px 0 var(--tinta);
+  --glow-primary: 0 6px 0 var(--tinta), 0 0 22px rgba(124, 77, 255, 0.55);
+  color-scheme: dark;
+}
+
+/* Fondo: noche con puntitos de manga y dos manchas de luz del logo. */
+:root[data-sitio='chispa'][data-tema] body {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+:root[data-sitio='chispa'][data-tema] body::before {
+  background:
+    radial-gradient(30rem 30rem at 105% -5%, rgba(139, 92, 246, 0.45), transparent 62%),
+    radial-gradient(26rem 26rem at -15% 45%, rgba(255, 62, 165, 0.22), transparent 62%),
+    radial-gradient(28rem 28rem at 110% 105%, rgba(34, 211, 238, 0.16), transparent 62%);
+}
+/* Las pantallas pintan su propio fondo liso encima: se deja ver el de arriba. */
+:root[data-sitio='chispa'][data-tema] .min-h-screen.bg-surface {
+  background-color: transparent;
+}
+
+/* --- Cabecera: líneas de velocidad de manga sobre la noche --------------- */
+:root[data-sitio='chispa'][data-tema] .cabecera-inicio.cabecera-familia {
+  --cabecera-brillo: #4a2fb0;
+  --cabecera-a: #22165e;
+  --cabecera-b: #0d0828;
+  position: relative;
+  isolation: isolate;
+  border-bottom: 3px solid var(--neon-violeta);
+  box-shadow:
+    0 6px 0 var(--tinta),
+    0 10px 30px -8px rgba(139, 92, 246, 0.6);
+}
+:root[data-sitio='chispa'][data-tema] .cabecera-inicio.cabecera-familia::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 85% 0%,
+      rgba(255, 255, 255, 0.09) 0 3deg,
+      transparent 3deg 10deg
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.1) 1.2px, transparent 1.4px) 0 0 / 9px 9px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 100%);
+}
+/* El saludo grande («¡Hola, Ana!», «¿Quién juega hoy?»): letra de manga en
+   amarillo con contorno, un poco inclinada, como el título de un juego. */
+:root[data-sitio='chispa'][data-tema] .cabecera-familia h1 {
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--neon-amarillo);
+  -webkit-text-stroke: 1.5px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--tinta);
+  transform: skew(-5deg);
+  transform-origin: left bottom;
+}
+:root[data-sitio='chispa'][data-tema] .cabecera-familia .bg-white\/15 {
+  background: rgba(20, 11, 52, 0.75);
+  border: 2px solid var(--neon-celeste);
+  color: #fff;
+}
+
+/* --- Tarjetas: sticker con borde de neón y sombra dura -------------------- */
+:root[data-sitio='chispa'][data-tema] .bg-card:is(.rounded-2xl, .rounded-3xl, .rounded-xl),
+:root[data-sitio='chispa'][data-tema] .glass {
+  background-color: var(--color-card);
+  border: 0;
+  box-shadow:
+    0 0 0 2px var(--color-border),
+    0 6px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] .bg-card.shadow-sm {
+  box-shadow:
+    0 0 0 2px var(--color-border),
+    0 6px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] .bg-surface:not(.min-h-screen) {
+  background-color: #170e40;
+}
+/* Tarjetas que se tocan: se hunden al apretar, como botón de consola. */
+:root[data-sitio='chispa'][data-tema] button.bg-card:active,
+:root[data-sitio='chispa'][data-tema] a.bg-card:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 2px var(--neon-celeste),
+    0 2px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] button.bg-card:hover,
+:root[data-sitio='chispa'][data-tema] a.bg-card:hover {
+  box-shadow:
+    0 0 0 2px var(--neon-celeste),
+    0 6px 0 var(--tinta),
+    0 0 18px rgba(34, 211, 238, 0.35);
+}
+
+/* Los rellenos suaves (bg-amber-50, bg-success/10…) en claro se ven lavados
+   sobre la noche: se vuelven paneles de color con borde. */
+:root[data-sitio='chispa'][data-tema] :is(.bg-amber-50, .bg-amber-100) {
+  background-color: #3a2a12;
+}
+:root[data-sitio='chispa'][data-tema] .bg-slate-100 {
+  background-color: #2b2070;
+}
+:root[data-sitio='chispa'][data-tema] :is(.text-amber-800, .text-amber-900, .text-amber-950) {
+  color: #ffe08a;
+}
+
+/* --- Botones -------------------------------------------------------------- */
+/* El botón grande de jugar: verde neón con contorno de tinta y letras de
+   manga. Es lo primero que el niño ve: tiene que gritar «¡tócame!». */
+:root[data-sitio='chispa'][data-tema] .boton-familia {
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #fff;
+  -webkit-text-stroke: 1.2px var(--tinta);
+  paint-order: stroke fill;
+  background: linear-gradient(180deg, #7cff4f 0%, #2bd15a 45%, #17a346 100%);
+  border: 3px solid var(--tinta);
+  box-shadow:
+    0 6px 0 #0d5a26,
+    0 6px 0 3px var(--tinta),
+    0 0 26px rgba(124, 255, 79, 0.45);
+}
+:root[data-sitio='chispa'][data-tema] .boton-familia:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #0d5a26,
+    0 2px 0 3px var(--tinta);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-sitio='chispa'][data-tema] .boton-familia {
+    animation: chispa-late 1.8s ease-in-out infinite;
+  }
+}
+@keyframes chispa-late {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+/* Botones de color liso (Jugar hoy, Guardar, Pagar…): chunky y con borde. */
+:root[data-sitio='chispa'][data-tema]
+  :is(button, a):is(.bg-success, .bg-primary, .btn-grad):not(.rounded-full) {
+  border: 3px solid var(--tinta);
+  box-shadow:
+    0 5px 0 var(--tinta),
+    0 0 18px rgba(124, 77, 255, 0.35);
+  font-weight: 800;
+}
+:root[data-sitio='chispa'][data-tema] :is(button, a).bg-success:not(.rounded-full) {
+  background: linear-gradient(180deg, #4ee36d, #1f9d48);
+  box-shadow:
+    0 5px 0 var(--tinta),
+    0 0 18px rgba(124, 255, 79, 0.35);
+}
+:root[data-sitio='chispa'][data-tema]
+  :is(button, a):is(.bg-success, .bg-primary, .btn-grad):not(.rounded-full):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--tinta);
+}
+
+/* Barras de avance: degradado neón, como barra de experiencia. */
+:root[data-sitio='chispa'][data-tema] .rounded-full:is(.bg-success, .bg-primary, .bg-accent).h-full,
+:root[data-sitio='chispa'][data-tema] .h-full.rounded-full.bg-gradient-to-r {
+  background: linear-gradient(90deg, var(--neon-celeste), var(--neon-violeta), var(--neon-rosa));
+  box-shadow: 0 0 10px rgba(255, 62, 165, 0.45);
+}
+
+/* --- Títulos de sección: más de juego ------------------------------------- */
+:root[data-sitio='chispa'][data-tema] main h2 {
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* El globo de diálogo de Kusi: blanco de manga con tinta, sombra rosa. */
+:root[data-sitio='chispa'][data-tema] .bg-primary\/5.border-primary\/25 {
+  background: #fff;
+  color: var(--tinta);
+  border: 3px solid var(--tinta);
+  box-shadow: 4px 4px 0 var(--neon-rosa);
+}
+
+/* --- Burbuja de talleres (BurbujaTalleres.jsx): con brillo neón ------------ */
+:root[data-sitio='chispa'][data-tema] .burbuja-globo {
+  filter: drop-shadow(0 0 12px rgba(255, 210, 63, 0.55));
+}
+
+/* Enlaces de texto: celeste legible sobre la noche. */
+:root[data-sitio='chispa'][data-tema] main a.text-primary,
+:root[data-sitio='chispa'][data-tema] main .text-primary {
+  color: #9fe9ff;
+}
+
+/* Bordes punteados (Pasar de curso, Agregar a otro hijo): neón celeste. */
+:root[data-sitio='chispa'][data-tema] .border-dashed {
+  border-color: var(--neon-celeste);
+}
+
+/* La cabecera ya no tapa las tarjetas que suben sobre su curva. */
+:root[data-sitio='chispa'][data-tema] .cabecera-familia + main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Mosaicos del inicio del niño (Patio, Aldea…): fichas de color de neón,
+   como la selección de mundos de un juego. */
+:root[data-sitio='chispa'][data-tema]
+  :is(a, button).rounded-3xl:is(.bg-accent\/10, .bg-success\/10, .bg-primary\/10) {
+  color: #fff;
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  -webkit-text-stroke: 1px var(--tinta);
+  paint-order: stroke fill;
+  border: 3px solid var(--tinta);
+  box-shadow: 0 6px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] :is(a, button).rounded-3xl.bg-accent\/10 {
+  background: linear-gradient(160deg, #ffb020, #ff3ea5);
+}
+:root[data-sitio='chispa'][data-tema] :is(a, button).rounded-3xl.bg-success\/10 {
+  background: linear-gradient(160deg, #2bd15a, #0e7490);
+}
+:root[data-sitio='chispa'][data-tema] :is(a, button).rounded-3xl.bg-primary\/10 {
+  background: linear-gradient(160deg, #8b5cf6, #3b82f6);
+}
+:root[data-sitio='chispa'][data-tema]
+  :is(a, button).rounded-3xl:is(.bg-accent\/10, .bg-success\/10, .bg-primary\/10)
+  :is(span, small) {
+  -webkit-text-stroke: 0;
+  font-family: var(--font-sans);
+  color: #fff;
+}
+
+/* Recuadros de papel claro dentro de los juegos (sin color de letra propio):
+   sobre la noche heredaban letras claras y no se leían. Van con tinta. */
+:root[data-sitio='chispa'][data-tema]
+  :is(
+    .juegos-familia .aldea-imprimir,
+    .tiendita .panel .columna,
+    .juegos-familia .pase-qr,
+    .juegos-familia .jugar-hoy,
+    .juegos-familia .m-menu-area,
+    .juegos-familia .op-dibujo,
+    .juegos-familia .patio .meta-curso,
+    .torta-fr .tf-demuestra,
+    .juegos-familia .expl-oir,
+    .juegos-familia .pinta-vitrina,
+    .juegos-familia .pinta-grupos
+  ) {
+  color: #1d1446;
+}
+
+/* El botón principal de cada juego («▶ Jugar hoy», «Siguiente ›»…): el mismo
+   verde neón con tinta que «¡A jugar!», para que se reconozca en todo CHISPA. */
+:root[data-sitio='chispa'][data-tema] .juegos-familia :is(.jugar, .jh-boton):not(:disabled) {
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #fff;
+  -webkit-text-stroke: 1px var(--tinta);
+  paint-order: stroke fill;
+  background: linear-gradient(180deg, #7cff4f 0%, #2bd15a 45%, #17a346 100%);
+  border: 3px solid var(--tinta);
+  box-shadow:
+    0 5px 0 var(--tinta),
+    0 0 18px rgba(124, 255, 79, 0.4);
+}
+:root[data-sitio='chispa'][data-tema] .juegos-familia :is(.jugar, .jh-boton):not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--tinta);
+}
+/* «Jugar hoy»: panel de misión con borde amarillo de neón. */
+:root[data-sitio='chispa'][data-tema] .juegos-familia .jugar-hoy {
+  border: 3px solid var(--tinta);
+  box-shadow:
+    0 0 0 3px var(--neon-amarillo),
+    0 7px 0 3px var(--tinta),
+    0 0 24px rgba(255, 210, 63, 0.35);
+}
+:root[data-sitio='chispa'][data-tema] .juegos-familia .jh-cabeza strong {
+  font-family: var(--font-gamer);
+  font-weight: 400;
+}
+
+/* «¿Quién juega hoy?»: la inicial de cada hijo como ficha de personaje. */
+:root[data-sitio='chispa'][data-tema] .avatar-hijo {
+  color: #fff;
+  font-family: var(--font-gamer);
+  font-weight: 400;
+  -webkit-text-stroke: 1.5px var(--tinta);
+  paint-order: stroke fill;
+  border: 3px solid var(--tinta);
+  box-shadow: 0 4px 0 var(--tinta);
+  background: linear-gradient(160deg, #ffd23f, #ff3ea5);
+}
+:root[data-sitio='chispa'][data-tema] .avatar-color-1 {
+  background: linear-gradient(160deg, #22d3ee, #7c4dff);
+}
+:root[data-sitio='chispa'][data-tema] .avatar-color-2 {
+  background: linear-gradient(160deg, #7cff4f, #0e7490);
+}
+
+/* ── Avisos de la app: versión nueva, novedades e «Instala CHISPA» ── */
+:root[data-sitio='chispa'][data-tema] .aviso-chispa {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  border: 3px solid var(--tinta);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #2a1a7a, #1f1655);
+  color: #fff;
+  box-shadow:
+    0 0 0 2px #7c4dff,
+    6px 6px 0 #ff3fa4,
+    0 0 28px rgba(124, 77, 255, 0.55);
+  animation: chispa-aviso-entra 0.35s ease-out;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-version {
+  background: linear-gradient(135deg, #3a1fa8, #7c4dff);
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(11, 7, 32, 0.78);
+  backdrop-filter: blur(3px);
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-novedad {
+  position: relative;
+  inset: auto;
+  flex-direction: column;
+  text-align: center;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-novedad h2 {
+  font-family: var(--font-gamer);
+  color: #ffd23f;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-etiqueta {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: #ff3fa4;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-boton {
+  padding: 0.6rem 1.1rem;
+  border: 3px solid #0b0720;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #5dff9a, #1fc65a);
+  color: #0b3d1a;
+  font-family: var(--font-gamer);
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #0b0720;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-boton:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0b0720;
+}
+@keyframes chispa-aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-sitio='chispa'][data-tema] .aviso-chispa {
+    animation: none;
+  }
+}
+
+/* ── La cara de cada niño: foto o mascota ── */
+:root[data-sitio='chispa'][data-tema] .avatar-hijo.avatar-con-imagen {
+  background: radial-gradient(circle at 50% 35%, #3d2d99, #140b34);
+}
+:root[data-sitio='chispa'][data-tema] .boton-cambiar-cara {
+  border: 2px solid var(--tinta);
+  background: #ffd23f;
+  box-shadow: 0 2px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] .mascota-perfil[aria-pressed='true'] {
+  border-color: #ffd23f;
+  box-shadow:
+    0 0 0 2px #ffd23f,
+    0 0 14px rgba(255, 210, 63, 0.6);
+}

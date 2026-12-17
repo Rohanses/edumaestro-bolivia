@@ -32,7 +32,9 @@ const sistemaEsOscuro = () =>
 
 /** Estampa en <html> el tema ya resuelto: el CSS sólo entiende claro/oscuro. */
 function aplicar(elegido) {
-  const oscuro = elegido === 'oscuro' || (elegido === 'sistema' && sistemaEsOscuro())
+  // CHISPA va siempre de noche (lib/marcaChispa.js): no se le cambia el tema.
+  const chispa = document.documentElement.dataset.sitio === 'chispa'
+  const oscuro = chispa || elegido === 'oscuro' || (elegido === 'sistema' && sistemaEsOscuro())
   document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro'
 }
 

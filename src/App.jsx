@@ -12,6 +12,7 @@ import { hayBienvenida } from './lib/registroPasos.js'
 import { puedeEntrarAFamilia } from './lib/familiaCerrada.js'
 import FamiliaCerrada from './components/FamiliaCerrada.jsx'
 import IrAChispa, { IrAMaestros } from './components/IrAChispa.jsx'
+import AvisosChispa from './components/AvisosChispa.jsx'
 import { CHISPA_ACTIVA, URL_MAESTROS, esChispa, esRutaDeMaestro } from './lib/sitio.js'
 
 // ¿pdcfaster.com (maestros) o chispa.pdcfaster.com (niños y familias)? Se
@@ -153,6 +154,7 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
           <ActualizarAlCambiarDePantalla />
+          {EN_CHISPA && <AvisosChispa />}
           <AuthProvider>
             <TourProvider>
               <Suspense fallback={<Cargando />}>

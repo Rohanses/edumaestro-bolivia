@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* CHISPA (chispa.pdcfaster.com) con estilo de videojuego: sólo aplica con
+   data-sitio="chispa" en <html>. */
+@import './styles/chispaGamer.css';
 
 /* ---------------------------------------------------------------------------
    Tema EduMaestro — estilo "glassmorphism" con soporte de modo claro/oscuro.

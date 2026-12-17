@@ -11,17 +11,42 @@
  */
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
+/** Ícono de la app instalada: sólo letras de globo sobre negro (n.° 8 de la lámina); dentro de la app
+ * los avisos usan la versión con fondo gamer (app-gamer-192.png)
+ * (dueño, 17-12-2026: «con las letras que ya tenemos»), en alta, sin puntitos. */
+export const ICONO_CHISPA = '/marca-chispa/app-192.png'
+export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
+
+/** Letras del estilo de videojuego (styles/chispaGamer.css): sólo en CHISPA,
+ * así el maestro no descarga fuentes que nunca ve. */
+export const FUENTES_CHISPA =
+  'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap'
 
 export function aplicarMarcaChispa(doc = globalThis.document) {
   if (!doc) return
   doc.title = TITULO_CHISPA
   doc.documentElement?.setAttribute('data-sitio', 'chispa')
+  // CHISPA es siempre de noche (estilo videojuego, dueño 17-12-2026): así
+  // los arreglos de modo oscuro de los juegos valen también aquí.
+  doc.documentElement?.setAttribute('data-tema', 'oscuro')
+  if (doc.head && !doc.querySelector('link[data-fuentes-chispa]')) {
+    const f = doc.createElement('link')
+    f.setAttribute('rel', 'stylesheet')
+    f.setAttribute('href', FUENTES_CHISPA)
+    f.setAttribute('data-fuentes-chispa', '')
+    doc.head.appendChild(f)
+  }
   const poner = (selector, atributo, valor) => {
     const el = doc.querySelector(selector)
     if (el) el.setAttribute(atributo, valor)
   }
   poner('meta[name="theme-color"]', 'content', COLOR_CHISPA)
-  poner('link[rel="icon"]', 'href', '/marca-chispa/icono-192.png')
+  poner('link[rel="icon"]', 'href', ICONO_CHISPA)
+  // El manifest SÍ se cambia aquí también: con la app ya guardada, el service
+  // worker contesta cualquier pantalla con el index.html de PDCFast, cuyo enlace
+  // apunta a /manifest.webmanifest (y ése sale de la caché, con nombre e ícono
+  // de PDCFast). Sin esto, «Instalar» en CHISPA podía instalar «PDCFast».
+  poner('link[rel="manifest"]', 'href', '/chispa.webmanifest')
   poner('link[rel="canonical"]', 'href', 'https://chispa.pdcfaster.com/')
   poner(
     'meta[name="description"]',
@@ -34,7 +59,7 @@ export function aplicarMarcaChispa(doc = globalThis.document) {
     apple.setAttribute('rel', 'apple-touch-icon')
     doc.head?.appendChild(apple)
   }
-  apple.setAttribute('href', '/marca-chispa/apple-touch-icon.png')
+  apple.setAttribute('href', ICONO_APPLE_CHISPA)
 }
 
 /**
@@ -51,7 +76,9 @@ export function htmlDeChispa(html) {
     [/(<meta name="theme-color" content=")[^"]*/, `$1${COLOR_CHISPA}`],
     [/(<meta\s+name="description"\s+content=")[^"]*/, `$1${desc}`],
     [/(<link rel="canonical" href=")[^"]*/, '$1https://chispa.pdcfaster.com/'],
-    [/(<link rel="icon"[^>]*href=")[^"]*/, '$1/marca-chispa/icono-192.png'],
+    [/(<link rel="icon"[^>]*href=")[^"]*/, `$1${ICONO_CHISPA}`],
+    // iPhone no lee el manifest para el ícono: usa éste al «Agregar a inicio».
+    [/(<link rel="icon"[^>]*>)/, `$1<link rel="apple-touch-icon" href="${ICONO_APPLE_CHISPA}" />`],
     [/(<meta property="og:site_name" content=")[^"]*/, '$1CHISPA'],
     [/(<meta property="og:title" content=")[^"]*/, '$1CHISPA — Aprender jugando en casa'],
     [/(<meta\s+property="og:description"\s+content=")[^"]*/, `$1${desc}`],

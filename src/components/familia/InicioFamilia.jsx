@@ -32,6 +32,8 @@ import { fraseKusi } from '../../lib/juegosFamilia/kusiHabla.js'
 import { leerMascota, mascotaDe } from '../../lib/juegosFamilia/mascota.js'
 import { ALDEA, aldeaDe } from '../../lib/aldeaNavidena.js'
 import { TarjetaInforme } from './JuegosFamilia.jsx'
+import { CaraHijo, ElegirAvatar } from './AvatarHijo.jsx'
+import { useAvatar } from '../../lib/juegosFamilia/avatar.js'
 
 function hablar(texto) {
   try {
@@ -200,6 +202,7 @@ export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
   // En la computadora no se estira: el niño ve lo mismo que en el celular.
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
+      <CaraEditable hijo={hijo} />
       <KusiDice hijo={hijo} prog={prog} chico={chico} />
       <button
         type="button"
@@ -250,35 +253,93 @@ export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
   )
 }
 
-const COLORES = [
-  'bg-amber-100 text-amber-800',
-  'bg-primary/15 text-primary',
-  'bg-success/15 text-success',
-  'bg-rose-100 text-rose-700',
-]
-
-/** Con más de un hijo, primero: ¿quién juega? Caras grandes, un toque. */
+/** Con más de un hijo, primero: ¿quién juega? Caras grandes, un toque. Cada
+ * cara puede ser su foto o una mascota (dueño, 17-12-2026). */
 export function QuienJuega({ jugadores, onElegir }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {jugadores.map((h, i) => (
-        <button
-          key={h.id}
-          type="button"
-          onClick={() => onElegir(h)}
-          className="flex flex-col items-center rounded-3xl bg-card px-2 pb-4 pt-5 text-center shadow-sm transition-transform active:scale-95"
-        >
-          <span
-            className={`mb-2 flex h-20 w-20 items-center justify-center rounded-full font-display text-4xl font-black ${COLORES[i % COLORES.length]}`}
-          >
-            {h.apodo.charAt(0).toUpperCase()}
-          </span>
-          <span className="max-w-full truncate font-display text-2xl font-black text-slate-900">
-            {h.apodo}
-          </span>
-          <span className="text-xs text-slate-500">{cursoDelHijo(h)}</span>
-        </button>
+        <TarjetaJugador key={h.id} hijo={h} indice={i} onElegir={onElegir} />
       ))}
+    </div>
+  )
+}
+
+function TarjetaJugador({ hijo, indice, onElegir }) {
+  const [avatar, cambiar] = useAvatar(hijo.id)
+  const [editando, setEditando] = useState(false)
+  return (
+    <div className="tarjeta-jugador relative">
+      <button
+        type="button"
+        onClick={() => onElegir(hijo)}
+        className="flex w-full flex-col items-center rounded-3xl bg-card px-2 pb-4 pt-5 text-center shadow-sm transition-transform active:scale-95"
+      >
+        <CaraHijo hijo={hijo} avatar={avatar} indice={indice} className="mb-2 h-20 w-20 text-4xl" />
+        <span className="max-w-full truncate font-display text-2xl font-black text-slate-900">
+          {hijo.apodo}
+        </span>
+        <span className="text-xs text-slate-500">{cursoDelHijo(hijo)}</span>
+      </button>
+      <BotonCambiarCara hijo={hijo} onClick={() => setEditando(true)} />
+      <ElegirAvatar
+        hijo={hijo}
+        abierto={editando}
+        onCerrar={() => setEditando(false)}
+        avatar={avatar}
+        onCambiar={cambiar}
+      />
+    </div>
+  )
+}
+
+function BotonCambiarCara({ hijo, onClick, className = 'absolute right-2 top-2' }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Cambiar la foto o mascota de ${hijo.apodo}`}
+      className={`boton-cambiar-cara flex h-9 w-9 items-center justify-center rounded-full bg-card text-base shadow ${className}`}
+    >
+      ✏️
+    </button>
+  )
+}
+
+/** En la pantalla del niño: su cara arriba, para que la cambie también quien
+ * tiene un solo hijo (ese nunca ve «¿Quién juega hoy?»). */
+function CaraEditable({ hijo }) {
+  const [avatar, cambiar] = useAvatar(hijo.id)
+  const [editando, setEditando] = useState(false)
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => setEditando(true)}
+        className="relative"
+        aria-label={`Cambiar la foto o mascota de ${hijo.apodo}`}
+      >
+        <CaraHijo hijo={hijo} avatar={avatar} className="h-16 w-16 text-3xl" />
+        <span className="boton-cambiar-cara absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-card text-sm shadow">
+          ✏️
+        </span>
+      </button>
+      {avatar ? null : (
+        <button
+          type="button"
+          onClick={() => setEditando(true)}
+          className="text-left text-sm font-bold text-primary underline"
+        >
+          Pon tu foto o elige una mascota
+        </button>
+      )}
+      <ElegirAvatar
+        hijo={hijo}
+        abierto={editando}
+        onCerrar={() => setEditando(false)}
+        avatar={avatar}
+        onCambiar={cambiar}
+      />
     </div>
   )
 }
