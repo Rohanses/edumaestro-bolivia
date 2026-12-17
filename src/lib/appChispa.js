@@ -16,6 +16,7 @@ export const NOVEDADES_CHISPA = [
     puntos: [
       'Pantallas nuevas con colores neón y letras de anime.',
       'CHISPA ya se instala como app propia, con su propio ícono.',
+      'Pon tu foto o elige una mascota en «¿Quién juega hoy?».',
       'Cuando haya algo nuevo, te avisamos aquí mismo.',
     ],
   },

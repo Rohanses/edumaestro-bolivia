@@ -360,7 +360,7 @@
 }
 
 /* «¿Quién juega hoy?»: la inicial de cada hijo como ficha de personaje. */
-:root[data-sitio='chispa'][data-tema] button > .rounded-full.h-20.w-20 {
+:root[data-sitio='chispa'][data-tema] .avatar-hijo {
   color: #fff;
   font-family: var(--font-gamer);
   font-weight: 400;
@@ -370,10 +370,10 @@
   box-shadow: 0 4px 0 var(--tinta);
   background: linear-gradient(160deg, #ffd23f, #ff3ea5);
 }
-:root[data-sitio='chispa'][data-tema] button:nth-child(3n + 2) > .rounded-full.h-20.w-20 {
+:root[data-sitio='chispa'][data-tema] .avatar-color-1 {
   background: linear-gradient(160deg, #22d3ee, #7c4dff);
 }
-:root[data-sitio='chispa'][data-tema] button:nth-child(3n + 3) > .rounded-full.h-20.w-20 {
+:root[data-sitio='chispa'][data-tema] .avatar-color-2 {
   background: linear-gradient(160deg, #7cff4f, #0e7490);
 }
 
@@ -458,4 +458,20 @@
   :root[data-sitio='chispa'][data-tema] .aviso-chispa {
     animation: none;
   }
+}
+
+/* ── La cara de cada niño: foto o mascota ── */
+:root[data-sitio='chispa'][data-tema] .avatar-hijo.avatar-con-imagen {
+  background: radial-gradient(circle at 50% 35%, #3d2d99, #140b34);
+}
+:root[data-sitio='chispa'][data-tema] .boton-cambiar-cara {
+  border: 2px solid var(--tinta);
+  background: #ffd23f;
+  box-shadow: 0 2px 0 var(--tinta);
+}
+:root[data-sitio='chispa'][data-tema] .mascota-perfil[aria-pressed='true'] {
+  border-color: #ffd23f;
+  box-shadow:
+    0 0 0 2px #ffd23f,
+    0 0 14px rgba(255, 210, 63, 0.6);
 }
