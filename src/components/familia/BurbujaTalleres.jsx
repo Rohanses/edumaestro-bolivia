@@ -23,7 +23,8 @@ import {
  */
 export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = false }) {
   const todos = useTalleres()
-  const talleres = todos ? talleresDeLosHijos(todos, hijos) : []
+  // Los que dicen «Próximamente» no se ofrecen todavía en la burbuja.
+  const talleres = todos ? talleresDeLosHijos(todos, hijos).filter((t) => !t.proximamente) : []
   const conArte = talleres.filter((t) => arteDelTaller(t))
   const [cerrada, setCerrada] = useState(() => burbujaEscondidaHoy(modo))
   const [abierta, setAbierta] = useState(false)

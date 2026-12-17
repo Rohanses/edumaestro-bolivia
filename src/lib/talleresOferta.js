@@ -11,6 +11,32 @@
  * que es una nota en este mismo celular, no un mensaje.
  */
 
+import { delCatalogo } from './talleresCatalogo.js'
+
+/**
+ * El primer taller abierto es el de manejo de la plataforma (dueño, 17-12-2026:
+ * «el primer taller será sobre el manejo de la plataforma y próximamente que
+ * muestre los que ya están»). Mientras ese taller esté vigente, los demás se
+ * ven con «Próximamente», sin lecciones ni inscripción. Cuando termina (su
+ * fecha_fin pasa y deja de ser vigente), los demás se abren solos.
+ */
+export const CLAVE_TALLER_PRIMERO = 'manejo-plataforma'
+
+const esElPrimero = (t) => delCatalogo(t)?.clave === CLAVE_TALLER_PRIMERO
+
+/**
+ * La lista con el primer taller adelante y cada taller marcado `proximamente`
+ * si todavía no se abre. Sin el primer taller en la lista, todo sigue igual.
+ */
+export function conPrimerTaller(lista) {
+  const xs = lista ?? []
+  const hay = xs.some(esElPrimero)
+  return [...xs.filter(esElPrimero), ...xs.filter((t) => !esElPrimero(t))].map((t) => ({
+    ...t,
+    proximamente: hay && !esElPrimero(t),
+  }))
+}
+
 /**
  * Dueño, 12-12-2026: «Primer taller gratuito». No vence: el primer taller de
  * cada niño es gratis, sea cual sea; desde el segundo vale el precio que el
