@@ -208,9 +208,9 @@ export default function Landing() {
               <Fila
                 to="/familia/entrar"
                 onClick={() => track('landing_familia')}
-                imagen="/familia/3d/guia-familia.webp"
+                imagen="/marca-chispa/app-192.png"
                 titulo="Soy mamá o papá"
-                detalle="Juegos de 10 minutos · 3 días gratis"
+                detalle="Entras a CHISPAS: juegos de 10 minutos · 3 días gratis"
                 color="bg-success"
               />
             </div>
@@ -327,7 +327,7 @@ export default function Landing() {
                 Escribir por WhatsApp
               </a>
               <p className="mt-2 text-xs text-slate-500">
-                El acceso lo habilita el administrador después de tu registro.
+                ¿Dudas al crear tu cuenta o al recargar? Te ayudamos por WhatsApp.
               </p>
             </div>
           </div>
@@ -397,7 +397,7 @@ export default function Landing() {
                 Objetivo holístico: cómo redactarlo
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                Las cuatro dimensiones del MESCP (Ser, Saber, Hacer, Decidir) con ejemplos.
+                Ser, Saber y Hacer según la RM 0001/2026, con ejemplos.
               </p>
             </a>
             <a
