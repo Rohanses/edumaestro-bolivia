@@ -39,7 +39,12 @@ import {
   inscribir,
   marcarLeccion,
 } from '../../lib/talleresQueries.js'
-import { OFERTA_TALLERES, nombres, primerTallerGratis } from '../../lib/talleresOferta.js'
+import {
+  OFERTA_TALLERES,
+  conPrimerTaller,
+  nombres,
+  primerTallerGratis,
+} from '../../lib/talleresOferta.js'
 import { useTalleres } from './useTalleres.js'
 import MuroLogros from './MuroLogros.jsx'
 import VotarTaller from './VotarTaller.jsx'
@@ -222,7 +227,7 @@ function FilaTaller({ t, onAbrir }) {
     <button
       type="button"
       onClick={() => onAbrir(t)}
-      className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-sm"
+      className={`flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-sm ${t.proximamente ? 'opacity-75' : ''}`}
     >
       <Miniatura t={t} className="h-14 w-20 rounded-xl text-3xl" />
       <span className="min-w-0 flex-1">
@@ -235,10 +240,22 @@ function FilaTaller({ t, onAbrir }) {
             .join(' · ')}
         </span>
       </span>
-      <Etiqueta
-        etiqueta={{ texto: precioTexto(t.precio_bs), tono: esGratis(t) ? 'gratis' : 'pase' }}
-      />
+      {t.proximamente ? (
+        <Proximamente />
+      ) : (
+        <Etiqueta
+          etiqueta={{ texto: precioTexto(t.precio_bs), tono: esGratis(t) ? 'gratis' : 'pase' }}
+        />
+      )}
     </button>
+  )
+}
+
+function Proximamente() {
+  return (
+    <span className="shrink-0 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-black text-violet-800">
+      Próximamente
+    </span>
   )
 }
 
@@ -286,7 +303,11 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
           </p>
           <div className="grid gap-2 md:grid-cols-2">
             {talleres.slice(0, 2).map((t) => (
-              <FilaTaller key={t.id} t={t} onAbrir={(x) => onTalleres(x.id)} />
+              <FilaTaller
+                key={t.id}
+                t={t}
+                onAbrir={(x) => onTalleres(x.proximamente ? '' : x.id)}
+              />
             ))}
           </div>
           <button
@@ -912,6 +933,45 @@ function DetalleTaller({
 }
 
 /** La lista de talleres y, al tocar uno, su página. */
+/** Un taller que todavía no se abre: portada, nombre y «Próximamente», sin lecciones. */
+function TallerProximamente({ x }) {
+  const arte = arteDelTaller(x)
+  return (
+    <article className="flex flex-col gap-2 rounded-2xl bg-card p-3.5 opacity-80 shadow-sm">
+      {arte ? (
+        <div className="relative -mx-3.5 -mt-3.5">
+          <img
+            src={arte.portada}
+            alt=""
+            loading="lazy"
+            className="aspect-video w-full rounded-t-2xl object-cover grayscale-[40%]"
+          />
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-violet-700 px-3 py-1 text-xs font-black text-white shadow">
+            ⏳ Próximamente
+          </span>
+        </div>
+      ) : null}
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-100 text-3xl"
+        >
+          {x.emoji || '🎨'}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-base font-black leading-tight text-slate-800">
+            {x.titulo}
+          </span>
+          <span className="block text-xs text-slate-500">
+            {[cursoTexto(x), 'Pronto abrimos las inscripciones.'].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+        {arte ? null : <Proximamente />}
+      </div>
+    </article>
+  )
+}
+
 export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   const [lista, setLista] = useState(null)
   const [hechas, setHechas] = useState(() => new Set())
@@ -929,7 +989,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
     ])
       .then(([l, a, i, c]) => {
         if (!vivo) return
-        setLista(talleresVigentes(l))
+        setLista(conPrimerTaller(talleresVigentes(l)))
         setHechas(new Set(a))
         setInsc(i)
         setConteo(c)
@@ -961,7 +1021,8 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
   }
 
   if (!lista) return <p className="py-10 text-center text-slate-500">Cargando…</p>
-  const t = abierto ? lista.find((x) => x.id === abierto) : null
+  // Uno «Próximamente» todavía no se abre: se queda en la lista.
+  const t = abierto ? lista.find((x) => x.id === abierto && !x.proximamente) : null
   if (t)
     return (
       <div className="flex flex-col gap-3">
@@ -1030,6 +1091,7 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
       ) : null}
       <div className="grid items-start gap-3 md:grid-cols-2">
         {visibles.map((x) => {
+          if (x.proximamente) return <TallerProximamente key={x.id} x={x} />
           const wa = enlaceInscripcion(x, nombreHijo)
           const n = (x.lecciones ?? []).filter((l) => {
             const y = nivelDeLeccion(l)
