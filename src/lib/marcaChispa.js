@@ -11,7 +11,7 @@
  */
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
-/** Ícono de la app instalada: sólo el logo de CHISPA con las letras apretadas llenando el espacio, como globos
+/** Ícono de la app instalada: sólo letras de globo con brillo y contorno sobre un sol naciente
  * (dueño, 17-12-2026: «con las letras que ya tenemos»), en alta, sin puntitos. */
 export const ICONO_CHISPA = '/marca-chispa/app-192.png'
 export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
