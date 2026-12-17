@@ -15,8 +15,8 @@ import {
 
 /**
  * La burbuja de los talleres de vacaciones (ver lib/talleresOferta.js). Flota
- * en la esquina, con un letrero «TALLER VACACIONAL» que la rodea (dueño,
- * 12-12-2026), y al tocarla abre un globo con la oferta.
+ * en la esquina, con un letrero que la rodea (dueño, 12-12-2026; desde el 17-12
+ * dice «TALLER EN VIVO»), y al tocarla abre un globo con la oferta.
  *
  * modo 'papas': la oferta y «Ver e inscribir». modo 'nino': el video y «Avisar
  * a papá o mamá». `ocultar` la quita cuando ya no hace falta (niño inscrito).
@@ -51,11 +51,14 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
     modo === 'papas' ? leerAvisos().filter((a) => hijos.some((h) => h.id === a.id)) : []
 
   // La foto de la burbuja pasa entre los talleres, para que se note que hay varios.
+  // Con el globo abierto se queda quieta: antes seguía cambiando cada 3 s y el
+  // video cambiaba de taller a medio reproducir, así que se cortaba al segundo
+  // (dueño, 17-12-2026: «reproduce por un segundo y se corta»).
   useEffect(() => {
-    if (conArte.length < 2) return undefined
+    if (conArte.length < 2 || abierta) return undefined
     const id = setInterval(() => setFoto((k) => (k + 1) % conArte.length), 3000)
     return () => clearInterval(id)
-  }, [conArte.length])
+  }, [conArte.length, abierta])
 
   if (ocultar || yaInscritos || cerrada || !talleres.length) return null
   const t = conArte[foto % Math.max(1, conArte.length)] ?? talleres[0]
@@ -78,11 +81,12 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
       {abierta ? (
         <div
           role="dialog"
-          aria-label="Talleres de vacaciones"
+          aria-label="Talleres"
           className="burbuja-globo pointer-events-auto relative w-[17rem] overflow-hidden rounded-3xl bg-card shadow-2xl"
         >
-          {verVideo && arte ? (
+          {verVideo && arte?.video ? (
             <video
+              key={arte.video}
               src={arte.video}
               poster={arte.portada}
               controls
@@ -102,10 +106,11 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
                   🎉 ¡{nombre ? `${nombre}, mira` : 'Mira'} esto!
                 </b>
                 <p className="text-[13px] leading-snug">
-                  Hay talleres de vacaciones para niños como tú:{' '}
-                  {nombres(talleres.map((x) => x.titulo))}.
+                  {talleres.length === 1
+                    ? `Hay un taller en vivo para ti y tu familia: ${talleres[0].titulo}.`
+                    : `Hay talleres para niños como tú: ${nombres(talleres.map((x) => x.titulo))}.`}
                 </p>
-                {arte && !verVideo ? (
+                {arte?.video && !verVideo ? (
                   <button
                     type="button"
                     onClick={() => setVerVideo(true)}
@@ -135,12 +140,20 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
                   </p>
                 ) : null}
                 <b className="font-display text-lg font-black leading-tight text-slate-800">
-                  🎁 ¡Talleres de vacaciones{nombre ? ` para ${nombre}` : ''}!
+                  {talleres.length === 1
+                    ? `${talleres[0].emoji || '🎁'} ¡${talleres[0].titulo}!`
+                    : `🎁 ¡Talleres${nombre ? ` para ${nombre}` : ''}!`}
                 </b>
                 <p className="text-xs text-slate-500">
-                  🎁 {OFERTA_TALLERES.titulo}: el primero que elijas no cuesta nada.
+                  {talleres.length === 1
+                    ? [talleres[0].dia_practica, 'gratis, por videollamada']
+                        .filter(Boolean)
+                        .join(' · ')
+                    : `🎁 ${OFERTA_TALLERES.titulo}: el primero que elijas no cuesta nada.`}
                 </p>
-                <ul className="my-1 flex flex-col gap-0.5 text-[13px]">
+                <ul
+                  className={`my-1 flex flex-col gap-0.5 text-[13px] ${talleres.length === 1 ? 'hidden' : ''}`}
+                >
                   {talleres.slice(0, 4).map((x) => (
                     <li key={x.id}>
                       {x.emoji || '🎨'} {x.titulo}
@@ -164,7 +177,7 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
           <circle cx="52" cy="52" r="50" className="fill-amber-300" />
           <text fontSize="11" fontWeight="900" letterSpacing="1.6" className="burbuja-letrero">
             <textPath href="#burbuja-aro" startOffset="0">
-              TALLER VACACIONAL ★ TALLER VACACIONAL ★
+              TALLER EN VIVO ★ GRATIS ★ EN VIVO ★
             </textPath>
           </text>
         </svg>
@@ -172,11 +185,11 @@ export default function BurbujaTalleres({ modo, hijos = [], onVer, ocultar = fal
           type="button"
           onClick={() => setAbierta((x) => !x)}
           aria-expanded={abierta}
-          aria-label={abierta ? 'Cerrar la oferta de talleres' : 'Ver los talleres de vacaciones'}
+          aria-label={abierta ? 'Cerrar la oferta de talleres' : 'Ver los talleres'}
           className="absolute inset-[15%] overflow-hidden rounded-full border-[3px] border-white bg-primary shadow-lg"
         >
           {arte ? (
-            <img src={arte.portada} alt="" className="h-full w-full object-cover" />
+            <img src={arte.icono} alt="" className="h-full w-full object-cover" />
           ) : (
             <span className="text-3xl">{t.emoji || '🎨'}</span>
           )}

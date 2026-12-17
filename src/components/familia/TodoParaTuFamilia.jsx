@@ -718,7 +718,7 @@ function DetalleTaller({
   const arte = arteDelTaller(t)
   return (
     <div className="flex flex-col gap-3">
-      {arte ? (
+      {arte?.video ? (
         // preload="none": el video (~4 MB) sólo baja si el papá le da play.
         // Lleva voz en off; los subtítulos quedan a mano para ver el video sin sonido.
         <video
@@ -731,6 +731,12 @@ function DetalleTaller({
         >
           <track kind="captions" src={arte.subtitulos} srcLang="es" label="Español" />
         </video>
+      ) : arte ? (
+        <img
+          src={arte.portada}
+          alt=""
+          className="aspect-video w-full rounded-2xl bg-slate-900 object-cover shadow-sm"
+        />
       ) : null}
       <div className="flex items-center gap-3 rounded-2xl bg-card p-3.5 shadow-sm">
         <span aria-hidden="true" className="text-4xl">
