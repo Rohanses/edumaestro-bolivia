@@ -103,7 +103,7 @@ const TABS = [
 // Los segmentos del panel. El orden es el del trabajo diario: primero a quién
 // hay que escribirle hoy, después el fondo del embudo, y al final el archivo.
 const SEGMENTOS = [
-  { clave: 'todos', etiqueta: 'Todos' },
+  { clave: 'todos', etiqueta: 'Todos los maestros' },
   { clave: 'sin_creditos', etiqueta: '⚡ Sin créditos' },
   { clave: 'pocos_creditos', etiqueta: 'Le quedan 1-2' },
   { clave: 'sin_pdc', etiqueta: 'Nunca hizo un PDC' },
@@ -669,10 +669,38 @@ function Usuarios() {
 
   return (
     <div className="space-y-3">
-      {/* Segmentos: la lista plana no decía a quién había que escribir hoy.
-          Cada chip es una lista de trabajo, y el número sale de la base. */}
-      <div className="flex flex-wrap gap-1.5">
-        {SEGMENTOS.filter((sg) => !sg.soloSiCuenta || conteos[sg.clave] !== undefined).map((sg) => (
+      {/* Maestros y familias, separados (dueño, 17-12-2026: «sepáralo bien para
+          los usuarios»): son dos productos, pdcfaster.com y CHISPAS. */}
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Tipo de usuario">
+        {[
+          { clave: 'todos', titulo: '👩‍🏫 Maestros', sub: 'pdcfaster.com', n: conteos.todos },
+          { clave: 'familias', titulo: '👪 Familias', sub: 'CHISPAS', n: conteos.familias },
+        ].map((g) => {
+          const activo = (consulta.seg === 'familias') === (g.clave === 'familias')
+          return (
+            <button
+              key={g.clave}
+              type="button"
+              role="tab"
+              aria-selected={activo}
+              onClick={() => elegirSegmento(g.clave)}
+              className={`rounded-2xl border-2 px-3 py-2.5 text-left transition-colors ${
+                activo ? 'border-primary bg-primary/10' : 'border-border hover:bg-card'
+              }`}
+            >
+              <span className="block text-sm font-bold text-slate-800">
+                {g.titulo}
+                {g.n !== undefined && <span className="ml-1.5 opacity-60">{g.n}</span>}
+              </span>
+              <span className="block text-xs text-slate-500">{g.sub}</span>
+            </button>
+          )
+        })}
+      </div>
+      {/* Segmentos de maestros: la lista plana no decía a quién había que escribir
+          hoy. Cada chip es una lista de trabajo, y el número sale de la base. */}
+      <div className={`flex flex-wrap gap-1.5 ${consulta.seg === 'familias' ? 'hidden' : ''}`}>
+        {SEGMENTOS.filter((sg) => sg.clave !== 'familias').map((sg) => (
           <button
             key={sg.clave}
             type="button"
@@ -714,7 +742,9 @@ function Usuarios() {
         <Card className="p-6 text-center text-sm text-slate-500">Sin usuarios.</Card>
       ) : (
         <>
-          <p className="text-xs text-slate-500">{filas.length} usuarios</p>
+          <p className="text-xs text-slate-500">
+            {filas.length} {consulta.seg === 'familias' ? 'cuentas de familia' : 'maestros'}
+          </p>
           {filas.map((u) => {
             const ef = planEfectivo(u)
             const vencido = u.plan !== 'free' && ef === 'free'
