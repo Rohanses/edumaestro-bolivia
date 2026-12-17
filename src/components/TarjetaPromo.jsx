@@ -4,6 +4,7 @@ import {
   ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
+  VENCE_FAMILIA_TEXTO,
   diasParaComprar,
   esHermanosDespues,
   esPromoFamilia,
@@ -62,9 +63,9 @@ export default function TarjetaPromo({ promo, opciones = [], elegida, onElegir }
         </span>
         <span className="mt-1 block text-sm text-slate-600">
           {despues
-            ? `Ya pagaste la promo. Cada hermano que agregas después cuesta Bs. ${PROMO_ILIMITADO.precioHermano}, con todos los juegos abiertos hasta el ${VENCE_TEXTO}.`
+            ? `Ya pagaste la promo. Cada hermano que agregas después cuesta Bs. ${PROMO_ILIMITADO.precioHermano}, con todos los juegos abiertos hasta el ${VENCE_FAMILIA_TEXTO}.`
             : familia
-              ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_TEXTO}. Se paga una sola vez con QR, sin créditos.`
+              ? `Bs. ${PROMO_ILIMITADO.precioFamilia} por estudiante y Bs. ${PROMO_ILIMITADO.precioHermano} desde el segundo hijo. Todos los juegos abiertos hasta el ${VENCE_FAMILIA_TEXTO}. Se paga una sola vez con QR, sin créditos.`
               : `PDC, herramientas del Cuaderno y Packs didácticos sin gastar créditos hasta el ${VENCE_TEXTO}, y los juegos de hasta ${HIJOS_PROMO} hijos en el Espacio familia. Tus créditos quedan guardados para el próximo año.`}
         </span>
         <span className="mt-2 block text-xs font-semibold text-accent-strong">

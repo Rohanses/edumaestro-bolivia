@@ -66,6 +66,7 @@ import {
   ULTIMO_DIA_FAMILIA_TEXTO,
   ULTIMO_DIA_TEXTO,
   VENCE_TEXTO,
+  VENCE_FAMILIA_TEXTO,
   hijosPagadosDe,
   promoAbierta,
 } from '../lib/promoIlimitado.js'
@@ -313,7 +314,7 @@ export default function Familia() {
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-slate-900">
             {profile.tipo_cuenta === 'familia'
-              ? `Juegos ilimitados hasta el ${VENCE_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
+              ? `Juegos ilimitados hasta el ${VENCE_FAMILIA_TEXTO}: Bs. ${PROMO_ILIMITADO.precioFamilia} el primer hijo, Bs. ${PROMO_ILIMITADO.precioHermano} cada hermano`
               : `Todo ilimitado hasta el ${VENCE_TEXTO} por Bs. ${PROMO_ILIMITADO.precio}, también tus hijos`}
           </span>
           <span className="block text-xs text-slate-600">
@@ -331,7 +332,7 @@ export default function Familia() {
       estadoDe={(h) => estadoPaseHijo(h, undefined, { admin: estadoDeHijo(h) === 'abierto' })}
       ilimitado={ilimitado}
       admin={profile?.rol === 'admin'}
-      vence={VENCE_TEXTO}
+      vence={profile?.tipo_cuenta === 'familia' ? VENCE_FAMILIA_TEXTO : VENCE_TEXTO}
       onRenovar={cuenta.onRecargar}
     />
   )

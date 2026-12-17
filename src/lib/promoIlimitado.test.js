@@ -61,13 +61,14 @@ describe('promo ilimitado hasta diciembre', () => {
     expect(esCuentaFamilia({ tipo_cuenta: 'docente' })).toBe(false)
   })
 
-  it('familia: se compra hasta el 31-12, aunque la del maestro ya cerró (dueño, 15-11-2026)', () => {
+  it('familia: se compra hasta el 31-01, aunque la del maestro ya cerró (dueño, 17-12-2026)', () => {
     const despues = Date.parse('2026-11-25T12:00:00Z')
     expect(promoAbierta(despues)).toBe(false)
     expect(promoAbierta(despues, { familia: true })).toBe(true)
-    expect(promoAbierta(Date.parse('2026-12-31T23:59:00-04:00'), { familia: true })).toBe(true)
-    expect(promoAbierta(Date.parse('2027-01-01T00:00:00-04:00'), { familia: true })).toBe(false)
-    expect(diasParaComprar(Date.parse('2026-12-31T10:00:00-04:00'), { familia: true })).toBe(1)
+    expect(promoAbierta(Date.parse('2027-01-01T00:00:00-04:00'), { familia: true })).toBe(true)
+    expect(promoAbierta(Date.parse('2027-01-31T23:59:00-04:00'), { familia: true })).toBe(true)
+    expect(promoAbierta(Date.parse('2027-02-01T00:00:00-04:00'), { familia: true })).toBe(false)
+    expect(diasParaComprar(Date.parse('2027-01-31T10:00:00-04:00'), { familia: true })).toBe(1)
     expect(separarPromo(paquetes, { familia: true, ahora: despues }).promo?.precio).toBe(30)
     expect(separarPromo(paquetes, { ahora: despues }).promo).toBeNull()
   })
@@ -104,6 +105,8 @@ describe('promo ilimitado hasta diciembre', () => {
 
   it('deja la cuenta ilimitada hasta el 31-12', () => {
     expect(planDePromo()).toEqual({ plan: 'pro', plan_vence: '2026-12-31' })
+    // Pase vacaciones (dueño, 17-12-2026): las familias juegan hasta el 31-01.
+    expect(planDePromo({ familia: true })).toEqual({ plan: 'pro', plan_vence: '2027-01-31' })
     expect(PROMO_ILIMITADO.precio).toBe(33)
   })
 
