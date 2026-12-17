@@ -2,14 +2,24 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.jsx'
-import { conectarServiceWorker, versionNuevaLista } from './lib/versionNueva.js'
+import {
+  conectarServiceWorker,
+  preguntarAntesDeActualizar,
+  versionNuevaLista,
+} from './lib/versionNueva.js'
 import { recargarUnaVez } from './lib/recargaPorVersion.js'
 import './index.css'
 import { esChispa } from './lib/sitio.js'
 import { aplicarMarcaChispa } from './lib/marcaChispa.js'
+import { escucharInstalacion } from './lib/appChispa.js'
 
-// chispa.pdcfaster.com: la misma app con la cara de CHISPA (ver lib/sitio.js).
-if (esChispa()) aplicarMarcaChispa()
+// chispa.pdcfaster.com: la misma app con la cara de CHISPA (ver lib/sitio.js),
+// instalable aparte y sin recargas sorpresa a mitad de un juego.
+if (esChispa()) {
+  aplicarMarcaChispa()
+  escucharInstalacion()
+  preguntarAntesDeActualizar()
+}
 
 // Retirar la caché REST antigua: las respuestas autenticadas no se comparten
 // entre sesiones. La persistencia educativa está separada por usuario en IndexedDB.

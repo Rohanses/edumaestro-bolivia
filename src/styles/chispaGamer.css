@@ -376,3 +376,86 @@
 :root[data-sitio='chispa'][data-tema] button:nth-child(3n + 3) > .rounded-full.h-20.w-20 {
   background: linear-gradient(160deg, #7cff4f, #0e7490);
 }
+
+/* ── Avisos de la app: versión nueva, novedades e «Instala CHISPA» ── */
+:root[data-sitio='chispa'][data-tema] .aviso-chispa {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  border: 3px solid var(--tinta);
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, #2a1a7a, #1f1655);
+  color: #fff;
+  box-shadow:
+    0 0 0 2px #7c4dff,
+    6px 6px 0 #ff3fa4,
+    0 0 28px rgba(124, 77, 255, 0.55);
+  animation: chispa-aviso-entra 0.35s ease-out;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-version {
+  background: linear-gradient(135deg, #3a1fa8, #7c4dff);
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(11, 7, 32, 0.78);
+  backdrop-filter: blur(3px);
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-novedad {
+  position: relative;
+  inset: auto;
+  flex-direction: column;
+  text-align: center;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-novedad h2 {
+  font-family: var(--font-gamer);
+  color: #ffd23f;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-etiqueta {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: #ff3fa4;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-boton {
+  padding: 0.6rem 1.1rem;
+  border: 3px solid #0b0720;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #5dff9a, #1fc65a);
+  color: #0b3d1a;
+  font-family: var(--font-gamer);
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #0b0720;
+}
+:root[data-sitio='chispa'][data-tema] .aviso-chispa-boton:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0b0720;
+}
+@keyframes chispa-aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-sitio='chispa'][data-tema] .aviso-chispa {
+    animation: none;
+  }
+}

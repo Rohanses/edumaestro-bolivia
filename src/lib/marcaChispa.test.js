@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { FUENTES_CHISPA, aplicarMarcaChispa } from './marcaChispa.js'
+import { existsSync } from 'node:fs'
+import { FUENTES_CHISPA, aplicarMarcaChispa, htmlDeChispa } from './marcaChispa.js'
 
 describe('CHISPA con estilo de videojuego (dueño, 17-12-2026)', () => {
   // Un documento de juguete: happy-dom intentaría bajar las letras de Google.
@@ -53,6 +54,41 @@ describe('CHISPA con estilo de videojuego (dueño, 17-12-2026)', () => {
         expect(parte.trim(), parte).toMatch(/^:root\[data-sitio='chispa'\]/)
       }
     }
+  })
+
+  it('con la app guardada, el manifest pasa a ser el de CHISPA (no instala «PDCFast»)', () => {
+    const doc = documento()
+    const manifest = elemento()
+    manifest.setAttribute('href', '/manifest.webmanifest')
+    const buscar = doc.querySelector
+    doc.querySelector = (sel) => (sel === 'link[rel="manifest"]' ? manifest : buscar(sel))
+    aplicarMarcaChispa(doc)
+    expect(manifest.getAttribute('href')).toBe('/chispa.webmanifest')
+  })
+
+  it('chispa.html trae el ícono de iPhone y el manifest de CHISPA', () => {
+    const html = htmlDeChispa(
+      '<link rel="icon" type="image/png" href="/icons/pwa-192x192.png" /><link rel="manifest" href="/manifest.webmanifest">',
+    )
+    expect(html).toContain('href="/chispa.webmanifest"')
+    expect(html).toContain('rel="apple-touch-icon" href="/marca-chispa/app-apple-180.png"')
+    expect(html).toContain('href="/marca-chispa/app-192.png"')
+  })
+
+  it('el manifest de CHISPA es de app propia: íconos y capturas existen', () => {
+    const m = JSON.parse(readFileSync('public/chispa.webmanifest', 'utf8'))
+    expect(m.short_name).toBe('CHISPA')
+    expect(m.display).toBe('standalone')
+    const usos = m.icons.map((i) => i.purpose)
+    // «any maskable» en un mismo archivo recorta a Chispi o lo deja chiquito:
+    // van separados, el enmascarable con margen.
+    expect(usos).toContain('any')
+    expect(usos).toContain('maskable')
+    expect(usos).not.toContain('any maskable')
+    for (const { src } of [...m.icons, ...m.screenshots]) {
+      expect(existsSync(`public${src}`), src).toBe(true)
+    }
+    expect(m.screenshots.length).toBeGreaterThanOrEqual(1)
   })
 
   it('index.css lo importa', () => {

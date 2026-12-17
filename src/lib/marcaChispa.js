@@ -11,6 +11,10 @@
  */
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
+/** Ícono de la app instalada: Chispi, la mascota (17-12-2026). Antes era el
+ * logo con letras, que en la pantalla del celular no se leía. */
+export const ICONO_CHISPA = '/marca-chispa/app-192.png'
+export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
 
 /** Letras del estilo de videojuego (styles/chispaGamer.css): sólo en CHISPA,
  * así el maestro no descarga fuentes que nunca ve. */
@@ -36,7 +40,12 @@ export function aplicarMarcaChispa(doc = globalThis.document) {
     if (el) el.setAttribute(atributo, valor)
   }
   poner('meta[name="theme-color"]', 'content', COLOR_CHISPA)
-  poner('link[rel="icon"]', 'href', '/marca-chispa/icono-192.png')
+  poner('link[rel="icon"]', 'href', ICONO_CHISPA)
+  // El manifest SÍ se cambia aquí también: con la app ya guardada, el service
+  // worker contesta cualquier pantalla con el index.html de PDCFast, cuyo enlace
+  // apunta a /manifest.webmanifest (y ése sale de la caché, con nombre e ícono
+  // de PDCFast). Sin esto, «Instalar» en CHISPA podía instalar «PDCFast».
+  poner('link[rel="manifest"]', 'href', '/chispa.webmanifest')
   poner('link[rel="canonical"]', 'href', 'https://chispa.pdcfaster.com/')
   poner(
     'meta[name="description"]',
@@ -49,7 +58,7 @@ export function aplicarMarcaChispa(doc = globalThis.document) {
     apple.setAttribute('rel', 'apple-touch-icon')
     doc.head?.appendChild(apple)
   }
-  apple.setAttribute('href', '/marca-chispa/apple-touch-icon.png')
+  apple.setAttribute('href', ICONO_APPLE_CHISPA)
 }
 
 /**
@@ -66,7 +75,9 @@ export function htmlDeChispa(html) {
     [/(<meta name="theme-color" content=")[^"]*/, `$1${COLOR_CHISPA}`],
     [/(<meta\s+name="description"\s+content=")[^"]*/, `$1${desc}`],
     [/(<link rel="canonical" href=")[^"]*/, '$1https://chispa.pdcfaster.com/'],
-    [/(<link rel="icon"[^>]*href=")[^"]*/, '$1/marca-chispa/icono-192.png'],
+    [/(<link rel="icon"[^>]*href=")[^"]*/, `$1${ICONO_CHISPA}`],
+    // iPhone no lee el manifest para el ícono: usa éste al «Agregar a inicio».
+    [/(<link rel="icon"[^>]*>)/, `$1<link rel="apple-touch-icon" href="${ICONO_APPLE_CHISPA}" />`],
     [/(<meta property="og:site_name" content=")[^"]*/, '$1CHISPA'],
     [/(<meta property="og:title" content=")[^"]*/, '$1CHISPA — Aprender jugando en casa'],
     [/(<meta\s+property="og:description"\s+content=")[^"]*/, `$1${desc}`],

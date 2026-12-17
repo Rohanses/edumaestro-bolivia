@@ -35,6 +35,35 @@ describe('cuándo la app se pasa a la versión nueva', () => {
   })
 })
 
+describe('en CHISPA la versión nueva pregunta antes (un niño puede estar jugando)', () => {
+  it('no recarga sola en ninguna pantalla y avisa al letrero', () => {
+    mod.preguntarAntesDeActualizar()
+    const aviso = vi.fn()
+    mod.alHaberVersionNueva(aviso)
+    const aplicar = vi.fn()
+    expect(mod.versionNuevaLista(aplicar, '/familia')).toBe(false)
+    expect(mod.intentarActualizar('/')).toBe(false)
+    expect(aplicar).not.toHaveBeenCalled()
+    expect(aviso).toHaveBeenCalledTimes(1)
+  })
+
+  it('el botón «Actualizar» del letrero la aplica', async () => {
+    mod.preguntarAntesDeActualizar()
+    const aplicar = vi.fn()
+    mod.versionNuevaLista(aplicar, '/familia')
+    expect(await mod.buscarVersionNueva()).toBe('llegando')
+    expect(aplicar).toHaveBeenCalledTimes(1)
+  })
+
+  it('quien se suscribe tarde igual se entera de la que ya esperaba', () => {
+    mod.preguntarAntesDeActualizar()
+    mod.versionNuevaLista(vi.fn(), '/familia')
+    const aviso = vi.fn()
+    mod.alHaberVersionNueva(aviso)
+    expect(aviso).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('buscar la versión nueva a pedido del maestro', () => {
   it('sin service worker lo dice, en vez de prometer que está al día', async () => {
     expect(await mod.buscarVersionNueva()).toBe('sin-sw')

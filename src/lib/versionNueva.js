@@ -30,6 +30,25 @@ export const hayTrabajoAbierto = (ruta = '') => PANTALLAS_CON_TRABAJO.some((re) 
 let aplicarPendiente = null
 let registro = null
 let destrabar = null
+let preguntarAntes = false
+const oyentes = new Set()
+
+/**
+ * CHISPA no recarga sola NUNCA (17-12-2026): ahí la pantalla abierta es un niño
+ * a mitad de un juego, y una recarga le borra la ronda. La versión nueva queda
+ * lista, se avisa con un letrero («Actualizar») y, si nadie lo toca, se estrena
+ * la próxima vez que abran la app.
+ */
+export function preguntarAntesDeActualizar() {
+  preguntarAntes = true
+}
+
+/** Para el letrero: avisa cuando hay versión nueva esperando. Devuelve cómo dejar de oír. */
+export function alHaberVersionNueva(fn) {
+  oyentes.add(fn)
+  if (aplicarPendiente) fn()
+  return () => oyentes.delete(fn)
+}
 
 /** Lo que main.jsx comparte para poder buscar y forzar la versión nueva. */
 export function conectarServiceWorker({ registration, forzar } = {}) {
@@ -40,12 +59,14 @@ export function conectarServiceWorker({ registration, forzar } = {}) {
 /** Hay una versión nueva descargada: se aplica ya si la pantalla lo permite. */
 export function versionNuevaLista(aplicar, ruta) {
   aplicarPendiente = aplicar
-  return intentarActualizar(ruta)
+  const aplicada = intentarActualizar(ruta)
+  if (!aplicada) oyentes.forEach((fn) => fn())
+  return aplicada
 }
 
 /** Se llama al cambiar de pantalla. Devuelve true si aplicó la versión nueva. */
 export function intentarActualizar(ruta) {
-  if (!aplicarPendiente || hayTrabajoAbierto(ruta)) return false
+  if (!aplicarPendiente || preguntarAntes || hayTrabajoAbierto(ruta)) return false
   const aplicar = aplicarPendiente
   aplicarPendiente = null
   aplicar()
