@@ -34,12 +34,15 @@ export const PROMO_ILIMITADO = {
   // Último día con acceso ilimitado (inclusive): `plan_vence` se compara con
   // `>= current_date`.
   vence: '2026-12-31',
+  // Las familias siguen hasta el 31-01-2027, mismo precio (dueño, 17-12-2026:
+  // «Pase vacaciones» hasta que empiecen las clases).
+  venceFamilia: '2027-01-31',
   // Último día para comprarla (inclusive), en Bolivia (UTC-4).
   ultimoDiaCompra: '2026-11-22',
   // Las familias la compran hasta fin de año (dueño, 15-11-2026): al reabrir el
   // Espacio familia es su ÚNICA forma de pago (sin créditos) hasta el 31-12; en
   // 2027 viene un pago mensual.
-  ultimoDiaCompraFamilia: '2026-12-31',
+  ultimoDiaCompraFamilia: '2027-01-31',
 }
 
 // 00:00 del 23-11 en Bolivia = 04:00 UTC.
@@ -170,8 +173,8 @@ export function separarPromo(
 }
 
 /** Lo que el panel escribe en la cuenta al aprobar el comprobante de la promo. */
-export function planDePromo() {
-  return { plan: 'pro', plan_vence: PROMO_ILIMITADO.vence }
+export function planDePromo({ familia = false } = {}) {
+  return { plan: 'pro', plan_vence: familia ? PROMO_ILIMITADO.venceFamilia : PROMO_ILIMITADO.vence }
 }
 
 /** Cuántos hijos de la cuenta quedan abiertos con la promo (dueño, 07-11-2026). */
@@ -180,7 +183,9 @@ export const HIJOS_PROMO = 5
 /** Fecha corta para los textos: «31 de diciembre». */
 export const VENCE_TEXTO = '31 de diciembre'
 export const ULTIMO_DIA_TEXTO = '22 de noviembre'
-export const ULTIMO_DIA_FAMILIA_TEXTO = '31 de diciembre'
+export const ULTIMO_DIA_FAMILIA_TEXTO = '31 de enero'
+/** Hasta cuándo juegan las familias que pagan la promo. */
+export const VENCE_FAMILIA_TEXTO = '31 de enero'
 
 /** «1 hijo» / «3 hijos». */
 export function textoHijos(n) {

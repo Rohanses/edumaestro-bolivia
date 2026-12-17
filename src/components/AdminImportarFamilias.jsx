@@ -21,6 +21,7 @@ import {
   mensajeInvitacion,
   ordenarPorFecha,
   paraImportar,
+  PAGADO_HASTA_TEXTO,
 } from '../lib/importarFamilias.js'
 import {
   borrarInvitacion,
@@ -239,7 +240,7 @@ export default function AdminImportarFamilias() {
     setGuardando(inv.codigo)
     try {
       await accesoInvitacion(inv.codigo, quitar)
-      toast(quitar ? 'Acceso quitado' : 'Acceso devuelto hasta el 31 de diciembre')
+      toast(quitar ? 'Acceso quitado' : `Acceso devuelto hasta el ${PAGADO_HASTA_TEXTO}`)
       setVersion((v) => v + 1)
     } catch (e) {
       toast(e.sinActivar ? 'Falta activar este control en la base.' : e.message, 'error')
@@ -305,8 +306,8 @@ export default function AdminImportarFamilias() {
           <h2 className="text-lg font-bold text-slate-800">📥 Importar familias</h2>
           <p className="text-sm text-slate-500">
             Copia las filas de tu hoja de cálculo (con los títulos) y pégalas aquí. Cada celular
-            recibe una invitación ya pagada hasta el 31 de diciembre: Bs 30 el primer hijo y Bs 20
-            cada hermano.
+            recibe una invitación ya pagada hasta el {PAGADO_HASTA_TEXTO}: Bs 30 el primer hijo y Bs
+            20 cada hermano.
           </p>
         </div>
         <textarea

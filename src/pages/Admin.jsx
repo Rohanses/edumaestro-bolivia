@@ -15,6 +15,7 @@ import {
   planDePromo,
   textoHijos,
   VENCE_TEXTO,
+  VENCE_FAMILIA_TEXTO,
 } from '../lib/promoIlimitado.js'
 import { colegiosDeFamilias } from '../lib/familiaQueries.js'
 import { TIPOS_NEE } from '../lib/adaptacionesVacias.js'
@@ -1220,16 +1221,17 @@ function Comprobantes({ onRevisado = () => {} }) {
     const ok = await confirmar({
       titulo: 'Activar promo ilimitada',
       mensaje: esPromoFamilia({ clave: claveFinal(c) })
-        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))}${esHermanosDespues(claveFinal(c)) ? ' más (se suman a los que ya pagó)' : ' (los primeros que registró)'} hasta el ${VENCE_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
+        ? `${c.usuario?.nombre_completo || c.usuario?.email} tendrá los juegos ilimitados para ${textoHijos(hijosDePromo(claveFinal(c)))}${esHermanosDespues(claveFinal(c)) ? ' más (se suman a los que ya pagó)' : ' (los primeros que registró)'} hasta el ${VENCE_FAMILIA_TEXTO}. Revisa que el comprobante sea de Bs. ${c.monto}.`
         : `${c.usuario?.nombre_completo || c.usuario?.email} tendrá todo ilimitado (PDC, Cuaderno, Packs y los juegos de hasta 5 hijos) hasta el ${VENCE_TEXTO}. Sus créditos quedan guardados para enero.`,
       textoConfirmar: 'Activar',
     })
     if (!ok) return
     setProcesando(c.id)
     try {
-      await actualizarPlanUsuario(c.user_id, planDePromo())
+      const familia = esPromoFamilia({ clave: claveFinal(c) })
+      await actualizarPlanUsuario(c.user_id, planDePromo({ familia }))
       await aprobarComprobante(c.id, cambiado?.clave ?? null)
-      toast(`♾️ Acceso ilimitado activado hasta el ${VENCE_TEXTO}`)
+      toast(`♾️ Acceso ilimitado activado hasta el ${familia ? VENCE_FAMILIA_TEXTO : VENCE_TEXTO}`)
       recargar()
     } catch (e) {
       toast(e.message, 'error')

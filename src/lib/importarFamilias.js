@@ -26,7 +26,7 @@ export const LUGAR_POR_DEFECTO = {
 }
 
 /** Último día con acceso de lo importado (inclusive), como la promo. */
-export const PAGADO_HASTA_TEXTO = '31 de diciembre'
+export const PAGADO_HASTA_TEXTO = '31 de enero'
 
 const sinTildes = (s) =>
   String(s ?? '')

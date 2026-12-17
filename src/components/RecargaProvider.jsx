@@ -6,6 +6,7 @@ import { fetchConfigPago, fetchPaquetes, subirComprobante } from '../lib/pagosQu
 import { creditosDe, esIlimitado } from '../lib/planes.js'
 import {
   VENCE_TEXTO,
+  VENCE_FAMILIA_TEXTO,
   esCuentaFamilia,
   esPaquetePromo,
   esHermanosDespues,
@@ -306,7 +307,7 @@ function ModalRecarga({ origen, reanudar, hijos = 1, pagados = 0, onClose }) {
   const soloPromo = Boolean(promo) && esCuentaFamilia(profile)
   const esPromo = esPaquetePromo(elegido)
   const queRecibe = esPromoFamilia(elegido)
-    ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))}${esHermanosDespues(elegido?.clave) ? ' más' : ''} hasta el ${VENCE_TEXTO}`
+    ? `♾️ Juegos ilimitados para ${textoHijos(hijosDePromo(elegido?.clave))}${esHermanosDespues(elegido?.clave) ? ' más' : ''} hasta el ${VENCE_FAMILIA_TEXTO}`
     : esPromo
       ? `♾️ Todo ilimitado hasta el ${VENCE_TEXTO}`
       : `${elegido?.nombre ?? ''} · ⚡ ${elegido?.creditos ?? ''} créditos`
@@ -350,8 +351,8 @@ function ModalRecarga({ origen, reanudar, hijos = 1, pagados = 0, onClose }) {
           <>
             {soloPromo ? (
               <p className="text-sm text-slate-600">
-                Todos los juegos abiertos hasta el {VENCE_TEXTO}. Elige para cuántos hijos, paga con
-                el QR y sube el comprobante.
+                Todos los juegos abiertos hasta el {VENCE_FAMILIA_TEXTO}. Elige para cuántos hijos,
+                paga con el QR y sube el comprobante.
               </p>
             ) : (
               <p className="text-sm text-slate-600">
@@ -542,7 +543,7 @@ function ModalRecarga({ origen, reanudar, hijos = 1, pagados = 0, onClose }) {
                 <p className="text-lg font-semibold text-slate-900">Comprobante recibido</p>
                 <p className="text-sm text-slate-600">
                   {esPromo
-                    ? `Activaremos tu acceso ilimitado hasta el ${VENCE_TEXTO} apenas verifiquemos el pago. Suele tomar minutos.`
+                    ? `Activaremos tu acceso ilimitado hasta el ${esPromoFamilia(elegido) ? VENCE_FAMILIA_TEXTO : VENCE_TEXTO} apenas verifiquemos el pago. Suele tomar minutos.`
                     : 'Sumaremos tus créditos apenas verifiquemos el pago. Suele tomar minutos.'}
                 </p>
               </>
