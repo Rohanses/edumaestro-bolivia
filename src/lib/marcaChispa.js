@@ -11,8 +11,8 @@
  */
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPA — Aprender jugando en casa'
-/** Ícono de la app instalada: Chispi, la mascota (17-12-2026). Antes era el
- * logo con letras, que en la pantalla del celular no se leía. */
+/** Ícono de la app instalada: las letras del logo sobre fondo de videojuego
+ * (dueño, 17-12-2026: «con las letras que ya tenemos»), en alta, sin puntitos. */
 export const ICONO_CHISPA = '/marca-chispa/app-192.png'
 export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
 

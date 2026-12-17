@@ -15,7 +15,7 @@ export const NOVEDADES_CHISPA = [
     titulo: 'CHISPA estrena look de videojuego',
     puntos: [
       'Pantallas nuevas con colores neón y letras de anime.',
-      'CHISPA ya se instala como app propia, con Chispi de ícono.',
+      'CHISPA ya se instala como app propia, con su propio ícono.',
       'Cuando haya algo nuevo, te avisamos aquí mismo.',
     ],
   },
