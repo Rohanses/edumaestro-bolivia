@@ -106,9 +106,9 @@ describe('CHISPA en su propia dirección (16-12-2026)', () => {
     )
   })
 
-  it('el desvío de pdcfaster.com sigue apagado hasta comprobar el subdominio', () => {
-    // Prenderlo antes manda a las familias a una dirección que quizá no abre.
-    expect(CHISPA_ACTIVA).toBe(false)
+  it('el desvío de pdcfaster.com a CHISPA está encendido (dueño, 17-12-2026)', () => {
+    // Se encendió con el subdominio ya respondiendo con SSL.
+    expect(CHISPA_ACTIVA).toBe(true)
   })
 })
 

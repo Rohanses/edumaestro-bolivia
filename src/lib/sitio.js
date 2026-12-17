@@ -18,8 +18,11 @@ export const URL_MAESTROS = 'https://pdcfaster.com'
  * siempre y chispa.pdcfaster.com funciona aparte. Se pone en `true` recién
  * cuando se comprobó que el subdominio responde con su candado (SSL): si no,
  * las familias quedarían mandadas a una dirección que no abre.
+ *
+ * Encendido el 17-12-2026 (dueño: «sí» a mandar a las familias a CHISPA),
+ * con chispa.pdcfaster.com ya respondiendo con SSL desde el 17-12.
  */
-export const CHISPA_ACTIVA = false
+export const CHISPA_ACTIVA = true
 
 const CLAVE_DEV = 'pdcfast_sitio'
 
