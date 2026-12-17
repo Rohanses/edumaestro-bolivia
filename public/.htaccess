@@ -32,6 +32,19 @@ DirectoryIndex index.html index.php
   # queda en el celular de la familia es el de CHISPA, no el de PDCFast.
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]
   RewriteRule ^manifest\.webmanifest$ /chispa.webmanifest [L]
+  # EN GOOGLE, DOS SITIOS SEPARADOS (dueño, 17-12-2026: «separados para el
+  # ingreso desde el buscador»). CHISPA tiene su propio robots.txt y sitemap
+  # (sólo su portada), y lo que es del maestro —las guías del PDC, los packs,
+  # la promo— no se publica bajo chispa.*: se manda con un 301 a pdcfaster.com,
+  # para que Google no muestre una guía del PDC con la dirección de CHISPA.
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^robots\.txt$ /chispa-robots.txt [L]
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^sitemap\.xml$ /chispa-sitemap.xml [L]
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^(guias|packs|promo|estrategia-secundaria|evaluaciones|ocr)(/.*)?$ https://pdcfaster.com/$1$2 [R=301,L]
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^promo\.html$ https://pdcfaster.com/promo.html [R=301,L]
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]
   RewriteRule ^(index\.html)?$ /chispa.html [L]
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]

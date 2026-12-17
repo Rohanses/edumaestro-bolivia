@@ -139,4 +139,17 @@ describe('chispa.html y el servidor', () => {
     )
     expect(h).toContain('RewriteRule . /chispa.html [L]')
   })
+
+  it('en Google son dos sitios: CHISPA con su robots y sitemap, sin las guías del PDC', () => {
+    const h = readFileSync('public/.htaccess', 'utf8')
+    expect(h).toContain('RewriteRule ^robots\\.txt$ /chispa-robots.txt [L]')
+    expect(h).toContain('RewriteRule ^sitemap\\.xml$ /chispa-sitemap.xml [L]')
+    expect(h).toMatch(/\^\(guias\|packs[^\n]*https:\/\/pdcfaster\.com\/\$1\$2 \[R=301,L\]/)
+    expect(readFileSync('public/chispa-robots.txt', 'utf8')).toContain(
+      'Sitemap: https://chispa.pdcfaster.com/sitemap.xml',
+    )
+    const mapa = readFileSync('public/chispa-sitemap.xml', 'utf8')
+    expect(mapa).toContain('<loc>https://chispa.pdcfaster.com/</loc>')
+    expect(mapa).not.toContain('https://pdcfaster.com/')
+  })
 })

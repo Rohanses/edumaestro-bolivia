@@ -1,0 +1,6 @@
+# CHISPA (chispa.pdcfaster.com): el espacio de niños y familias. Lo del
+# maestro vive en pdcfaster.com y tiene su propio robots.txt.
+User-agent: *
+Allow: /
+
+Sitemap: https://chispa.pdcfaster.com/sitemap.xml
