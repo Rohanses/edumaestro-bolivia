@@ -72,7 +72,7 @@ export default function AvisosChispa() {
         aria-labelledby="novedad-chispa"
       >
         <div className="aviso-chispa aviso-chispa-novedad">
-          <img src="/marca-chispa/app-192.png" alt="" className="h-16 w-16 rounded-2xl" />
+          <img src="/marca-chispa/app-gamer-192.png" alt="" className="h-16 w-16 rounded-2xl" />
           <p className="aviso-chispa-etiqueta">¡CHISPA se actualizó!</p>
           <h2 id="novedad-chispa" className="text-xl">
             {novedad.titulo}
@@ -102,7 +102,7 @@ export default function AvisosChispa() {
         role="dialog"
         aria-label="Instalar CHISPA"
       >
-        <img src="/marca-chispa/app-192.png" alt="" className="h-12 w-12 rounded-xl" />
+        <img src="/marca-chispa/app-gamer-192.png" alt="" className="h-12 w-12 rounded-xl" />
         <div className="flex-1">
           <p className="text-sm font-bold">Instala CHISPA en tu celular</p>
           {verIOS ? (
