@@ -4,7 +4,7 @@
   "short_name": "CHISPA",
   "description": "Juegos de 10 minutos para que niñas y niños practiquen en casa con su familia: Crear, Hablar, Imaginar, Saber, Pensar, Aprender. Basado en la Estrategia Nacional 2026.",
   "theme_color": "#0b0720",
-  "background_color": "#140b34",
+  "background_color": "#00030c",
   "display": "standalone",
   "orientation": "portrait",
   "start_url": "/",
