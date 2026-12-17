@@ -37,9 +37,13 @@ UPDATE public.familia_invitaciones
    SET pagado_hasta = '2027-02-01 04:00:00+00'
  WHERE pagado_hasta = '2027-01-01 04:00:00+00';
 
+-- trg_proteger_pase_hasta devuelve el valor viejo en silencio si no se abre
+-- la llave (así pasó la primera vez, 17-12-2026: 0 hijos cambiados).
+SELECT set_config('app.pase_familia', '1', true);
 UPDATE public.familia_hijos
    SET pase_hasta = '2027-02-01 04:00:00+00'
  WHERE pase_hasta = '2027-01-01 04:00:00+00';
+SELECT set_config('app.pase_familia', '', true);
 
 COMMIT;
 
