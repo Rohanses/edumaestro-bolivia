@@ -17,6 +17,8 @@ import { traducirError } from '../lib/traducirError.js'
 import { codigoPendiente } from '../lib/codigoPendiente.js'
 import { formatoCodigo } from '../lib/familia.js'
 import { esChispa } from '../lib/sitio.js'
+import { DIAS_PRUEBA } from '../lib/paseFamilia.js'
+import { diaLocal } from '../lib/talleresOferta.js'
 
 /**
  * Crear cuenta o ingresar al Espacio familia. Sólo el papá o la mamá tiene
@@ -252,6 +254,7 @@ export default function FamiliaEntrar() {
       subtitulo="Actividades de 10 a 15 minutos para acompañar en casa los aprendizajes fundamentales de tu hijo, basadas en la Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026 del Ministerio de Educación."
     >
       {avisoCodigo}
+      {esChispa() && <GanchosChispa />}
       <p className="mb-3 text-sm font-bold text-slate-700">Crea tu cuenta</p>
       <div className="space-y-3">
         <BotonGoogle
@@ -283,6 +286,27 @@ export default function FamiliaEntrar() {
       <Legales />
       <OtraEntrada hacia="maestro" />
     </PantallaEntrada>
+  )
+}
+
+// Lo que hace que una familia nueva se anime: que es gratis para probar y que
+// hay un taller en vivo pronto. El del taller se apaga solo pasado el sábado.
+const ULTIMO_DIA_AVISO_TALLER = '2026-12-19'
+
+function GanchosChispa() {
+  const tallerPronto = diaLocal() <= ULTIMO_DIA_AVISO_TALLER
+  return (
+    <div className="mb-4 space-y-2">
+      <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-bold text-amber-900">
+        🎁 {DIAS_PRUEBA} días gratis con todos los juegos, sin pagar nada
+      </p>
+      {tallerPronto && (
+        <p className="rounded-xl bg-emerald-100 px-3 py-2 text-xs leading-snug text-emerald-900">
+          <b>Taller en vivo y gratis:</b> «Aprende a usar la plataforma», sábado 19 a las 15:00
+          (hora de Bolivia). Crea tu cuenta e inscríbete en Talleres.
+        </p>
+      )}
+    </div>
   )
 }
 
