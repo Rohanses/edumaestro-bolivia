@@ -47,6 +47,53 @@ export function nivelDeLeccion(l) {
 
 export const TALLERES_CATALOGO = [
   {
+    // Dueño, 17-12-2026: «mejor que sólo sea un taller de manejo de la
+    // plataforma, este fin de semana por la tarde, de forma virtual». No va por
+    // niveles ni por curso: es para la familia entera, con el celular en la mano.
+    clave: 'manejo-plataforma',
+    emoji: '📱',
+    titulo: 'Aprende a usar la plataforma',
+    paraTodos: true,
+    descripcion:
+      'Un taller corto y gratis para mamás, papás y sus hijos: cómo entrar, agregar a cada hijo, jugar y ganar chispas ✨, y ver cómo avanza cada uno. Primero 3 lecciones cortas en la app y después una clase en vivo por videollamada, para hacer todo juntos y resolver las dudas.',
+    llevar:
+      'El celular con batería y datos o wifi, la app abierta con tu cuenta, y el curso de cada hijo (por ejemplo «3.° de Primaria»). Si el profe te dio un código, tenlo a mano.',
+    // El fin de semana del pedido; el dueño lo cambia en /admin si elige otra hora.
+    dia_practica: 'Sábado 19 de diciembre, 15:00 (hora de Bolivia)',
+    fecha_inicio: '2026-12-19',
+    fecha_fin: '2026-12-20',
+    lecciones: [
+      {
+        titulo: 'Entrar y agregar a tu hijo',
+        texto:
+          'Entras con tu cuenta de Google, que es lo más fácil, o con tu correo. Sólo tú tienes cuenta: tu hijo no necesita correo ni celular. La primera vez, toca «Agregar a mi hijo» y ponlo con su nombre o apodo y su curso; si su maestro te dio un código, también puedes escribirlo. Puedes agregar a todos tus hijos, cada uno con su propio avance.',
+        actividad:
+          'Entra a la app y agrega a cada uno de tus hijos con su curso. Revisa que el nombre y el curso estén bien.',
+      },
+      {
+        titulo: 'Jugar y ganar chispas ✨',
+        texto:
+          'En «¿Quién juega hoy?» el niño toca su nombre y entra a su patio de juegos. Elige Matemática o Lenguaje y sigue su camino de aprendizajes, que son los de su curso. Por cada ronda gana chispas ✨, que nunca se pierden. Con unos 10 minutos al día basta; si algo no le sale, el botón «¿No te sale?» le da una ayuda.',
+        actividad:
+          'Deja que tu hijo juegue una ronda completa y cuenten juntos cuántas chispas ganó.',
+      },
+      {
+        titulo: 'Ver cómo avanza',
+        texto:
+          'En «Para papá y mamá» ves cómo va cada hijo: qué aprendizajes ya hace solo, cuáles le cuestan y qué actividad pueden hacer en casa sin materiales caros. Ahí también están los juegos para imprimir y los talleres.',
+        actividad:
+          'Abre «Para papá y mamá», mira el avance de tu hijo y anota una pregunta para traer a la clase en vivo.',
+      },
+    ],
+    practica: {
+      titulo: 'Clase en vivo: usamos la plataforma juntos',
+      texto:
+        'Por videollamada, con el celular en la mano, hacemos todo paso a paso: entrar, agregar a los hijos, jugar una ronda y ver el avance. Al final respondemos las preguntas de cada familia.',
+      actividad:
+        'Tengan a mano: el celular cargado, la app abierta con su cuenta y sus preguntas anotadas.',
+    },
+  },
+  {
     clave: 'hidroponia',
     emoji: '🥬',
     titulo: 'Hidroponía en casa',
@@ -997,16 +1044,17 @@ export function filaDelCatalogo(c, orden = 0) {
     titulo: c.titulo,
     descripcion: c.descripcion,
     emoji: c.emoji,
-    edad_min: edadDelGrado(1),
-    edad_max: edadDelGrado(6),
+    // Sin edades, el taller es para todos los hijos (tallerParaHijo).
+    edad_min: c.paraTodos ? null : edadDelGrado(1),
+    edad_max: c.paraTodos ? null : edadDelGrado(6),
     precio_bs: 0,
-    dia_practica: '',
+    dia_practica: c.dia_practica ?? '',
     lugar: '',
     mapa_url: '',
     clase_url: '',
     llevar: c.llevar,
-    fecha_inicio: '',
-    fecha_fin: '',
+    fecha_inicio: c.fecha_inicio ?? '',
+    fecha_fin: c.fecha_fin ?? '',
     cupos: '',
     whatsapp: '',
     publicado: true,
@@ -1016,7 +1064,12 @@ export function filaDelCatalogo(c, orden = 0) {
 
 /** Las lecciones a guardar, en orden, con su nivel al inicio del título. */
 export const leccionesDelCatalogo = (c) => [
-  ...c.niveles.flatMap((ls, i) => [
+  // Un taller sin niveles (manejo de la plataforma): lecciones y una práctica.
+  ...(c.lecciones ?? []).map((l) => ({ ...l, video_url: '' })),
+  ...(c.practica
+    ? [{ ...c.practica, titulo: `Práctica · ${c.practica.titulo}`, video_url: '' }]
+    : []),
+  ...(c.niveles ?? []).flatMap((ls, i) => [
     ...ls.map((l) => ({ ...l, titulo: `${NIVELES[i].nombre} · ${l.titulo}`, video_url: '' })),
     ...(c.practicas?.[i]
       ? [
@@ -1066,7 +1119,11 @@ const ARTE = {
   'ciencia-divertida': 'ciencia',
   oratoria: 'oratoria',
   'ia-ninos': 'ia',
+  'manejo-plataforma': 'plataforma',
 }
+
+/** Los talleres que sólo tienen portada, sin video de presentación. */
+const SIN_VIDEO = new Set(['plataforma'])
 
 /** El taller del catálogo del que salió uno publicado (por el nombre), o undefined. */
 export function delCatalogo(t) {
@@ -1086,8 +1143,10 @@ export function arteDelTaller(t) {
   const dir = '/familia/talleres'
   return {
     portada: `${dir}/${base}.webp`,
-    video: `${dir}/${base}.mp4`,
-    subtitulos: `${dir}/${base}.vtt`,
-    niveles: [1, 2, 3].map((n) => `${dir}/${base}-${n}.webp`),
+    video: SIN_VIDEO.has(base) ? null : `${dir}/${base}.mp4`,
+    subtitulos: SIN_VIDEO.has(base) ? null : `${dir}/${base}.vtt`,
+    // La burbuja es redonda: el taller sin video trae su propio recorte cuadrado.
+    icono: SIN_VIDEO.has(base) ? `${dir}/${base}-icono.webp` : `${dir}/${base}.webp`,
+    niveles: SIN_VIDEO.has(base) ? [] : [1, 2, 3].map((n) => `${dir}/${base}-${n}.webp`),
   }
 }

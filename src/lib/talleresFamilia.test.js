@@ -107,7 +107,7 @@ describe('catálogo de talleres listos (por niveles)', () => {
       await import('./talleresCatalogo.js')
     const { cursoTexto, practicaDe } = await import('./talleresFamilia.js')
     expect(new Set(TALLERES_CATALOGO.map((c) => c.titulo)).size).toBe(TALLERES_CATALOGO.length)
-    for (const c of TALLERES_CATALOGO) {
+    for (const c of TALLERES_CATALOGO.filter((x) => !x.paraTodos)) {
       expect(c.niveles).toHaveLength(3)
       for (const ls of c.niveles) {
         expect(ls).toHaveLength(3)
@@ -178,9 +178,40 @@ describe('arte de los talleres del catálogo', () => {
     for (const c of TALLERES_CATALOGO) {
       const a = arteDelTaller({ titulo: c.titulo })
       expect(a).toBeTruthy()
-      for (const f of [a.portada, a.video, a.subtitulos, ...a.niveles])
+      for (const f of [a.portada, a.icono, a.video, a.subtitulos, ...a.niveles].filter(Boolean))
         expect(existsSync(`public${f}`), f).toBe(true)
+      // Sólo el taller de la plataforma va sin video (una portada basta).
+      if (!c.paraTodos) expect(a.video && a.niveles.length === 3).toBeTruthy()
     }
     expect(arteDelTaller({ titulo: 'Un taller cargado a mano' })).toBeNull()
+  })
+})
+
+describe('taller de manejo de la plataforma (dueño, 17-12-2026)', () => {
+  it('es para toda la familia, sin niveles, gratis, virtual el fin de semana por la tarde', async () => {
+    const { TALLERES_CATALOGO, filaDelCatalogo, leccionesDelCatalogo, nivelDeLeccion } =
+      await import('./talleresCatalogo.js')
+    const { tallerParaHijo, cursoTexto } = await import('./talleresFamilia.js')
+    const c = TALLERES_CATALOGO.find((x) => x.clave === 'manejo-plataforma')
+    expect(TALLERES_CATALOGO[0]).toBe(c)
+    const f = filaDelCatalogo(c)
+    expect(f.edad_min).toBeNull()
+    expect(f.precio_bs).toBe(0)
+    expect(f.dia_practica).toMatch(/Sábado 19 de diciembre, 15:00/)
+    expect(new Date(`${f.fecha_inicio}T12:00:00Z`).getUTCDay()).toBe(6)
+    expect(cursoTexto(f)).toBe('')
+    for (const h of [
+      { nivel: 'Inicial', grado: 2 },
+      { nivel: 'Primaria', grado: 4 },
+      { nivel: 'Secundaria', grado: 6 },
+    ])
+      expect(tallerParaHijo(f, h)).toBe(true)
+    const ls = leccionesDelCatalogo(c)
+    expect(ls).toHaveLength(4)
+    expect(ls.every((l) => nivelDeLeccion(l).nivel === 0)).toBe(true)
+    expect(ls.filter((l) => nivelDeLeccion(l).practica)).toHaveLength(1)
+    expect(nivelDeLeccion(ls[3]).practica).toBe(true)
+    // Las monedas ahora se llaman chispas (dueño, 16-12-2026).
+    expect(JSON.stringify(c)).not.toMatch(/moneda/i)
   })
 })

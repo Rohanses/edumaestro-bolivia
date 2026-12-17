@@ -228,7 +228,8 @@ export function cupoDelTaller(t, inscritos = 0) {
 
 /** WhatsApp para invitar a otra familia, con el mensaje ya escrito (sin número: elige el papá). */
 export function enlaceInvitar(t, sitio = 'https://pdcfaster.com') {
-  const texto = `¡Hola! Te invito al taller «${t?.titulo ?? ''}» para niños de Primaria${
+  const para = cursoTexto(t) ? ` para niños de ${cursoTexto(t)}` : ''
+  const texto = `¡Hola! Te invito al taller «${t?.titulo ?? ''}»${para}${
     esGratis(t) ? ', gratis' : ''
   }. La teoría es en la app y la práctica en vivo. Entra a ${sitio}, Espacio familia → Talleres, e inscribe a tu hijo: si llegamos al mínimo, empezamos.`
   return `https://wa.me/?text=${encodeURIComponent(texto)}`

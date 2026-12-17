@@ -474,8 +474,7 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
             ✨ Talleres listos para elegir
           </span>
           <span className="block text-xs text-slate-500">
-            {TALLERES_CATALOGO.length} talleres para 1.° a 6.° de Primaria, en 3 niveles · {faltan}{' '}
-            sin publicar
+            {TALLERES_CATALOGO.length} talleres · {faltan} sin publicar
           </span>
         </span>
         <span aria-hidden="true" className="text-primary">
@@ -514,7 +513,11 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
                       onClick={() => setVer((x) => (x === c.clave ? '' : c.clave))}
                       className="mt-1 text-xs font-medium text-primary hover:underline"
                     >
-                      {ver === c.clave ? 'Ocultar lecciones' : 'Ver las lecciones por nivel'}
+                      {ver === c.clave
+                        ? 'Ocultar lecciones'
+                        : c.niveles
+                          ? 'Ver las lecciones por nivel'
+                          : 'Ver las lecciones'}
                     </button>
                   </div>
                   {listo ? (
@@ -533,7 +536,23 @@ function TalleresListos({ talleres, guardando, onPublicar }) {
                 {ver === c.clave ? (
                   <div className="mt-2 space-y-2 border-t border-border pt-2 text-xs text-slate-700">
                     <p className="text-slate-500">🎒 {c.llevar}</p>
-                    {c.niveles.map((ls, i) => (
+                    {c.lecciones?.length ? (
+                      <ol className="ml-4 list-decimal space-y-1">
+                        {c.lecciones.map((l) => (
+                          <li key={l.titulo}>
+                            <b>{l.titulo}</b> — {l.texto}
+                            <span className="block text-slate-500">✏️ {l.actividad}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                    {c.practica ? (
+                      <p className="ml-1 mt-1 rounded-lg bg-amber-50 p-1.5">
+                        👐 <b>Práctica en vivo: {c.practica.titulo}</b> — {c.practica.texto}
+                        <span className="block text-slate-500">🎒 {c.practica.actividad}</span>
+                      </p>
+                    ) : null}
+                    {(c.niveles ?? []).map((ls, i) => (
                       <div key={NIVELES[i].n}>
                         <p className="font-bold text-slate-800">
                           {NIVELES[i].nombre} · {NIVELES[i].cursos}

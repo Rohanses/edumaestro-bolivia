@@ -67,6 +67,7 @@ describe('ideas para votar', () => {
   })
   it('el taller que recomienda cada ruta está entre las ideas', () => {
     const titulos = new Set(IDEAS_TALLER.map((i) => i.titulo))
-    for (const t of TALLERES_CATALOGO) expect(titulos.has(t.siguiente)).toBe(true)
+    for (const t of TALLERES_CATALOGO.filter((x) => x.siguiente))
+      expect(titulos.has(t.siguiente)).toBe(true)
   })
 })
