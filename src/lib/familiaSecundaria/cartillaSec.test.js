@@ -172,4 +172,37 @@ describe('cartilla de Secundaria', () => {
     )
     expect(Object.keys(materiasDe(1))).toContain('cyl')
   })
+
+  it('Ciencias y Sociales: un tema por trimestre; Física y Química desde 3.°; 1.er trimestre gratis', () => {
+    for (const g of GRADOS) {
+      for (const a of ['bio', 'cs']) expect(CARTILLA_SEC[g][a], `${g} ${a}`).toHaveLength(3)
+      for (const a of ['fis', 'qui']) expect(Boolean(CARTILLA_SEC[g][a]), `${g} ${a}`).toBe(g >= 3)
+      for (const a of ['bio', 'fis', 'qui', 'cs']) {
+        if (!CARTILLA_SEC[g][a]) continue
+        const [t1, t2] = temasDe(g, a, SEC)
+        expect(
+          t1.flatMap((t) => t.juegos).every((j) => j.libre),
+          `${g} ${a}`,
+        ).toBe(true)
+        expect(
+          t2.flatMap((t) => t.juegos).some((j) => j.libre),
+          `${g} ${a}`,
+        ).toBe(false)
+      }
+    }
+  })
+
+  it('sexualidad, alimentación y violencia de género van como lectura en familia', () => {
+    const lecturas = GRADOS.flatMap((g) =>
+      temasSec(g)
+        .filter((t) => t.lectura)
+        .map((t) => `${g}:${t.titulo}`),
+    )
+    expect(lecturas).toEqual([
+      '1:Mi cuerpo cambia',
+      '2:Reproducción y alimentación sana',
+      '4:Una vida sin violencia',
+      '5:Salud sexual y reproductiva',
+    ])
+  })
 })
