@@ -63,11 +63,13 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
       {!fin ? (
         <>
           <p className="vl-consigna">{juego.consigna}</p>
-          <div className="jc-avance" aria-label={`Paso ${i + 1} de ${ronda.pasos.length}`}>
-            {ronda.pasos.map((_, k) => (
-              <span key={k} className={k < i ? 'hecho' : k === i ? 'aqui' : ''} />
-            ))}
-          </div>
+          {ronda.pasos.length > 1 ? (
+            <div className="jc-avance" aria-label={`Paso ${i + 1} de ${ronda.pasos.length}`}>
+              {ronda.pasos.map((_, k) => (
+                <span key={k} className={k < i ? 'hecho' : k === i ? 'aqui' : ''} />
+              ))}
+            </div>
+          ) : null}
           {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
           {paso.tipo === 'orden' ? (
             <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
@@ -100,21 +102,19 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
   )
 }
 
-// ── arma el dibujo: la hoja con cada parte y su nombre ──────────────────────
+// ── arma el dibujo: cada parte con su dibujo; el nombre aparece al acertarlo ──
 function Hoja({ ronda, hechas, actual }) {
   return (
-    <div className="vl-ordenar">
+    <div className="jc-dibujo" aria-label={ronda.titulo}>
       {ronda.titulo ? <h3 className="vl-titulo">{ronda.titulo}</h3> : null}
-      <ol className="vl-hoja jc-hoja">
+      <ul>
         {ronda.hoja.map((h, k) => (
           <li key={k} className={hechas.includes(k) ? 'puesta' : k === actual ? 'aqui' : ''}>
-            <small>
-              <span aria-hidden="true">{h.emoji}</span> {h.pista}
-            </small>
-            <span>{hechas.includes(k) ? h.nombre : k === actual ? '¿…?' : '…'}</span>
+            <span aria-hidden="true">{h.emoji}</span>
+            <b>{hechas.includes(k) ? h.nombre : '?'}</b>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   )
 }
