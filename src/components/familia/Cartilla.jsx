@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ICONO, ICONO_MATERIA, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
-import { MATERIAS } from '../../lib/juegosFamilia/escalera.js'
+import { ICONO, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
+  MATERIAS_CARTILLA,
   avanceTema,
   leerJugados,
   temasDe,
@@ -55,7 +55,7 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
       </header>
 
       <div className="ca-pestanas" role="tablist" aria-label="Materia">
-        {Object.entries(MATERIAS).map(([k, m]) => (
+        {Object.entries(MATERIAS_CARTILLA).map(([k, m]) => (
           <button
             key={k}
             type="button"
@@ -64,7 +64,14 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
             className={`ca-materia ca-${k} ${area === k ? 'sel' : ''}`}
             onClick={() => cambiar({ area: k, abierto: undefined })}
           >
-            <Ic n={ICONO_MATERIA[k]} /> {m.nombre}
+            {m.icono ? (
+              <Ic n={m.icono} />
+            ) : (
+              <i className="ca-emoji-tab" aria-hidden="true">
+                {m.emoji}
+              </i>
+            )}{' '}
+            {m.nombre}
           </button>
         ))}
       </div>
@@ -104,9 +111,11 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
                   <small>Tema {t.n}</small>
                   <strong>{t.titulo}</strong>
                   <span>
-                    {listos.length
-                      ? `${av.hechos} de ${av.total} ${av.total === 1 ? 'juego' : 'juegos'}${av.medalla ? ' · ¡medalla!' : ''}`
-                      : 'Juegos nuevos muy pronto'}
+                    {t.lectura
+                      ? '📖 Lectura en familia'
+                      : listos.length
+                        ? `${av.hechos} de ${av.total} ${av.total === 1 ? 'juego' : 'juegos'}${av.medalla ? ' · ¡medalla!' : ''}`
+                        : 'Juegos nuevos muy pronto'}
                   </span>
                 </span>
                 <span className="ca-flecha" aria-hidden="true">
@@ -116,11 +125,12 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
               {abiertoEste ? (
                 <div className="ca-tema-cuerpo">
                   <p className="ca-sub">{t.sub}</p>
+                  {t.lectura ? <p className="ca-lectura">{t.lectura}</p> : null}
                   {listos.length ? (
                     <div className="ca-juegos">
                       {listos.map((j) => {
                         const hecho = jugados.has(j.clave)
-                        const candado = bloqueado(j.aprendizaje)
+                        const candado = bloqueado(j)
                         return (
                           <button
                             key={j.clave}
@@ -168,8 +178,10 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
         })}
       </ol>
       <p className="ca-nota">
-        Los temas siguen los textos del Ministerio de Educación para {grado}.° de Primaria. Cada
-        juego suma al mismo camino de siempre.
+        Los temas siguen los textos del Ministerio de Educación para {grado}.° de Primaria.{' '}
+        {area === 'cn' || area === 'cs'
+          ? 'Estos juegos suman a la medalla de cada tema.'
+          : 'Cada juego suma al mismo camino de siempre.'}
       </p>
     </section>
   )
@@ -180,7 +192,10 @@ export function BotonCartilla({ hijo, hoy, onAbrir }) {
   const grado = Number(hijo.grado)
   if (!tieneCartilla(grado)) return null
   const tri = trimestreDe(hoy)
-  const n = temasDe(grado, 'mat')[tri - 1].length + temasDe(grado, 'cyl')[tri - 1].length
+  const n = Object.keys(MATERIAS_CARTILLA).reduce(
+    (s, k) => s + (temasDe(grado, k)[tri - 1]?.length ?? 0),
+    0,
+  )
   return (
     <button type="button" className="cartilla-boton" onClick={onAbrir}>
       <span className="cb-dibujo" aria-hidden="true">

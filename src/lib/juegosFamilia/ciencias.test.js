@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { JUEGOS_CIENCIA } from './cienciasDatos.js'
+import { MOLDES, armarCiencia, juegoCiencia, tarjetasDe } from './ciencias.js'
+import { CARTILLA, temasDe } from './cartilla.js'
+
+const GRADOS = [1, 2, 3, 4, 5, 6]
+// Una semilla fija para que una falla se pueda repetir.
+const semilla = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+
+describe('juegos de Ciencias Naturales y Sociales', () => {
+  it('cada id es único y cada juego usa uno de los seis moldes', () => {
+    const ids = JUEGOS_CIENCIA.map((j) => j.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const j of JUEGOS_CIENCIA) {
+      expect(MOLDES, j.id).toContain(j.molde)
+      expect(['cn', 'cs'], j.id).toContain(j.area)
+      expect(j.id.endsWith(`-${j.grado}`), j.id).toBe(true)
+      expect(j.nombre && j.consigna, j.id).toBeTruthy()
+    }
+  })
+
+  it('cada ronda se puede jugar: la respuesta está entre las opciones y no se repiten', () => {
+    for (const j of JUEGOS_CIENCIA)
+      for (let s = 1; s <= 25; s++) {
+        const { pasos } = armarCiencia(j, semilla(s * 7919))
+        expect(pasos.length, j.id).toBeGreaterThanOrEqual(j.molde === 'linea' ? 1 : 4)
+        for (const p of pasos) {
+          if (p.tipo === 'orden') {
+            expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
+            expect(new Set(p.pasos).size, j.id).toBe(p.pasos.length)
+            continue
+          }
+          expect(p.ops, j.id).toContain(p.correcta)
+          expect(new Set(p.ops).size, `${j.id}: ${p.ops}`).toBe(p.ops.length)
+          expect(p.ops.length, j.id).toBeGreaterThanOrEqual(2)
+          expect(p.ops.length, j.id).toBeLessThanOrEqual(4)
+          expect(p.pregunta, j.id).not.toContain('{a}')
+        }
+        const claves = pasos.map((p) => p.tarjeta ?? p.pregunta ?? p.titulo)
+        expect(new Set(claves).size, `${j.id}: pasos repetidos`).toBe(claves.length)
+      }
+  })
+
+  it('las parejas y los dibujos no repiten respuesta (si no, dos opciones serían buenas)', () => {
+    for (const j of JUEGOS_CIENCIA) {
+      if (j.molde === 'parejas') {
+        const bs = j.data.pares.split('|').map((p) => p.split('=')[1].trim())
+        expect(new Set(bs).size, j.id).toBe(bs.length)
+      }
+      if (j.molde === 'dibujo') {
+        const ns = j.data.partes.split('|').map((p) => p.split('=')[1].trim())
+        expect(new Set(ns).size, j.id).toBe(ns.length)
+      }
+      if (j.molde === 'canastas' || j.molde === 'mapa') {
+        const ts = tarjetasDe(j).map(([t]) => t)
+        expect(new Set(ts).size, `${j.id}: tarjeta en dos grupos`).toBe(ts.length)
+        expect(Object.keys(j.data.grupos).length, j.id).toBeGreaterThanOrEqual(2)
+      }
+    }
+  })
+})
+
+describe('Naturales y Sociales en la cartilla', () => {
+  it('75 temas con juegos (39 de naturales y 36 de sociales) más 2 lecturas en familia', () => {
+    const cuenta = { cn: 0, cs: 0 }
+    for (const g of GRADOS)
+      for (const area of ['cn', 'cs']) {
+        expect(CARTILLA[g][area]).toHaveLength(3)
+        cuenta[area] += CARTILLA[g][area].flat().length
+      }
+    expect(cuenta).toEqual({ cn: 41, cs: 36 })
+  })
+
+  it('cada juego del tema se abre y es del mismo grado', () => {
+    for (const g of GRADOS)
+      for (const area of ['cn', 'cs'])
+        for (const t of CARTILLA[g][area].flat()) {
+          if (t.lectura) expect(t.juegos).toEqual([])
+          else expect(t.juegos.length, t.titulo).toBeGreaterThan(0)
+          for (const j of t.juegos) {
+            if (j[0] === 'ciencia') expect(juegoCiencia(j[1])?.grado, j[1]).toBe(g)
+            if (j[0] === 'ciencia') expect(juegoCiencia(j[1])?.area, j[1]).toBe(area)
+          }
+          expect(
+            temasDe(g, area)
+              .flat()
+              .find((x) => x.titulo === t.titulo).juegos,
+          ).toHaveLength(t.juegos.length)
+        }
+  })
+
+  it('usa todos los juegos de ciencias escritos', () => {
+    const usados = new Set(
+      GRADOS.flatMap((g) =>
+        ['cn', 'cs'].flatMap((a) =>
+          CARTILLA[g][a]
+            .flat()
+            .flatMap((t) => t.juegos)
+            .filter((j) => j[0] === 'ciencia')
+            .map((j) => j[1]),
+        ),
+      ),
+    )
+    expect(JUEGOS_CIENCIA.map((j) => j.id).filter((id) => !usados.has(id))).toEqual([])
+  })
+
+  it('reproducción (5.°) y pubertad (6.°) son lectura en familia, sin juego', () => {
+    const lecturas = GRADOS.flatMap((g) =>
+      ['cn', 'cs'].flatMap((a) => CARTILLA[g][a].flat().filter((t) => t.lectura)),
+    ).map((t) => t.titulo)
+    expect(lecturas).toEqual(['Los sistemas reproductores', 'Descubriendo la pubertad'])
+  })
+
+  it('el primer tema de cada materia es gratis; los demás piden el Pase', () => {
+    const t = temasDe(3, 'cn').flat()
+    expect(t[0].juegos.every((j) => j.libre)).toBe(true)
+    expect(t[1].juegos.some((j) => j.libre)).toBe(false)
+  })
+})

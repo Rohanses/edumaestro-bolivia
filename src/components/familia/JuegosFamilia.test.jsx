@@ -611,6 +611,42 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
   })
 
+  it('Naturales: un juego de canastas se juega entero y da el visto en su tema', async () => {
+    await montar(undefined, null, { ...hijo, grado: 3 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Naturales'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Animales, materia y calor'))
+    fireEvent.click(boton('¿Tiene huesos?'))
+    expect(document.querySelector('.vl-consigna').textContent).toContain('columna')
+    // Responde bien cada tarjeta: la buena es el grupo donde está escrita.
+    const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
+    const grupo = new Map(
+      tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
+    )
+    for (let k = 0; k < 6; k++) {
+      const t = document.querySelector('.jc-tarjeta span:last-child').textContent
+      fireEvent.click(boton(grupo.get(t)))
+      fireEvent.click(boton('¡Muy bien! Siguiente ›'))
+    }
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+    expect(document.querySelector('.vl-fin').textContent).toContain('6 de 6 a la primera')
+    fireEvent.click(boton('A la cartilla'))
+    expect(document.querySelector('.ca-juego.hecho').textContent).toContain('¿Tiene huesos?')
+  })
+
+  it('Sociales: los temas con mapas abren el rincón del explorador y la lectura en familia no tiene juego', async () => {
+    await montar(undefined, null, { ...hijo, grado: 5 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Naturales'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Los sistemas reproductores'))
+    expect(document.querySelector('.ca-lectura').textContent).toContain('en familia')
+    fireEvent.click(boton('Sociales'))
+    fireEvent.click(boton('1.er trimestre'))
+    expect(document.body.textContent).toContain('Guerras y pérdidas territoriales')
+  })
+
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
     await montar(undefined, null, { ...hijo, grado: 1 })
     fireEvent.click(boton('Mi cartilla'))

@@ -26,6 +26,8 @@ import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { juegoVoz } from './vozYLetras.js'
 import { CARTILLA_456 } from './cartilla456.js'
+import { CARTILLA_CIENCIAS, EXPLORADOR } from './cartillaCiencias.js'
+import { juegoCiencia } from './ciencias.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
 const CYL_1 = [
@@ -683,11 +685,26 @@ const MAT_3 = [
   ],
 ]
 
-export const CARTILLA = {
+const LYM = {
   1: { cyl: CYL_1, mat: MAT_1 },
   2: { cyl: CYL_2, mat: MAT_2 },
   3: { cyl: CYL_3, mat: MAT_3 },
   ...CARTILLA_456,
+}
+export const CARTILLA = Object.fromEntries(
+  Object.entries(LYM).map(([g, m]) => [g, { ...m, ...CARTILLA_CIENCIAS[g] }]),
+)
+
+/**
+ * Las materias de la cartilla, en el orden de las pestañas. Naturales y
+ * Sociales no tienen aprendizaje del Anexo 1: sus juegos dan sólo la medalla
+ * del tema (sin chispas ni escalera).
+ */
+export const MATERIAS_CARTILLA = {
+  mat: { nombre: 'Matemática', icono: 'ic-numeros' },
+  cyl: { nombre: 'Lenguaje', icono: 'ic-letras' },
+  cn: { nombre: 'Naturales', emoji: '🌱', largo: 'Ciencias Naturales' },
+  cs: { nombre: 'Sociales', emoji: '🗺️', largo: 'Ciencias Sociales' },
 }
 
 /** ¿Este grado tiene cartilla? */
@@ -738,6 +755,16 @@ export function resolverJuego(j, grado) {
       aprendizaje: v.aprendizaje,
     }
   }
+  if (id === 'ciencia') {
+    const c = juegoCiencia(clave)
+    if (!c || c.grado !== Number(grado)) return null
+    return { clave: claveJuego(j), nombre: c.nombre, ciencia: c.id, emoji: c.emoji }
+  }
+  if (id === 'explorador') {
+    const e = EXPLORADOR[clave]
+    if (!e) return null
+    return { clave: claveJuego(j), nombre: e.nombre, explorador: clave, emoji: e.emoji }
+  }
   if (Number(id.split('-')[1]) !== Number(grado)) return null
   const jj = juegosDe(id, 'N').find((x) => x.clave === clave)
   if (!jj?.nombre) return null
@@ -751,7 +778,13 @@ export function temasDe(grado, area) {
   return tris.map((temas, t) =>
     temas.map((tema) => {
       n += 1
-      const juegos = tema.juegos.map((j) => resolverJuego(j, grado)).filter(Boolean)
+      // Naturales y Sociales: el primer tema de cada grado es gratis, como en
+      // lectura y matemática (allá lo decide el aprendizaje de cada juego).
+      const libre = n === 1
+      const juegos = tema.juegos
+        .map((j) => resolverJuego(j, grado))
+        .filter(Boolean)
+        .map((j) => (j.ciencia ? { ...j, libre } : j))
       return { ...tema, n, trimestre: t + 1, juegos }
     }),
   )

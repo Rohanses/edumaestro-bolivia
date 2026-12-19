@@ -172,6 +172,8 @@ import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import VozYLetras from './VozYLetras.jsx'
 import { juegoVoz } from '../../lib/juegosFamilia/vozYLetras.js'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
+import JuegoCiencia from './JuegoCiencia.jsx'
+import { juegoCiencia } from '../../lib/juegosFamilia/ciencias.js'
 import './juegosFamilia.css'
 
 /**
@@ -939,7 +941,14 @@ function PantallasFamilia({
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
-          <Explorador hijo={hijo} onVolver={() => setPantalla({ tipo: 'patio' })} />
+          <Explorador
+            hijo={hijo}
+            onVolver={() => {
+              if (pantalla.desde !== 'cartilla') return setPantalla({ tipo: 'patio' })
+              marcarJugado(hijo.id, `explorador:${pantalla.cual}`)
+              setPantalla({ tipo: 'cartilla' })
+            }}
+          />
         </div>
         {capa}
       </div>
@@ -966,6 +975,25 @@ function PantallasFamilia({
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           <Album hijo={hijo} total={total} onVolver={() => setPantalla({ tipo: 'materias' })} />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'ciencia' && juegoCiencia(pantalla.juego)) {
+    const jc = juegoCiencia(pantalla.juego)
+    return (
+      <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-2">
+          <JuegoCiencia
+            key={pantalla.vez}
+            juego={jc}
+            chico={Number(hijo.grado) <= 2}
+            volverTexto="A la cartilla"
+            onSalir={() => setPantalla({ tipo: 'cartilla' })}
+            onTerminar={() => marcarJugado(hijo.id, `ciencia:${jc.id}`)}
+          />
         </div>
         {capa}
       </div>
@@ -1013,12 +1041,20 @@ function PantallasFamilia({
             hoy={hoy}
             vista={vistaCartilla}
             onVista={setVistaCartilla}
-            bloqueado={(id) => {
-              const a = buscar(id)
+            bloqueado={(j) => {
+              // Naturales y Sociales no tienen aprendizaje: gratis el primer tema.
+              if (j.ciencia) return pase?.estado === 'cerrado' && !j.libre
+              const a = j.aprendizaje && buscar(j.aprendizaje)
               return Boolean(a && conCandado(a))
             }}
             onVolver={() => setPantalla({ tipo: 'materias' })}
             onJugar={(j) => {
+              if (j.ciencia) {
+                if (pase?.estado === 'cerrado' && !j.libre) return abrirPase()
+                return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: nuevaVez() })
+              }
+              if (j.explorador)
+                return setPantalla({ tipo: 'explorador', desde: 'cartilla', cual: j.explorador })
               if (j.voz) {
                 const a = buscar(j.aprendizaje)
                 if (a && conCandado(a)) return abrirPase()
