@@ -65,6 +65,8 @@ describe('cartilla de Secundaria', () => {
           ['linea', 'reto'].includes(j.molde) ? 1 : 4,
         )
         for (const p of pasos) {
+          // Ritmo, camino y pinta ya los revisa ciencias.test.js con sus propias reglas.
+          if (['ritmo', 'camino', 'pinta'].includes(p.tipo)) continue
           if (p.tipo === 'reto' || p.tipo === 'orden') {
             expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
             expect(new Set(p.pasos).size, j.id).toBe(p.pasos.length)
@@ -192,6 +194,31 @@ describe('cartilla de Secundaria', () => {
     }
   })
 
+  it('las demás materias en los 6 grados (Técnica de 1.° a 3.°), sin Lengua Originaria; 1.er trimestre gratis', () => {
+    const OTRAS = ['cos', 'val', 'ing', 'mus', 'art', 'ef', 'tec']
+    for (const g of GRADOS) {
+      for (const a of OTRAS) {
+        expect(Boolean(CARTILLA_SEC[g][a]), `${g} ${a}`).toBe(a !== 'tec' || g <= 3)
+        if (!CARTILLA_SEC[g][a]) continue
+        expect(CARTILLA_SEC[g][a], `${g} ${a}`).toHaveLength(3)
+        const [t1, t2, t3] = temasDe(g, a, SEC)
+        for (const t of [t1, t2, t3]) expect(t.length, `${g} ${a}`).toBeGreaterThanOrEqual(1)
+        expect(
+          t1.flatMap((t) => t.juegos).every((j) => j.libre),
+          `${g} ${a}`,
+        ).toBe(true)
+        expect(
+          t2.flatMap((t) => t.juegos).some((j) => j.libre),
+          `${g} ${a}`,
+        ).toBe(false)
+      }
+      expect(
+        Object.keys(CARTILLA_SEC[g]).some((a) => /orig/i.test(a)),
+        `${g}`,
+      ).toBe(false)
+    }
+  })
+
   it('sexualidad, alimentación y violencia de género van como lectura en familia', () => {
     const lecturas = GRADOS.flatMap((g) =>
       temasSec(g)
@@ -200,9 +227,12 @@ describe('cartilla de Secundaria', () => {
     )
     expect(lecturas).toEqual([
       '1:Mi cuerpo cambia',
+      '1:Dimensiones del ser humano y la violencia',
       '2:Reproducción y alimentación sana',
+      '2:Salud afectiva y relaciones',
       '4:Una vida sin violencia',
       '5:Salud sexual y reproductiva',
+      '6:Las relaciones de pareja',
     ])
   })
 })
