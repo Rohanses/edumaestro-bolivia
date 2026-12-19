@@ -1083,16 +1083,22 @@ const CARTILLA_MAT_4 = {
       gen: niveles((n) => () => {
         const a = n === 'N' ? 0 : rnd(0, 3)
         const k = rnd(1, 9)
-        const marcas = Array.from({ length: 11 }, (_, i) =>
-          i === k ? '🔻' : i === 0 || i === 10 ? '┃' : '|',
-        ).join(' ')
+        // Recta dibujada: 10 partes iguales, sólo los extremos con número y la flecha
+        // arriba de la marca. Antes eran rayitas de texto que en el celular se partían
+        // en dos renglones.
+        const x = (i) => 20 + i * 30
+        let marcas = `<line x1="20" y1="60" x2="320" y2="60" stroke="var(--fam-deep)" stroke-width="4" stroke-linecap="round"/>`
+        for (let i = 0; i <= 10; i++)
+          marcas += `<line x1="${x(i)}" y1="${i % 10 ? 50 : 44}" x2="${x(i)}" y2="${i % 10 ? 70 : 76}" stroke="var(--fam-deep)" stroke-width="${i % 10 ? 2.5 : 4}"/>`
+        marcas += `<text x="20" y="98" text-anchor="middle" font-size="18" font-weight="800" fill="var(--fam-deep)">${a}</text><text x="320" y="98" text-anchor="middle" font-size="18" font-weight="800" fill="var(--fam-deep)">${a + 1}</text>`
+        marcas += `<path d="M${x(k) - 10} 22 L${x(k) + 10} 22 L${x(k)} 42 Z" fill="#e0533d" stroke="#9c2a1a" stroke-width="2" stroke-linejoin="round"/>`
         return mc(
           `La recta va de <b>${a}</b> a <b>${a + 1}</b>, partida en 10 partes iguales. ¿Qué número marca la flecha?`,
           `${a},${k}`,
           [`${a},${10 - k}`, `${a + 1},${k}`, `${a},0${k}`, `${k},${a}`],
           `Cada parte vale una décima (0,1). Cuenta las marcas desde ${a}.`,
           {
-            visual: `<div class="visual" style="font-family:monospace;letter-spacing:2px">${marcas}</div>`,
+            visual: `<svg class="recta" viewBox="0 0 340 108" role="img" aria-label="Recta de ${a} a ${a + 1} en 10 partes">${marcas}</svg>`,
           },
         )
       }),

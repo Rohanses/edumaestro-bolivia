@@ -231,7 +231,7 @@ const ORD = [
 ]
 const NINOS_FILA = ['Wara', 'Inti', 'Sara', 'Mateo', 'Ana', 'Luis', 'Rosa', 'Juan', 'Lupe', 'Tito']
 const MONEDAS_BO = MONEDAS_CENTAVOS.map((c) => [nombreDinero(c), c])
-const moneda = (c) => `<div class="visual dinero-bo">${monedaBo(c, { escala: 1.5 })}</div>`
+const moneda = (c) => `<div class="visual dinero-bo">${monedaBo(c, { escala: 2.1 })}</div>`
 
 export const CARTILLA_MAT_1 = {
   'mat-1-g-f0': [

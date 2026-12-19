@@ -175,6 +175,7 @@ import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
 import JuegoCiencia from './JuegoCiencia.jsx'
 import { juegoCiencia } from '../../lib/juegosFamilia/ciencias.js'
 import './juegosFamilia.css'
+import { conRelieve3d } from '../../lib/juegosFamilia/relieve3d.js'
 
 /**
  * Los juegos del Espacio familia: el hijo elige Matemática o Lenguaje, sube
@@ -4158,7 +4159,7 @@ function Juego({
             resuelta={Boolean(j.marca)}
           />
         ) : e.visual ? (
-          <div dangerouslySetInnerHTML={{ __html: e.visual }} />
+          <div dangerouslySetInnerHTML={{ __html: conRelieve3d(e.visual) }} />
         ) : null}
         {j.pista ? (
           <div className="pista">

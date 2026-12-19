@@ -8,6 +8,7 @@ import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
 import { PUESTOS, QUIENES, elegir } from './productos.js'
 import { FRUTAS, SIMBOLOS, cuentoResta, cuantosDe, etiquetas, variado } from './cosas1.js'
 import { VARIANTES } from './variantes.js'
+import { poligono3d } from './figuras3d.js'
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
 const SOLIDO = { '🧊': 'cubo', '📦': 'prisma', '🥫': 'cilindro' }
@@ -1044,6 +1045,8 @@ const PISTA_LECTURA = {
 
 // ---------- dibujos para los juegos de 3.° ----------
 function poligono(n) {
+  const en3d = poligono3d(n)
+  if (en3d) return en3d
   const r = 70,
     cx = 90,
     cy = 85,

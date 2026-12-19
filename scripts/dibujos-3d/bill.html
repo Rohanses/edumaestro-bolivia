@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const q = new URLSearchParams(location.search)
+const c = Number(q.get('c'))
+const S = 640
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setSize(S, S); r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
+document.body.appendChild(r.domElement)
+const scene = new THREE.Scene()
+const pm = new THREE.PMREMGenerator(r)
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
+cam.position.set(0, 3.0, 5.4); cam.lookAt(0, -0.05, 0)
+const bs = q.get('b')
+const tex = await new THREE.TextureLoader().loadAsync(`./b${bs}.webp`)
+tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
+const W = 2.6, H = W * 106 / 260
+const geo = new THREE.PlaneGeometry(W, H, 60, 10)
+const pos = geo.attributes.position
+for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, 0.09 * Math.sin((x / W) * Math.PI * 2) + 0.04 * (x / W) ** 2) }
+geo.computeVertexNormals()
+const billete = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, metalness: 0, side: THREE.DoubleSide }))
+billete.castShadow = true
+billete.rotation.x = -Math.PI / 2 + 0.55; billete.rotation.z = 0.06
+billete.position.y = 0.05
+scene.add(billete)
+const sol = new THREE.DirectionalLight('#fff', 2.2); sol.position.set(-2, 6, 3); sol.castShadow = true
+sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 8; sol.shadow.camera.left = sol.shadow.camera.bottom = -2; sol.shadow.camera.right = sol.shadow.camera.top = 2
+scene.add(sol)
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.28 }))
+piso.rotation.x = -Math.PI / 2; piso.position.y = -0.35; piso.receiveShadow = true; scene.add(piso)
+r.render(scene, cam)
+window.__png = r.domElement.toDataURL('image/png')
+</script></body></html>

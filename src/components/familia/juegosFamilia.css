@@ -6158,15 +6158,10 @@
   justify-content: center;
   padding: 8px 4px;
 }
-.juegos-familia .moneda-bo {
-  flex: none;
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
-}
+.juegos-familia .moneda-bo,
 .juegos-familia .billete-bo {
   flex: none;
   height: auto;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
 }
 .juegos-familia .bandeja .billete-bo,
 .juegos-familia .bandeja .moneda-bo {
@@ -6202,4 +6197,20 @@
 }
 :root[data-sitio='chispa'] .juegos-familia svg.figura {
   filter: none;
+}
+
+/* Figuras y cuerpos en 3D (lib/juegosFamilia/figuras3d.js): sobre la hoja clara. */
+.juegos-familia .figura-3d {
+  display: flex;
+  justify-content: center;
+}
+.juegos-familia .figura-3d img {
+  width: min(62vw, 230px);
+  height: auto;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #fbf3e2);
+  box-shadow:
+    0 3px 0 #d9cfbb,
+    0 6px 14px rgb(0 0 0 / 0.25);
 }

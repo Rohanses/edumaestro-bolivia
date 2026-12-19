@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const q = new URLSearchParams(location.search)
+const c = Number(q.get('c'))
+const S = 640
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setSize(S, S); r.setPixelRatio(1); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.72
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
+document.body.appendChild(r.domElement)
+const scene = new THREE.Scene()
+const pm = new THREE.PMREMGenerator(r)
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
+cam.position.set(0, 2.6, 4.1); cam.lookAt(0, -0.05, 0)
+const bimetal = c === 500
+const num = c < 100 ? String(c) : String(c / 100)
+const palabra = c < 100 ? 'CENTAVOS' : c === 100 ? 'BOLIVIANO' : 'BOLIVIANOS'
+function cara(modo) { // modo: 'color' | 'bump'
+  const T = 1024, k = document.createElement('canvas'); k.width = k.height = T
+  const g = k.getContext('2d'), m = T / 2
+  // La tapa del cilindro trae el UV girado: se dibuja girado para que el número quede derecho.
+  g.translate(m, m); g.rotate(-Math.PI / 2); g.translate(-m, -m)
+  const plata = '#b4bcc6', oro = '#d9a63a'
+  g.fillStyle = modo === 'bump' ? '#808080' : plata; g.fillRect(0, 0, T, T)
+  if (bimetal) { g.fillStyle = modo === 'bump' ? '#8a8a8a' : oro; g.beginPath(); g.arc(m, m, T * 0.34, 0, 7); g.fill() }
+  const tinta = modo === 'bump' ? '#d8d8d8' : (bimetal ? '#5e3e04' : '#3c444e')
+  // aro en relieve del borde
+  g.strokeStyle = modo === 'bump' ? '#e0e0e0' : '#e9edf1'; g.lineWidth = T * 0.03
+  g.beginPath(); g.arc(m, m, T * 0.47, 0, 7); g.stroke()
+  g.strokeStyle = tinta; g.lineWidth = T * 0.008
+  g.beginPath(); g.arc(m, m, bimetal ? T * 0.34 : T * 0.38, 0, 7); g.stroke()
+  g.fillStyle = tinta; g.textAlign = 'center'; g.textBaseline = 'middle'
+  // BOLIVIA en arco
+  if (!bimetal) {
+    g.font = `bold ${T * 0.07}px Arial`
+    const txt = 'BOLIVIA', ang = 0.17
+    for (let i = 0; i < txt.length; i++) {
+      const a = -Math.PI / 2 + (i - (txt.length - 1) / 2) * ang
+      g.save(); g.translate(m + Math.cos(a) * T * 0.42, m + Math.sin(a) * T * 0.42); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore()
+    }
+  } else {
+    g.font = `bold ${T * 0.055}px Arial`
+    const txt = 'ESTADO PLURINACIONAL DE BOLIVIA', ang = 0.095
+    for (let i = 0; i < txt.length; i++) {
+      const a = -Math.PI / 2 + (i - (txt.length - 1) / 2) * ang
+      g.save(); g.translate(m + Math.cos(a) * T * 0.405, m + Math.sin(a) * T * 0.405); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore()
+    }
+  }
+  g.font = `900 ${num.length > 1 ? T * 0.34 : T * 0.42}px "Arial Black", Arial`
+  g.fillText(num, m, m - T * 0.02)
+  g.font = `bold ${palabra.length > 8 ? T * 0.075 : T * 0.085}px Arial`
+  g.fillText(palabra, m, m + T * 0.2)
+  if (!bimetal) { g.font = `${T * 0.07}px Arial`; g.fillText('★ ★ ★', m, m + T * 0.31) }
+  const t = new THREE.CanvasTexture(k); t.colorSpace = modo === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8
+  return t
+}
+function canto() {
+  const k = document.createElement('canvas'); k.width = 2048; k.height = 64
+  const g = k.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 2048, 64)
+  for (let x = 0; x < 2048; x += 16) { g.fillStyle = '#e0e0e0'; g.fillRect(x, 0, 8, 64) }
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.NoColorSpace; return t
+}
+const metal = (extra) => new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.22, ...extra })
+const caraMat = metal({ map: cara('color'), bumpMap: cara('bump'), bumpScale: 2.2 })
+const cantoMat = metal({ color: '#aeb6c0', bumpMap: canto(), bumpScale: 3, roughness: 0.38 })
+const geo = new THREE.CylinderGeometry(1, 1, 0.16, 160, 1)
+const coin = new THREE.Mesh(geo, [cantoMat, caraMat, caraMat])
+coin.castShadow = true
+coin.rotation.x = 0.42; coin.rotation.z = -0.12
+coin.position.y = 0.12
+scene.add(coin)
+const sol = new THREE.DirectionalLight('#fff', 2.2); sol.position.set(-2, 6, 3); sol.castShadow = true
+sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 8; sol.shadow.camera.left = sol.shadow.camera.bottom = -2; sol.shadow.camera.right = sol.shadow.camera.top = 2
+scene.add(sol)
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.28 }))
+piso.rotation.x = -Math.PI / 2; piso.position.y = -0.35; piso.receiveShadow = true; scene.add(piso)
+r.render(scene, cam)
+window.__png = r.domElement.toDataURL('image/png')
+</script></body></html>
