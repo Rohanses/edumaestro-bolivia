@@ -18,14 +18,13 @@
  *   ['patio', 'geoplano']       un juego del patio, del grado del niño
  *   ['voz', 'arma-carta']       hablar, leer en voz alta o escribir (vozYLetras.js)
  *   { pronto: 'Nombre', que: '…' }  juego nuevo del plan, todavía sin hacer
+ *                                   (en 1.° a 3.° ya no queda ninguno)
  * Sólo se ponen juegos del MISMO grado: uno de otro grado movería la escalera
  * de un aprendizaje que no es el suyo.
  */
 import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { juegoVoz } from './vozYLetras.js'
-
-const p = (nombre, que) => ({ pronto: nombre, que })
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
 const CYL_1 = [
@@ -35,9 +34,9 @@ const CYL_1 = [
       sub: 'Nombres propios, letreros de la comunidad',
       juegos: [
         ['patio', 'ordenes'],
-        p('Cazavocales', 'Toca la vocal con la que empieza el dibujo: oca, inti, ají, uva.'),
-        p('La vocal que falta', 'Completa la palabra que va con el dibujo.'),
-        p('Mi nombre en el letrero', 'Encuentra un nombre entre letreros de la tienda y la micro.'),
+        ['cyl-1-go-f0', 'cazavocales'],
+        ['cyl-1-go-f0', 'vocal-falta'],
+        ['cyl-1-go-f0', 'nombre-letrero'],
       ],
     },
     {
@@ -46,7 +45,7 @@ const CYL_1 = [
       juegos: [
         ['patio', 'silabas'],
         ['cyl-1-go-f0', 'go-letras'],
-        p('El mercado de sílabas', 'Arma palabras de comida con sílabas de la canasta.'),
+        ['cyl-1-go-f0', 'mercado-silabas'],
       ],
     },
     {
@@ -132,8 +131,8 @@ const MAT_1 = [
         ['mat-1-e-f0', null],
         ['mat-1-e-f0', 'crea'],
         ['mat-1-e-f0', 'regla'],
-        p('Arriba, abajo, adentro', 'Dice dónde está el cóndor, la llama o la pelota.'),
-        p('Agrupa en la canasta', 'Separa frutas, animales y juguetes en conjuntos.'),
+        ['mat-1-g-f0', 'arriba-abajo'],
+        ['mat-1-e-f0', 'canasta'],
       ],
     },
     {
@@ -154,7 +153,7 @@ const MAT_1 = [
         ['mat-1-n-f0', 'donde-mas'],
         ['mat-1-n-f0', 'dictado'],
         ['mat-1-n-f0', null],
-        p('Cuenta y toca', 'Cuenta llamas, choclos o parabas y toca el número.'),
+        ['mat-1-n-f0', 'cuenta-toca'],
       ],
     },
   ],
@@ -167,7 +166,7 @@ const MAT_1 = [
         ['mat-1-n-f0', 'vecinos'],
         ['mat-1-n-f0', 'recta1'],
         ['patio', 'abaco'],
-        p('Atados de diez', 'Arma atados de 10 palitos en la pantalla.'),
+        ['mat-1-n-f0', 'atados'],
       ],
     },
     {
@@ -184,8 +183,8 @@ const MAT_1 = [
       titulo: 'Primero, segundo, tercero',
       sub: 'Números ordinales',
       juegos: [
-        p('La fila del recreo', 'Quién está primero, segundo o quinto.'),
-        p('La carrera de llamas', 'Ordena quién llegó en cada puesto.'),
+        ['mat-1-n-f0', 'fila-recreo'],
+        ['mat-1-n-f0', 'carrera-llamas'],
       ],
     },
   ],
@@ -207,7 +206,7 @@ const MAT_1 = [
       juegos: [
         ['patio', 'tiendita'],
         ['mat-1-n-f1', 'tienda'],
-        p('Monedas de Bolivia', 'Reconoce monedas de 10, 20 y 50 centavos y de 1, 2 y 5 Bs.'),
+        ['mat-1-n-f1', 'monedas-bo'],
       ],
     },
     {
@@ -232,9 +231,9 @@ const CYL_2 = [
       sub: 'Sustantivo común y propio, género y número, la mayúscula',
       juegos: [
         ['cyl-2-go-f0', 'go-uno'],
-        p('El, la, los, las', 'Elige el artículo que va con cada nombre.'),
-        p('¿Va con mayúscula?', 'Toca los nombres propios: Sucre, Wara, Titicaca.'),
-        p('La canasta de nombres', 'Separa nombres comunes de nombres propios.'),
+        ['cyl-2-go-f0', 'articulos'],
+        ['cyl-2-go-f0', 'mayuscula'],
+        ['cyl-2-go-f0', 'canasta-nombres'],
       ],
     },
     {
@@ -243,8 +242,8 @@ const CYL_2 = [
       juegos: [
         ['patio', 'silabas'],
         ['cyl-2-go-f0', 'go-letras'],
-        p('Ordena el abecedario', 'Ordena ají, bufeo, cóndor, durazno.'),
-        p('Cuenta las sílabas', 'Cuenta con palmadas sal-te-ña, ma-ní, pa-ra-ba.'),
+        ['cyl-2-go-f0', 'abecedario'],
+        ['cyl-2-go-f0', 'silabas'],
       ],
     },
     {
@@ -253,7 +252,7 @@ const CYL_2 = [
       juegos: [
         ['patio', 'tren'],
         ['cyl-2-go-f0', 'go-arma'],
-        p('¿Quién hace qué?', 'Separa «La llama | come pasto» en sujeto y predicado.'),
+        ['cyl-2-go-f0', 'sujeto-predicado'],
       ],
     },
     {
@@ -272,9 +271,9 @@ const CYL_2 = [
       sub: 'Familia de palabras, sinónimos, analogías',
       juegos: [
         ['cyl-2-cl-f0', 'cl-palabra'],
-        p('Familia de palabras', 'Pan, panadero, panadería.'),
-        p('Parejas de sinónimos', 'Memoria con palabras que significan lo mismo.'),
-        p('Completa la analogía', '«La llama es al altiplano como el bufeo es al…».'),
+        ['cyl-2-cl-f0', 'familia-palabras'],
+        ['cyl-2-cl-f0', 'sinonimos'],
+        ['cyl-2-cl-f0', 'analogia'],
       ],
     },
   ],
@@ -298,7 +297,7 @@ const CYL_2 = [
         ['cyl-2-cl-f0', 'cl-entre'],
         ['patio', 'radio'],
         ['cyl-2-co-f0', 'co-siente'],
-        p('Rima con Kusi', 'Elige la palabra que rima.'),
+        ['cyl-2-go-f0', 'rima'],
       ],
     },
     {
@@ -306,9 +305,9 @@ const CYL_2 = [
       sub: 'Adjetivo, antónimos, acento, ce y ci',
       juegos: [
         ['cyl-2-cl-f0', 'cl-falta'],
-        p('¿Cómo es?', 'Elige el adjetivo que va con el dibujo.'),
-        p('Lo contrario', 'Antónimos con dibujos.'),
-        p('La sílaba fuerte', 'Toca la sílaba que suena más fuerte.'),
+        ['cyl-2-go-f0', 'adjetivo'],
+        ['cyl-2-go-f0', 'contrario'],
+        ['cyl-2-go-f0', 'silaba-fuerte'],
       ],
     },
   ],
@@ -325,7 +324,7 @@ const CYL_2 = [
         ['cyl-2-co-f0', 'co-idea'],
         ['patio', 'lector'],
         ['voz', 'mi-historia'],
-        p('¿Quién lo dijo?', 'Une cada frase de un diálogo con quien la dice.'),
+        ['cyl-2-cl-f0', 'quien-dijo'],
       ],
     },
     {
@@ -333,8 +332,8 @@ const CYL_2 = [
       sub: 'Verbo, conjugación, concordancia, textos instructivos',
       juegos: [
         ['patio', 'ordenes'],
-        p('¿Qué está haciendo?', 'Elige el verbo que va con el dibujo.'),
-        p('Yo bailo, ella baila', 'Conjuga verbos con danzas y juegos del recreo.'),
+        ['cyl-2-go-f0', 'que-hace'],
+        ['cyl-2-go-f0', 'conjuga'],
         ['voz', 'receta-majadito'],
       ],
     },
@@ -348,12 +347,9 @@ const MAT_2 = [
       sub: 'Recta numérica, mayor y menor, valor posicional, pares e impares',
       juegos: [
         ['patio', 'abaco'],
-        p('Mayor, menor o igual', 'El caimán abre la boca hacia el número mayor.'),
-        p(
-          'Billetes de 100, monedas de 10 y de 1',
-          'Arma un número con centenas, decenas y unidades.',
-        ),
-        p('Pares e impares', 'Forma parejas de medias y ve si sobra una.'),
+        ['mat-2-n-f0', 'caiman'],
+        ['mat-2-n-f0', 'billetes-100'],
+        ['mat-2-n-f0', 'pares'],
       ],
     },
     {
@@ -363,7 +359,7 @@ const MAT_2 = [
         ['mat-2-n-f0', null],
         ['mat-2-n-f0', 'tienda2'],
         ['mat-2-n-f0', 'cuenta2'],
-        p('Suma en columna', 'Suma llevando, cifra por cifra.'),
+        ['mat-2-n-f0', 'suma-columna'],
       ],
     },
     {
@@ -383,8 +379,8 @@ const MAT_2 = [
         ['mat-2-g-f0', 'cuerpos2'],
         ['mat-2-g-f0', 'lados2'],
         ['patio', 'geoplano'],
-        p('Completa el espejo', 'Pinta la mitad que falta de un aguayo o una mariposa.'),
-        p('¿Se cruzan o no?', 'Rieles del tren, calles y cruces.'),
+        ['mat-2-g-f0', 'espejo'],
+        ['mat-2-g-f0', 'se-cruzan'],
       ],
     },
   ],
@@ -395,16 +391,16 @@ const MAT_2 = [
       juegos: [
         ['mat-2-n-f0', 'falta2'],
         ['patio', 'balanza'],
-        p('Resta en columna', 'Resta prestando, cifra por cifra.'),
-        p('Problemas de la feria', 'Cuántas papas quedan, cuántos panes faltan.'),
+        ['mat-2-n-f0', 'resta-columna'],
+        ['mat-2-n-f0', 'feria'],
       ],
     },
     {
       titulo: 'Fracciones',
       sub: 'Términos de la fracción',
       juegos: [
-        p('Fracciones con tiras', 'Mitades, tercios y cuartos con tiras de papel.'),
-        p('La torta en familia', 'Parte la torta en mitades, tercios y cuartos.'),
+        ['mat-2-n-f1', 'tiras2'],
+        ['mat-2-n-f1', 'torta2'],
       ],
     },
     {
@@ -415,8 +411,8 @@ const MAT_2 = [
         ['mat-2-g-f1', 'unidad2'],
         ['mat-2-g-f1', 'ordenamide2'],
         ['patio', 'medidas'],
-        p('Cuartas y pasos', 'Medidas de nuestros pueblos, como la cuarta y el paso.'),
-        p('El reloj de la abuela', 'Minutos y segundos en la cocina y el recreo.'),
+        ['mat-2-g-f1', 'cuartas'],
+        ['mat-2-g-f1', 'reloj-abuela'],
       ],
     },
     {
@@ -424,8 +420,8 @@ const MAT_2 = [
       sub: 'Sistema monetario, suma y resta con bolivianos',
       juegos: [
         ['patio', 'tiendita'],
-        p('Paga justo', 'Elige billetes y monedas para pagar sin vuelto.'),
-        p('El vuelto exacto', 'Calcula cuánto le devuelven.'),
+        ['mat-2-n-f0', 'paga-justo'],
+        ['mat-2-n-f0', 'vuelto'],
       ],
     },
   ],
@@ -434,8 +430,8 @@ const MAT_2 = [
       titulo: 'Ordinales y números romanos',
       sub: 'Romanos del I al L',
       juegos: [
-        p('La fila del recreo', 'Ordinales hasta el vigésimo.'),
-        p('Capítulos romanos', 'Lee el número romano de cada capítulo de un libro.'),
+        ['mat-2-e-f0', 'fila-20'],
+        ['mat-2-e-f0', 'romanos'],
       ],
     },
     {
@@ -471,7 +467,7 @@ const CYL_3 = [
         ['cyl-3-co-f0', null],
         ['cyl-3-co-f0', 'co-idea'],
         ['cyl-3-co-f0', 'co-dijo'],
-        p('Señales que hablan', 'Qué quiere decir cada señal, gesto o ícono.'),
+        ['cyl-3-cl-f0', 'senales'],
         ['voz', 'exposicion-minuto'],
       ],
     },
@@ -492,9 +488,9 @@ const CYL_3 = [
       sub: 'El diccionario',
       juegos: [
         ['cyl-3-cl-f0', 'cl-palabra'],
-        p('El diccionario de Kusi', 'Ordena palabras que empiezan con la misma letra.'),
-        p('La palabra intrusa', 'Encuentra la palabra que no es de la serie.'),
-        p('Busca en el diccionario', 'Encuentra rápido una palabra en una página.'),
+        ['cyl-3-cl-f0', 'diccionario'],
+        ['cyl-3-cl-f0', 'intrusa'],
+        ['cyl-3-cl-f0', 'busca-dicc'],
       ],
     },
     {
@@ -503,8 +499,8 @@ const CYL_3 = [
       juegos: [
         ['cyl-3-go-f0', 'go-concord'],
         ['cyl-3-go-f0', null],
-        p('Chiquito y grandote', 'Perrito, perrazo, wawita.'),
-        p('Cuenta las sílabas', 'Ma-ri-po-sa, cu-ña-pé.'),
+        ['cyl-3-go-f0', 'chiquito-grandote'],
+        ['cyl-3-go-f0', 'silabas3'],
       ],
     },
     {
@@ -524,7 +520,7 @@ const CYL_3 = [
         ['patio', 'historietas'],
         ['cyl-3-cl-f0', null],
         ['cyl-3-cl-f0', 'cl-busca'],
-        p('Adivina qué es', 'Lee una descripción y adivina el animal o el lugar.'),
+        ['cyl-3-cl-f0', 'adivina'],
       ],
     },
     {
@@ -532,7 +528,7 @@ const CYL_3 = [
       sub: 'mp y mb, nv y nf, ce y ci',
       juegos: [
         ['cyl-3-go-f0', 'go-letra'],
-        p('Antes de p y b va m', 'Completa ca_po, ta_bor, i_vierno.'),
+        ['cyl-3-go-f0', 'mp-mb'],
       ],
     },
     {
@@ -540,8 +536,8 @@ const CYL_3 = [
       sub: 'Pronombres personales, tiempos verbales',
       juegos: [
         ['cyl-3-go-f0', 'go-arma'],
-        p('Yo, tú, nosotros', 'Cambia el nombre por el pronombre.'),
-        p('Ayer, hoy, mañana', 'Elige el verbo en el tiempo que corresponde.'),
+        ['cyl-3-go-f0', 'pronombres'],
+        ['cyl-3-go-f0', 'tiempos'],
       ],
     },
     {
@@ -551,7 +547,7 @@ const CYL_3 = [
         ['cyl-3-co-f0', 'co-porque'],
         ['cyl-3-cl-f0', 'cl-vf'],
         ['patio', 'lector'],
-        p('Datos del bufeo', 'Lee un texto corto sobre el delfín rosado y responde.'),
+        ['cyl-3-cl-f0', 'bufeo'],
       ],
     },
   ],
@@ -562,16 +558,16 @@ const CYL_3 = [
       juegos: [
         ['cyl-3-co-f0', 'co-siente'],
         ['cyl-3-cl-f0', 'cl-falta'],
-        p('¿Mito o dato real?', 'Separa lo que cuenta el mito de lo que pasa en la naturaleza.'),
+        ['cyl-3-cl-f0', 'mito-dato'],
       ],
     },
     {
       titulo: 'Estudiar un texto',
       sub: 'Subrayado, resumen, mapa semántico',
       juegos: [
-        p('Subraya lo importante', 'Toca la frase más importante del párrafo.'),
-        p('El mejor resumen', 'Elige entre tres resúmenes.'),
-        p('Arma el mapa', 'Pone las palabras en su lugar del mapa semántico.'),
+        ['cyl-3-cl-f0', 'subraya'],
+        ['cyl-3-cl-f0', 'resumen'],
+        ['cyl-3-cl-f0', 'mapa'],
       ],
     },
     {
@@ -579,7 +575,7 @@ const CYL_3 = [
       sub: 'Clases de oraciones, la tilde, la carta',
       juegos: [
         ['cyl-3-go-f0', 'go-acento'],
-        p('¿Pregunta o exclamación?', 'Clases de oraciones.'),
+        ['cyl-3-go-f0', 'clases-oracion'],
         ['voz', 'arma-carta'],
       ],
     },
@@ -593,7 +589,7 @@ const MAT_3 = [
       sub: 'Lectura y comparación',
       juegos: [
         ['patio', 'abaco'],
-        p('Mayor, menor o igual', 'El caimán abre la boca hacia el número mayor.'),
+        ['mat-3-n-f0', 'caiman3'],
       ],
     },
     {
@@ -602,9 +598,9 @@ const MAT_3 = [
       juegos: [
         ['patio', 'balanza'],
         ['patio', 'tiendita'],
-        p('Suma en columna', 'Suma llevando, cifra por cifra.'),
-        p('Resta en columna', 'Resta prestando, cifra por cifra.'),
-        p('Problemas del mercado', 'Compras y ventas de la feria.'),
+        ['mat-3-n-f0', 'suma-columna3'],
+        ['mat-3-n-f0', 'resta-columna3'],
+        ['mat-3-n-f0', 'mercado3'],
       ],
     },
     {
@@ -625,8 +621,8 @@ const MAT_3 = [
         ['mat-3-g-f0', 'cuerpos3'],
         ['patio', 'medidas'],
         ['patio', 'geoplano'],
-        p('Ángulos del reloj', 'Recto, agudo u obtuso con las agujas.'),
-        p('¿Círculo o circunferencia?', 'La rueda llena o sólo el aro.'),
+        ['mat-3-g-f0', 'angulos'],
+        ['mat-3-g-f0', 'circulo'],
       ],
     },
   ],
@@ -645,8 +641,8 @@ const MAT_3 = [
       titulo: 'División y operaciones combinadas',
       sub: 'División de 2 y 3 cifras',
       juegos: [
-        p('Reparte la castaña', 'Reparte bolsas de castaña en partes iguales.'),
-        p('¿Qué va primero?', 'Resuelve operaciones combinadas en orden.'),
+        ['mat-3-n-f0', 'castana'],
+        ['mat-3-n-f0', 'combinadas'],
       ],
     },
     {
@@ -656,7 +652,7 @@ const MAT_3 = [
         ['mat-3-g-f1', null],
         ['mat-3-g-f1', 'estima3'],
         ['mat-3-g-f1', 'ordenalong3'],
-        p('La arroba y el kilo', 'Medidas de la feria, como la arroba y el kilo.'),
+        ['mat-3-g-f1', 'arroba'],
       ],
     },
   ],

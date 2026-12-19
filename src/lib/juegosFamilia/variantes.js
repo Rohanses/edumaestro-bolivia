@@ -14,6 +14,7 @@ import { elegir, elegirPara, precioDe, un } from './productos.js'
 import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 import { VARIANTES_RECTA } from './variantesRecta.js'
+import { VARIANTES_CARTILLA } from './variantesCartilla.js'
 import {
   ANIMALES,
   NINOS,
@@ -817,11 +818,18 @@ export const VARIANTES = Object.fromEntries(
       ...Object.keys(BASE),
       ...Object.keys(VARIANTES_RECTA),
       ...Object.keys(GEOMETRIA_3D),
+      ...Object.keys(VARIANTES_CARTILLA),
     ]),
   ].map((id) => [
     id,
     // Los de imágenes 3D (18-11-2026) van primero: se ven antes al rotar.
-    [...(GEOMETRIA_3D[id] ?? []), ...(BASE[id] ?? []), ...(VARIANTES_RECTA[id] ?? [])],
+    [
+      ...(GEOMETRIA_3D[id] ?? []),
+      ...(BASE[id] ?? []),
+      ...(VARIANTES_RECTA[id] ?? []),
+      // Los de la cartilla (19-12-2026) cubren los temas que no tenían juego.
+      ...(VARIANTES_CARTILLA[id] ?? []),
+    ],
   ]),
 )
 export { SEP }

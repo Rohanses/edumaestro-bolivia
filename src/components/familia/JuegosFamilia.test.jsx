@@ -579,15 +579,20 @@ describe('Mi cartilla (19-12-2026)', () => {
     )
   })
 
-  it('los juegos nuevos del plan se anuncian como «muy pronto», sin poder tocarse', async () => {
+  it('los juegos nuevos de la cartilla ya se juegan: ningún tema queda «muy pronto»', async () => {
+    yaHizoLaPrueba('cyl-3-cl-f0')
     await montar()
     fireEvent.click(boton('Mi cartilla'))
     fireEvent.click(boton('Lenguaje'))
     fireEvent.click(boton('3.er trimestre'))
     fireEvent.click(boton('Estudiar un texto'))
-    expect(document.querySelector('.ca-pronto summary').textContent).toContain(
-      '3 juegos nuevos muy pronto',
+    expect(document.querySelector('.ca-pronto')).toBeNull()
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('Subraya lo importante'),
+      ),
     )
+    expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
   })
 
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
