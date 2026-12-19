@@ -18,6 +18,28 @@ const temas = (g, tris) =>
 
 export const CARTILLA_OTRAS = {
   1: {
+    art: temas(1, [
+      [['Trazo, punto y línea', 'Trazo, punto y línea, dibujo de la familia', ['sigue-linea']]],
+      [['Colores y simetría', 'Líneas, colores, simetría', ['pinta-dedo', 'espejo']]],
+      [['Modelado', 'Plastilina, reciclaje, recortado', ['plastilina']]],
+    ]),
+    ef: temas(1, [
+      [
+        [
+          'Juegos tradicionales y gimnasia',
+          'Juegos de los abuelos, equilibrio',
+          ['juegos-abuelos', 'equilibrio'],
+        ],
+      ],
+      [
+        [
+          'Mini atletismo y comer bien',
+          'Mini atletismo, mini básquet, mini vóley, alimentación',
+          ['carrera', 'come-bien'],
+        ],
+      ],
+      [['Ajedrez y deportes', 'Fútbol, tenis de mesa, natación, ajedrez', ['ajedrez']]],
+    ]),
     mus: temas(1, [
       [
         [
@@ -82,6 +104,28 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   2: {
+    art: temas(2, [
+      [['Diseños de los pueblos', 'Paisajes, figuras, diseños de los pueblos', ['aguayo']]],
+      [['Caligrafía y pintura', 'Caligrafía, técnicas de pintura', ['repasa-letra']]],
+      [['Origami y modelado', 'Modelado, origami, tejido con fibras', ['barquito']]],
+    ]),
+    ef: temas(2, [
+      [
+        [
+          'Juegos tradicionales y gimnasia',
+          'Juegos de los abuelos, equilibrio',
+          ['juegos-abuelos', 'equilibrio'],
+        ],
+      ],
+      [
+        [
+          'Mini atletismo y comer bien',
+          'Mini atletismo, mini básquet, mini vóley, alimentación',
+          ['carrera', 'come-bien'],
+        ],
+      ],
+      [['Ajedrez y deportes', 'Fútbol, tenis de mesa, natación, ajedrez', ['ajedrez']]],
+    ]),
     mus: temas(2, [
       [['Fuerte y suave', 'Sonidos fuertes y suaves, largos y cortos', ['fuerte-suave']]],
       [['Figuras rítmicas', 'Redonda, blanca, negra; ritmos', ['figuras', 'repite']]],
@@ -128,6 +172,28 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   3: {
+    art: temas(3, [
+      [['Luz y sombra', 'Contorno, silueta, luz y sombra', ['sombra']]],
+      [['Colores primarios y secundarios', 'Escuadras y compás, mezcla de colores', ['mezcla']]],
+      [['Collage y reciclaje', 'Escultura con papel, collage, reciclaje', ['collage']]],
+    ]),
+    ef: temas(3, [
+      [
+        [
+          'Juegos tradicionales y gimnasia',
+          'Juegos de los abuelos, equilibrio',
+          ['juegos-abuelos', 'equilibrio'],
+        ],
+      ],
+      [
+        [
+          'Mini atletismo y comer bien',
+          'Mini atletismo, mini básquet, mini vóley, alimentación',
+          ['carrera', 'come-bien'],
+        ],
+      ],
+      [['Ajedrez y deportes', 'Fútbol, tenis de mesa, natación, ajedrez', ['ajedrez']]],
+    ]),
     mus: temas(3, [
       [['Agudo y grave', 'Voz, cualidades del sonido', ['agudo-grave']]],
       [['Instrumentos de viento', 'Instrumentos de viento de mi región', ['viento']]],
@@ -168,6 +234,22 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   4: {
+    art: temas(4, [
+      [['Rostros y emociones', 'Rostros, movimiento, sombreado', ['caras']]],
+      [['Diseños y tangram', 'Diseños de los pueblos, tangram, bodegón', ['tangram']]],
+      [['Relieve con semillas', 'Modelado y relieve con semillas', ['semillas']]],
+    ]),
+    ef: temas(4, [
+      [
+        [
+          'Capacidades físicas',
+          'Hidratación, capacidades físicas, voces de mando',
+          ['capacidades', 'voces'],
+        ],
+      ],
+      [['Vóley y básquet', 'Relevos, saltos, básquet y vóley', ['cancha']]],
+      [['Fútbol de salón y ajedrez', 'Fútbol de salón, balonmano, ajedrez', ['falta', 'jugadas']]],
+    ]),
     mus: temas(4, [
       [['Canto y cánones', 'Técnica vocal, cánones', ['canon']]],
       [['Instrumentos autóctonos', 'Escritura musical, familias de instrumentos', ['familias']]],
@@ -208,6 +290,16 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   5: {
+    art: temas(5, [
+      [['Luz, sombra y volumen', 'Valores de luz, mural', ['claro-oscuro']]],
+      [['Diseños ancestrales', 'Petroglifos, diseños ancestrales', ['petroglifo']]],
+      [['El círculo cromático', 'Círculo cromático, maquetas', ['circulo']]],
+    ]),
+    ef: temas(5, [
+      [['Formaciones', 'Capacidades físicas, formaciones', ['formaciones']]],
+      [['Atletismo y básquet', 'Atletismo, básquet y vóley', ['falta']]],
+      [['Ajedrez: jaque y mate', 'Fútbol, tenis de mesa, ajedrez', ['jaque-mate']]],
+    ]),
     mus: temas(5, [
       [['Melodía, ritmo y armonía', 'Los elementos de la música', ['melodia-ritmo']]],
       [
@@ -272,6 +364,16 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   6: {
+    art: temas(6, [
+      [['Arte de nuestros pueblos', 'Arte aymara, quechua, guaraní y colonial', ['arte-pueblos']]],
+      [['Composición y sombreado', 'Composición, técnicas de sombreado', ['sombrea']]],
+      [['Artistas bolivianos', 'Artistas de Bolivia y sus obras', ['artistas']]],
+    ]),
+    ef: temas(6, [
+      [['Higiene e hidratación', 'Higiene, hidratación, gimnasia rítmica', ['antes-durante']]],
+      [['Sistemas de juego', 'Sistemas de juego en básquet y vóley', ['jugada']]],
+      [['Táctica', 'Táctica de fútbol, ajedrez', ['tactica']]],
+    ]),
     mus: temas(6, [
       [['Géneros de la música boliviana', 'Polifonía, géneros bolivianos', ['generos']]],
       [['Ritmos con refranes', 'Escritura musical, ritmos con refranes', ['refran']]],

@@ -6056,3 +6056,51 @@
   font-size: 30px;
   text-align: center;
 }
+.juegos-familia .jc-lienzo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 16px;
+  background: #fffdf3;
+  border: 3px solid var(--line);
+  overflow: hidden;
+  touch-action: none;
+}
+.juegos-familia .jc-lienzo svg,
+.juegos-familia .jc-lienzo canvas,
+.juegos-familia .jc-guia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.juegos-familia .jc-lienzo path {
+  fill: none;
+  stroke: #b9ad86;
+  stroke-width: 6;
+  stroke-dasharray: 10 10;
+  stroke-linecap: round;
+}
+.juegos-familia .jc-guia {
+  display: grid;
+  place-items: center;
+  font-size: 150px;
+  line-height: 1;
+  opacity: 0.25;
+  font-weight: 900;
+  color: #6b5d33;
+}
+.juegos-familia .jc-colores {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.juegos-familia .jc-colores button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+}
+.juegos-familia .jc-colores button.sel {
+  border-color: var(--text, #fff);
+  transform: scale(1.15);
+}

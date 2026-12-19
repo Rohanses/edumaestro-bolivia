@@ -682,6 +682,17 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(boton('¡Qué buen ritmo!')).toBeTruthy()
   })
 
+  it('Artes: «Pinta» muestra el lienzo y la guía; al terminar los lienzos, el juego acaba', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Artes'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Sigue la línea'))
+    expect(document.querySelector('.jc-lienzo canvas')).toBeTruthy()
+    for (let k = 0; k < 4; k++) fireEvent.click(boton('Siguiente ›'))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+  })
+
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
     await montar(undefined, null, { ...hijo, grado: 1 })
     fireEvent.click(boton('Mi cartilla'))

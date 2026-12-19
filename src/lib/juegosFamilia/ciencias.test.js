@@ -12,7 +12,7 @@ import {
 import { CARTILLA, temasDe } from './cartilla.js'
 
 const GRADOS = [1, 2, 3, 4, 5, 6]
-const AREAS = ['cn', 'cs', 'ing', 'val', 'mus', 'tec']
+const AREAS = ['cn', 'cs', 'ing', 'val', 'mus', 'tec', 'art', 'ef']
 // Una semilla fija para que una falla se pueda repetir.
 const semilla = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 
@@ -36,6 +36,10 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
           ['linea', 'reto'].includes(j.molde) ? 1 : 4,
         )
         for (const p of pasos) {
+          if (p.tipo === 'pinta') {
+            expect(p.titulo && p.guia, j.id).toBeTruthy()
+            continue
+          }
           if (p.tipo === 'ritmo') {
             expect(p.patron.length, j.id).toBeGreaterThanOrEqual(3)
             expect(
@@ -147,7 +151,7 @@ describe('Naturales y Sociales en la cartilla', () => {
 
   it('Inglés y Valores: un tema por trimestre, con el 1.er trimestre gratis', () => {
     for (const g of GRADOS)
-      for (const a of ['ing', 'val', 'mus', 'tec']) {
+      for (const a of ['ing', 'val', 'mus', 'tec', 'art', 'ef']) {
         expect(CARTILLA[g][a].map((t) => t.length)).toEqual([1, 1, 1])
         const [t1, t2] = temasDe(g, a)
         expect(t1[0].juegos.filter((j) => j.ciencia).every((j) => j.libre)).toBe(true)

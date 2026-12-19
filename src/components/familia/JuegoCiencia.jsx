@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   FLECHAS,
   NOMBRE_MOLDE,
@@ -76,7 +76,9 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
             </div>
           ) : null}
           {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
-          {paso.tipo === 'ritmo' ? (
+          {paso.tipo === 'pinta' ? (
+            <Pinta key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'ritmo' ? (
             <Ritmo key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
           ) : paso.tipo === 'camino' ? (
             <Camino key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
@@ -210,6 +212,101 @@ function Reto({ paso, onListo }) {
       <button type="button" className="jugar" onClick={() => onListo(true)}>
         ¡Lo hicimos! ✓
       </button>
+    </div>
+  )
+}
+
+// ── pinta: dibujar con el dedo sobre una guía (nada se guarda ni se sube) ────
+const GUIAS = {
+  linea: 'M20 100 L280 100',
+  zigzag: 'M20 140 L70 60 L120 140 L170 60 L220 140 L270 60',
+  onda: 'M20 100 C60 40 100 40 140 100 S220 160 260 100',
+  espiral:
+    'M150 100 m0 0 a10 10 0 1 1 20 0 a20 20 0 1 1 -40 0 a30 30 0 1 1 60 0 a40 40 0 1 1 -80 0 a50 50 0 1 1 100 0',
+}
+const COLORES = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00', '#3e2723']
+
+function Pinta({ paso, onListo }) {
+  const lienzo = useRef(null)
+  const [color, setColor] = useState(COLORES[0])
+  const [trazos, setTrazos] = useState(0)
+  const ultimo = useRef(null)
+  const punto = (e) => {
+    const r = lienzo.current.getBoundingClientRect()
+    return [
+      ((e.clientX - r.left) / r.width) * lienzo.current.width,
+      ((e.clientY - r.top) / r.height) * lienzo.current.height,
+    ]
+  }
+  const pintar = (e) => {
+    if (!ultimo.current) return
+    const ctx = lienzo.current?.getContext?.('2d')
+    if (!ctx) return
+    const p = punto(e)
+    ctx.strokeStyle = color
+    ctx.lineWidth = 10
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(...ultimo.current)
+    ctx.lineTo(...p)
+    ctx.stroke()
+    ultimo.current = p
+  }
+  const borrar = () => {
+    const ctx = lienzo.current?.getContext?.('2d')
+    ctx?.clearRect(0, 0, lienzo.current.width, lienzo.current.height)
+    setTrazos(0)
+  }
+  const svg = GUIAS[paso.guia]
+  return (
+    <div className="vl-ordenar jc-pinta">
+      <h3 className="vl-titulo">{paso.titulo}</h3>
+      <div className="jc-lienzo">
+        {svg ? (
+          <svg viewBox="0 0 300 200" aria-hidden="true">
+            <path d={svg} />
+          </svg>
+        ) : (
+          <span className="jc-guia" aria-hidden="true">
+            {paso.guia}
+          </span>
+        )}
+        <canvas
+          ref={lienzo}
+          width={600}
+          height={400}
+          aria-label="Lienzo para pintar"
+          onPointerDown={(e) => {
+            ultimo.current = punto(e)
+            setTrazos((t) => t + 1)
+          }}
+          onPointerMove={pintar}
+          onPointerUp={() => (ultimo.current = null)}
+          onPointerLeave={() => (ultimo.current = null)}
+        />
+      </div>
+      <div className="jc-colores" role="radiogroup" aria-label="Colores">
+        {COLORES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="radio"
+            aria-checked={color === c}
+            aria-label={`Color ${c}`}
+            className={color === c ? 'sel' : ''}
+            style={{ background: c }}
+            onClick={() => setColor(c)}
+          />
+        ))}
+      </div>
+      <div className="botones">
+        <button type="button" className="sec" onClick={borrar}>
+          🧽 Borrar
+        </button>
+        <button type="button" className="jugar" onClick={() => onListo(true)}>
+          {trazos ? '¡Terminé! ›' : 'Siguiente ›'}
+        </button>
+      </div>
     </div>
   )
 }

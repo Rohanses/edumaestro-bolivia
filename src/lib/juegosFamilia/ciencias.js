@@ -18,6 +18,8 @@
  *   reto      { pasos: 'paso|paso', papa: 'qué mira el adulto' }          fuera de la pantalla
  *   ritmo     { patrones: [[título, 'x.xx']] }   x = palmada, . = silencio: repítelo
  *   camino    { mapas: ['K..|.#.|..M'], max? }   flechas para llevar a Kusi (K) a casa (M)
+ *   pinta     { lienzos: [[título, guía]] }      pinta con el dedo sobre una guía
+ *             (guía: 'linea' | 'zigzag' | 'onda' | 'espiral' | un emoji o una letra)
  *
  * Los moldes sirven también para Inglés, Valores, Música, Artes, Técnica y
  * Educación Física (plan SZrj9jA92GR7nicALkkXLL): mismas reglas, sin chispas.
@@ -27,8 +29,9 @@
 import { JUEGOS_CIENCIA as CN_CS } from './cienciasDatos.js'
 import { JUEGOS_ING_VAL } from './datosIngVal.js'
 import { JUEGOS_MUS_TEC } from './datosMusTec.js'
+import { JUEGOS_ART_EF } from './datosArtEf.js'
 
-export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL, ...JUEGOS_MUS_TEC]
+export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL, ...JUEGOS_MUS_TEC, ...JUEGOS_ART_EF]
 
 export const MOLDES = [
   'canastas',
@@ -51,6 +54,7 @@ export const NOMBRE_MOLDE = {
   reto: 'Reto en casa',
   ritmo: 'Ritmo',
   camino: 'Programa el camino',
+  pinta: 'Pinta',
 }
 export const RONDA = 6
 
@@ -221,6 +225,11 @@ export function armarCiencia(j, rnd = Math.random) {
       .slice(0, 4)
       .map((m) => ({ tipo: 'camino', ...leerMapa(m), max: d.max ?? null }))
     return { pasos }
+  }
+  if (j.molde === 'pinta') {
+    return {
+      pasos: d.lienzos.slice(0, 4).map(([titulo, guia]) => ({ tipo: 'pinta', titulo, guia })),
+    }
   }
   throw new Error(`Molde desconocido: ${j.molde}`)
 }
