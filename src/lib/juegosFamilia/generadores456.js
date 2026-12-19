@@ -6,6 +6,7 @@ import { emojis, frac, mezclar, opciones, pick, rnd, tira } from './generadores.
 import { concuerda, elegir, elegirPara, mayus, un } from './productos.js'
 import { DEPORTES, PUESTOS_FERIA, TRANSPORTE, VERDURAS, etiquetas } from './cosas1.js'
 import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
+import { billeteBo, monedaBo } from './dinero.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -30,8 +31,8 @@ function plata(veces, n) {
     u = n % 10
   const grupo =
     `<span class="bandeja">` +
-    '<i class="billete">10</i>'.repeat(d) +
-    '<i class="moneda">1</i>'.repeat(u) +
+    billeteBo(10, { escala: 0.55 }).repeat(d) +
+    monedaBo(100, { escala: 0.45 }).repeat(u) +
     `</span>`
   return `<div class="platos">${Array.from({ length: veces }, () => grupo).join('')}</div>`
 }

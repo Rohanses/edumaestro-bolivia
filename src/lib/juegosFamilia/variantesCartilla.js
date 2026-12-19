@@ -10,6 +10,7 @@
 // Hablar, leer en voz alta y escribir NO están aquí: son de la familia
 // (Art. 52) y van en vozYLetras.js.
 import { mezclar, pick, rnd } from './generadores.js'
+import { MONEDAS_CENTAVOS, dineroBo, monedaBo, nombreDinero } from './dinero.js'
 
 const SEP = ' · '
 const sinHtml = (s) => String(s).replace(/<[^>]+>/g, '')
@@ -229,15 +230,8 @@ const ORD = [
   'décimo',
 ]
 const NINOS_FILA = ['Wara', 'Inti', 'Sara', 'Mateo', 'Ana', 'Luis', 'Rosa', 'Juan', 'Lupe', 'Tito']
-const MONEDAS_BO = [
-  ['10 centavos', '10¢'],
-  ['20 centavos', '20¢'],
-  ['50 centavos', '50¢'],
-  ['1 boliviano', 'Bs 1'],
-  ['2 bolivianos', 'Bs 2'],
-  ['5 bolivianos', 'Bs 5'],
-]
-const moneda = (t) => `<div class="visual"><span class="moneda">${t}</span></div>`
+const MONEDAS_BO = MONEDAS_CENTAVOS.map((c) => [nombreDinero(c), c])
+const moneda = (c) => `<div class="visual dinero-bo">${monedaBo(c, { escala: 1.5 })}</div>`
 
 export const CARTILLA_MAT_1 = {
   'mat-1-g-f0': [
@@ -385,7 +379,7 @@ export const CARTILLA_MAT_1 = {
           distintos(3, Math.max(1, tot - 3), tot + 3, [tot]).map((x) => `Bs ${x}`),
           'Empieza por la moneda más grande y suma las otras.',
           {
-            visual: `<div class="visual">${m.map((x) => `<span class="moneda">${x}</span>`).join('')}</div>`,
+            visual: dineroBo(m.map((x) => x * 100)),
           },
         )
       }),
@@ -997,13 +991,17 @@ export const CARTILLA_MAT_2 = {
     },
     {
       clave: 'billetes-100',
-      nombre: 'Billetes de 100, monedas de 10 y de 1',
+      nombre: 'Billetes de 100 y de 10, monedas de 1',
       gen: niveles((n) => () => {
         const c = n === 'N' ? 0 : rnd(1, 9),
           d = rnd(1, 9),
           u = rnd(0, 9)
         const v = c * 100 + d * 10 + u
-        const vis = `<div class="visual">${'<span class="moneda">100</span>'.repeat(c)}${'<span class="moneda">10</span>'.repeat(d)}${'<span class="moneda">1</span>'.repeat(u)}</div>`
+        const vis = dineroBo([
+          ...Array(c).fill(10000),
+          ...Array(d).fill(1000),
+          ...Array(u).fill(100),
+        ])
         return mc(
           `¿Cuánto dinero hay?`,
           `Bs ${v}`,

@@ -28,6 +28,7 @@ import {
 } from './cosas1.js'
 import { NUEVOS_1 } from './juegos1.js'
 import { GEOMETRIA_3D } from './geometria3d.js'
+import { dineroBo } from './dinero.js'
 
 const SEP = ' · '
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
@@ -59,8 +60,7 @@ function distintos(k, a, b) {
 }
 
 // ── dibujos ───────────────────────────────────────────────────────────────────
-const monedas = (bs) =>
-  `<div class="visual">${Array.from({ length: bs }, () => '<span class="moneda">1</span>').join('')}</div>`
+const monedas = (bs) => dineroBo(Array(bs).fill(100))
 
 function rectaSaltos(desde, salto, hasta = 20) {
   const w = 340,

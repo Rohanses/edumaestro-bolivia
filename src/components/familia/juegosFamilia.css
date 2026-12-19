@@ -6148,3 +6148,27 @@
   margin: 0 0 0.4rem;
 }
 .juego-ciencia .jc-reloj.fin { color: #d6336c; }
+
+/* Monedas y billetes de Bolivia (lib/juegosFamilia/dinero.js): dibujo grande y claro. */
+.juegos-familia .dinero-bo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+}
+.juegos-familia .moneda-bo {
+  flex: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
+}
+.juegos-familia .billete-bo {
+  flex: none;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+}
+.juegos-familia .bandeja .billete-bo,
+.juegos-familia .bandeja .moneda-bo {
+  margin: 1px;
+}
