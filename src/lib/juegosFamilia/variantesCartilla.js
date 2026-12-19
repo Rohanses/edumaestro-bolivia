@@ -9,7 +9,7 @@
 //
 // Hablar, leer en voz alta y escribir NO están aquí: son de la familia
 // (Art. 52) y van en vozYLetras.js.
-import { mezclar, pick, rnd } from './generadores.js'
+import { mezclar, pick, rnd, tira } from './generadores.js'
 import { MONEDAS_CENTAVOS, dineroBo, monedaBo, nombreDinero } from './dinero.js'
 
 const SEP = ' · '
@@ -1204,13 +1204,13 @@ export const CARTILLA_MAT_2 = {
       gen: igual(() => {
         const [k] = pick(PARTES)
         const pintadas = rnd(1, k - 1)
-        const tira = `<div class="visual tira-fr">${Array.from({ length: k }, (_, i) => `<span style="display:inline-block;width:${Math.floor(240 / k)}px;height:28px;border:2px solid var(--fam-deep);background:${i < pintadas ? 'var(--sun)' : 'transparent'}"></span>`).join('')}</div>`
+        const dibujo = `<div class="visual">${tira(k, pintadas)}</div>`
         return mc(
           `La tira está partida en ${k} partes iguales. ¿Qué parte está pintada?`,
           `${pintadas}/${k}`,
           [`${k}/${pintadas}`, `${pintadas}/${k + 1}`, `${k - pintadas}/${k}`, `1/${k + 1}`],
           'Cuenta en cuántas partes iguales está partida.',
-          { visual: tira },
+          { visual: dibujo },
         )
       }),
     },
