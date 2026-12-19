@@ -53,10 +53,10 @@ const Marco = ({ titulo, children }) => (
   </div>
 )
 
-async function montar(pase, encargo = null) {
+async function montar(pase, encargo = null, h = hijo) {
   render(
     <JuegosFamilia
-      hijo={hijo}
+      hijo={h}
       pase={pase}
       encargo={encargo}
       Marco={Marco}
@@ -588,5 +588,46 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.querySelector('.ca-pronto summary').textContent).toContain(
       '3 juegos nuevos muy pronto',
     )
+  })
+
+  it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Escucho y hablo en familia'))
+    fireEvent.click(boton('Mi saludo grabado'))
+    expect(document.querySelector('.vl-consigna').textContent).toContain('Graba tu voz')
+    fireEvent.click(boton('Lo conté sin grabar'))
+    expect(document.querySelector('.vl-papa').textContent).toContain('Fíjense si')
+    await act(async () => fireEvent.click(boton('Lo hizo bien')))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('Gracias')
+    // Cuenta como la actividad en casa: queda en el historial de expresión oral.
+    expect(guardado['cyl-1-eo-f0'].historial.at(-1)).toMatchObject({ casa: true, resultado: 'si' })
+    fireEvent.click(boton('A la cartilla'))
+    expect(document.querySelector('.ca-juego.hecho').textContent).toContain('Mi saludo grabado')
+  })
+
+  it('un juego de escribir: arma la carta en orden y después la copia', async () => {
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Oraciones, tilde y carta'))
+    fireEvent.click(boton('Arma la carta'))
+    const etiquetas = ['Lugar y fecha', 'Saludo', 'Mensaje', 'Despedida', 'Firma']
+    for (let k = 0; k < etiquetas.length; k++) {
+      const hoja = [...document.querySelectorAll('.vl-hoja li')]
+      expect(hoja[k].querySelector('small').textContent).toBe(etiquetas[k])
+      // La buena es la que no hace temblar: se prueba cada parte hasta acertar.
+      for (const b of [...document.querySelectorAll('.vl-parte')]) {
+        fireEvent.click(b)
+        if (document.querySelectorAll('.vl-hoja li.puesta').length > k) break
+      }
+    }
+    fireEvent.click(boton('¡Quedó armada!'))
+    expect(document.querySelector('.vl-tarea').textContent).toContain('cuaderno')
+    fireEvent.click(boton('Ya lo escribí'))
+    expect(document.querySelector('.vl-papa')).toBeTruthy()
   })
 })

@@ -169,6 +169,8 @@ import {
   sirveRecta,
 } from '../../lib/juegosFamilia/escenas.js'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import VozYLetras from './VozYLetras.jsx'
+import { juegoVoz } from '../../lib/juegosFamilia/vozYLetras.js'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
 import './juegosFamilia.css'
 
@@ -970,6 +972,37 @@ function PantallasFamilia({
     )
   }
 
+  if (pantalla.tipo === 'voz' && juegoVoz(pantalla.juego)) {
+    const jv = juegoVoz(pantalla.juego)
+    const a = buscar(jv.aprendizaje)
+    return (
+      <div className="juegos-familia pantalla-juego min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-2">
+          <VozYLetras
+            key={pantalla.vez}
+            juego={jv}
+            hijo={hijo}
+            volverTexto="A la cartilla"
+            onSalir={() => setPantalla({ tipo: 'cartilla' })}
+            onTerminar={(resultado) => {
+              // Como «¿Cómo les fue?» de la actividad en casa: lo que dice el
+              // papá mueve la escalera de expresión oral, fluidez o escritura.
+              const cierre = monedasCasa(
+                cerrarCasa(prActual(a.id), resultado, fechaLocal()),
+                resultado,
+              )
+              guardar(a.id, cierre.pr)
+              celebrar(cierre.tipo, a, cierre.pr, cierre.msg)
+              marcarJugado(hijo.id, `voz:${jv.id}`)
+              return cierre
+            }}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'cartilla') {
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -986,6 +1019,11 @@ function PantallasFamilia({
             }}
             onVolver={() => setPantalla({ tipo: 'materias' })}
             onJugar={(j) => {
+              if (j.voz) {
+                const a = buscar(j.aprendizaje)
+                if (a && conCandado(a)) return abrirPase()
+                return setPantalla({ tipo: 'voz', juego: j.voz, vez: nuevaVez() })
+              }
               if (j.patio === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'cartilla')
               if (j.patio) {
                 const a = buscar(j.aprendizaje)

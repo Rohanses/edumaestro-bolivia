@@ -16,12 +16,14 @@
  * Un juego es:
  *   ['mat-1-n-f0', 'vecinos']  un juego del camino (null = el de siempre)
  *   ['patio', 'geoplano']       un juego del patio, del grado del niño
+ *   ['voz', 'arma-carta']       hablar, leer en voz alta o escribir (vozYLetras.js)
  *   { pronto: 'Nombre', que: '…' }  juego nuevo del plan, todavía sin hacer
  * Sólo se ponen juegos del MISMO grado: uno de otro grado movería la escalera
  * de un aprendizaje que no es el suyo.
  */
 import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
+import { juegoVoz } from './vozYLetras.js'
 
 const p = (nombre, que) => ({ pronto: nombre, que })
 
@@ -55,7 +57,7 @@ const CYL_1 = [
         ['cyl-1-co-f0', 'co-ordena'],
         ['cyl-1-co-f0', 'co-siente'],
         ['cyl-1-co-f0', 'co-dijo'],
-        p('Mi saludo grabado', 'Graba «Me llamo…, vivo en…» y la mamá o el papá lo escucha.'),
+        ['voz', 'saludo-grabado'],
       ],
     },
   ],
@@ -65,8 +67,8 @@ const CYL_1 = [
       sub: 't, d, n, r, ñ, ch y otras',
       juegos: [
         ['cyl-1-cl-f0', 'cl-palabra'],
-        p('Lotería de palabras', 'Lee la palabra y toca el dibujo.'),
-        p('Palabras de mi tierra', 'Lee wawa, inti, uta o yaku con su dibujo y su significado.'),
+        ['voz', 'loteria-de-palabras'],
+        ['voz', 'palabras-de-mi-tierra'],
       ],
     },
     {
@@ -78,7 +80,7 @@ const CYL_1 = [
         ['patio', 'radio'],
         ['cyl-1-co-f0', 'co-porque'],
         ['cyl-1-co-f0', 'co-idea'],
-        p('Cuéntalo tú', 'Mira tres dibujos en orden y graba el cuento con su voz.'),
+        ['voz', 'cuentalo-tu'],
       ],
     },
     {
@@ -104,7 +106,7 @@ const CYL_1 = [
         ['cyl-1-cl-f0', 'cl-busca'],
         ['cyl-1-cl-f0', 'cl-entre'],
         ['patio', 'historietas'],
-        p('Lee y elige el dibujo', 'Lee una oración y toca el dibujo que la muestra.'),
+        ['voz', 'lee-y-elige'],
       ],
     },
     {
@@ -113,8 +115,8 @@ const CYL_1 = [
       juegos: [
         ['cyl-1-go-f0', 'go-bien'],
         ['cyl-1-go-f0', 'go-uno'],
-        p('La lista del mercado', 'Escribe con teclado de sílabas lo que falta comprar.'),
-        p('Tarjeta para la abuela', 'Completa una tarjeta con palabras que elige.'),
+        ['voz', 'lista-del-mercado'],
+        ['voz', 'tarjeta-abuela'],
       ],
     },
   ],
@@ -261,8 +263,8 @@ const CYL_2 = [
         ['patio', 'historietas'],
         ['cyl-2-go-f0', null],
         ['cyl-2-go-f0', 'go-bien'],
-        p('Arma la invitación', 'Ordena para quién es, qué se celebra, el día y el lugar.'),
-        p('Describe al animal', 'Elige las palabras que describen al jucumari.'),
+        ['voz', 'arma-invitacion'],
+        ['voz', 'describe-animal'],
       ],
     },
     {
@@ -284,7 +286,7 @@ const CYL_2 = [
         ['cyl-2-go-f0', 'go-signo'],
         ['cyl-2-cl-f0', 'cl-busca'],
         ['cyl-2-co-f0', null],
-        p('Primero, después, al final', 'Ordena los pasos para preparar api.'),
+        ['voz', 'primero-despues-api'],
       ],
     },
     {
@@ -322,7 +324,7 @@ const CYL_2 = [
         ['cyl-2-co-f0', 'co-porque'],
         ['cyl-2-co-f0', 'co-idea'],
         ['patio', 'lector'],
-        p('Mi historia', 'Ordena dibujos desde que nació hasta hoy.'),
+        ['voz', 'mi-historia'],
         p('¿Quién lo dijo?', 'Une cada frase de un diálogo con quien la dice.'),
       ],
     },
@@ -333,7 +335,7 @@ const CYL_2 = [
         ['patio', 'ordenes'],
         p('¿Qué está haciendo?', 'Elige el verbo que va con el dibujo.'),
         p('Yo bailo, ella baila', 'Conjuga verbos con danzas y juegos del recreo.'),
-        p('Sigue la receta', 'Ordena los pasos de un majadito.'),
+        ['voz', 'receta-majadito'],
       ],
     },
   ],
@@ -470,7 +472,7 @@ const CYL_3 = [
         ['cyl-3-co-f0', 'co-idea'],
         ['cyl-3-co-f0', 'co-dijo'],
         p('Señales que hablan', 'Qué quiere decir cada señal, gesto o ícono.'),
-        p('Mi exposición de un minuto', 'Arma su guion en tres partes y se graba hablando.'),
+        ['voz', 'exposicion-minuto'],
       ],
     },
     {
@@ -482,7 +484,7 @@ const CYL_3 = [
         ['cyl-3-cl-f0', 'cl-entre'],
         ['cyl-3-co-f0', 'co-ordena'],
         ['patio', 'radio'],
-        p('Mi anécdota', 'Ordena lo que le pasó y lo cuenta en una grabación.'),
+        ['voz', 'mi-anecdota'],
       ],
     },
     {
@@ -510,7 +512,7 @@ const CYL_3 = [
       sub: 'Recetas e instrucciones',
       juegos: [
         ['cyl-3-go-f0', 'go-conector'],
-        p('Sigue la receta', 'Ordena los pasos para hacer cuñapés.'),
+        ['voz', 'receta-cunape'],
       ],
     },
   ],
@@ -578,7 +580,7 @@ const CYL_3 = [
       juegos: [
         ['cyl-3-go-f0', 'go-acento'],
         p('¿Pregunta o exclamación?', 'Clases de oraciones.'),
-        p('Arma la carta', 'Ordena lugar y fecha, saludo, mensaje y despedida.'),
+        ['voz', 'arma-carta'],
       ],
     },
   ],
@@ -725,6 +727,17 @@ export function resolverJuego(j, grado) {
       imagen: pj.imagen,
       emoji: pj.emoji,
       aprendizaje: pj.aprendizaje,
+    }
+  }
+  if (id === 'voz') {
+    const v = juegoVoz(clave)
+    if (!v || v.grado !== Number(grado)) return null
+    return {
+      clave: claveJuego(j),
+      nombre: v.nombre,
+      voz: v.id,
+      emoji: v.emoji,
+      aprendizaje: v.aprendizaje,
     }
   }
   if (Number(id.split('-')[1]) !== Number(grado)) return null

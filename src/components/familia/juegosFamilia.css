@@ -5579,3 +5579,295 @@
   line-height: 1;
   text-align: center;
 }
+
+/* ── Hablar, leer en voz alta y escribir (vozYLetras, 19-12-2026) ──────────── */
+.juegos-familia .voz-letras {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+.juegos-familia .vl-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.juegos-familia .vl-barra .salir {
+  border-radius: 999px;
+  background: var(--card);
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.juegos-familia .vl-nombre {
+  font-weight: 900;
+  font-size: 16px;
+}
+.juegos-familia .vl-consigna {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.juegos-familia .vl-titulo {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 900;
+}
+.juegos-familia
+  :is(.vl-grabar, .vl-leer, .vl-ordenar, .vl-completar, .vl-escribir, .vl-papa, .vl-fin) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 20px;
+  background: var(--card);
+  padding: 14px;
+  box-shadow: 0 4px 0 var(--line);
+}
+.juegos-familia .vl-guia {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.juegos-familia .vl-guia li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.juegos-familia .vl-e {
+  font-size: 32px;
+  text-align: center;
+}
+.juegos-familia .vl-ideas {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .vl-grabadora {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.juegos-familia .vl-rec {
+  min-height: 60px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+  background: #d9465b;
+  box-shadow: 0 5px 0 #8f2234;
+}
+.juegos-familia .vl-rec.grabando {
+  background: #8f2234;
+}
+.juegos-familia .vl-punto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  margin-right: 6px;
+  animation: vl-latido 1s ease-in-out infinite;
+}
+@keyframes vl-latido {
+  50% {
+    opacity: 0.25;
+  }
+}
+.juegos-familia .vl-audio {
+  width: 100%;
+}
+.juegos-familia .vl-sin-micro,
+.juegos-familia .vl-pista {
+  font-size: 14px;
+  font-weight: 700;
+  color: #b25a06;
+}
+.juegos-familia .vl-cuenta {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.juegos-familia .vl-palabra {
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.15;
+  padding: 10px 0;
+}
+.juegos-familia .vl-palabra.oracion {
+  font-size: 28px;
+}
+.juegos-familia .vl-ayuda {
+  font-size: 14px;
+  text-align: center;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .vl-dibujos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.juegos-familia .vl-dibujo {
+  font-size: 46px;
+  min-height: 86px;
+  border-radius: 18px;
+  border: 3px solid var(--line);
+  background: var(--card);
+}
+.juegos-familia .vl-dibujo.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .vl-dibujo.mal,
+.juegos-familia .vl-parte.mal {
+  border-color: var(--bad);
+  animation: vl-no 0.3s;
+}
+@keyframes vl-no {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.juegos-familia .vl-dato {
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+.juegos-familia .vl-hoja {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fffdf3;
+  color: #2a2418;
+  border: 2px dashed #d8cfa8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.juegos-familia .vl-hoja li {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 1.35;
+  opacity: 0.55;
+}
+.juegos-familia .vl-hoja li.puesta,
+.juegos-familia .vl-hoja li.aqui {
+  opacity: 1;
+}
+.juegos-familia .vl-hoja small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #8a7a45;
+}
+.juegos-familia .vl-hueco {
+  color: #1d5a3c;
+  text-decoration: underline;
+}
+.juegos-familia .vl-partes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.juegos-familia .vl-partes.fila {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.juegos-familia .vl-parte {
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 3px solid var(--line);
+  background: var(--card);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.3;
+}
+.juegos-familia .vl-partes.fila .vl-parte {
+  font-size: 19px;
+  font-weight: 900;
+}
+.juegos-familia .vl-armado {
+  border-radius: 14px;
+  background: #fffdf3;
+  color: #2a2418;
+  border: 2px solid #d8cfa8;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+}
+.juegos-familia .vl-tarea {
+  font-size: 16px;
+  font-weight: 800;
+}
+.juegos-familia .vl-fijarse {
+  font-weight: 800;
+}
+.juegos-familia .vl-criterios {
+  list-style: disc;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.juegos-familia .vl-respuestas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.juegos-familia .vl-resp {
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 900;
+  border: 3px solid var(--line);
+  background: var(--card);
+}
+.juegos-familia .vl-si {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .vl-costo {
+  border-color: var(--sun);
+  background: var(--sun-soft);
+}
+.juegos-familia .vl-nota {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.juegos-familia .vl-fin {
+  text-align: center;
+  align-items: center;
+}
+.juegos-familia .vl-fin-emoji {
+  font-size: 56px;
+}
+.juegos-familia .vl-fin h2 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 900;
+}
+.juegos-familia .vl-chispas {
+  font-size: 20px;
+  font-weight: 900;
+  color: #b07a00;
+}
