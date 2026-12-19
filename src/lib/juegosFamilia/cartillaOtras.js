@@ -18,6 +18,28 @@ const temas = (g, tris) =>
 
 export const CARTILLA_OTRAS = {
   1: {
+    mus: temas(1, [
+      [
+        [
+          'Sonidos, el himno y rondas',
+          'Respiración, Himno Nacional, sonidos de la naturaleza',
+          ['que-suena', 'himno'],
+        ],
+      ],
+      [['Juegos rítmicos', 'Ritmos con el cuerpo, instrumentos reciclados', ['repite', 'maraca']]],
+      [['Orquesta rítmica', 'Orquesta rítmica y coro', ['orquesta']]],
+    ]),
+    tec: temas(1, [
+      [['Herramientas y su cuidado', 'Herramientas, origami, aparatos del contexto', ['segura']]],
+      [['Herramientas de la chacra y la cocina', 'Herramientas del contexto', ['herramientas']]],
+      [
+        [
+          'La computadora',
+          'Partes de la computadora, programas sencillos',
+          ['arma-compu', 'lleva-kusi'],
+        ],
+      ],
+    ]),
     ing: temas(1, [
       [
         [
@@ -60,6 +82,16 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   2: {
+    mus: temas(2, [
+      [['Fuerte y suave', 'Sonidos fuertes y suaves, largos y cortos', ['fuerte-suave']]],
+      [['Figuras rítmicas', 'Redonda, blanca, negra; ritmos', ['figuras', 'repite']]],
+      [['El pentagrama y la danza', 'Pentagrama y claves, danza libre', ['pon-nota', 'baila']]],
+    ]),
+    tec: temas(2, [
+      [['Tecnologías propias', 'Tecnologías de las naciones y pueblos', ['inventos']]],
+      [['El robot', 'Dibujo de un robot, procesador de textos', ['arma-robot']]],
+      [['Navegar seguros', 'Navegadores, videollamadas, seguridad', ['internet']]],
+    ]),
     ing: temas(2, [
       [['Me presento', 'Presentarse, comidas, números hasta 30', ['my-name', 'food', 'count']]],
       [
@@ -96,6 +128,16 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   3: {
+    mus: temas(3, [
+      [['Agudo y grave', 'Voz, cualidades del sonido', ['agudo-grave']]],
+      [['Instrumentos de viento', 'Instrumentos de viento de mi región', ['viento']]],
+      [['Danzas tradicionales', 'Notas y figuras, danzas tradicionales', ['danzas']]],
+    ]),
+    tec: temas(3, [
+      [['Tecnologías propias', 'Tecnologías de las naciones y pueblos', ['inventos']]],
+      [['Robots y programas', 'El robot, programar caminos', ['arma-robot', 'camino']]],
+      [['Navegar seguros', 'Navegadores, videollamadas, seguridad', ['internet']]],
+    ]),
     ing: temas(3, [
       [
         [
@@ -126,6 +168,22 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   4: {
+    mus: temas(4, [
+      [['Canto y cánones', 'Técnica vocal, cánones', ['canon']]],
+      [['Instrumentos autóctonos', 'Escritura musical, familias de instrumentos', ['familias']]],
+      [
+        [
+          'Leer ritmos y danzas',
+          'Pentagrama, danzas de los ciclos agrícolas',
+          ['lee-ritmo', 'danza-fiesta'],
+        ],
+      ],
+    ]),
+    tec: temas(4, [
+      [['Tecnologías propias', 'Tecnologías de las naciones y pueblos', ['inventos']]],
+      [['Circuitos y motores', 'Motores, pilas, plano de un robot', ['foco']]],
+      [['Redes sociales', 'Redes sociales y plataformas', ['publico']]],
+    ]),
     ing: temas(4, [
       [['To be, can y can’t', 'Verbo to be, pronombres, can y can’t', ['to-be', 'can-fly']]],
       [['Posesivos y presente', 'My, your; lo que hago cada día', ['my-your', 'every-day']]],
@@ -150,6 +208,28 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   5: {
+    mus: temas(5, [
+      [['Melodía, ritmo y armonía', 'Los elementos de la música', ['melodia-ritmo']]],
+      [
+        [
+          'Clasificar instrumentos',
+          'Signos musicales, clasificación de instrumentos',
+          ['familias'],
+        ],
+      ],
+      [['Compases', 'Compases de 2, 3 y 4 tiempos', ['compas']]],
+    ]),
+    tec: temas(5, [
+      [['Tecnologías propias', 'Tecnologías de las naciones y pueblos', ['inventos']]],
+      [['El robot móvil', 'Motores y robot móvil', ['robot-avanza']]],
+      [
+        [
+          'Programación por bloques',
+          'Aplicaciones en línea, programación por bloques',
+          ['bloques'],
+        ],
+      ],
+    ]),
     ing: temas(5, [
       [
         [
@@ -192,6 +272,16 @@ export const CARTILLA_OTRAS = {
     ]),
   },
   6: {
+    mus: temas(6, [
+      [['Géneros de la música boliviana', 'Polifonía, géneros bolivianos', ['generos']]],
+      [['Ritmos con refranes', 'Escritura musical, ritmos con refranes', ['refran']]],
+      [['Historia de las danzas', 'Compás de 6/8, historia de las danzas', ['historia-danza']]],
+    ]),
+    tec: temas(6, [
+      [['Tecnologías propias', 'Tecnologías de las naciones y pueblos', ['inventos']]],
+      [['Electrónica y el semáforo', 'Electrónica, Arduino, semáforo con luces', ['semaforo']]],
+      [['Programar con condiciones', 'Hojas de cálculo, aplicaciones, programación', ['bloques']]],
+    ]),
     ing: temas(6, [
       [['Museos y futuro', 'At the museum, going to', ['museum', 'going-to']]],
       [['Preguntas y oficios', 'Who, what, where; oficios', ['wh', 'jobs']]],

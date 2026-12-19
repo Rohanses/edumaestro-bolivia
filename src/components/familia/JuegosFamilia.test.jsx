@@ -662,6 +662,26 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
   })
 
+  it('Técnica y Música: Kusi llega a casa con flechas y el ritmo se repite con palmadas', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Técnica'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Lleva a Kusi a casa'))
+    for (const f of ['➡️', '➡️', '⬇️', '⬇️'])
+      fireEvent.click(document.querySelector(`[aria-label="Flecha ${f}"]`))
+    fireEvent.click(boton('¡Vamos!'))
+    expect(boton('¡Kusi llegó a casa!')).toBeTruthy()
+    fireEvent.click(boton('A la cartilla'))
+    fireEvent.click(boton('Música'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Repite el ritmo'))
+    const palma = () => [...document.querySelectorAll('.jc-dibujos .vl-parte')]
+    for (const x of ['👏', '👏', '🤫', '👏'])
+      fireEvent.click(palma().find((b) => b.textContent === x))
+    expect(boton('¡Qué buen ritmo!')).toBeTruthy()
+  })
+
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
     await montar(undefined, null, { ...hijo, grado: 1 })
     fireEvent.click(boton('Mi cartilla'))

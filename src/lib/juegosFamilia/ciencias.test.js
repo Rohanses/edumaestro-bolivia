@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { JUEGOS_CIENCIA } from './cienciasDatos.js'
-import { MOLDES, armarCiencia, juegoCiencia, tarjetasDe } from './ciencias.js'
+import {
+  MOLDES,
+  armarCiencia,
+  caminoMasCorto,
+  correrCamino,
+  juegoCiencia,
+  leerMapa,
+  tarjetasDe,
+} from './ciencias.js'
 import { CARTILLA, temasDe } from './cartilla.js'
 
 const GRADOS = [1, 2, 3, 4, 5, 6]
-const AREAS = ['cn', 'cs', 'ing', 'val']
+const AREAS = ['cn', 'cs', 'ing', 'val', 'mus', 'tec']
 // Una semilla fija para que una falla se pueda repetir.
 const semilla = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 
@@ -28,6 +36,21 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
           ['linea', 'reto'].includes(j.molde) ? 1 : 4,
         )
         for (const p of pasos) {
+          if (p.tipo === 'ritmo') {
+            expect(p.patron.length, j.id).toBeGreaterThanOrEqual(3)
+            expect(
+              p.patron.every((x) => x === 'x' || x === '.'),
+              j.id,
+            ).toBe(true)
+            continue
+          }
+          if (p.tipo === 'camino') {
+            const corto = caminoMasCorto(p)
+            expect(corto, `${j.id}: mapa sin salida`).not.toBeNull()
+            expect(corto, j.id).toBeGreaterThan(1)
+            if (p.max) expect(corto, `${j.id}: no alcanzan las flechas`).toBeLessThanOrEqual(p.max)
+            continue
+          }
           if (p.tipo === 'reto') {
             expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
             continue
@@ -64,6 +87,17 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
         expect(Object.keys(j.data.grupos).length, j.id).toBeGreaterThanOrEqual(2)
       }
     }
+  })
+})
+
+describe('Programa el camino', () => {
+  it('Kusi llega, choca o se queda corto', () => {
+    const m = leerMapa('K.#|..#|..M')
+    expect(correrCamino(m, ['⬇️', '⬇️', '➡️', '➡️'])).toMatchObject({ ok: true, choco: null })
+    expect(correrCamino(m, ['➡️', '➡️'])).toMatchObject({ ok: false, choco: 2 })
+    expect(correrCamino(m, ['⬆️'])).toMatchObject({ ok: false, choco: 1 })
+    expect(correrCamino(m, ['⬇️'])).toMatchObject({ ok: false, choco: null })
+    expect(caminoMasCorto(m)).toBe(4)
   })
 })
 
@@ -113,7 +147,7 @@ describe('Naturales y Sociales en la cartilla', () => {
 
   it('Inglés y Valores: un tema por trimestre, con el 1.er trimestre gratis', () => {
     for (const g of GRADOS)
-      for (const a of ['ing', 'val']) {
+      for (const a of ['ing', 'val', 'mus', 'tec']) {
         expect(CARTILLA[g][a].map((t) => t.length)).toEqual([1, 1, 1])
         const [t1, t2] = temasDe(g, a)
         expect(t1[0].juegos.filter((j) => j.ciencia).every((j) => j.libre)).toBe(true)

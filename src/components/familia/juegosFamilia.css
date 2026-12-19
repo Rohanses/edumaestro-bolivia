@@ -6002,3 +6002,57 @@
   min-height: 84px;
   text-align: center;
 }
+.juegos-familia .jc-patron {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  font-size: 34px;
+}
+.juegos-familia .jc-patron span {
+  padding: 4px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+.juegos-familia .jc-patron span.puesta {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.juegos-familia .jc-tablero {
+  display: grid;
+  gap: 4px;
+  max-width: 320px;
+  margin: 0 auto;
+  width: 100%;
+}
+.juegos-familia .jc-tablero span {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 18%, var(--card));
+  border: 2px solid var(--line);
+}
+.juegos-familia .jc-tablero span.pisado {
+  background: color-mix(in srgb, var(--sun) 35%, var(--card));
+}
+.juegos-familia .jc-programa {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px dashed var(--line);
+  font-size: 24px;
+  text-align: center;
+  word-break: break-all;
+}
+.juegos-familia .jc-flechas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.juegos-familia .jc-flechas .vl-parte {
+  font-size: 30px;
+  text-align: center;
+}

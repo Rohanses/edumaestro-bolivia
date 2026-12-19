@@ -179,7 +179,7 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
       </ol>
       <p className="ca-nota">
         Los temas siguen los textos del Ministerio de Educación para {grado}.° de Primaria.{' '}
-        {area === 'cn' || area === 'cs'
+        {area !== 'mat' && area !== 'cyl'
           ? 'Estos juegos suman a la medalla de cada tema.'
           : 'Cada juego suma al mismo camino de siempre.'}
       </p>

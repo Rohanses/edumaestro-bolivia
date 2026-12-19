@@ -16,6 +16,8 @@
  *   dibujo    { titulo, partes: 'emoji pista=nombre|…', pregunta? }    pon cada nombre
  *   escucha   { lang: 'en-US', pares: 'lo que se toca=lo que se oye|…' } escucha y toca
  *   reto      { pasos: 'paso|paso', papa: 'qué mira el adulto' }          fuera de la pantalla
+ *   ritmo     { patrones: [[título, 'x.xx']] }   x = palmada, . = silencio: repítelo
+ *   camino    { mapas: ['K..|.#.|..M'], max? }   flechas para llevar a Kusi (K) a casa (M)
  *
  * Los moldes sirven también para Inglés, Valores, Música, Artes, Técnica y
  * Educación Física (plan SZrj9jA92GR7nicALkkXLL): mismas reglas, sin chispas.
@@ -24,8 +26,9 @@
  */
 import { JUEGOS_CIENCIA as CN_CS } from './cienciasDatos.js'
 import { JUEGOS_ING_VAL } from './datosIngVal.js'
+import { JUEGOS_MUS_TEC } from './datosMusTec.js'
 
-export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL]
+export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL, ...JUEGOS_MUS_TEC]
 
 export const MOLDES = [
   'canastas',
@@ -46,6 +49,8 @@ export const NOMBRE_MOLDE = {
   dibujo: 'Arma el dibujo',
   escucha: 'Escucha y toca',
   reto: 'Reto en casa',
+  ritmo: 'Ritmo',
+  camino: 'Programa el camino',
 }
 export const RONDA = 6
 
@@ -203,5 +208,78 @@ export function armarCiencia(j, rnd = Math.random) {
   if (j.molde === 'reto') {
     return { pasos: [{ tipo: 'reto', pasos: lista(d.pasos), papa: d.papa }] }
   }
+  if (j.molde === 'ritmo') {
+    const pasos = d.patrones.slice(0, 4).map(([titulo, patron]) => ({
+      tipo: 'ritmo',
+      titulo,
+      patron: [...patron],
+    }))
+    return { pasos }
+  }
+  if (j.molde === 'camino') {
+    const pasos = d.mapas
+      .slice(0, 4)
+      .map((m) => ({ tipo: 'camino', ...leerMapa(m), max: d.max ?? null }))
+    return { pasos }
+  }
   throw new Error(`Molde desconocido: ${j.molde}`)
+}
+
+// ── Programa el camino ───────────────────────────────────────────────────────
+export const FLECHAS = { '⬆️': [-1, 0], '⬇️': [1, 0], '⬅️': [0, -1], '➡️': [0, 1] }
+
+/** 'K..|.#.|..M' → filas, inicio, meta y muros. */
+export function leerMapa(m) {
+  const filas = m.split('|').map((f) => [...f])
+  const buscar = (ch) => {
+    for (let r = 0; r < filas.length; r++) {
+      const c = filas[r].indexOf(ch)
+      if (c >= 0) return [r, c]
+    }
+    return null
+  }
+  return { filas, inicio: buscar('K'), meta: buscar('M') }
+}
+
+/**
+ * Corre el programa de flechas: { ok, choco (n.° de paso o null), camino }.
+ * Choca si sale del tablero o pisa una piedra (#).
+ */
+export function correrCamino(mapa, programa) {
+  let [r, c] = mapa.inicio
+  const camino = [[r, c]]
+  for (let k = 0; k < programa.length; k++) {
+    const [dr, dc] = FLECHAS[programa[k]]
+    const nr = r + dr
+    const nc = c + dc
+    if (!mapa.filas[nr]?.[nc] || mapa.filas[nr][nc] === '#')
+      return { ok: false, choco: k + 1, camino }
+    r = nr
+    c = nc
+    camino.push([r, c])
+  }
+  const ok = r === mapa.meta[0] && c === mapa.meta[1]
+  return { ok, choco: null, camino }
+}
+
+/** El camino más corto (para la prueba y para la pista): número de flechas o null. */
+export function caminoMasCorto(mapa) {
+  const key = ([r, c]) => `${r},${c}`
+  const vistos = new Set([key(mapa.inicio)])
+  let frente = [mapa.inicio]
+  for (let d = 0; frente.length; d++) {
+    const sig = []
+    for (const [r, c] of frente) {
+      if (r === mapa.meta[0] && c === mapa.meta[1]) return d
+      for (const [dr, dc] of Object.values(FLECHAS)) {
+        const p = [r + dr, c + dc]
+        const ch = mapa.filas[p[0]]?.[p[1]]
+        if (!ch || ch === '#' || vistos.has(key(p))) continue
+        vistos.add(key(p))
+        sig.push(p)
+      }
+    }
+    frente = sig
+  }
+  return null
 }

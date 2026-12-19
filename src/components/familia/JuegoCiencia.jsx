@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { NOMBRE_MOLDE, armarCiencia } from '../../lib/juegosFamilia/ciencias.js'
+import {
+  FLECHAS,
+  NOMBRE_MOLDE,
+  armarCiencia,
+  correrCamino,
+} from '../../lib/juegosFamilia/ciencias.js'
 
 /** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
 function decir(texto, lang = 'es-ES') {
@@ -71,7 +76,11 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
             </div>
           ) : null}
           {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
-          {paso.tipo === 'reto' ? (
+          {paso.tipo === 'ritmo' ? (
+            <Ritmo key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'camino' ? (
+            <Camino key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'reto' ? (
             <Reto key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
           ) : paso.tipo === 'orden' ? (
             <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
@@ -201,6 +210,166 @@ function Reto({ paso, onListo }) {
       <button type="button" className="jugar" onClick={() => onListo(true)}>
         ¡Lo hicimos! ✓
       </button>
+    </div>
+  )
+}
+
+// ── ritmo: repetir palmadas y silencios ─────────────────────────────────────
+function tocarRitmo(patron) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (!AC) return
+    const ctx = new AC()
+    patron.forEach((x, k) => {
+      if (x !== 'x') return
+      const t = ctx.currentTime + k * 0.5
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.frequency.value = 520
+      g.gain.setValueAtTime(0.6, t)
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18)
+      o.connect(g).connect(ctx.destination)
+      o.start(t)
+      o.stop(t + 0.2)
+    })
+  } catch {
+    // sin sonido: el ritmo igual se ve
+  }
+}
+const FIG = { x: '👏', '.': '🤫' }
+
+function Ritmo({ paso, onListo }) {
+  const [hecho, setHecho] = useState([])
+  const [errores, setErrores] = useState(0)
+  const [mal, setMal] = useState(false)
+  const listo = hecho.length >= paso.patron.length
+  const tocar = (x) => {
+    if (listo) return
+    if (x !== paso.patron[hecho.length]) {
+      setMal(true)
+      setErrores((e) => e + 1)
+      setHecho([])
+      return
+    }
+    setMal(false)
+    setHecho((h) => [...h, x])
+  }
+  return (
+    <div className="vl-ordenar jc-ritmo">
+      <h3 className="vl-titulo">{paso.titulo}</h3>
+      <div className="jc-patron" aria-label="El ritmo">
+        {paso.patron.map((x, k) => (
+          <span key={k} className={k < hecho.length ? 'puesta' : ''}>
+            {FIG[x]}
+          </span>
+        ))}
+      </div>
+      <button type="button" className="sec" onClick={() => tocarRitmo(paso.patron)}>
+        🔊 Escuchar el ritmo
+      </button>
+      {!listo ? (
+        <>
+          <p className="vl-ayuda">Repítelo: palmada o silencio, en orden.</p>
+          <div className="vl-partes jc-dibujos">
+            <button type="button" className="vl-parte" onClick={() => tocar('x')}>
+              👏
+            </button>
+            <button type="button" className="vl-parte" onClick={() => tocar('.')}>
+              🤫
+            </button>
+          </div>
+          {mal ? <p className="vl-pista">¡Uy! Empecemos otra vez desde el principio.</p> : null}
+        </>
+      ) : (
+        <button type="button" className="jugar" onClick={() => onListo(errores === 0)}>
+          ¡Qué buen ritmo! Siguiente ›
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ── programa el camino: flechas para llevar a Kusi a su casa ─────────────────
+function Camino({ paso, onListo }) {
+  const [prog, setProg] = useState([])
+  const [res, setRes] = useState(null)
+  const [errores, setErrores] = useState(0)
+  const pisado = new Set((res?.camino ?? []).map(([r, c]) => `${r},${c}`))
+  const fin = res?.camino.at(-1)
+  const correr = () => {
+    const r = correrCamino(paso, prog)
+    setRes(r)
+    if (!r.ok) setErrores((e) => e + 1)
+  }
+  const lleno = paso.max && prog.length >= paso.max
+  return (
+    <div className="vl-ordenar jc-camino">
+      <div
+        className="jc-tablero"
+        style={{ gridTemplateColumns: `repeat(${paso.filas[0].length}, 1fr)` }}
+        aria-label="El tablero"
+      >
+        {paso.filas.flatMap((fila, r) =>
+          fila.map((ch, c) => {
+            const aqui = fin ? fin[0] === r && fin[1] === c : ch === 'K'
+            return (
+              <span key={`${r}-${c}`} className={pisado.has(`${r},${c}`) ? 'pisado' : ''}>
+                {aqui ? '🦙' : ch === 'M' ? '🏠' : ch === '#' ? '🪨' : ''}
+              </span>
+            )
+          }),
+        )}
+      </div>
+      <p className="vl-ayuda">
+        Arma el programa con flechas{paso.max ? ` (máximo ${paso.max})` : ''} y toca «¡Vamos!».
+      </p>
+      <div className="jc-programa" aria-label="El programa">
+        {prog.length ? prog.join(' ') : '…'}
+      </div>
+      {res?.ok ? (
+        <button type="button" className="jugar" onClick={() => onListo(errores === 0)}>
+          ¡Kusi llegó a casa! Siguiente ›
+        </button>
+      ) : (
+        <>
+          <div className="jc-flechas">
+            {Object.keys(FLECHAS).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className="vl-parte"
+                disabled={lleno}
+                aria-label={`Flecha ${f}`}
+                onClick={() => {
+                  setRes(null)
+                  setProg((p) => [...p, f])
+                }}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          <div className="botones">
+            <button
+              type="button"
+              className="sec"
+              onClick={() => (setProg((p) => p.slice(0, -1)), setRes(null))}
+            >
+              ⌫ Borrar
+            </button>
+            <button type="button" className="jugar" disabled={!prog.length} onClick={correr}>
+              ▶ ¡Vamos!
+            </button>
+          </div>
+          {res && !res.ok ? (
+            <p className="vl-pista">
+              {res.choco
+                ? `¡Ay! Kusi chocó en la flecha ${res.choco}. Borra y prueba otra vez.`
+                : 'Kusi no llegó a su casa. Agrega o cambia flechas.'}
+            </p>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

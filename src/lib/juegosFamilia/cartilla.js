@@ -708,6 +708,8 @@ export const MATERIAS_CARTILLA = {
   cs: { nombre: 'Sociales', emoji: '🗺️', largo: 'Ciencias Sociales' },
   ing: { nombre: 'Inglés', emoji: '🔤', largo: 'Inglés' },
   val: { nombre: 'Valores', emoji: '🕊️', largo: 'Valores, espiritualidades y religiones' },
+  mus: { nombre: 'Música', emoji: '🎵', largo: 'Educación Musical' },
+  tec: { nombre: 'Técnica', emoji: '🛠️', largo: 'Técnica Tecnológica' },
 }
 /** En estas materias el plan deja gratis todo el 1.er trimestre (no sólo el 1.er tema). */
 const GRATIS_TRIMESTRE = new Set(['ing', 'val', 'mus', 'art', 'tec', 'ef'])
