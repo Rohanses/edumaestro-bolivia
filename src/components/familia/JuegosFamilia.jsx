@@ -168,6 +168,8 @@ import {
   sirveMarco,
   sirveRecta,
 } from '../../lib/juegosFamilia/escenas.js'
+import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
 import './juegosFamilia.css'
 
 /**
@@ -311,6 +313,9 @@ function PantallasFamilia({
     guardarPlan(hijo.id, fechaLocal(), p)
   }
   const [, setActividadesListas] = useState(false)
+  // Dónde quedó la cartilla (materia, trimestre, tema abierto): al volver de
+  // un juego sigue en el mismo tema.
+  const [vistaCartilla, setVistaCartilla] = useState(null)
   const hoy = fechaLocal()
 
   const aprendizajes = useMemo(() => aprendizajesDelGrado(hijo.grado), [hijo.grado])
@@ -474,7 +479,7 @@ function PantallasFamilia({
     if (a && !reto && a.modo === 'juego' && necesitaPrueba(prActual(id)))
       return setPantalla({ tipo: 'juego', id, prueba: true, vez: nuevaVez() })
     if (!reto) recordarJuego(hijo.id, id, v)
-    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez() })
+    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez(), desde: desde ?? null })
   }
   const abrirCasa = (a, nivel) =>
     setPantalla({
@@ -576,6 +581,16 @@ function PantallasFamilia({
   // Cierre de una ronda de juego (también la de la tiendita): escalera,
   // monedas e informe, igual para todos.
   const cerrarJuego = (a, pr, fin) => {
+    // Desde la cartilla: el juego queda marcado en su tema (medalla del tema).
+    if (fin.desde === 'cartilla')
+      marcarJugado(
+        hijo.id,
+        fin.patioJuego
+          ? `patio:${fin.patioJuego}`
+          : fin.tiendita
+            ? 'patio:tiendita'
+            : `${a.id}:${fin.variante ?? ''}`,
+      )
     // La fecha del momento en que termina, no la del último dibujo:
     // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
     const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), fin.errores), {
@@ -607,7 +622,12 @@ function PantallasFamilia({
             prueba={pantalla.prueba}
             variante={pantalla.variante}
             hijo={hijo}
-            onSalir={() => alCamino(a.area, a.grado)}
+            desdeCartilla={pantalla.desde === 'cartilla'}
+            onSalir={() =>
+              pantalla.desde === 'cartilla'
+                ? setPantalla({ tipo: 'cartilla' })
+                : alCamino(a.area, a.grado)
+            }
             onSaltarPrueba={() => {
               // Prefiere empezar desde el primer escalón: se anota como prueba
               // hecha para no volver a ofrecerla.
@@ -626,7 +646,11 @@ function PantallasFamilia({
                 guardar(a.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: a.id, cierre })
               }
-              cerrarJuego(a, pr, fin)
+              cerrarJuego(a, pr, {
+                ...fin,
+                desde: pantalla.desde ?? fin.desde,
+                variante: pantalla.variante ?? null,
+              })
             }}
           />
         </div>
@@ -750,22 +774,29 @@ function PantallasFamilia({
             pasos={pasos}
             total={total}
             onCamino={() =>
-              pantalla.fin?.desde === 'patio'
-                ? setPantalla({ tipo: 'patio' })
+              pantalla.fin?.desde === 'patio' || pantalla.fin?.desde === 'cartilla'
+                ? setPantalla({ tipo: pantalla.fin.desde })
                 : alCamino(a.area, a.grado)
             }
             alPatio={pantalla.fin?.desde === 'patio'}
+            alCartilla={pantalla.fin?.desde === 'cartilla'}
             onOtra={() =>
               pantalla.fin?.patioJuego
                 ? setPantalla({
                     tipo: 'patioJuego',
                     juego: pantalla.fin.patioJuego,
                     vez: nuevaVez(),
+                    desde: pantalla.fin.desde === 'cartilla' ? 'cartilla' : null,
                   })
                 : jugar(
                     a.id,
                     false,
-                    pantalla.fin?.tiendita ? TIENDITA : undefined,
+                    pantalla.fin?.tiendita
+                      ? TIENDITA
+                      : // Desde la cartilla se repite el MISMO juego del tema.
+                        pantalla.fin?.desde === 'cartilla'
+                        ? (pantalla.fin.variante ?? null)
+                        : undefined,
                     pantalla.fin?.desde ?? undefined,
                   )
             }
@@ -791,7 +822,9 @@ function PantallasFamilia({
   if (pantalla.tipo === 'pase') {
     const volver = () =>
       setPantalla(
-        ['camino', 'patio'].includes(pantalla.desde?.tipo) ? pantalla.desde : { tipo: 'materias' },
+        ['camino', 'patio', 'cartilla'].includes(pantalla.desde?.tipo)
+          ? pantalla.desde
+          : { tipo: 'materias' },
       )
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -816,8 +849,8 @@ function PantallasFamilia({
             pr={pr}
             hijo={hijo}
             onSalir={() =>
-              pantalla.desde === 'patio'
-                ? setPantalla({ tipo: 'patio' })
+              pantalla.desde === 'patio' || pantalla.desde === 'cartilla'
+                ? setPantalla({ tipo: pantalla.desde })
                 : alCamino(a.area, a.grado)
             }
             onTerminar={(fin) =>
@@ -850,11 +883,15 @@ function PantallasFamilia({
             onSalir={() =>
               pantalla.desdeCamino
                 ? setPantalla({ tipo: 'camino', area: pantalla.desdeCamino })
-                : setPantalla({ tipo: 'patio' })
+                : setPantalla({ tipo: pantalla.desde === 'cartilla' ? 'cartilla' : 'patio' })
             }
             onTerminar={(fin, id) => {
               const a = buscar(id)
-              cerrarJuego(a, prDe(a.id), { ...fin, patioJuego: pantalla.juego, desde: 'patio' })
+              cerrarJuego(a, prDe(a.id), {
+                ...fin,
+                patioJuego: pantalla.juego,
+                desde: pantalla.desde === 'cartilla' ? 'cartilla' : 'patio',
+              })
             }}
           />
         </div>
@@ -927,6 +964,42 @@ function PantallasFamilia({
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           <Album hijo={hijo} total={total} onVolver={() => setPantalla({ tipo: 'materias' })} />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'cartilla') {
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {aviso}
+          <Cartilla
+            hijo={hijo}
+            hoy={hoy}
+            vista={vistaCartilla}
+            onVista={setVistaCartilla}
+            bloqueado={(id) => {
+              const a = buscar(id)
+              return Boolean(a && conCandado(a))
+            }}
+            onVolver={() => setPantalla({ tipo: 'materias' })}
+            onJugar={(j) => {
+              if (j.patio === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'cartilla')
+              if (j.patio) {
+                const a = buscar(j.aprendizaje)
+                if (a && conCandado(a)) return abrirPase()
+                return setPantalla({
+                  tipo: 'patioJuego',
+                  juego: j.patio,
+                  vez: nuevaVez(),
+                  desde: 'cartilla',
+                })
+              }
+              jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla')
+            }}
+          />
         </div>
         {capa}
       </div>
@@ -1015,6 +1088,7 @@ function PantallasFamilia({
           onAlbum={() => setPantalla({ tipo: 'album' })}
           onAldea={() => setPantalla({ tipo: 'aldea' })}
           onPatio={() => setPantalla({ tipo: 'patio' })}
+          onCartilla={() => setPantalla({ tipo: 'cartilla' })}
           onArea={(area, grado) => alCamino(area, grado)}
           onPuente={onPuente}
           delSiguiente={delSiguiente}
@@ -1449,6 +1523,7 @@ function Materias({
   onAlbum,
   onAldea,
   onPatio,
+  onCartilla,
   onArea,
   onGuia,
   onPuente,
@@ -1506,6 +1581,7 @@ function Materias({
                 </button>
               )
             })}
+            {onCartilla ? <BotonCartilla hijo={hijo} hoy={hoy} onAbrir={onCartilla} /> : null}
             {onPatio ? <BotonPatio hijo={hijo} onAbrir={onPatio} /> : null}
             {Object.keys(MATERIAS).map((area) => {
               const sig = delSiguiente.filter((a) => a.area === area)
@@ -2707,6 +2783,7 @@ function SiguientePaso({
   onAprendizaje,
   onCamino,
   alPatio = false,
+  alCartilla = false,
   children,
 }) {
   const subio =
@@ -2746,7 +2823,11 @@ function SiguientePaso({
           para encontrarlos, y cada botón dice adónde lleva. */}
       <nav className="paso-fijo" aria-label="Volver o avanzar">
         <button type="button" className="pf-camino" onClick={() => onCamino(a.area, a.grado)}>
-          {alPatio ? (
+          {alCartilla ? (
+            <>
+              <span aria-hidden="true">📚</span> <span>A la cartilla</span>
+            </>
+          ) : alPatio ? (
             <>
               <span aria-hidden="true">🎠</span> <span>Al patio</span>
             </>
@@ -3494,6 +3575,7 @@ export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }
 }
 
 function Juego({
+  desdeCartilla = false,
   a,
   pr,
   reto,
@@ -3858,7 +3940,15 @@ function Juego({
             onSalir()
           }}
         >
-          <Ic n={ICONO.mapa} /> Al camino
+          {desdeCartilla ? (
+            <>
+              <Ic n={ICONO.libro} /> A la cartilla
+            </>
+          ) : (
+            <>
+              <Ic n={ICONO.mapa} /> Al camino
+            </>
+          )}
         </button>
         <div className="puntos">
           {total ? (
@@ -4624,6 +4714,7 @@ function Resultado({
   total: monedasTotal,
   onCamino,
   alPatio = false,
+  alCartilla = false,
   onOtra,
   onReto,
   onCasa,
@@ -4799,6 +4890,7 @@ function Resultado({
         {...pasos}
         onCamino={onCamino}
         alPatio={alPatio}
+        alCartilla={alCartilla}
       >
         {pr.nivel !== 'OK' && cierre.tipo !== 'sube' ? (
           <button type="button" className="sec" onClick={onOtra}>

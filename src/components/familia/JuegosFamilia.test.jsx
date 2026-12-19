@@ -554,3 +554,39 @@ describe('rachaDeDias', () => {
     expect(rachaDeDias(null, '2026-11-14')).toBe(0)
   })
 })
+
+describe('Mi cartilla (19-12-2026)', () => {
+  it('ordena los juegos por trimestre y tema, y al salir de un juego vuelve al mismo tema', async () => {
+    yaHizoLaPrueba('mat-3-n-f0')
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    expect(document.querySelector('.ca-cabeza h2').textContent).toBe('Mi cartilla')
+    fireEvent.click(boton('2.º trimestre'))
+    // Abre sola el primer tema del trimestre sin medalla: «Multiplicación».
+    const abierto = document.querySelector('.ca-tema-cabeza[aria-expanded="true"]')
+    expect(abierto.textContent).toContain('Multiplicación')
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('Salta por la tabla'),
+      ),
+    )
+    const salir = document.querySelector('.barra-juego .salir')
+    expect(salir.textContent).toContain('A la cartilla')
+    fireEvent.click(salir)
+    expect(document.querySelector('.ca-tris .sel').textContent).toContain('2.º trimestre')
+    expect(document.querySelector('.ca-tema-cabeza[aria-expanded="true"]').textContent).toContain(
+      'Multiplicación',
+    )
+  })
+
+  it('los juegos nuevos del plan se anuncian como «muy pronto», sin poder tocarse', async () => {
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Estudiar un texto'))
+    expect(document.querySelector('.ca-pronto summary').textContent).toContain(
+      '3 juegos nuevos muy pronto',
+    )
+  })
+})

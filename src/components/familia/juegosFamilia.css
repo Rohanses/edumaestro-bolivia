@@ -5293,3 +5293,289 @@
   filter: grayscale(1);
   opacity: 0.35;
 }
+
+/* ── Mi cartilla (19-12-2026): temas de la escuela por trimestre ─────────── */
+.juegos-familia .cartilla-boton {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border-radius: 20px;
+  padding: 12px 14px;
+  margin-top: 4px;
+  color: var(--ink);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #5b9bd5 28%, var(--card)),
+    color-mix(in srgb, var(--fam) 22%, var(--card))
+  );
+  box-shadow: 0 5px 0 color-mix(in srgb, #5b9bd5 55%, var(--line));
+}
+.juegos-familia .cartilla-boton:active {
+  transform: translateY(3px);
+}
+.juegos-familia .cb-dibujo {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+}
+.juegos-familia .cb-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.juegos-familia .cb-cuerpo small {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: #3f7fc0;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.juegos-familia .cb-cuerpo strong {
+  font-size: 18px;
+  font-weight: 900;
+}
+.juegos-familia .cb-cuerpo span {
+  font-size: 13px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+.juegos-familia .cartilla {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.juegos-familia .ca-volver {
+  align-self: flex-start;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.juegos-familia .ca-cabeza {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.juegos-familia .ca-cabeza h2 {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.juegos-familia .ca-cabeza p {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .ca-medallas {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 900;
+  font-size: 18px;
+}
+.juegos-familia .ca-medallas .ic3d {
+  width: 28px;
+  height: 28px;
+}
+.juegos-familia .ca-pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.juegos-familia .ca-materia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  font-weight: 800;
+  font-size: 16px;
+}
+.juegos-familia .ca-materia .ic3d {
+  width: 28px;
+  height: 28px;
+}
+.juegos-familia .ca-materia.sel {
+  border-color: var(--fam);
+  background: var(--fam-soft, color-mix(in srgb, var(--fam) 14%, var(--card)));
+}
+.juegos-familia .ca-cyl.sel {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 22%, var(--card));
+}
+.juegos-familia .ca-tris {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.juegos-familia .ca-tris button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 12px;
+  padding: 6px 4px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+.juegos-familia .ca-tris button.sel {
+  border-color: #3f7fc0;
+  background: color-mix(in srgb, #5b9bd5 20%, var(--card));
+}
+.juegos-familia .ca-tris small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #3f7fc0;
+}
+.juegos-familia .ca-temas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.juegos-familia .ca-tema {
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--line);
+  overflow: hidden;
+}
+.juegos-familia .ca-tema.con-medalla {
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sun) 70%, var(--line));
+}
+.juegos-familia .ca-tema-cabeza {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+}
+.juegos-familia .ca-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 18px;
+  color: #fff;
+  background: #3f7fc0;
+}
+.juegos-familia .con-medalla .ca-num {
+  background: var(--sun);
+}
+.juegos-familia .ca-num .ic3d {
+  width: 30px;
+  height: 30px;
+}
+.juegos-familia .ca-tema-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.juegos-familia .ca-tema-txt small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.juegos-familia .ca-tema-txt strong {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.juegos-familia .ca-tema-txt span {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .ca-flecha {
+  font-size: 22px;
+  font-weight: 900;
+}
+.juegos-familia .ca-tema-cuerpo {
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.juegos-familia .ca-sub {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.juegos-familia .ca-juegos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.juegos-familia .ca-juego {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  min-height: 52px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  font-weight: 800;
+  font-size: 15px;
+}
+.juegos-familia .ca-juego img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.juegos-familia .ca-juego b {
+  font-size: 16px;
+  color: var(--fam);
+}
+.juegos-familia .ca-juego.hecho {
+  border-color: color-mix(in srgb, var(--fam) 60%, var(--line));
+  background: color-mix(in srgb, var(--fam) 10%, var(--card));
+}
+.juegos-familia .ca-pronto summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.juegos-familia .ca-pronto ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.juegos-familia .ca-nota {
+  font-size: 12px;
+  text-align: center;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.juegos-familia .ca-emoji {
+  font-style: normal;
+  font-size: 28px;
+  line-height: 1;
+  text-align: center;
+}
