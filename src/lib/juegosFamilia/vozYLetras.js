@@ -20,6 +20,7 @@
  *   completar  elige la palabra de cada hueco y copia el texto en su cuaderno
  */
 import { mezclar } from './generadores.js'
+import { VOZ_Y_LETRAS_456 } from './vozYLetras456.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
 const G1 = [
@@ -543,7 +544,7 @@ const G3 = [
   },
 ]
 
-export const VOZ_Y_LETRAS = [...G1, ...G2, ...G3]
+export const VOZ_Y_LETRAS = [...G1, ...G2, ...G3, ...VOZ_Y_LETRAS_456]
 export const juegoVoz = (id) => VOZ_Y_LETRAS.find((j) => j.id === id) ?? null
 
 /** El material de una vez: elige una historia o un texto, o mezcla los ítems. */

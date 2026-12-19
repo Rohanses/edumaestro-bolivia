@@ -25,6 +25,7 @@
 import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { juegoVoz } from './vozYLetras.js'
+import { CARTILLA_456 } from './cartilla456.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
 const CYL_1 = [
@@ -686,6 +687,7 @@ export const CARTILLA = {
   1: { cyl: CYL_1, mat: MAT_1 },
   2: { cyl: CYL_2, mat: MAT_2 },
   3: { cyl: CYL_3, mat: MAT_3 },
+  ...CARTILLA_456,
 }
 
 /** ¿Este grado tiene cartilla? */

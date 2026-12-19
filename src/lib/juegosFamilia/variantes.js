@@ -15,6 +15,7 @@ import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 import { VARIANTES_RECTA } from './variantesRecta.js'
 import { VARIANTES_CARTILLA } from './variantesCartilla.js'
+import { VARIANTES_CARTILLA_456 } from './variantesCartilla456.js'
 import {
   ANIMALES,
   NINOS,
@@ -819,6 +820,7 @@ export const VARIANTES = Object.fromEntries(
       ...Object.keys(VARIANTES_RECTA),
       ...Object.keys(GEOMETRIA_3D),
       ...Object.keys(VARIANTES_CARTILLA),
+      ...Object.keys(VARIANTES_CARTILLA_456),
     ]),
   ].map((id) => [
     id,
@@ -829,6 +831,7 @@ export const VARIANTES = Object.fromEntries(
       ...(VARIANTES_RECTA[id] ?? []),
       // Los de la cartilla (19-12-2026) cubren los temas que no tenían juego.
       ...(VARIANTES_CARTILLA[id] ?? []),
+      ...(VARIANTES_CARTILLA_456[id] ?? []),
     ],
   ]),
 )

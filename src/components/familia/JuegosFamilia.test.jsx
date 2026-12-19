@@ -595,6 +595,22 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
   })
 
+  it('4.° a 6.° también tienen cartilla: un juego nuevo de 6.° se abre desde su tema', async () => {
+    yaHizoLaPrueba('mat-6-g-f0')
+    await montar(undefined, null, { ...hijo, grado: 6 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Ángulos'))
+    expect(document.querySelector('.ca-pronto')).toBeNull()
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('El transportador'),
+      ),
+    )
+    expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
+  })
+
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
     await montar(undefined, null, { ...hijo, grado: 1 })
     fireEvent.click(boton('Mi cartilla'))

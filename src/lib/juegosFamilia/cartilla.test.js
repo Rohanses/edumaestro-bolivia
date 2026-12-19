@@ -13,17 +13,17 @@ import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { APRENDIZAJES } from '../familiaAprendizajesIndice.js'
 
-const GRADOS = [1, 2, 3]
+const GRADOS = [1, 2, 3, 4, 5, 6]
 
-describe('la cartilla de 1.° a 3.° de Primaria', () => {
-  it('tiene tres trimestres por materia y 59 temas en total, como el plan', () => {
+describe('la cartilla de 1.° a 6.° de Primaria', () => {
+  it('tiene tres trimestres por materia y 139 temas en total (59 de 1.° a 3.° y 80 de 4.° a 6.°), como los planes', () => {
     let temas = 0
     for (const g of GRADOS)
       for (const area of ['mat', 'cyl']) {
         expect(CARTILLA[g][area]).toHaveLength(3)
         temas += CARTILLA[g][area].flat().length
       }
-    expect(temas).toBe(59)
+    expect(temas).toBe(139)
   })
 
   it('cada juego que ya existe se abre: ninguno quedó con un nombre roto', () => {
