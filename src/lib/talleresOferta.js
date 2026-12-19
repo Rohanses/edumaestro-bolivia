@@ -22,6 +22,8 @@ import { delCatalogo } from './talleresCatalogo.js'
  */
 export const CLAVE_TALLER_PRIMERO = 'manejo-plataforma'
 
+export const PRIMER_TALLER_CANCELADO = true
+
 const esElPrimero = (t) => delCatalogo(t)?.clave === CLAVE_TALLER_PRIMERO
 
 /**
@@ -29,6 +31,10 @@ const esElPrimero = (t) => delCatalogo(t)?.clave === CLAVE_TALLER_PRIMERO
  * si todavía no se abre. Sin el primer taller en la lista, todo sigue igual.
  */
 export function conPrimerTaller(lista) {
+  // Cancelado (dueño, 19-12-2026: «mejor cancelarlo»): no se muestra, y los
+  // demás siguen en «Próximamente» hasta que el dueño abra otro.
+  if (PRIMER_TALLER_CANCELADO)
+    return (lista ?? []).filter((t) => !esElPrimero(t)).map((t) => ({ ...t, proximamente: true }))
   const xs = lista ?? []
   const hay = xs.some(esElPrimero)
   return [...xs.filter(esElPrimero), ...xs.filter((t) => !esElPrimero(t))].map((t) => ({
