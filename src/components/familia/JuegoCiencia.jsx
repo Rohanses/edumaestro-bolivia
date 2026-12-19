@@ -68,6 +68,7 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
       {!fin ? (
         <>
           <p className="vl-consigna">{juego.consigna}</p>
+          {ronda.reloj ? <Reloj key={vez} segundos={ronda.reloj} parado={fin} /> : null}
           {ronda.pasos.length > 1 ? (
             <div className="jc-avance" aria-label={`Paso ${i + 1} de ${ronda.pasos.length}`}>
               {ronda.pasos.map((_, k) => (
@@ -115,6 +116,229 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
   )
 }
 
+// ── simulacro: un reloj que baja; al llegar a cero sólo avisa ───────────────
+const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+/** Se vuelve a montar con cada ronda (key), así empieza siempre de cero. */
+function Reloj({ segundos, parado }) {
+  const [queda, setQueda] = useState(segundos)
+  useEffect(() => {
+    if (parado) return undefined
+    const t = setInterval(() => setQueda((q) => Math.max(0, q - 1)), 1000)
+    return () => clearInterval(t)
+  }, [parado])
+  return (
+    <p className={`jc-reloj ${queda === 0 ? 'fin' : ''}`} role="timer">
+      ⏱️ {queda === 0 ? '¡Se acabó el tiempo! Termina igual.' : mmss(queda)}
+    </p>
+  )
+}
+
+// ── gráfica: el plano cartesiano (o la recta numérica, para los intervalos) ──
+const LADO = 240
+const R = 6 // de −6 a 6
+const px = (x) => ((x + R) / (2 * R)) * LADO
+const py = (y) => LADO - ((y + R) / (2 * R)) * LADO
+const curva = (f, desde = -R, hasta = R) => {
+  const pts = []
+  for (let k = 0; k <= 120; k++) {
+    const x = desde + ((hasta - desde) * k) / 120
+    const y = f(x)
+    if (Number.isFinite(y) && Math.abs(y) < R * 3)
+      pts.push(`${px(x).toFixed(1)},${py(y).toFixed(1)}`)
+  }
+  return pts.join(' ')
+}
+const COLOR = ['#e0892b', '#2f7d55', '#7c4dcc', '#d6336c']
+
+function Plano({ figuras }) {
+  const soloRecta = figuras.every((f) => f.f === 'intervalo')
+  if (soloRecta) return <RectaNumerica intervalo={figuras[0]} />
+  const marcas = []
+  for (let k = -R + 1; k < R; k++) marcas.push(k)
+  return (
+    <svg
+      className="jc-plano"
+      viewBox={`0 0 ${LADO} ${LADO}`}
+      role="img"
+      aria-label="Plano cartesiano"
+    >
+      {marcas.map((k) => (
+        <g key={k} className="cuad">
+          <line x1={px(k)} y1={0} x2={px(k)} y2={LADO} />
+          <line x1={0} y1={py(k)} x2={LADO} y2={py(k)} />
+        </g>
+      ))}
+      <line className="eje" x1={0} y1={py(0)} x2={LADO} y2={py(0)} />
+      <line className="eje" x1={px(0)} y1={0} x2={px(0)} y2={LADO} />
+      {[-4, -2, 2, 4].map((k) => (
+        <g key={`n${k}`} className="num">
+          <text x={px(k)} y={py(0) + 12} textAnchor="middle">
+            {k < 0 ? `−${-k}` : k}
+          </text>
+          <text x={px(0) - 4} y={py(k) + 4} textAnchor="end">
+            {k < 0 ? `−${-k}` : k}
+          </text>
+        </g>
+      ))}
+      {figuras.map((g, k) => {
+        const c = COLOR[k % COLOR.length]
+        const [a, b, cc, d] = g.n
+        if (g.f === 'punto')
+          return (
+            <g key={k}>
+              <circle cx={px(a)} cy={py(b)} r={5} fill={c} />
+              {g.etiqueta ? (
+                <text className="etq" x={px(a) + 7} y={py(b) - 7} fill={c}>
+                  {g.etiqueta}
+                </text>
+              ) : null}
+            </g>
+          )
+        if (g.f === 'recta') return <polyline key={k} points={curva((x) => a * x + b)} stroke={c} />
+        if (g.f === 'vertical')
+          return (
+            <line key={k} x1={px(a)} y1={0} x2={px(a)} y2={LADO} stroke={c} className="trazo" />
+          )
+        if (g.f === 'parabola')
+          return <polyline key={k} points={curva((x) => a * (x - b) ** 2 + cc)} stroke={c} />
+        if (g.f === 'circunferencia')
+          return (
+            <ellipse
+              key={k}
+              cx={px(a)}
+              cy={py(b)}
+              rx={(cc / (2 * R)) * LADO}
+              ry={(cc / (2 * R)) * LADO}
+              stroke={c}
+              className="trazo"
+            />
+          )
+        if (g.f === 'elipse')
+          return (
+            <ellipse
+              key={k}
+              cx={px(a)}
+              cy={py(b)}
+              rx={(cc / (2 * R)) * LADO}
+              ry={(d / (2 * R)) * LADO}
+              stroke={c}
+              className="trazo"
+            />
+          )
+        if (g.f === 'hiperbola') {
+          // x = h ± a·cosh(t), y = k + b·sinh(t)
+          const rama = (s) => {
+            const pts = []
+            for (let t = -2.5; t <= 2.5; t += 0.05) {
+              const x = a + s * cc * Math.cosh(t)
+              const y = b + d * Math.sinh(t)
+              if (Math.abs(x) <= R * 1.2 && Math.abs(y) <= R * 1.2)
+                pts.push(`${px(x).toFixed(1)},${py(y).toFixed(1)}`)
+            }
+            return pts.join(' ')
+          }
+          return (
+            <g key={k}>
+              <polyline points={rama(1)} stroke={c} />
+              <polyline points={rama(-1)} stroke={c} />
+            </g>
+          )
+        }
+        if (g.f === 'flecha')
+          return (
+            <g key={k}>
+              <line
+                x1={px(a)}
+                y1={py(b)}
+                x2={px(cc)}
+                y2={py(d)}
+                stroke={c}
+                className="trazo"
+                markerEnd="url(#jc-punta)"
+              />
+            </g>
+          )
+        return null
+      })}
+      <defs>
+        <marker
+          id="jc-punta"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto"
+        >
+          <path d="M0,0 L10,5 L0,10 z" fill={COLOR[0]} />
+        </marker>
+      </defs>
+    </svg>
+  )
+}
+
+function RectaNumerica({ intervalo }) {
+  const [a, b] = intervalo.n
+  const [ca, cb] = intervalo.cierre
+  const marcas = []
+  for (let k = -R; k <= R; k++) marcas.push(k)
+  const y = 40
+  return (
+    <svg
+      className="jc-plano jc-recta"
+      viewBox={`0 0 ${LADO} 70`}
+      role="img"
+      aria-label="Recta numérica"
+    >
+      <line className="eje" x1={4} y1={y} x2={LADO - 4} y2={y} />
+      {marcas.map((k) => (
+        <g key={k} className="num">
+          <line x1={px(k)} y1={y - 4} x2={px(k)} y2={y + 4} className="eje" />
+          <text x={px(k)} y={y + 18} textAnchor="middle">
+            {k < 0 ? `−${-k}` : k}
+          </text>
+        </g>
+      ))}
+      <line x1={px(a)} y1={y} x2={px(b)} y2={y} stroke={COLOR[0]} strokeWidth={6} />
+      <circle
+        cx={px(a)}
+        cy={y}
+        r={6}
+        fill={ca === 'c' ? COLOR[0] : '#fff'}
+        stroke={COLOR[0]}
+        strokeWidth={3}
+      />
+      <circle
+        cx={px(b)}
+        cy={y}
+        r={6}
+        fill={cb === 'c' ? COLOR[0] : '#fff'}
+        stroke={COLOR[0]}
+        strokeWidth={3}
+      />
+    </svg>
+  )
+}
+
+// ── sudoku 4 × 4 ─────────────────────────────────────────────────────────────
+function Cuadro({ filas }) {
+  return (
+    <table className="jc-sudoku" aria-label="Sudoku">
+      <tbody>
+        {filas.map((f, r) => (
+          <tr key={r}>
+            {f.map((ch, c) => (
+              <td key={c} className={ch === '⭐' ? 'aqui' : ch === '.' ? 'vacia' : ''}>
+                {ch === '.' ? '' : ch}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 // ── arma el dibujo: cada parte con su dibujo; el nombre aparece al acertarlo ──
 function Hoja({ ronda, hechas, actual }) {
   return (
@@ -152,7 +376,10 @@ function Elegir({ paso, chico, onListo }) {
         <button type="button" className="jc-oir" onClick={() => decir(paso.oir, paso.lang)}>
           <span aria-hidden="true">🔊</span> {ok ? `«${paso.oir}»` : 'Escuchar otra vez'}
         </button>
-      ) : paso.tarjeta ? (
+      ) : null}
+      {paso.grafica ? <Plano figuras={paso.grafica} /> : null}
+      {paso.cuadro ? <Cuadro filas={paso.cuadro} /> : null}
+      {paso.oir ? null : paso.tarjeta ? (
         <div className="jc-tarjeta">
           {paso.emoji ? (
             <span className="jc-emoji" aria-hidden="true">
@@ -180,7 +407,9 @@ function Elegir({ paso, chico, onListo }) {
           </button>
         ))}
       </div>
-      {malas.length && !ok ? <p className="vl-pista">Todavía no. Prueba otra.</p> : null}
+      {malas.length && !ok ? (
+        <p className="vl-pista">{paso.pista ?? 'Todavía no. Prueba otra.'}</p>
+      ) : null}
       {ok ? (
         <button type="button" className="jugar" onClick={() => onListo(malas.length === 0)}>
           ¡Muy bien! Siguiente ›

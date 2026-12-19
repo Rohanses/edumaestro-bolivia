@@ -21,6 +21,16 @@
  *   pinta     { lienzos: [[título, guía]] }      pinta con el dedo sobre una guía
  *             (guía: 'linea' | 'zigzag' | 'onda' | 'espiral' | un emoji o una letra)
  *
+ * Secundaria (planes HdexXshyL31jwVHPWL1gX4, U6vzwoXB91SpuzVrwpZoP4 y
+ * D7oDUB8Vb11yLzRqseRXkH) suma cuatro moldes:
+ *   pasos     { ejercicios: [{ e: '2x + 3 = 11', p: ['buena ~ mala ~ mala', …] }] }
+ *             paso a paso: elige el paso siguiente; lo hecho queda arriba
+ *   grafica   { casos: [[dibujo, pregunta, buena, mala, …]] }  mira el plano y elige
+ *             (dibujo: 'p 2,3,A; r 2,1; q 1,0,-4; c 0,0,3; e 0,0,4,2; h 0,0,2,1;
+ *              v 1; s 0,0,3,2; i -2,3,c,a'; ver leerGrafica)
+ *   sudoku    { tableros: [['1234|3412|2143|4321', '1.34|3..2|2143|.32.']] } 4×4
+ *   simulacro { preguntas: [[pregunta, buena, mala, …]], minutos }  con reloj
+ *
  * Los moldes sirven también para Inglés, Valores, Música, Artes, Técnica y
  * Educación Física (plan SZrj9jA92GR7nicALkkXLL): mismas reglas, sin chispas.
  *
@@ -30,8 +40,16 @@ import { JUEGOS_CIENCIA as CN_CS } from './cienciasDatos.js'
 import { JUEGOS_ING_VAL } from './datosIngVal.js'
 import { JUEGOS_MUS_TEC } from './datosMusTec.js'
 import { JUEGOS_ART_EF } from './datosArtEf.js'
+import { JUEGOS_SEC } from '../familiaSecundaria/juegosCartillaSec.js'
 
-export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL, ...JUEGOS_MUS_TEC, ...JUEGOS_ART_EF]
+/** Los de Secundaria llevan `sec: true`: su grado es de otro nivel. */
+export const JUEGOS_CIENCIA = [
+  ...CN_CS,
+  ...JUEGOS_ING_VAL,
+  ...JUEGOS_MUS_TEC,
+  ...JUEGOS_ART_EF,
+  ...JUEGOS_SEC.map((j) => ({ ...j, sec: true })),
+]
 
 export const MOLDES = [
   'canastas',
@@ -42,6 +60,13 @@ export const MOLDES = [
   'dibujo',
   'escucha',
   'reto',
+  'ritmo',
+  'camino',
+  'pinta',
+  'pasos',
+  'grafica',
+  'sudoku',
+  'simulacro',
 ]
 export const NOMBRE_MOLDE = {
   canastas: 'Canastas',
@@ -55,13 +80,19 @@ export const NOMBRE_MOLDE = {
   ritmo: 'Ritmo',
   camino: 'Programa el camino',
   pinta: 'Pinta',
+  pasos: 'Paso a paso',
+  grafica: 'Gráfica',
+  sudoku: 'Sudoku',
+  simulacro: 'Simulacro',
 }
 export const RONDA = 6
 
 const porId = new Map(JUEGOS_CIENCIA.map((j) => [j.id, j]))
 export const juegoCiencia = (id) => porId.get(id) ?? null
-export const juegosCienciaDe = (grado, area) =>
-  JUEGOS_CIENCIA.filter((j) => j.grado === Number(grado) && (!area || j.area === area))
+export const juegosCienciaDe = (grado, area, sec = false) =>
+  JUEGOS_CIENCIA.filter(
+    (j) => j.grado === Number(grado) && Boolean(j.sec) === sec && (!area || j.area === area),
+  )
 
 function mezclar(xs, rnd) {
   const a = [...xs]
@@ -231,7 +262,119 @@ export function armarCiencia(j, rnd = Math.random) {
       pasos: d.lienzos.slice(0, 4).map(([titulo, guia]) => ({ tipo: 'pinta', titulo, guia })),
     }
   }
+  if (j.molde === 'pasos') {
+    const pasos = []
+    for (const ej of mezclar(d.ejercicios, rnd)) {
+      if (pasos.length >= RONDA - 1) break
+      const hechos = []
+      for (const linea of ej.p) {
+        const [buena, ...malas] = linea.split('~').map((x) => x.trim())
+        pasos.push({
+          tipo: 'mc',
+          pregunta: d.pregunta ?? '¿Cuál es el paso siguiente?',
+          tarjeta: [ej.e, ...hechos].join('\n'),
+          emoji: null,
+          correcta: buena,
+          ops: opciones(buena, malas, rnd),
+          pista: ej.pista ?? null,
+        })
+        hechos.push(buena)
+      }
+    }
+    return { pasos }
+  }
+  if (j.molde === 'grafica') {
+    const pasos = mezclar(d.casos, rnd)
+      .slice(0, RONDA)
+      .map(([dibujo, pregunta, buena, ...malas]) => ({
+        tipo: 'mc',
+        pregunta,
+        tarjeta: null,
+        emoji: null,
+        grafica: leerGrafica(dibujo),
+        correcta: buena,
+        ops: opciones(buena, malas, rnd),
+      }))
+    return { pasos }
+  }
+  if (j.molde === 'sudoku') {
+    const [sol, mascara] = d.tableros[Math.floor(rnd() * d.tableros.length)]
+    const S = sol.split('|').map((f) => [...f])
+    const M = mascara.split('|').map((f) => [...f])
+    const huecos = []
+    M.forEach((f, r) => f.forEach((ch, c) => ch === '.' && huecos.push([r, c])))
+    const pasos = huecos.slice(0, RONDA).map(([r, c]) => {
+      const cuadro = M.map((f, rr) => f.map((ch, cc) => (rr === r && cc === c ? '⭐' : ch)))
+      M[r][c] = S[r][c]
+      return {
+        tipo: 'mc',
+        pregunta:
+          d.pregunta ?? '¿Qué número va en la ⭐? Cada fila, columna y cuadrado lleva 1, 2, 3 y 4.',
+        tarjeta: null,
+        emoji: null,
+        cuadro,
+        correcta: S[r][c],
+        ops: ['1', '2', '3', '4'],
+      }
+    })
+    return { pasos }
+  }
+  if (j.molde === 'simulacro') {
+    const pasos = mezclar(d.preguntas, rnd)
+      .slice(0, 10)
+      .map(([q, buena, ...malas]) => ({
+        tipo: 'mc',
+        pregunta: '¿Cuál es la respuesta?',
+        tarjeta: q,
+        emoji: null,
+        correcta: buena,
+        ops: opciones(buena, malas, rnd),
+      }))
+    return { pasos, reloj: (d.minutos ?? 10) * 60 }
+  }
   throw new Error(`Molde desconocido: ${j.molde}`)
+}
+
+// ── Gráfica: el plano cartesiano de Secundaria ──────────────────────────────
+const FIGURA = {
+  p: 'punto', // x,y[,etiqueta]
+  r: 'recta', // m,b        y = m·x + b
+  v: 'vertical', // a       x = a
+  q: 'parabola', // a,h,k   y = a·(x − h)² + k
+  c: 'circunferencia', // h,k,r
+  e: 'elipse', // h,k,a,b
+  h: 'hiperbola', // h,k,a,b  (x−h)²/a² − (y−k)²/b² = 1
+  s: 'flecha', // x1,y1,x2,y2  un vector
+  i: 'intervalo', // a,b,[c|a],[c|a]  en la recta numérica: cerrado o abierto
+}
+
+/** 'p 2,3,A; r 2,1' → [{ f: 'punto', n: [2, 3], etiqueta: 'A' }, { f: 'recta', n: [2, 1] }] */
+export function leerGrafica(dibujo) {
+  return String(dibujo)
+    .split(';')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((parte) => {
+      const [k, resto = ''] = parte.split(/\s+(.*)/)
+      const f = FIGURA[k]
+      if (!f) throw new Error(`Figura desconocida: ${parte}`)
+      const vals = resto.split(',').map((x) => x.trim())
+      if (f === 'intervalo') return { f, n: vals.slice(0, 2).map(Number), cierre: vals.slice(2, 4) }
+      const n = vals.filter((x) => x !== '' && !Number.isNaN(Number(x))).map(Number)
+      const etiqueta = vals.find((x) => x !== '' && Number.isNaN(Number(x))) ?? null
+      return { f, n, etiqueta }
+    })
+}
+export const ARGUMENTOS_FIGURA = {
+  punto: 2,
+  recta: 2,
+  vertical: 1,
+  parabola: 3,
+  circunferencia: 3,
+  elipse: 4,
+  hiperbola: 4,
+  flecha: 4,
+  intervalo: 2,
 }
 
 // ── Programa el camino ───────────────────────────────────────────────────────

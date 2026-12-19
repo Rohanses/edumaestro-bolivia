@@ -29,6 +29,8 @@ import { CARTILLA_456 } from './cartilla456.js'
 import { CARTILLA_CIENCIAS, EXPLORADOR } from './cartillaCiencias.js'
 import { CARTILLA_OTRAS } from './cartillaOtras.js'
 import { juegoCiencia } from './ciencias.js'
+import { CARTILLA_SEC, MATERIAS_SEC } from '../familiaSecundaria/juegosCartillaSec.js'
+import { juegosCap } from '../familiaSecundaria/capacidades.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
 const CYL_1 = [
@@ -713,11 +715,26 @@ export const MATERIAS_CARTILLA = {
   art: { nombre: 'Artes', emoji: '🎨', largo: 'Artes Plásticas y Visuales' },
   ef: { nombre: 'Ed. Física', emoji: '⚽', largo: 'Educación Física y Deportes' },
 }
-/** En estas materias el plan deja gratis todo el 1.er trimestre (no sólo el 1.er tema). */
+/**
+ * En estas materias el plan deja gratis todo el 1.er trimestre (no sólo el 1.er
+ * tema). En Secundaria, todas menos Lenguaje y Matemática.
+ */
 const GRATIS_TRIMESTRE = new Set(['ing', 'val', 'mus', 'art', 'tec', 'ef'])
+const GRATIS_TRIMESTRE_SEC = (area) => area !== 'lyc' && area !== 'mat'
+
+const esSec = (nivel) => nivel === 'Secundaria'
+const cartillaDe = (nivel) => (esSec(nivel) ? CARTILLA_SEC : CARTILLA)
 
 /** ¿Este grado tiene cartilla? */
-export const tieneCartilla = (grado) => Boolean(CARTILLA[Number(grado)])
+export const tieneCartilla = (grado, nivel = 'Primaria') =>
+  Boolean(cartillaDe(nivel)[Number(grado)])
+
+/** Las pestañas del grado: sólo las materias que tienen temas en ese grado. */
+export function materiasDe(grado, nivel = 'Primaria') {
+  const delGrado = cartillaDe(nivel)[Number(grado)] ?? {}
+  const todas = esSec(nivel) ? MATERIAS_SEC : MATERIAS_CARTILLA
+  return Object.fromEntries(Object.entries(todas).filter(([k]) => delGrado[k]?.length))
+}
 
 /**
  * Trimestre del calendario escolar boliviano por fecha (AAAA-MM-DD). Febrero a
@@ -738,9 +755,17 @@ export const claveJuego = (j) => (Array.isArray(j) ? `${j[0]}:${j[1] ?? ''}` : n
  * Un juego de la cartilla, listo para mostrar: nombre, a qué aprendizaje suma
  * y cómo se abre. Null si ya no existe (la prueba lo vigila).
  */
-export function resolverJuego(j, grado) {
+export function resolverJuego(j, grado, nivel = 'Primaria') {
   if (!Array.isArray(j)) return { clave: null, nombre: j.pronto, que: j.que, pronto: true }
   const [id, clave] = j
+  const sec = esSec(nivel)
+  if (id === 'sec-lec' || id === 'sec-log') {
+    if (!sec) return null
+    const v = juegosCap(id).find((x) => x.clave === clave)
+    if (!v) return null
+    return { clave: claveJuego(j), nombre: v.nombre, capacidad: id, variante: clave }
+  }
+  if (sec && id !== 'ciencia') return null
   if (id === 'patio') {
     const pj = juegosDelPatio(grado).find((x) => x.id === clave && x.listo && x.aprendizaje)
     if (!pj) return null
@@ -766,7 +791,7 @@ export function resolverJuego(j, grado) {
   }
   if (id === 'ciencia') {
     const c = juegoCiencia(clave)
-    if (!c || c.grado !== Number(grado)) return null
+    if (!c || c.grado !== Number(grado) || Boolean(c.sec) !== sec) return null
     return { clave: claveJuego(j), nombre: c.nombre, ciencia: c.id, emoji: c.emoji }
   }
   if (id === 'explorador') {
@@ -781,19 +806,20 @@ export function resolverJuego(j, grado) {
 }
 
 /** Los temas de una materia y grado, numerados de corrido como en el texto. */
-export function temasDe(grado, area) {
-  const tris = CARTILLA[Number(grado)]?.[area] ?? []
+export function temasDe(grado, area, nivel = 'Primaria') {
+  const tris = cartillaDe(nivel)[Number(grado)]?.[area] ?? []
+  const todoElTrimestre = esSec(nivel) ? GRATIS_TRIMESTRE_SEC(area) : GRATIS_TRIMESTRE.has(area)
   let n = 0
   return tris.map((temas, t) =>
     temas.map((tema) => {
       n += 1
       // Naturales y Sociales: el primer tema de cada grado es gratis, como en
       // lectura y matemática (allá lo decide el aprendizaje de cada juego).
-      const libre = GRATIS_TRIMESTRE.has(area) ? t === 0 : n === 1
+      const libre = todoElTrimestre ? t === 0 : n === 1
       const juegos = tema.juegos
-        .map((j) => resolverJuego(j, grado))
+        .map((j) => resolverJuego(j, grado, nivel))
         .filter(Boolean)
-        .map((j) => (j.ciencia ? { ...j, libre } : j))
+        .map((j) => (j.ciencia || j.capacidad ? { ...j, libre } : j))
       return { ...tema, n, trimestre: t + 1, juegos }
     }),
   )

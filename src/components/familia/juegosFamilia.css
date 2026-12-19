@@ -6104,3 +6104,47 @@
   border-color: var(--text, #fff);
   transform: scale(1.15);
 }
+
+/* ── cartilla de Secundaria: plano, sudoku, reloj, pasos en varias líneas ── */
+.juego-ciencia .jc-tarjeta span { white-space: pre-line; }
+.juego-ciencia .jc-plano {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0.25rem auto 0.5rem;
+  background: #fffdf6;
+  border-radius: 14px;
+  border: 2px solid #1d1446;
+}
+.juego-ciencia .jc-plano.jc-recta { max-width: 320px; }
+.juego-ciencia .jc-plano .cuad line { stroke: #e6e1d3; stroke-width: 1; }
+.juego-ciencia .jc-plano .eje { stroke: #1d1446; stroke-width: 1.6; }
+.juego-ciencia .jc-plano .num text { font-size: 9px; fill: #5a5470; }
+.juego-ciencia .jc-plano polyline,
+.juego-ciencia .jc-plano .trazo { fill: none; stroke-width: 2.6; }
+.juego-ciencia .jc-plano .etq { font-size: 13px; font-weight: 800; }
+.juego-ciencia .jc-sudoku {
+  margin: 0.25rem auto 0.5rem;
+  border-collapse: collapse;
+  border: 3px solid #1d1446;
+  background: #fffdf6;
+}
+.juego-ciencia .jc-sudoku td {
+  width: 2.6rem;
+  height: 2.6rem;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #1d1446;
+  border: 1px solid #b9b2a0;
+}
+.juego-ciencia .jc-sudoku tr:nth-child(2) td { border-bottom: 3px solid #1d1446; }
+.juego-ciencia .jc-sudoku td:nth-child(2) { border-right: 3px solid #1d1446; }
+.juego-ciencia .jc-sudoku td.aqui { background: #ffe58a; }
+.juego-ciencia .jc-reloj {
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.4rem;
+}
+.juego-ciencia .jc-reloj.fin { color: #d6336c; }

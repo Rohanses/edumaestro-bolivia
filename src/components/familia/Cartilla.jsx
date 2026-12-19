@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ICONO, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
-  MATERIAS_CARTILLA,
   avanceTema,
+  materiasDe,
   leerJugados,
   temasDe,
   tieneCartilla,
@@ -24,18 +24,21 @@ const TRI = ['1.er trimestre', '2.º trimestre', '3.er trimestre']
  */
 export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar, onVolver }) {
   const grado = Number(hijo.grado)
+  const nivel = hijo.nivel === 'Secundaria' ? 'Secundaria' : 'Primaria'
+  const sec = nivel === 'Secundaria'
+  const materias = materiasDe(grado, nivel)
   const ahora = trimestreDe(hoy)
-  const area = vista?.area ?? 'mat'
+  const area = vista?.area && materias[vista.area] ? vista.area : sec ? 'lyc' : 'mat'
   const tri = vista?.tri ?? ahora
   const [jugados] = useState(() => leerJugados(hijo.id))
-  const temas = useMemo(() => temasDe(grado, area), [grado, area])
+  const temas = useMemo(() => temasDe(grado, area, nivel), [grado, area, nivel])
   const delTri = temas[tri - 1] ?? []
   const avances = delTri.map((t) => avanceTema(t, jugados))
   // Abierto: el que eligió, o el primer tema del trimestre sin su medalla.
   const primeroSinMedalla = delTri[avances.findIndex((a) => !a.medalla)]?.n ?? delTri[0]?.n
   const abierto = vista?.abierto !== undefined ? vista.abierto : primeroSinMedalla
   const cambiar = (x) => onVista({ area, tri, abierto: vista?.abierto, ...x })
-  if (!tieneCartilla(grado)) return null
+  if (!tieneCartilla(grado, nivel)) return null
   const medallas = temas.flat().filter((t) => avanceTema(t, jugados).medalla).length
 
   return (
@@ -47,7 +50,9 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
         <Ic n={ICONO.libro} className="grande" />
         <div>
           <h2>Mi cartilla</h2>
-          <p>{grado}.° de Primaria · los temas de la escuela, con sus juegos</p>
+          <p>
+            {grado}.° de {nivel} · los temas {sec ? 'del colegio' : 'de la escuela'}, con sus juegos
+          </p>
         </div>
         <span className="ca-medallas" title="Temas con medalla">
           <Ic n={ICONO.medalla} /> {medallas}
@@ -55,7 +60,7 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
       </header>
 
       <div className="ca-pestanas" role="tablist" aria-label="Materia">
-        {Object.entries(MATERIAS_CARTILLA).map(([k, m]) => (
+        {Object.entries(materias).map(([k, m]) => (
           <button
             key={k}
             type="button"
@@ -178,10 +183,13 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
         })}
       </ol>
       <p className="ca-nota">
-        Los temas siguen los textos del Ministerio de Educación para {grado}.° de Primaria.{' '}
-        {area !== 'mat' && area !== 'cyl'
-          ? 'Estos juegos suman a la medalla de cada tema.'
-          : 'Cada juego suma al mismo camino de siempre.'}
+        {sec
+          ? `Los temas siguen los Planes y Programas de ${grado}.° de Secundaria. Cada juego suma a la medalla del tema; los de lectura y lógica, también a su camino.`
+          : `Los temas siguen los textos del Ministerio de Educación para ${grado}.° de Primaria. ${
+              area !== 'mat' && area !== 'cyl'
+                ? 'Estos juegos suman a la medalla de cada tema.'
+                : 'Cada juego suma al mismo camino de siempre.'
+            }`}
       </p>
     </section>
   )
@@ -190,10 +198,11 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
 /** El botón de la pantalla de inicio que abre la cartilla. */
 export function BotonCartilla({ hijo, hoy, onAbrir }) {
   const grado = Number(hijo.grado)
-  if (!tieneCartilla(grado)) return null
+  const nivel = hijo.nivel === 'Secundaria' ? 'Secundaria' : 'Primaria'
+  if (!tieneCartilla(grado, nivel)) return null
   const tri = trimestreDe(hoy)
-  const n = Object.keys(MATERIAS_CARTILLA).reduce(
-    (s, k) => s + (temasDe(grado, k)[tri - 1]?.length ?? 0),
+  const n = Object.keys(materiasDe(grado, nivel)).reduce(
+    (s, k) => s + (temasDe(grado, k, nivel)[tri - 1]?.length ?? 0),
     0,
   )
   return (
@@ -205,7 +214,8 @@ export function BotonCartilla({ hijo, hoy, onAbrir }) {
         <small>Nuevo</small>
         <strong>📚 Mi cartilla</strong>
         <span>
-          {TRI[tri - 1]}: {n} temas de la escuela, con sus juegos
+          {TRI[tri - 1]}: {n} temas {nivel === 'Secundaria' ? 'del colegio' : 'de la escuela'}, con
+          sus juegos
         </span>
       </span>
       <span className="m-flecha" aria-hidden="true">
