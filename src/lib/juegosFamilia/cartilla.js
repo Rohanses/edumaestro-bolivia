@@ -27,6 +27,7 @@ import { juegosDelPatio } from './patio.js'
 import { juegoVoz } from './vozYLetras.js'
 import { CARTILLA_456 } from './cartilla456.js'
 import { CARTILLA_CIENCIAS, EXPLORADOR } from './cartillaCiencias.js'
+import { CARTILLA_OTRAS } from './cartillaOtras.js'
 import { juegoCiencia } from './ciencias.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
@@ -692,7 +693,7 @@ const LYM = {
   ...CARTILLA_456,
 }
 export const CARTILLA = Object.fromEntries(
-  Object.entries(LYM).map(([g, m]) => [g, { ...m, ...CARTILLA_CIENCIAS[g] }]),
+  Object.entries(LYM).map(([g, m]) => [g, { ...m, ...CARTILLA_CIENCIAS[g], ...CARTILLA_OTRAS[g] }]),
 )
 
 /**
@@ -705,7 +706,11 @@ export const MATERIAS_CARTILLA = {
   cyl: { nombre: 'Lenguaje', icono: 'ic-letras' },
   cn: { nombre: 'Naturales', emoji: '🌱', largo: 'Ciencias Naturales' },
   cs: { nombre: 'Sociales', emoji: '🗺️', largo: 'Ciencias Sociales' },
+  ing: { nombre: 'Inglés', emoji: '🔤', largo: 'Inglés' },
+  val: { nombre: 'Valores', emoji: '🕊️', largo: 'Valores, espiritualidades y religiones' },
 }
+/** En estas materias el plan deja gratis todo el 1.er trimestre (no sólo el 1.er tema). */
+const GRATIS_TRIMESTRE = new Set(['ing', 'val', 'mus', 'art', 'tec', 'ef'])
 
 /** ¿Este grado tiene cartilla? */
 export const tieneCartilla = (grado) => Boolean(CARTILLA[Number(grado)])
@@ -780,7 +785,7 @@ export function temasDe(grado, area) {
       n += 1
       // Naturales y Sociales: el primer tema de cada grado es gratis, como en
       // lectura y matemática (allá lo decide el aprendizaje de cada juego).
-      const libre = n === 1
+      const libre = GRATIS_TRIMESTRE.has(area) ? t === 0 : n === 1
       const juegos = tema.juegos
         .map((j) => resolverJuego(j, grado))
         .filter(Boolean)

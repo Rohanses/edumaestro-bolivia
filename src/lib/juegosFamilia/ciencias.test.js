@@ -4,6 +4,7 @@ import { MOLDES, armarCiencia, juegoCiencia, tarjetasDe } from './ciencias.js'
 import { CARTILLA, temasDe } from './cartilla.js'
 
 const GRADOS = [1, 2, 3, 4, 5, 6]
+const AREAS = ['cn', 'cs', 'ing', 'val']
 // Una semilla fija para que una falla se pueda repetir.
 const semilla = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 
@@ -13,7 +14,7 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const j of JUEGOS_CIENCIA) {
       expect(MOLDES, j.id).toContain(j.molde)
-      expect(['cn', 'cs'], j.id).toContain(j.area)
+      expect(AREAS, j.id).toContain(j.area)
       expect(j.id.endsWith(`-${j.grado}`), j.id).toBe(true)
       expect(j.nombre && j.consigna, j.id).toBeTruthy()
     }
@@ -23,8 +24,14 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
     for (const j of JUEGOS_CIENCIA)
       for (let s = 1; s <= 25; s++) {
         const { pasos } = armarCiencia(j, semilla(s * 7919))
-        expect(pasos.length, j.id).toBeGreaterThanOrEqual(j.molde === 'linea' ? 1 : 4)
+        expect(pasos.length, j.id).toBeGreaterThanOrEqual(
+          ['linea', 'reto'].includes(j.molde) ? 1 : 4,
+        )
         for (const p of pasos) {
+          if (p.tipo === 'reto') {
+            expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
+            continue
+          }
           if (p.tipo === 'orden') {
             expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
             expect(new Set(p.pasos).size, j.id).toBe(p.pasos.length)
@@ -43,9 +50,9 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
 
   it('las parejas y los dibujos no repiten respuesta (si no, dos opciones serían buenas)', () => {
     for (const j of JUEGOS_CIENCIA) {
-      if (j.molde === 'parejas') {
-        const bs = j.data.pares.split('|').map((p) => p.split('=')[1].trim())
-        expect(new Set(bs).size, j.id).toBe(bs.length)
+      if (j.molde === 'parejas' || j.molde === 'escucha') {
+        const ps = j.data.pares.split('|').map((p) => p.split('=').map((x) => x.trim()))
+        for (const k of [0, 1]) expect(new Set(ps.map((p) => p[k])).size, j.id).toBe(ps.length)
       }
       if (j.molde === 'dibujo') {
         const ns = j.data.partes.split('|').map((p) => p.split('=')[1].trim())
@@ -92,7 +99,7 @@ describe('Naturales y Sociales en la cartilla', () => {
   it('usa todos los juegos de ciencias escritos', () => {
     const usados = new Set(
       GRADOS.flatMap((g) =>
-        ['cn', 'cs'].flatMap((a) =>
+        AREAS.flatMap((a) =>
           CARTILLA[g][a]
             .flat()
             .flatMap((t) => t.juegos)
@@ -102,6 +109,18 @@ describe('Naturales y Sociales en la cartilla', () => {
       ),
     )
     expect(JUEGOS_CIENCIA.map((j) => j.id).filter((id) => !usados.has(id))).toEqual([])
+  })
+
+  it('Inglés y Valores: un tema por trimestre, con el 1.er trimestre gratis', () => {
+    for (const g of GRADOS)
+      for (const a of ['ing', 'val']) {
+        expect(CARTILLA[g][a].map((t) => t.length)).toEqual([1, 1, 1])
+        const [t1, t2] = temasDe(g, a)
+        expect(t1[0].juegos.filter((j) => j.ciencia).every((j) => j.libre)).toBe(true)
+        expect(t2[0].juegos.some((j) => j.libre)).toBe(false)
+        for (const t of temasDe(g, a).flat())
+          expect(t.juegos.length, `${g} ${a} ${t.titulo}`).toBeGreaterThan(0)
+      }
   })
 
   it('reproducción (5.°) y pubertad (6.°) son lectura en familia, sin juego', () => {

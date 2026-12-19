@@ -14,12 +14,29 @@
  *   linea     { lineas: [{ titulo, pasos: 'a>b>c' }] }                ordena
  *   quehacer  { casos: [[situación, buena, mala, mala]], pregunta? }  ¿qué harías?
  *   dibujo    { titulo, partes: 'emoji pista=nombre|…', pregunta? }    pon cada nombre
+ *   escucha   { lang: 'en-US', pares: 'lo que se toca=lo que se oye|…' } escucha y toca
+ *   reto      { pasos: 'paso|paso', papa: 'qué mira el adulto' }          fuera de la pantalla
+ *
+ * Los moldes sirven también para Inglés, Valores, Música, Artes, Técnica y
+ * Educación Física (plan SZrj9jA92GR7nicALkkXLL): mismas reglas, sin chispas.
  *
  * Las tarjetas se escriben en el archivo de cada grado (cienciasDatos.js).
  */
-import { JUEGOS_CIENCIA } from './cienciasDatos.js'
+import { JUEGOS_CIENCIA as CN_CS } from './cienciasDatos.js'
+import { JUEGOS_ING_VAL } from './datosIngVal.js'
 
-export const MOLDES = ['canastas', 'mapa', 'parejas', 'linea', 'quehacer', 'dibujo']
+export const JUEGOS_CIENCIA = [...CN_CS, ...JUEGOS_ING_VAL]
+
+export const MOLDES = [
+  'canastas',
+  'mapa',
+  'parejas',
+  'linea',
+  'quehacer',
+  'dibujo',
+  'escucha',
+  'reto',
+]
 export const NOMBRE_MOLDE = {
   canastas: 'Canastas',
   mapa: 'Mapa',
@@ -27,6 +44,8 @@ export const NOMBRE_MOLDE = {
   linea: 'Línea del tiempo',
   quehacer: '¿Qué harías?',
   dibujo: 'Arma el dibujo',
+  escucha: 'Escucha y toca',
+  reto: 'Reto en casa',
 }
 export const RONDA = 6
 
@@ -162,6 +181,27 @@ export function armarCiencia(j, rnd = Math.random) {
         parte: h.k,
       }))
     return { pasos, hoja, titulo: d.titulo }
+  }
+  if (j.molde === 'escucha') {
+    const pares = lista(d.pares).map((p) => p.split('=').map((x) => x.trim()))
+    const vistos = pares.map(([a]) => a)
+    const pasos = mezclar(pares, rnd)
+      .slice(0, RONDA)
+      .map(([a, oir]) => ({
+        tipo: 'mc',
+        pregunta: d.pregunta ?? '¿Qué escuchaste? Toca el dibujo.',
+        tarjeta: oir,
+        oculta: true,
+        oir,
+        lang: d.lang ?? 'en-US',
+        emoji: null,
+        correcta: a,
+        ops: opciones(a, vistos, rnd),
+      }))
+    return { pasos }
+  }
+  if (j.molde === 'reto') {
+    return { pasos: [{ tipo: 'reto', pasos: lista(d.pasos), papa: d.papa }] }
   }
   throw new Error(`Molde desconocido: ${j.molde}`)
 }

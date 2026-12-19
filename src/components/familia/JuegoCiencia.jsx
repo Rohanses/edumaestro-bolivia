@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { NOMBRE_MOLDE, armarCiencia } from '../../lib/juegosFamilia/ciencias.js'
 
 /** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
-function decir(texto) {
+function decir(texto, lang = 'es-ES') {
   try {
     if (!('speechSynthesis' in window) || !texto) return
     window.speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(String(texto))
-    u.lang = 'es-ES'
-    u.rate = 0.85
+    u.lang = lang
+    u.rate = lang === 'es-ES' ? 0.85 : 0.75
     window.speechSynthesis.speak(u)
   } catch {
     // sin voz
@@ -71,7 +71,9 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
             </div>
           ) : null}
           {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
-          {paso.tipo === 'orden' ? (
+          {paso.tipo === 'reto' ? (
+            <Reto key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'orden' ? (
             <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
           ) : (
             <Elegir key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
@@ -124,7 +126,8 @@ function Elegir({ paso, chico, onListo }) {
   const [malas, setMalas] = useState([])
   const [ok, setOk] = useState(false)
   useEffect(() => {
-    if (chico) decir(paso.tarjeta ? `${paso.tarjeta}. ${paso.pregunta}` : paso.pregunta)
+    if (paso.oir) decir(paso.oir, paso.lang)
+    else if (chico) decir(paso.tarjeta ? `${paso.tarjeta}. ${paso.pregunta}` : paso.pregunta)
   }, [chico, paso])
   const tocar = (op) => {
     if (ok || malas.includes(op)) return
@@ -134,7 +137,11 @@ function Elegir({ paso, chico, onListo }) {
   }
   return (
     <div className="vl-completar jc-elegir">
-      {paso.tarjeta ? (
+      {paso.oir ? (
+        <button type="button" className="jc-oir" onClick={() => decir(paso.oir, paso.lang)}>
+          <span aria-hidden="true">🔊</span> {ok ? `«${paso.oir}»` : 'Escuchar otra vez'}
+        </button>
+      ) : paso.tarjeta ? (
         <div className="jc-tarjeta">
           {paso.emoji ? (
             <span className="jc-emoji" aria-hidden="true">
@@ -149,7 +156,7 @@ function Elegir({ paso, chico, onListo }) {
         </div>
       ) : null}
       <p className="vl-dato">{paso.pregunta}</p>
-      <div className="vl-partes">
+      <div className={`vl-partes ${paso.ops.every(esDibujo) ? 'jc-dibujos' : ''}`}>
         {paso.ops.map((op) => (
           <button
             key={op}
@@ -168,6 +175,32 @@ function Elegir({ paso, chico, onListo }) {
           ¡Muy bien! Siguiente ›
         </button>
       ) : null}
+    </div>
+  )
+}
+
+const esDibujo = (op) => /^[\p{Extended_Pictographic}\p{EMod}\uFE0F\u200D\d\s]{1,8}$/u.test(op)
+
+// ── reto en casa: se hace fuera de la pantalla y el adulto lo marca ─────────
+function Reto({ paso, onListo }) {
+  return (
+    <div className="vl-ordenar jc-reto">
+      <ol className="vl-hoja">
+        {paso.pasos.map((t, k) => (
+          <li key={k} className="puesta">
+            <small>Paso {k + 1}</small>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ol>
+      {paso.papa ? (
+        <p className="vl-pista">
+          <b>Para la mamá o el papá:</b> {paso.papa}
+        </p>
+      ) : null}
+      <button type="button" className="jugar" onClick={() => onListo(true)}>
+        ¡Lo hicimos! ✓
+      </button>
     </div>
   )
 }

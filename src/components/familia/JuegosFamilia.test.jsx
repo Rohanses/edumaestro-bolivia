@@ -647,6 +647,21 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.body.textContent).toContain('Guerras y pérdidas territoriales')
   })
 
+  it('Inglés: «Escucha y toca» dice la palabra y se toca el dibujo; el reto lo marca la familia', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Inglés'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Colores en inglés'))
+    expect(document.querySelector('.jc-oir').textContent).toContain('Escuchar otra vez')
+    expect(document.querySelectorAll('.jc-dibujos .vl-parte').length).toBe(4)
+    fireEvent.click(boton('A la cartilla'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Simon says'))
+    fireEvent.click(boton('¡Lo hicimos!'))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+  })
+
   it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
     await montar(undefined, null, { ...hijo, grado: 1 })
     fireEvent.click(boton('Mi cartilla'))

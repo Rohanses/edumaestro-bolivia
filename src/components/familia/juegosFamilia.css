@@ -5392,24 +5392,25 @@
 }
 .juegos-familia .ca-pestanas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 .juegos-familia .ca-materia {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 48px;
-  border-radius: 16px;
+  min-height: 46px;
+  padding: 0 4px;
+  border-radius: 14px;
   background: var(--card);
   border: 2px solid var(--line);
   font-weight: 800;
-  font-size: 16px;
+  font-size: 14px;
 }
 .juegos-familia .ca-materia .ic3d {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 .juegos-familia .ca-materia.sel {
   border-color: var(--fam);
@@ -5875,7 +5876,7 @@
 /* ── Ciencias Naturales y Sociales en la cartilla (19-12-2026) ─────────────── */
 .juegos-familia .ca-emoji-tab {
   font-style: normal;
-  font-size: 22px;
+  font-size: 19px;
   line-height: 1;
 }
 .juegos-familia .ca-cn.sel {
@@ -5976,4 +5977,28 @@
   font-weight: 800;
   text-transform: uppercase;
   opacity: 0.6;
+}
+.juegos-familia .jc-oir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 72px;
+  border-radius: 18px;
+  border: 3px solid var(--fam);
+  background: var(--card);
+  font-size: 20px;
+  font-weight: 800;
+}
+.juegos-familia .jc-oir span {
+  font-size: 36px;
+}
+.juegos-familia .vl-partes.jc-dibujos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.juegos-familia .jc-dibujos .vl-parte {
+  font-size: 40px;
+  min-height: 84px;
+  text-align: center;
 }
