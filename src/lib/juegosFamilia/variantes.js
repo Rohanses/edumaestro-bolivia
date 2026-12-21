@@ -14,6 +14,8 @@ import { elegir, elegirPara, precioDe, un } from './productos.js'
 import { VARIANTES_LENG } from './variantesLeng.js'
 import { VARIANTES_MAT } from './variantesMat.js'
 import { VARIANTES_RECTA } from './variantesRecta.js'
+import { VARIANTES_CARTILLA } from './variantesCartilla.js'
+import { VARIANTES_CARTILLA_456 } from './variantesCartilla456.js'
 import {
   ANIMALES,
   NINOS,
@@ -26,6 +28,7 @@ import {
 } from './cosas1.js'
 import { NUEVOS_1 } from './juegos1.js'
 import { GEOMETRIA_3D } from './geometria3d.js'
+import { dineroBo } from './dinero.js'
 
 const SEP = ' · '
 const COLORES = ['var(--fam)', 'var(--sun)', '#5b9bd5', '#e0892b', '#a77bd1']
@@ -57,8 +60,7 @@ function distintos(k, a, b) {
 }
 
 // ── dibujos ───────────────────────────────────────────────────────────────────
-const monedas = (bs) =>
-  `<div class="visual">${Array.from({ length: bs }, () => '<span class="moneda">1</span>').join('')}</div>`
+const monedas = (bs) => dineroBo(Array(bs).fill(100))
 
 function rectaSaltos(desde, salto, hasta = 20) {
   const w = 340,
@@ -817,11 +819,20 @@ export const VARIANTES = Object.fromEntries(
       ...Object.keys(BASE),
       ...Object.keys(VARIANTES_RECTA),
       ...Object.keys(GEOMETRIA_3D),
+      ...Object.keys(VARIANTES_CARTILLA),
+      ...Object.keys(VARIANTES_CARTILLA_456),
     ]),
   ].map((id) => [
     id,
     // Los de imágenes 3D (18-11-2026) van primero: se ven antes al rotar.
-    [...(GEOMETRIA_3D[id] ?? []), ...(BASE[id] ?? []), ...(VARIANTES_RECTA[id] ?? [])],
+    [
+      ...(GEOMETRIA_3D[id] ?? []),
+      ...(BASE[id] ?? []),
+      ...(VARIANTES_RECTA[id] ?? []),
+      // Los de la cartilla (19-12-2026) cubren los temas que no tenían juego.
+      ...(VARIANTES_CARTILLA[id] ?? []),
+      ...(VARIANTES_CARTILLA_456[id] ?? []),
+    ],
   ]),
 )
 export { SEP }

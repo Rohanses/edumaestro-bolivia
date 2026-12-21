@@ -78,7 +78,12 @@ import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNav
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
 import { CuadernoCuentas } from './Columna.jsx'
+import { sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import './familiaSecundaria.css'
+import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import JuegoCiencia from './JuegoCiencia.jsx'
+import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
+import { juegoCiencia } from '../../lib/juegosFamilia/ciencias.js'
 
 /**
  * El Espacio familia de Secundaria (dueño, 20-10-2026): las cinco capacidades
@@ -110,6 +115,8 @@ export default function FamiliaSecundaria({
     { reemplazar: pasoDeJuego },
   )
   const [fiestas, setFiestas] = useState([])
+  // La cartilla (19-12-2026) recuerda materia, trimestre y tema al volver de un juego.
+  const [vistaCartilla, setVistaCartilla] = useState(null)
   // Lo de la última ronda de cada capacidad, para no repetir textos seguidos.
   const usados = useRef({})
   const fiesta = fiestas[0] ?? null
@@ -220,6 +227,11 @@ export default function FamiliaSecundaria({
     />
   )
   const inicio = () => setPantalla({ tipo: 'inicio' })
+  const aCartilla = () => setPantalla({ tipo: 'cartilla' })
+  // El reto de 6.° de Primaria no lleva cartilla: su curso sigue siendo 6.°.
+  const botonCartilla = hijo.puente ? null : (
+    <BotonCartilla hijo={hijo} hoy={hoy} onAbrir={aCartilla} />
+  )
 
   // Pase familia: Lectura juega gratis siempre; con el pase vencido, el resto
   // de juegos abre la pantalla del pase (las actividades en casa nunca).
@@ -227,7 +239,7 @@ export default function FamiliaSecundaria({
   const conCandado = (c) => juegoConCandado(pase?.estado, c, gratis)
   const abrirPase = () => setPantalla({ tipo: 'pase' })
   // Sin elegir, rota: cada vez toca el juego siguiente de la capacidad.
-  const jugar = (c, elegido) => {
+  const jugar = (c, elegido, desde) => {
     if (conCandado(c)) return abrirPase()
     // Paso 1 de la Estrategia, como en Primaria: la primera vez, 2 preguntas de
     // cada escalón, sin pistas y con un solo intento, lo ubican donde empieza.
@@ -246,7 +258,25 @@ export default function FamiliaSecundaria({
     usados.current[c.id] = [...new Set(ronda.map((e) => e.origen))]
     recordarJuego(hijo.id, c.id, clave)
     const nombre = juegosCap(c.id).find((x) => x.clave === clave)?.nombre ?? c.juego
-    setPantalla({ tipo: 'juego', id: c.id, ronda, nombre, vez: Date.now() })
+    setPantalla({ tipo: 'juego', id: c.id, ronda, nombre, clave, desde, vez: Date.now() })
+  }
+  const jugarDesdeCartilla = (c, clave) => {
+    const ronda = armarRonda(c.id, prDe(c.id).nivel, {
+      evitar: usados.current[c.id] ?? [],
+      variante: clave,
+      grado: hijo.grado,
+    })
+    usados.current[c.id] = [...new Set(ronda.map((e) => e.origen))]
+    const nombre = juegosCap(c.id).find((x) => x.clave === clave)?.nombre ?? c.juego
+    setPantalla({
+      tipo: 'juego',
+      id: c.id,
+      ronda,
+      nombre,
+      clave,
+      desde: 'cartilla',
+      vez: Date.now(),
+    })
   }
   const registrarCasa = (c, r) => {
     // En Escritura, Oral e Indagación lo que cuenta la familia mueve la
@@ -312,7 +342,7 @@ export default function FamiliaSecundaria({
             nombre={pantalla.nombre}
             hijo={hijo}
             prueba={pantalla.prueba}
-            onSalir={inicio}
+            onSalir={pantalla.desde === 'cartilla' ? aCartilla : inicio}
             onSaltarPrueba={() => {
               guardar(c.id, cerrarPrueba(pr, [], [], fechaLocal()).pr)
               inicio()
@@ -331,9 +361,13 @@ export default function FamiliaSecundaria({
                 },
               )
               guardar(c.id, cierre.pr)
+              if (pantalla.desde === 'cartilla')
+                marcarJugado(hijo.id, `${c.id}:${pantalla.clave ?? ''}`)
               setPantalla({
                 tipo: 'resultado',
                 id: c.id,
+                desde: pantalla.desde,
+                clave: pantalla.clave,
                 fin,
                 cierre,
                 nivelJugado: pr.nivel === 'OK' ? 'L' : pr.nivel,
@@ -380,8 +414,10 @@ export default function FamiliaSecundaria({
             pr={prDe(c.id)}
             hoy={hoy}
             total={total}
-            onInicio={inicio}
-            onOtra={() => jugar(c)}
+            onInicio={pantalla.desde === 'cartilla' ? aCartilla : inicio}
+            onOtra={() =>
+              pantalla.desde === 'cartilla' ? jugarDesdeCartilla(c, pantalla.clave) : jugar(c)
+            }
             onCasa={() => abrirCasa(c, pantalla.nivelJugado)}
             onBajar={() => {
               guardar(
@@ -392,6 +428,58 @@ export default function FamiliaSecundaria({
                 ),
               )
               inicio()
+            }}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'ciencia' && juegoCiencia(pantalla.juego)) {
+    const jc = juegoCiencia(pantalla.juego)
+    return (
+      <div className="juegos-familia familia-sec pantalla-juego min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-2">
+          <JuegoCiencia
+            key={pantalla.vez}
+            juego={jc}
+            chico={false}
+            volverTexto="A la cartilla"
+            onSalir={aCartilla}
+            onTerminar={() => marcarJugado(hijo.id, `ciencia:${jc.id}`)}
+          />
+        </div>
+        {capa}
+      </div>
+    )
+  }
+
+  if (pantalla.tipo === 'cartilla') {
+    // Sin el pase: los juegos de lectura siguen la regla de su capacidad; los
+    // nuevos, la del plan (gratis el primer tema o el 1.er trimestre).
+    const cerrado = (j) =>
+      j.capacidad
+        ? conCandado(capacidadFamilia(j.capacidad)) && !j.libre
+        : pase?.estado === 'cerrado' && !j.libre
+    return (
+      <div className="juegos-familia familia-sec min-h-screen bg-surface">
+        <div className="mx-auto max-w-md px-4 pb-10 pt-4">
+          {aviso}
+          <Cartilla
+            hijo={hijo}
+            hoy={hoy}
+            vista={vistaCartilla}
+            onVista={setVistaCartilla}
+            bloqueado={cerrado}
+            onVolver={inicio}
+            onJugar={(j) => {
+              if (cerrado(j)) return abrirPase()
+              if (j.ciencia)
+                return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: Date.now() })
+              const c = capacidadFamilia(j.capacidad)
+              // Desde la cartilla el tema manda: ya es gratis, sin pase que pedir.
+              jugarDesdeCartilla(c, j.variante)
             }}
           />
         </div>
@@ -472,6 +560,7 @@ export default function FamiliaSecundaria({
           aviso={
             <>
               {aviso}
+              {botonCartilla}
               <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
             </>
           }
@@ -502,6 +591,7 @@ export default function FamiliaSecundaria({
           🗺️ Ver el mapa
         </button>
         {aviso}
+        {botonCartilla}
         <TarjetaPase hijo={hijo} pase={pase} onAbrir={abrirPase} />
         <Inicio
           lista={lista}
@@ -1253,7 +1343,9 @@ function Juego({
           </div>
         ) : null}
         <div className="pregunta">{e.pregunta}</div>
-        {c.k === 'log' && !prueba && !j.marca ? <CuadernoCuentas key={`cc-${j.i}`} /> : null}
+        {c.k === 'log' && !prueba && !j.marca && sirveCuaderno(`${e.texto ?? ''} ${e.pregunta}`) ? (
+          <CuadernoCuentas key={`cc-${j.i}`} />
+        ) : null}
         {j.conPista && !j.marca ? (
           <div className="pista">
             💡 <span>{j.intentos ? `${e.pista} Intenta otra vez.` : e.pista}</span>

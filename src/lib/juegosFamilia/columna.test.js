@@ -115,3 +115,20 @@ describe('operaciones en columna', () => {
     expect(armarDelCuaderno('', '+', '3').error).toContain('dos números')
   })
 })
+
+describe('sirveCuaderno (dueño, 21-12-2026: sólo donde sirve)', () => {
+  it('sale en cuentas de enteros con números grandes', async () => {
+    const { sirveCuaderno } = await import('./columna.js')
+    expect(sirveCuaderno('¿Cuánto es 347 + 285?')).toBe(true)
+    expect(sirveCuaderno('¿Cuánto es 347 − 285?')).toBe(true)
+    expect(sirveCuaderno('Tenía 1.250 y gastó 380. ¿Cuánto le queda?')).toBe(true)
+  })
+  it('no sale en signos, coordenadas, fracciones ni cuentas de una cifra', async () => {
+    const { sirveCuaderno } = await import('./columna.js')
+    expect(sirveCuaderno('¿Cuánto es (−4) × 7?')).toBe(false)
+    expect(sirveCuaderno('¿Cuánto es -12 + 5?')).toBe(false)
+    expect(sirveCuaderno('¿En qué punto está? (3, 4) o (4, 3)')).toBe(false)
+    expect(sirveCuaderno('¿Cuánto es 3/4 + 1/4?')).toBe(false)
+    expect(sirveCuaderno('¿Cuánto es 3 + 4?')).toBe(false)
+  })
+})

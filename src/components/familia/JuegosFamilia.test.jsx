@@ -53,10 +53,10 @@ const Marco = ({ titulo, children }) => (
   </div>
 )
 
-async function montar(pase, encargo = null) {
+async function montar(pase, encargo = null, h = hijo) {
   render(
     <JuegosFamilia
-      hijo={hijo}
+      hijo={h}
       pase={pase}
       encargo={encargo}
       Marco={Marco}
@@ -271,9 +271,9 @@ describe('JuegosFamilia', () => {
     expect(franja.textContent).not.toContain('Anexo 1')
     fireEvent.click(franja)
     expect(franja.textContent).toContain('Anexo 1 de la Estrategia Nacional 2026 · Matemática 3.°')
-    expect(document.querySelector('.meta-vivo').textContent).toContain('0 de 5 solo')
+    expect(document.querySelector('.meta-vivo').textContent).toContain('0 de 5 sin ayuda')
     responderBien()
-    expect(document.querySelector('.meta-vivo').textContent).toContain('1 de 5 solo')
+    expect(document.querySelector('.meta-vivo').textContent).toContain('1 de 5 sin ayuda')
     for (let k = 0; k < 5; k++) responderBien()
     await act(async () => {})
     expect(document.querySelector('.trabajo').textContent).toContain('Hoy trabajaste')
@@ -552,5 +552,185 @@ describe('rachaDeDias', () => {
     expect(rachaDeDias(prog, '2026-11-15')).toBe(3)
     expect(rachaDeDias(prog, '2026-11-17')).toBe(0)
     expect(rachaDeDias(null, '2026-11-14')).toBe(0)
+  })
+})
+
+describe('Mi cartilla (19-12-2026)', () => {
+  it('ordena los juegos por trimestre y tema, y al salir de un juego vuelve al mismo tema', async () => {
+    yaHizoLaPrueba('mat-3-n-f0')
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    expect(document.querySelector('.ca-cabeza h2').textContent).toBe('Mi cartilla')
+    fireEvent.click(boton('2.º trimestre'))
+    // Abre sola el primer tema del trimestre sin medalla: «Multiplicación».
+    const abierto = document.querySelector('.ca-tema-cabeza[aria-expanded="true"]')
+    expect(abierto.textContent).toContain('Multiplicación')
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('Salta por la tabla'),
+      ),
+    )
+    const salir = document.querySelector('.barra-juego .salir')
+    expect(salir.textContent).toContain('A la cartilla')
+    fireEvent.click(salir)
+    expect(document.querySelector('.ca-tris .sel').textContent).toContain('2.º trimestre')
+    expect(document.querySelector('.ca-tema-cabeza[aria-expanded="true"]').textContent).toContain(
+      'Multiplicación',
+    )
+  })
+
+  it('los juegos nuevos de la cartilla ya se juegan: ningún tema queda «muy pronto»', async () => {
+    yaHizoLaPrueba('cyl-3-cl-f0')
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Estudiar un texto'))
+    expect(document.querySelector('.ca-pronto')).toBeNull()
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('Subraya lo importante'),
+      ),
+    )
+    expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
+  })
+
+  it('4.° a 6.° también tienen cartilla: un juego nuevo de 6.° se abre desde su tema', async () => {
+    yaHizoLaPrueba('mat-6-g-f0')
+    await montar(undefined, null, { ...hijo, grado: 6 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Ángulos'))
+    expect(document.querySelector('.ca-pronto')).toBeNull()
+    fireEvent.click(
+      [...document.querySelectorAll('.ca-juego')].find((b) =>
+        b.textContent.includes('El transportador'),
+      ),
+    )
+    expect(document.querySelector('.barra-juego .salir').textContent).toContain('A la cartilla')
+  })
+
+  it('Naturales: un juego de canastas se juega entero y da el visto en su tema', async () => {
+    await montar(undefined, null, { ...hijo, grado: 3 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Naturales'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Animales, materia y calor'))
+    fireEvent.click(boton('¿Tiene huesos?'))
+    expect(document.querySelector('.vl-consigna').textContent).toContain('columna')
+    // Responde bien cada tarjeta: la buena es el grupo donde está escrita.
+    const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
+    const grupo = new Map(
+      tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
+    )
+    for (let k = 0; k < 6; k++) {
+      const t = document.querySelector('.jc-tarjeta span:last-child').textContent
+      fireEvent.click(boton(grupo.get(t)))
+      fireEvent.click(boton('¡Muy bien! Siguiente ›'))
+    }
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+    expect(document.querySelector('.vl-fin').textContent).toContain('6 de 6 a la primera')
+    fireEvent.click(boton('A la cartilla'))
+    expect(document.querySelector('.ca-juego.hecho').textContent).toContain('¿Tiene huesos?')
+  })
+
+  it('Sociales: los temas con mapas abren el rincón del explorador y la lectura en familia no tiene juego', async () => {
+    await montar(undefined, null, { ...hijo, grado: 5 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Naturales'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Los sistemas reproductores'))
+    expect(document.querySelector('.ca-lectura').textContent).toContain('en familia')
+    fireEvent.click(boton('Sociales'))
+    fireEvent.click(boton('1.er trimestre'))
+    expect(document.body.textContent).toContain('Guerras y pérdidas territoriales')
+  })
+
+  it('Inglés: «Escucha y toca» dice la palabra y se toca el dibujo; el reto lo marca la familia', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Inglés'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Colores en inglés'))
+    expect(document.querySelector('.jc-oir').textContent).toContain('Escuchar otra vez')
+    expect(document.querySelectorAll('.jc-dibujos .vl-parte').length).toBe(4)
+    fireEvent.click(boton('A la cartilla'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Simon says'))
+    fireEvent.click(boton('¡Lo hicimos!'))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+  })
+
+  it('Técnica y Música: Kusi llega a casa con flechas y el ritmo se repite con palmadas', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Técnica'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Lleva a Kusi a casa'))
+    for (const f of ['➡️', '➡️', '⬇️', '⬇️'])
+      fireEvent.click(document.querySelector(`[aria-label="Flecha ${f}"]`))
+    fireEvent.click(boton('¡Vamos!'))
+    expect(boton('¡Kusi llegó a casa!')).toBeTruthy()
+    fireEvent.click(boton('A la cartilla'))
+    fireEvent.click(boton('Música'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Repite el ritmo'))
+    const palma = () => [...document.querySelectorAll('.jc-dibujos .vl-parte')]
+    for (const x of ['👏', '👏', '🤫', '👏'])
+      fireEvent.click(palma().find((b) => b.textContent === x))
+    expect(boton('¡Qué buen ritmo!')).toBeTruthy()
+  })
+
+  it('Artes: «Pinta» muestra el lienzo y la guía; al terminar los lienzos, el juego acaba', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Artes'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Sigue la línea'))
+    expect(document.querySelector('.jc-lienzo canvas')).toBeTruthy()
+    for (let k = 0; k < 4; k++) fireEvent.click(boton('Siguiente ›'))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
+  })
+
+  it('un juego de hablar: el niño cuenta y la mamá o el papá dice cómo le fue', async () => {
+    await montar(undefined, null, { ...hijo, grado: 1 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Escucho y hablo en familia'))
+    fireEvent.click(boton('Mi saludo grabado'))
+    expect(document.querySelector('.vl-consigna').textContent).toContain('Graba tu voz')
+    fireEvent.click(boton('Lo conté sin grabar'))
+    expect(document.querySelector('.vl-papa').textContent).toContain('Fíjense si')
+    await act(async () => fireEvent.click(boton('Lo hizo bien')))
+    expect(document.querySelector('.vl-fin h2').textContent).toContain('Gracias')
+    // Cuenta como la actividad en casa: queda en el historial de expresión oral.
+    expect(guardado['cyl-1-eo-f0'].historial.at(-1)).toMatchObject({ casa: true, resultado: 'si' })
+    fireEvent.click(boton('A la cartilla'))
+    expect(document.querySelector('.ca-juego.hecho').textContent).toContain('Mi saludo grabado')
+  })
+
+  it('un juego de escribir: arma la carta en orden y después la copia', async () => {
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('3.er trimestre'))
+    fireEvent.click(boton('Oraciones, tilde y carta'))
+    fireEvent.click(boton('Arma la carta'))
+    const etiquetas = ['Lugar y fecha', 'Saludo', 'Mensaje', 'Despedida', 'Firma']
+    for (let k = 0; k < etiquetas.length; k++) {
+      const hoja = [...document.querySelectorAll('.vl-hoja li')]
+      expect(hoja[k].querySelector('small').textContent).toBe(etiquetas[k])
+      // La buena es la que no hace temblar: se prueba cada parte hasta acertar.
+      for (const b of [...document.querySelectorAll('.vl-parte')]) {
+        fireEvent.click(b)
+        if (document.querySelectorAll('.vl-hoja li.puesta').length > k) break
+      }
+    }
+    fireEvent.click(boton('¡Quedó armada!'))
+    expect(document.querySelector('.vl-tarea').textContent).toContain('cuaderno')
+    fireEvent.click(boton('Ya lo escribí'))
+    expect(document.querySelector('.vl-papa')).toBeTruthy()
   })
 })
