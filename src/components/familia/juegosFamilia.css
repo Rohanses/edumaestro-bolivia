@@ -6118,6 +6118,21 @@
     serif;
   letter-spacing: 0.02em;
 }
+.juegos-familia .jc-lienzo svg.jc-colorear {
+  pointer-events: none;
+  z-index: 1;
+}
+.juegos-familia .jc-lienzo svg.jc-colorear * {
+  fill: none;
+  stroke: #2d241e;
+  stroke-width: 4.5;
+  stroke-dasharray: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.juegos-familia .jc-lienzo svg.jc-colorear .tapa {
+  fill: #fffdf3;
+}
 .juegos-familia .jc-guia[hidden] {
   display: none;
 }

@@ -1657,7 +1657,7 @@ const CARTILLA_MAT_5 = {
           y = rnd(1, m)
         if (Math.random() < 0.5)
           return mc(
-            `🏴‍☠️ El tesoro está <b>${x}</b> pasos a la derecha y <b>${y}</b> pasos hacia arriba del origen (0, 0). ¿En qué punto está?`,
+            `🏴‍☠️ El tesoro está <b>${x}</b> ${x === 1 ? 'paso' : 'pasos'} a la derecha y <b>${y}</b> ${y === 1 ? 'paso' : 'pasos'} hacia arriba del origen (0, 0). ¿En qué punto está?`,
             `(${x}, ${y})`,
             [`(${y}, ${x})`, `(${x}, ${y + 1})`, `(${x + 1}, ${y})`],
             'Primero va el número de la derecha (x) y después el de arriba (y).',
