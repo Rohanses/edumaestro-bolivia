@@ -219,3 +219,22 @@ export function comoEmpezar(c) {
     c.op === '+' ? c.filas.map((f) => f[u] ?? 0).join(' + ') : `${c.filas[0][u]} × ${c.nums[1]}`
   return `Empieza por las unidades: ${t}. Si pasa de 9, anota arriba lo que llevas.`
 }
+
+/**
+ * ¿Sirve el cuaderno «Hacer una cuenta en columna» en esta pregunta?
+ * Dueño, 21-12-2026: «quitar el botón donde no sirve». Salía en toda pregunta
+ * de Matemática con dos números, también en la ley de signos, en las
+ * coordenadas del mapa o con fracciones, donde una suma en columna no ayuda.
+ * Sólo cuando hay una cuenta de enteros positivos que hacer y algún número de
+ * dos cifras o más (3 + 4 se resuelve de cabeza).
+ */
+export function sirveCuaderno(texto) {
+  const t = String(texto ?? '')
+  // Negativos, fracciones, coordenadas (x, y), potencias y decimales.
+  // El signo pegado al número es un negativo; «347 − 285» con espacios es restar.
+  if (/(^|[^\d\s]|[^\d]\s)[−-]\d/.test(t)) return false
+  if (/\d\s*\/\s*\d|\(\s*\d+\s*[,;]\s*\d+\s*\)|[²³^]|\d,\d/.test(t)) return false
+  const nums = (t.match(/\d+(?:\.\d{3})*/g) ?? []).map((n) => Number(n.replace(/\./g, '')))
+  if (nums.length < 2) return false
+  return nums.some((n) => n >= 10)
+}

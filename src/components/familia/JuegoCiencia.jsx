@@ -286,11 +286,13 @@ function RectaNumerica({ intervalo }) {
   return (
     <svg
       className="jc-plano jc-recta"
-      viewBox={`0 0 ${LADO} 70`}
+      // Margen a los lados: el −6 y el 6 caían justo en el borde y se cortaban
+      // (dueño, 21-12-2026).
+      viewBox={`-16 0 ${LADO + 32} 70`}
       role="img"
       aria-label="Recta numérica"
     >
-      <line className="eje" x1={4} y1={y} x2={LADO - 4} y2={y} />
+      <line className="eje" x1={-10} y1={y} x2={LADO + 10} y2={y} />
       {marcas.map((k) => (
         <g key={k} className="num">
           <line x1={px(k)} y1={y - 4} x2={px(k)} y2={y + 4} className="eje" />
@@ -339,6 +341,15 @@ function Cuadro({ filas }) {
   )
 }
 
+/** Un emoji, o una imagen del banco si viene su ruta (los planetas en 3D). */
+function Dib({ e }) {
+  return typeof e === 'string' && e.startsWith('/') ? (
+    <img className="jc-img" src={e} alt="" width="64" height="64" />
+  ) : (
+    e
+  )
+}
+
 // ── arma el dibujo: cada parte con su dibujo; el nombre aparece al acertarlo ──
 function Hoja({ ronda, hechas, actual }) {
   return (
@@ -347,7 +358,9 @@ function Hoja({ ronda, hechas, actual }) {
       <ul>
         {ronda.hoja.map((h, k) => (
           <li key={k} className={hechas.includes(k) ? 'puesta' : k === actual ? 'aqui' : ''}>
-            <span aria-hidden="true">{h.emoji}</span>
+            <span aria-hidden="true">
+              <Dib e={h.emoji} />
+            </span>
             <b>{hechas.includes(k) ? h.nombre : '?'}</b>
           </li>
         ))}
@@ -377,20 +390,21 @@ function Elegir({ paso, chico, onListo }) {
           <span aria-hidden="true">🔊</span> {ok ? `«${paso.oir}»` : 'Escuchar otra vez'}
         </button>
       ) : null}
+      {paso.ecuacion ? <p className="jc-ecuacion">{paso.ecuacion}</p> : null}
       {paso.grafica ? <Plano figuras={paso.grafica} /> : null}
       {paso.cuadro ? <Cuadro filas={paso.cuadro} /> : null}
       {paso.oir ? null : paso.tarjeta ? (
         <div className="jc-tarjeta">
           {paso.emoji ? (
             <span className="jc-emoji" aria-hidden="true">
-              {paso.emoji}
+              <Dib e={paso.emoji} />
             </span>
           ) : null}
           <span>{paso.tarjeta}</span>
         </div>
       ) : paso.emoji ? (
         <div className="jc-emoji grande" aria-hidden="true">
-          {paso.emoji}
+          <Dib e={paso.emoji} />
         </div>
       ) : null}
       <p className="vl-dato">{paso.pregunta}</p>
@@ -455,6 +469,87 @@ const GUIAS = {
 }
 const COLORES = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00', '#3e2723']
 
+/**
+ * El dibujo para pintar, como hoja de colorear: sólo el contorno, en tinta
+ * oscura. Dueño, 21-12-2026: «marcar mejor el contorno de la flor»; antes el
+ * emoji salía entero y desteñido y no se veía dónde pintar. Se dibuja el emoji
+ * (o la letra) en un lienzo aparte y se quedan sus bordes (Sobel sobre luz y
+ * transparencia): sirve para cualquier emoji sin dibujar cada uno a mano.
+ */
+function ContornoGuia({ guia }) {
+  const ref = useRef(null)
+  const suave = useRef(null)
+  useEffect(() => {
+    const c = ref.current
+    const ctx = c?.getContext?.('2d')
+    if (!ctx) return
+    const W = c.width,
+      H = c.height
+    const tmp = document.createElement('canvas')
+    tmp.width = W
+    tmp.height = H
+    const t = tmp.getContext('2d')
+    if (!t) return
+    const letra = /^[\p{L}\p{N}]+$/u.test(guia)
+    t.font = `900 ${letra ? 330 : 300}px system-ui, "Noto Color Emoji", sans-serif`
+    t.textAlign = 'center'
+    t.textBaseline = 'middle'
+    t.fillStyle = '#000'
+    t.fillText(guia, W / 2, H / 2 + (letra ? 20 : 10))
+    const src = t.getImageData(0, 0, W, H).data
+    // Valor de cada píxel: luz mezclada con el fondo blanco (lo transparente es blanco).
+    const v = new Float32Array(W * H)
+    for (let i = 0; i < W * H; i++) {
+      const a = src[i * 4 + 3] / 255
+      const l = (0.3 * src[i * 4] + 0.59 * src[i * 4 + 1] + 0.11 * src[i * 4 + 2]) / 255
+      v[i] = 1 - a + a * l
+    }
+    // Borde: donde cambia mucho la luz. Después se engruesa 2 px para que se
+    // vea como el trazo de un cuaderno de colorear y no como un hilo.
+    const borde = new Uint8Array(W * H)
+    let hay = 0
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x
+        const gx =
+          v[i - W + 1] + 2 * v[i + 1] + v[i + W + 1] - v[i - W - 1] - 2 * v[i - 1] - v[i + W - 1]
+        const gy =
+          v[i + W - 1] + 2 * v[i + W] + v[i + W + 1] - v[i - W - 1] - 2 * v[i - W] - v[i - W + 1]
+        if (Math.hypot(gx, gy) > 0.6) {
+          borde[i] = 1
+          hay += 1
+        }
+      }
+    const out = ctx.createImageData(W, H)
+    const R = 2
+    for (let y = R; y < H - R; y++)
+      for (let x = R; x < W - R; x++) {
+        if (!borde[y * W + x]) continue
+        for (let dy = -R; dy <= R; dy++)
+          for (let dx = -R; dx <= R; dx++) {
+            if (dx * dx + dy * dy > R * R + 1) continue
+            const j = ((y + dy) * W + x + dx) * 4
+            out.data[j] = 45
+            out.data[j + 1] = 36
+            out.data[j + 2] = 30
+            out.data[j + 3] = 255
+          }
+      }
+    ctx.putImageData(out, 0, 0)
+    // Con contorno, el dibujo suave de respaldo sobra.
+    if (suave.current) suave.current.hidden = hay > 50
+  }, [guia])
+  return (
+    <>
+      {/* Si el lienzo no puede dibujar (navegador viejo), queda el dibujo suave. */}
+      <span ref={suave} className="jc-guia" aria-hidden="true">
+        {guia}
+      </span>
+      <canvas ref={ref} className="jc-contorno" width={600} height={400} aria-hidden="true" />
+    </>
+  )
+}
+
 function Pinta({ paso, onListo }) {
   const lienzo = useRef(null)
   const [color, setColor] = useState(COLORES[0])
@@ -496,9 +591,7 @@ function Pinta({ paso, onListo }) {
             <path d={svg} />
           </svg>
         ) : (
-          <span className="jc-guia" aria-hidden="true">
-            {paso.guia}
-          </span>
+          <ContornoGuia guia={paso.guia} />
         )}
         <canvas
           ref={lienzo}

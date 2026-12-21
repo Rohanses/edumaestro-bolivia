@@ -141,7 +141,7 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
                             key={j.clave}
                             type="button"
                             className={`ca-juego ${hecho ? 'hecho' : ''}`}
-                            onClick={() => onJugar(j)}
+                            onClick={() => onJugar(j, t)}
                           >
                             {j.imagen ? (
                               <img src={j.imagen} alt="" loading="lazy" />

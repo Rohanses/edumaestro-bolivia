@@ -2229,7 +2229,7 @@
   flex-wrap: wrap;
   gap: 3px;
   align-items: center;
-  max-width: 160px;
+  max-width: 200px;
   padding: 8px 10px;
   border-radius: 22px;
   background: var(--card);
@@ -5938,16 +5938,23 @@
   border-color: var(--ok);
   background: var(--ok-soft);
 }
+.juegos-familia .jc-dibujo {
+  padding: 0 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
 .juegos-familia .jc-dibujo ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  /* 4 por fila que siempre caben en el celular (antes se salían por la derecha). */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 .juegos-familia .jc-dibujo li {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -5962,6 +5969,23 @@
 .juegos-familia .jc-dibujo li span {
   font-size: 26px;
   line-height: 1.1;
+}
+.juegos-familia .jc-dibujo li b {
+  overflow-wrap: anywhere;
+}
+.juegos-familia .jc-dibujo .jc-img {
+  width: 40px;
+  height: 40px;
+}
+.juegos-familia .jc-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.juegos-familia .jc-emoji.grande .jc-img {
+  width: 110px;
+  height: 110px;
 }
 .juegos-familia .jc-dibujo li.puesta {
   opacity: 1;
@@ -6080,6 +6104,27 @@
   stroke-dasharray: 10 10;
   stroke-linecap: round;
 }
+.juegos-familia .jc-ecuacion {
+  margin: 4px auto 8px;
+  width: fit-content;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: #fffdf3;
+  color: #2b2118;
+  font:
+    800 22px/1.2 'Cambria Math',
+    'STIX Two Math',
+    Georgia,
+    serif;
+  letter-spacing: 0.02em;
+}
+.juegos-familia .jc-guia[hidden] {
+  display: none;
+}
+.juegos-familia .jc-lienzo .jc-contorno {
+  pointer-events: none;
+  z-index: 1;
+}
 .juegos-familia .jc-guia {
   display: grid;
   place-items: center;
@@ -6106,7 +6151,9 @@
 }
 
 /* ── cartilla de Secundaria: plano, sudoku, reloj, pasos en varias líneas ── */
-.juego-ciencia .jc-tarjeta span { white-space: pre-line; }
+.juego-ciencia .jc-tarjeta span {
+  white-space: pre-line;
+}
 .juego-ciencia .jc-plano {
   display: block;
   width: 100%;
@@ -6116,13 +6163,30 @@
   border-radius: 14px;
   border: 2px solid #1d1446;
 }
-.juego-ciencia .jc-plano.jc-recta { max-width: 320px; }
-.juego-ciencia .jc-plano .cuad line { stroke: #e6e1d3; stroke-width: 1; }
-.juego-ciencia .jc-plano .eje { stroke: #1d1446; stroke-width: 1.6; }
-.juego-ciencia .jc-plano .num text { font-size: 9px; fill: #5a5470; }
+.juego-ciencia .jc-plano.jc-recta {
+  max-width: 320px;
+}
+.juego-ciencia .jc-plano .cuad line {
+  stroke: #e6e1d3;
+  stroke-width: 1;
+}
+.juego-ciencia .jc-plano .eje {
+  stroke: #1d1446;
+  stroke-width: 1.6;
+}
+.juego-ciencia .jc-plano .num text {
+  font-size: 9px;
+  fill: #5a5470;
+}
 .juego-ciencia .jc-plano polyline,
-.juego-ciencia .jc-plano .trazo { fill: none; stroke-width: 2.6; }
-.juego-ciencia .jc-plano .etq { font-size: 13px; font-weight: 800; }
+.juego-ciencia .jc-plano .trazo {
+  fill: none;
+  stroke-width: 2.6;
+}
+.juego-ciencia .jc-plano .etq {
+  font-size: 13px;
+  font-weight: 800;
+}
 .juego-ciencia .jc-sudoku {
   margin: 0.25rem auto 0.5rem;
   border-collapse: collapse;
@@ -6138,16 +6202,24 @@
   color: #1d1446;
   border: 1px solid #b9b2a0;
 }
-.juego-ciencia .jc-sudoku tr:nth-child(2) td { border-bottom: 3px solid #1d1446; }
-.juego-ciencia .jc-sudoku td:nth-child(2) { border-right: 3px solid #1d1446; }
-.juego-ciencia .jc-sudoku td.aqui { background: #ffe58a; }
+.juego-ciencia .jc-sudoku tr:nth-child(2) td {
+  border-bottom: 3px solid #1d1446;
+}
+.juego-ciencia .jc-sudoku td:nth-child(2) {
+  border-right: 3px solid #1d1446;
+}
+.juego-ciencia .jc-sudoku td.aqui {
+  background: #ffe58a;
+}
 .juego-ciencia .jc-reloj {
   text-align: center;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   margin: 0 0 0.4rem;
 }
-.juego-ciencia .jc-reloj.fin { color: #d6336c; }
+.juego-ciencia .jc-reloj.fin {
+  color: #d6336c;
+}
 
 /* Monedas y billetes de Bolivia (lib/juegosFamilia/dinero.js): dibujo grande y claro. */
 .juegos-familia .dinero-bo {

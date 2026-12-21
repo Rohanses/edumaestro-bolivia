@@ -78,6 +78,7 @@ import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNav
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import './juegosFamilia.css'
 import { CuadernoCuentas } from './Columna.jsx'
+import { sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import './familiaSecundaria.css'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import JuegoCiencia from './JuegoCiencia.jsx'
@@ -1342,7 +1343,9 @@ function Juego({
           </div>
         ) : null}
         <div className="pregunta">{e.pregunta}</div>
-        {c.k === 'log' && !prueba && !j.marca ? <CuadernoCuentas key={`cc-${j.i}`} /> : null}
+        {c.k === 'log' && !prueba && !j.marca && sirveCuaderno(`${e.texto ?? ''} ${e.pregunta}`) ? (
+          <CuadernoCuentas key={`cc-${j.i}`} />
+        ) : null}
         {j.conPista && !j.marca ? (
           <div className="pista">
             💡 <span>{j.intentos ? `${e.pista} Intenta otra vez.` : e.pista}</span>

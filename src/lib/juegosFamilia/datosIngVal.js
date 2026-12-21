@@ -259,7 +259,7 @@ const ING_4 = [
     'Escucha cómo está el tiempo y toca el dibujo.',
     escucha('☀️=sunny|🌧️=rainy|☁️=cloudy|💨=windy|❄️=snowy|⛈️=stormy'),
   ),
-  i4('months', '📅', 'Months in order', 'linea', 'Ordena los meses y los días en inglés.', {
+  i4('months', '🗓️', 'Months in order', 'linea', 'Ordena los meses y los días en inglés.', {
     lineas: [
       { titulo: 'January to June', pasos: 'January>February>March>April>May>June' },
       { titulo: 'July to December', pasos: 'July>August>September>October>November>December' },
@@ -946,7 +946,7 @@ const VAL_6 = [
     {
       pregunta: QUIERE_DECIR,
       pares:
-        'ama suwa=no seas ladrón|ama llulla=no seas mentiroso|ama qhilla=no seas flojo|suma qamaña=vivir bien|ñandereko=vida armoniosa|teko kavi=vida buena|ivi maraei=tierra sin mal',
+        'ama suwa=no seas ladrón|ama llulla=no seas mentiroso|ama qhilla=no seas flojo|suma qamaña=vivir bien|ñandereko=vida armoniosa|qhapaj ñan=camino o vida noble|ivi maraei=tierra sin mal',
     },
   ),
   v6('somos-distintos', '🌈', 'Somos distintos', 'quehacer', 'La tolerancia: ¿qué harías?', {

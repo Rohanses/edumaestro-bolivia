@@ -48,6 +48,9 @@ if (t === 'pol') {
   } else if (k === 'cilindro') { m = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.5, 96), plast(AMARILLO)) }
   else if (k === 'cono') { m = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.6, 96), plast(AMARILLO)); V = [new THREE.Vector3(0, 0.8, 0)] }
   else if (k === 'esfera') { m = new THREE.Mesh(new THREE.SphereGeometry(0.95, 96, 48), plast(AMARILLO)) }
+  // Cara un poco transparente en los cuerpos con esquinas: así se ve la esquina de
+  // atrás y el niño cuenta las 8 del cubo (con la cara llena se veían 7).
+  if (E.length) { m.material.transparent = true; m.material.opacity = 0.55; m.material.depthWrite = false; m.renderOrder = 2 }
   m.castShadow = true; grupo.add(m)
   for (const [a, b] of E) tubo(a, b)
   for (const p of V) bola(p)

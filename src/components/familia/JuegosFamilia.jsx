@@ -38,7 +38,7 @@ import {
   mascotaDe,
   useMascota,
 } from '../../lib/juegosFamilia/mascota.js'
-import { cuentaDe } from '../../lib/juegosFamilia/columna.js'
+import { cuentaDe, sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
@@ -321,6 +321,9 @@ function PantallasFamilia({
   // Dónde quedó la cartilla (materia, trimestre, tema abierto): al volver de
   // un juego sigue en el mismo tema.
   const [vistaCartilla, setVistaCartilla] = useState(null)
+  // El tema de la cartilla que se eligió: la franja lo muestra en vez del
+  // aprendizaje suelto (dueño, 21-12-2026: «que muestre el tema correcto»).
+  const [temaCartilla, setTemaCartilla] = useState(null)
   const hoy = fechaLocal()
 
   const aprendizajes = useMemo(() => aprendizajesDelGrado(hijo.grado), [hijo.grado])
@@ -628,6 +631,7 @@ function PantallasFamilia({
             variante={pantalla.variante}
             hijo={hijo}
             desdeCartilla={pantalla.desde === 'cartilla'}
+            tema={pantalla.desde === 'cartilla' ? temaCartilla : null}
             onSalir={() =>
               pantalla.desde === 'cartilla'
                 ? setPantalla({ tipo: 'cartilla' })
@@ -1049,7 +1053,8 @@ function PantallasFamilia({
               return Boolean(a && conCandado(a))
             }}
             onVolver={() => setPantalla({ tipo: 'materias' })}
-            onJugar={(j) => {
+            onJugar={(j, t) => {
+              setTemaCartilla(t ? { titulo: t.titulo, n: t.n } : null)
               if (j.ciencia) {
                 if (pase?.estado === 'cerrado' && !j.libre) return abrirPase()
                 return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: nuevaVez() })
@@ -2677,7 +2682,7 @@ function TarjetaParada({
 const fuenteDe = (a) =>
   `Anexo 1 de la Estrategia Nacional 2026 · ${MATERIAS[a.area]?.largo ?? ''} ${a.grado}.°`
 
-function Franja({ a }) {
+function Franja({ a, tema = null }) {
   const [abierta, setAbierta] = useState(false)
   return (
     <button
@@ -2688,15 +2693,21 @@ function Franja({ a }) {
     >
       <span className="f-lin">
         <span className="f-eti">
-          <Ic n={ICONO.diana} /> Aprendizaje
+          <Ic n={ICONO.diana} /> {tema ? `Tema ${tema.n} de la cartilla` : 'Aprendizaje'}
         </span>
         <span className="f-flecha" aria-hidden="true">
           ▾
         </span>
       </span>
-      <span className="f-txt">{a.texto}</span>
+      <span className="f-txt">{tema ? tema.titulo : a.texto}</span>
       {abierta ? (
         <span className="f-fuente">
+          {tema ? (
+            <>
+              Aprendizaje: {a.texto}
+              <br />
+            </>
+          ) : null}
           {fuenteDe(a)} · Lo mismo que trabaja su maestra o maestro en clase.
         </span>
       ) : null}
@@ -2724,7 +2735,9 @@ export function MetaEnVivo({ res, total, nivel, repaso, yaHoy = false }) {
     </>
   ) : (
     <>
-      <IcEscalon nivel={nivel} /> Camino a <IcEscalon nivel={sig} />
+      {/* Dueño, 21-12-2026: «Camino a… 0 de 5 solo» no se entendía; dice qué
+          cuenta (las que resuelve sin ayuda) y para qué (subir de escalón). */}
+      Para subir a <IcEscalon nivel={sig} />
     </>
   )
   return (
@@ -2732,7 +2745,7 @@ export function MetaEnVivo({ res, total, nivel, repaso, yaHoy = false }) {
       <div className="mv-top">
         <span>{titulo}</span>
         <span className="mv-n">
-          {Math.min(solo, meta)} de {meta} solo
+          {Math.min(solo, meta)} de {meta} sin ayuda
         </span>
       </div>
       {nivel === 'L' && yaHoy && !repaso ? (
@@ -3651,6 +3664,7 @@ export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }
 
 function Juego({
   desdeCartilla = false,
+  tema = null,
   a,
   pr,
   reto,
@@ -3845,7 +3859,7 @@ function Juego({
   // El cuaderno de cuentas sólo donde hay algo que calcular: dos números o
   // más en el enunciado. En «¿Cómo se llama esta figura?» o «¿Cuál es el
   // cinco?» estaba de más.
-  const hayCuenta = (textoPregunta.match(/\d+/g) ?? []).length >= 2
+  const hayCuenta = sirveCuaderno(textoPregunta)
   const ordenar = e.tipo === 'ordena'
   // En columna (dueño, 15-11-2026): donde la cuenta lleva o presta, el niño la
   // escribe en vez de elegir. Las pruebas y la carrera siguen eligiendo.
@@ -4054,7 +4068,7 @@ function Juego({
           </div>
         )}
       </div>
-      <Franja a={a} />
+      <Franja a={a} tema={tema} />
       {prueba === 'cierre' ? (
         <div className="prueba-aviso">
           <span>

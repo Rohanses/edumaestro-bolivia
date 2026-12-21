@@ -39,8 +39,10 @@ export function monedaBo(centavos, { escala = 1 } = {}) {
 /** Un billete boliviano (10, 20, 50, 100 o 200) en 3D, con el dibujo de la Tiendita. */
 export function billeteBo(bs, { escala = 1 } = {}) {
   if (!BILLETES_BS.includes(bs)) throw new Error(`No hay billete de ${bs} bolivianos`)
-  const w = Math.round(130 * escala)
-  return `<img class="billete-bo" src="/familia/dinero/billete-${bs}.webp" width="${w}" height="${Math.round((w * 154) / 360)}" alt="Billete de ${bs} bolivianos">`
+  // Dueño, 21-12-2026: «agrandar el Bs 10». El valor va grande en el centro del
+  // billete (scripts/dibujos-3d) y el billete se muestra más ancho.
+  const w = Math.round(160 * escala)
+  return `<img class="billete-bo" src="/familia/dinero/billete-${bs}.webp" width="${w}" height="${Math.round((w * 199) / 480)}" alt="Billete de ${bs} bolivianos">`
 }
 
 /**

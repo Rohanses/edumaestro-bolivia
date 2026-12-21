@@ -747,7 +747,7 @@ const VAL = {
             {
               pregunta: '¿Qué quiere decir {a}?',
               pares:
-                'ama suwa=No seas ladrón|ama llulla=No seas mentiroso|ama qhilla=No seas flojo|suma qamaña=Vivir bien|ñandereko=Vida armoniosa|teko kavi=Vida buena|ivi maraei=Tierra sin mal|qhapaj ñan=Camino o vida noble',
+                'ama suwa=No seas ladrón|ama llulla=No seas mentiroso|ama qhilla=No seas flojo|suma qamaña=Vivir bien|ñandereko=Vida armoniosa|ivi maraei=Tierra sin mal|qhapaj ñan=Camino o vida noble',
             },
           ),
           v[4](
@@ -2360,7 +2360,7 @@ const TEC = {
           t[1]('rotulo', '📐', 'Arma el rótulo del plano', 'dibujo', 'Las partes del rótulo.', {
             titulo: 'El rótulo del plano',
             partes:
-              '📝 El nombre del dibujo=Título|👤 Quien lo hizo=Autor|📅 Cuándo se hizo=Fecha|📏 Cuántas veces se achicó=Escala|🔢 El número de la hoja=N.° de lámina|🏫 El colegio y el curso=Unidad educativa',
+              '📝 El nombre del dibujo=Título|👤 Quien lo hizo=Autor|🗓️ Cuándo se hizo=Fecha|📏 Cuántas veces se achicó=Escala|🔢 El número de la hoja=N.° de lámina|🏫 El colegio y el curso=Unidad educativa',
           }),
         ],
       ],

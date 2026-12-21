@@ -119,7 +119,7 @@ const CN_1 = [
   n1('arma-cuerpo', '🧍', 'Arma el cuerpo', 'dibujo', 'Pon cada nombre en su lugar del cuerpo.', {
     titulo: 'Mi cuerpo',
     partes:
-      '🙂 Está arriba de todo y con ella piensas (en quechua: uma)=cabeza|👀 Con ellos miras (en quechua: ñawi)=ojos|👂 Con ellas escuchas (en quechua: rinri)=orejas|💪 Con ellos abrazas=brazos|✋ Al final del brazo, con cinco dedos (en quechua: maki)=manos|🦵 Con ellas caminas y corres=piernas|🦶 Al final de la pierna, para pararte (en quechua: chaki)=pies|🦿 Se dobla a la mitad de la pierna=rodilla',
+      '🙂 Está arriba de todo y con ella piensas (en quechua: uma)=cabeza|👀 Con ellos miras (en quechua: ñawi)=ojos|👂 Con ellas escuchas (en quechua: rinri)=orejas|💪 Con ellos abrazas=brazos|✋ Al final del brazo, con cinco dedos (en quechua: maki)=manos|🦵 Con ellas caminas y corres=piernas|🦶 Al final de la pierna, para pararte (en quechua: chaki)=pies|👃 Con ella hueles (en quechua: sinqa)=nariz',
   }),
   n1(
     'antes-ahora',
@@ -410,10 +410,11 @@ const CN_2 = [
         pasos:
           'Verano: llueve mucho (diciembre a marzo)>Otoño: se cosecha (marzo a junio)>Invierno: frío y heladas (junio a septiembre)>Primavera: salen las flores (septiembre a diciembre)',
       },
+      // Las dos rondas son del año (dueño, 21-12-2026: la de «Un día» no era de estaciones).
       {
-        titulo: 'Un día',
+        titulo: 'El año en el campo',
         pasos:
-          'Amanece y sale el sol>Mediodía: el sol está muy alto>Atardece y el cielo se pone naranja>Es de noche y salen las estrellas',
+          'Verano: con las lluvias crecen las plantas>Otoño: se cosechan la papa y el maíz>Invierno: hace frío y se hace chuño con las heladas>Primavera: se prepara la tierra y se siembra',
       },
     ],
   }),
@@ -1463,7 +1464,8 @@ const CN_6 = [
     titulo: 'El sistema solar',
     pregunta: '¿Qué planeta es?',
     partes:
-      '🔥 El más cercano al Sol=Mercurio|☁️ El más caliente, con nubes espesas=Venus|🌍 Nuestro planeta=Tierra|🔴 El planeta rojo=Marte|🟠 El más grande=Júpiter|💍 El de los anillos famosos=Saturno|🧊 Gira «acostado»=Urano|🔵 El más lejano=Neptuno',
+      // Planetas en 3D (dueño, 21-12-2026: «planetas de verdad», no 🔥 ☁️ 💍 🧊).
+      '/familia/3d/planetas/mercurio.webp El más cercano al Sol=Mercurio|/familia/3d/planetas/venus.webp El más caliente, con nubes espesas=Venus|/familia/3d/planetas/tierra.webp Nuestro planeta=Tierra|/familia/3d/planetas/marte.webp El planeta rojo=Marte|/familia/3d/planetas/jupiter.webp El más grande=Júpiter|/familia/3d/planetas/saturno.webp El de los anillos famosos=Saturno|/familia/3d/planetas/urano.webp Gira «acostado»=Urano|/familia/3d/planetas/neptuno.webp El más lejano=Neptuno',
   }),
 ]
 
@@ -1821,10 +1823,10 @@ const CS_3 = [
       },
     },
   ),
-  s3('fecha-hecho', '📅', 'La fecha y su hecho', 'parejas', '¿Qué se celebra en esta fecha?', {
+  s3('fecha-hecho', '🗓️', 'La fecha y su hecho', 'parejas', '¿Qué se celebra en esta fecha?', {
     pregunta: '¿Qué se celebra el {a}?',
     pares:
-      '📅 6 de agosto=la independencia de Bolivia|📅 16 de julio=el aniversario de La Paz|📅 14 de septiembre=el aniversario de Cochabamba|📅 24 de septiembre=el aniversario de Santa Cruz|📅 25 de mayo=el aniversario de Chuquisaca|📅 10 de febrero=el aniversario de Oruro|📅 10 de noviembre=el aniversario de Potosí|📅 15 de abril=el aniversario de Tarija|📅 18 de noviembre=el aniversario del Beni',
+      '🗓️ 6 de agosto=la independencia de Bolivia|🗓️ 16 de julio=el aniversario de La Paz|🗓️ 14 de septiembre=el aniversario de Cochabamba|🗓️ 24 de septiembre=el aniversario de Santa Cruz|🗓️ 25 de mayo=el aniversario de Chuquisaca|🗓️ 10 de febrero=el aniversario de Oruro|🗓️ 10 de noviembre=el aniversario de Potosí|🗓️ 15 de abril=el aniversario de Tarija|🗓️ 18 de noviembre=el aniversario del Beni',
   }),
   s3(
     'convivir',
@@ -2227,7 +2229,7 @@ const CS_5 = [
   ),
   s5(
     'de-1781-a-1825',
-    '📅',
+    '🗓️',
     'De 1781 a 1825',
     'linea',
     'Del cerco de La Paz a la fundación de Bolivia.',

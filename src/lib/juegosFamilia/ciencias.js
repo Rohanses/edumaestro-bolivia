@@ -110,6 +110,9 @@ const lista = (s) =>
 
 /** «🦴 Protege el cerebro» → ['🦴', 'Protege el cerebro'] (el emoji es opcional). */
 function conEmoji(s) {
+  // También una imagen del banco («/familia/…webp texto»): los planetas en 3D.
+  const img = /^(\/familia\/\S+\.webp)\s+(.*)$/.exec(s)
+  if (img) return [img[1], img[2]]
   const m =
     /^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{EMod}]*)\s+(.*)$/u.exec(s)
   return m ? [m[1], m[2]] : [null, s]
@@ -292,6 +295,9 @@ export function armarCiencia(j, rnd = Math.random) {
         tarjeta: null,
         emoji: null,
         grafica: leerGrafica(dibujo),
+        // Dueño, 21-12-2026 («Mueve la parábola»: mostrar la ecuación): la
+        // parábola va con su ecuación, salvo cuando eso es lo que se pregunta.
+        ecuacion: /ecuaci/i.test(pregunta) ? null : ecuacionParabola(leerGrafica(dibujo)),
         correcta: buena,
         ops: opciones(buena, malas, rnd),
       }))
@@ -364,6 +370,16 @@ export function leerGrafica(dibujo) {
       const etiqueta = vals.find((x) => x !== '' && Number.isNaN(Number(x))) ?? null
       return { f, n, etiqueta }
     })
+}
+const conSigno = (v) => (v < 0 ? ` − ${-v}` : ` + ${v}`)
+/** La ecuación de la (única) parábola del dibujo: y = a(x − h)² + k, escrita como en el cuaderno. */
+export function ecuacionParabola(figuras) {
+  const q = figuras.filter((x) => x.f === 'parabola')
+  if (q.length !== 1) return null
+  const [a, h, k] = q[0].n
+  const base = h ? `(x${conSigno(-h)})²` : 'x²'
+  const coef = a === 1 ? '' : a === -1 ? '−' : a < 0 ? `−${-a}` : String(a)
+  return `y = ${coef}${base}${k ? conSigno(k) : ''}`
 }
 export const ARGUMENTOS_FIGURA = {
   punto: 2,

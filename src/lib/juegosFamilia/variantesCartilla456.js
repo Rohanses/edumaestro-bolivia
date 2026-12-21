@@ -1529,6 +1529,25 @@ const esPrimo = (n) => {
   for (let i = 2; i * i <= n; i++) if (n % i === 0) return false
   return true
 }
+/** Cuadrícula de 0 a m con un dibujo en cada punto (para leer coordenadas). */
+function mapaCuadricula(m, pts) {
+  const c = 300 / m,
+    X = (v) => 30 + v * c,
+    Y = (v) => 320 - v * c
+  let s = ''
+  for (let i = 0; i <= m; i++) {
+    s += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(m)}" stroke="#d9cfbb" stroke-width="1.5"/>`
+    s += `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(m)}" y2="${Y(i)}" stroke="#d9cfbb" stroke-width="1.5"/>`
+    s += `<text x="${X(i)}" y="${Y(0) + 20}" text-anchor="middle" font-size="15" font-weight="800" fill="#1d5a3c">${i}</text>`
+    if (i)
+      s += `<text x="${X(0) - 12}" y="${Y(i) + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1d5a3c">${i}</text>`
+  }
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(0)}" stroke="#1d5a3c" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(m)}" stroke="#1d5a3c" stroke-width="3"/>`
+  for (const [e, [a, b]] of pts)
+    s += `<circle cx="${X(a)}" cy="${Y(b)}" r="5" fill="#e0533d"/><text x="${X(a)}" y="${Y(b) - 8}" text-anchor="middle" font-size="24">${e}</text>`
+  return `<svg class="recta" viewBox="0 0 350 350" role="img" aria-label="Mapa con cuadrícula">${s}</svg>`
+}
+
 const PUNTOS = [
   ['🏫', 'la escuela'],
   ['⛪', 'la iglesia'],
@@ -1643,14 +1662,33 @@ const CARTILLA_MAT_5 = {
             [`(${y}, ${x})`, `(${x}, ${y + 1})`, `(${x + 1}, ${y})`],
             'Primero va el número de la derecha (x) y después el de arriba (y).',
           )
+        // Los lugares van dibujados en la cuadrícula y la pregunta sólo nombra el lugar
+        // (dueño, 21-12-2026: antes el enunciado ya decía las coordenadas de la cancha).
         const lugares = mezclar(PUNTOS).slice(0, 3)
-        const pts = lugares.map((l, i) => [l, i === 0 ? [x, y] : [rnd(1, m), rnd(1, m)]])
+        const usados = new Set([`${x},${y}`])
+        const pts = lugares.map((l, i) => {
+          if (i === 0) return [l, [x, y]]
+          let q
+          do q = [rnd(1, m), rnd(1, m)]
+          while (usados.has(`${q}`))
+          usados.add(`${q}`)
+          return [l, q]
+        })
         const [[[e, nom]]] = pts
+        const malas = [`(${y}, ${x})`, `(${x + 1}, ${y})`, `(${x}, ${y + 1})`].filter(
+          (t) => t !== `(${x}, ${y})`,
+        )
         return mc(
-          `En el mapa de la comunidad: ${pts.map(([[e2], [a, b]]) => `${e2} (${a}, ${b})`).join(' · ')}. ¿Dónde está ${nom}?`,
-          `${e} (${x}, ${y})`,
-          [`${e} (${y}, ${x})`, `${e} (${x + 1}, ${y})`],
-          'Busca el dibujo y lee sus dos números: primero x, después y.',
+          `En el mapa de la comunidad, ¿en qué punto está ${e} ${nom}?`,
+          `(${x}, ${y})`,
+          malas,
+          `Desde el ${e}: baja hasta los números de abajo (x) y después mira a la izquierda (y).`,
+          {
+            visual: mapaCuadricula(
+              m,
+              pts.map(([[e2], q]) => [e2, q]),
+            ),
+          },
         )
       }),
     },
@@ -2062,8 +2100,10 @@ const CARTILLA_MAT_6 = {
       clave: 'signos6',
       nombre: 'La ley de los signos',
       gen: niveles((n) => () => {
-        const a = rnd(2, n === 'N' ? 6 : 12) * pick([1, -1]),
-          b = rnd(2, n === 'N' ? 6 : 12) * pick([1, -1])
+        // Siempre con al menos un negativo: «2 × 2» no ejercita la ley de los signos.
+        const sa = pick([1, -1]),
+          sb = sa > 0 ? -1 : pick([1, -1])
+        const [a, b] = mezclar([rnd(2, n === 'N' ? 6 : 12) * sa, rnd(2, n === 'N' ? 6 : 12) * sb])
         const dividir = n === 'L' && Math.random() < 0.5
         const ok = dividir ? a : a * b
         const q = dividir ? `${neg(a * b)} ÷ ${neg(b)}` : `${neg(a)} × ${neg(b)}`

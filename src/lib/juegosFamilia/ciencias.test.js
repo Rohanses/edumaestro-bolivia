@@ -174,3 +174,13 @@ describe('Naturales y Sociales en la cartilla', () => {
     expect(t[1].juegos.some((j) => j.libre)).toBe(false)
   })
 })
+
+describe('ecuacionParabola (dueño, 21-12-2026: mostrar la ecuación)', () => {
+  it('escribe la parábola como en el cuaderno', async () => {
+    const { ecuacionParabola, leerGrafica } = await import('./ciencias.js')
+    expect(ecuacionParabola(leerGrafica('q 1,0,0'))).toBe('y = x²')
+    expect(ecuacionParabola(leerGrafica('q 1,-1,-4'))).toBe('y = (x + 1)² − 4')
+    expect(ecuacionParabola(leerGrafica('q -2,0,4'))).toBe('y = −2x² + 4')
+    expect(ecuacionParabola(leerGrafica('r 2,1'))).toBe(null)
+  })
+})

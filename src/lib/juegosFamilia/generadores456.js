@@ -32,7 +32,7 @@ function plata(veces, n) {
     u = n % 10
   const grupo =
     `<span class="bandeja">` +
-    billeteBo(10, { escala: 0.55 }).repeat(d) +
+    billeteBo(10, { escala: 0.75 }).repeat(d) +
     monedaBo(100, { escala: 0.45 }).repeat(u) +
     `</span>`
   return `<div class="platos">${Array.from({ length: veces }, () => grupo).join('')}</div>`

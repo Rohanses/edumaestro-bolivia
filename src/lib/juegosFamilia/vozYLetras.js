@@ -440,7 +440,7 @@ const G3 = [
     molde: 'grabar',
     consigna: 'Cuenta algo que te pasó de verdad. Graba tu anécdota.',
     guia: [
-      ['📅', '¿Cuándo pasó y dónde estabas?'],
+      ['🗓️', '¿Cuándo pasó y dónde estabas?'],
       ['👥', '¿Quiénes estaban contigo?'],
       ['❗', '¿Qué pasó? ¿Hubo un problema o una sorpresa?'],
       ['🏁', '¿Cómo terminó y qué sentiste?'],
