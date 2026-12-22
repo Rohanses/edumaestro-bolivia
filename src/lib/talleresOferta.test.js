@@ -72,22 +72,14 @@ describe('ideas para votar', () => {
   })
 })
 
-describe('primer taller: manejo de la plataforma (dueño, 17-12-2026)', () => {
-  it('va primero y los demás dicen «Próximamente» mientras esté vigente', async () => {
+describe('taller de la plataforma cancelado (dueño, 19-12-2026)', () => {
+  it('no aparece y todos los demás quedan en «Próximamente»', async () => {
     const { conPrimerTaller } = await import('./talleresOferta.js')
-    const lista = [
+    const r = conPrimerTaller([
       { id: 'a', titulo: 'Hidroponía en casa' },
       { id: 'b', titulo: 'Aprende a usar la plataforma' },
-      { id: 'c', titulo: 'Oratoria para niños' },
-    ]
-    const r = conPrimerTaller(lista)
-    expect(r.map((t) => t.id)).toEqual(['b', 'a', 'c'])
-    expect(r.map((t) => t.proximamente)).toEqual([false, true, true])
-  })
-  it('sin el taller de la plataforma (ya terminó), los demás se abren', async () => {
-    const { conPrimerTaller } = await import('./talleresOferta.js')
-    const r = conPrimerTaller([{ id: 'a', titulo: 'Hidroponía en casa' }])
-    expect(r[0].proximamente).toBe(false)
+    ])
+    expect(r.map((t) => [t.id, t.proximamente])).toEqual([['a', true]])
     expect(conPrimerTaller(null)).toEqual([])
   })
 })

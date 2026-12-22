@@ -15,7 +15,7 @@ export const NOVEDADES_CHISPA = [
     titulo: 'Ahora nos llamamos CHISPAS ✨',
     puntos: [
       'El mismo lugar, los mismos juegos y tus chispas de siempre.',
-      'Sábado 19 a las 15:00: taller en vivo y gratis «Aprende a usar la plataforma». Inscríbete en Talleres.',
+      'Pase de vacaciones: todos los juegos hasta el 31 de enero.',
     ],
   },
   {
