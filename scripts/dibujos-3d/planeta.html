@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three'
+const q = new URLSearchParams(location.search), p = q.get('p')
+const S = 512
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setSize(S, S); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0
+document.body.appendChild(r.domElement)
+const scene = new THREE.Scene()
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
+// semilla fija para que el dibujo salga igual cada vez
+let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+function tex(dibujar) { const k = document.createElement('canvas'); k.width = 1024; k.height = 512; const g = k.getContext('2d'); dibujar(g, 1024, 512); const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }
+const bandas = (cols, ruido = 6) => (g, W, H) => {
+  let y = 0
+  while (y < H) { const h = 8 + rnd() * 40; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(0, y, W, h + 1); y += h }
+  g.globalAlpha = 0.25
+  for (let i = 0; i < 400; i++) { g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(rnd() * W, rnd() * H, 40 + rnd() * 120, ruido) }
+  g.globalAlpha = 1
+}
+const manchas = (base, cols, n, rmax) => (g, W, H) => {
+  g.fillStyle = base; g.fillRect(0, 0, W, H)
+  for (let i = 0; i < n; i++) { g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.globalAlpha = 0.35 + rnd() * 0.5; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 4 + rnd() * rmax, 3 + rnd() * rmax * 0.6, 0, 0, 7); g.fill() }
+  g.globalAlpha = 1
+}
+const tierra = (g, W, H) => {
+  g.fillStyle = '#1f5fb8'; g.fillRect(0, 0, W, H)
+  for (let i = 0; i < 26; i++) { g.fillStyle = ['#3f9b45', '#5aa84a', '#b9a46a'][i % 3]; g.beginPath(); const x = rnd() * W, y = 90 + rnd() * (H - 180); for (let a = 0; a < 7; a += 0.5) { const rr = 30 + rnd() * 60; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) } g.fill() }
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 28); g.fillRect(0, H - 28, W, 28)
+  g.globalAlpha = 0.55; for (let i = 0; i < 60; i++) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(rnd() * W, rnd() * H, 20 + rnd() * 60, 5 + rnd() * 10, 0, 0, 7); g.fill() } g.globalAlpha = 1
+}
+const P = {
+  mercurio: [manchas('#9b958d', ['#6f6a64', '#b8b2aa', '#7d7770'], 260, 26), 0.75],
+  venus: [bandas(['#e8c27a', '#f0d39a', '#d9ad62', '#f3dcaa'], 10), 0.95],
+  tierra: [tierra, 1],
+  marte: [manchas('#c1502e', ['#8f3519', '#d8703f', '#a9431f'], 200, 30), 0.85],
+  jupiter: [bandas(['#d9b48a', '#b9845a', '#efd9b8', '#a86f48', '#e6c9a0']), 1.25],
+  saturno: [bandas(['#e6cf96', '#d4b673', '#f1e2b6', '#c9a861']), 1.05],
+  urano: [bandas(['#9fe3e6', '#a9e9ec', '#92d9dd'], 4), 0.95],
+  neptuno: [bandas(['#3c6fd8', '#2f5cc2', '#4a82e6', '#2a4fae'], 6), 0.95],
+}
+const [dib, R] = P[p]
+const esfera = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshStandardMaterial({ map: tex(dib), roughness: 0.85 }))
+esfera.rotation.z = p === 'urano' ? 1.5 : 0.35; esfera.rotation.y = 0.6
+scene.add(esfera)
+if (p === 'saturno' || p === 'urano') {
+  const g = new THREE.RingGeometry(R * 1.35, R * (p === 'saturno' ? 2.2 : 1.6), 128)
+  const k = document.createElement('canvas'); k.width = 512; k.height = 8; const c = k.getContext('2d')
+  for (let x = 0; x < 512; x++) { const v = p === 'saturno' ? 0.5 + 0.5 * Math.sin(x * 0.08) * Math.sin(x * 0.013) : 0.35; c.fillStyle = p === 'saturno' ? `rgba(225,200,150,${0.45 + v * 0.5})` : `rgba(190,235,240,${v})`; c.fillRect(x, 0, 1, 8) }
+  const t = new THREE.CanvasTexture(k); t.colorSpace = THREE.SRGBColorSpace
+  // UV del anillo: de adentro hacia afuera
+  const pos = g.attributes.position, uv = g.attributes.uv, v3 = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) { v3.fromBufferAttribute(pos, i); uv.setXY(i, (v3.length() - R * 1.35) / (R * (p === 'saturno' ? 0.85 : 0.25)), 0.5) }
+  const anillo = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, side: THREE.DoubleSide, roughness: 0.9 }))
+  anillo.rotation.x = p === 'saturno' ? -1.2 : -0.2; anillo.rotation.y = p === 'saturno' ? 0.25 : 1.4
+  scene.add(anillo)
+}
+scene.add(new THREE.AmbientLight('#ffffff', 0.35))
+const sol = new THREE.DirectionalLight('#fff', 2.6); sol.position.set(-4, 2, 5); scene.add(sol)
+const ancho = p === 'saturno' ? 2.4 : p === 'urano' ? 1.7 : R * 1.15
+cam.position.set(0, 0, ancho * 4.2); cam.lookAt(0, 0, 0)
+r.render(scene, cam)
+window.__png = r.domElement.toDataURL('image/png')
+</script></body></html>

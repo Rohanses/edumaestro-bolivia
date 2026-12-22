@@ -6,6 +6,8 @@ import { emojis, frac, mezclar, opciones, pick, rnd, tira } from './generadores.
 import { concuerda, elegir, elegirPara, mayus, un } from './productos.js'
 import { DEPORTES, PUESTOS_FERIA, TRANSPORTE, VERDURAS, etiquetas } from './cosas1.js'
 import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
+import { billeteBo, monedaBo } from './dinero.js'
+import { cuerpo3d, poligono3d } from './figuras3d.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -30,14 +32,16 @@ function plata(veces, n) {
     u = n % 10
   const grupo =
     `<span class="bandeja">` +
-    '<i class="billete">10</i>'.repeat(d) +
-    '<i class="moneda">1</i>'.repeat(u) +
+    billeteBo(10, { escala: 0.75 }).repeat(d) +
+    monedaBo(100, { escala: 0.45 }).repeat(u) +
     `</span>`
   return `<div class="platos">${Array.from({ length: veces }, () => grupo).join('')}</div>`
 }
 
 /** Polígono regular con vértices marcados. */
 function figura(n, color = 'var(--sun-soft)') {
+  const en3d = color === 'var(--sun-soft)' ? poligono3d(n) : null
+  if (en3d) return en3d
   const r = 66,
     cx = 90,
     cy = 86,
@@ -74,6 +78,7 @@ const CUERPOS = {
   esfera: `<circle cx="90" cy="78" r="56" fill="var(--sun)" stroke="var(--fam-deep)" stroke-width="3"/><ellipse cx="90" cy="78" rx="56" ry="16" fill="none" stroke="var(--fam-deep)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="70" cy="58" r="12" fill="#fff" opacity=".45"/>`,
 }
 export const cuerpo = (k) =>
+  cuerpo3d(k) ??
   `<svg class="figura" viewBox="0 0 180 150" role="img" aria-label="Cuerpo geométrico">${CUERPOS[k]}</svg>`
 
 /** Ángulo de g grados con su arco. */

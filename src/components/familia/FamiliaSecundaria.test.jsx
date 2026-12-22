@@ -167,4 +167,40 @@ describe('FamiliaSecundaria', () => {
     expect(guardado['sec-lec'].historial.at(-1)).toMatchObject({ inicio: true })
     expect(document.querySelector('.ubicado h2').textContent).toContain('Ya lo hace')
   })
+
+  it('«Mi cartilla»: temas por materia y trimestre; un juego nuevo da la medalla', async () => {
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    expect(document.querySelector('.cartilla h2').textContent).toBe('Mi cartilla')
+    expect(document.querySelector('.cartilla').textContent).toContain('4.° de Secundaria')
+    fireEvent.click(boton('Matemática'))
+    fireEvent.click(boton('1.er trimestre'))
+    fireEvent.click(boton('Números complejos'))
+    fireEvent.click(boton('Las potencias de i'))
+    expect(document.querySelector('.juego-ciencia')).toBeTruthy()
+    expect(document.querySelector('.jc-tarjeta, .vl-dato').textContent).toBeTruthy()
+    // Responde bien cada paso: la buena es la que no queda marcada como mala.
+    for (let k = 0; k < 10 && !document.querySelector('.vl-fin'); k++) {
+      for (const b of document.querySelectorAll('.vl-parte')) {
+        if (document.querySelector('.jugar')) break
+        fireEvent.click(b)
+      }
+      fireEvent.click(document.querySelector('.jugar'))
+    }
+    expect(document.querySelector('.vl-fin h2').textContent).toBe('¡Lo lograste!')
+    fireEvent.click(boton('A la cartilla'))
+    expect(document.querySelector('.ca-tema.con-medalla')).toBeTruthy()
+  })
+
+  it('desde la cartilla, un juego de lectura de siempre vuelve a la cartilla', async () => {
+    await montar()
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Lenguaje'))
+    fireEvent.click(boton('1.er trimestre'))
+    // «Argumentar» es el primer tema: ya viene abierto.
+    fireEvent.click(boton('Razones que convencen'))
+    expect(document.querySelector('.pregunta')).toBeTruthy()
+    fireEvent.click(boton('Salir') ?? document.querySelector('.salir'))
+    expect(document.querySelector('.cartilla')).toBeTruthy()
+  })
 })

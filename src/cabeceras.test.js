@@ -69,16 +69,25 @@ describe('la CSP acompaña al código', () => {
 
 describe('los permisos del navegador', () => {
   for (const archivo of ['public/.htaccess', 'vercel.json']) {
-    it(`${archivo} deja usar la cámara sólo en este sitio, y nada más`, () => {
+    it(`${archivo} deja usar la cámara y el micrófono sólo en este sitio, y nada más`, () => {
       const texto = readFileSync(archivo, 'utf8')
       // En .htaccess la política va en la misma línea; en vercel.json, en el
       // "value" de la línea siguiente. Basta con buscar la política entera.
       const politica = texto.match(/camera=\([^)]*\)[^"\n]*/)?.[0] ?? ''
-      // La cámara pasa lista con el QR de la credencial (2026-09-22). Micrófono y
-      // ubicación siguen apagados: la app no los usa y un permiso de más se cuela.
+      // La cámara pasa lista con el QR de la credencial (2026-09-22). El micrófono,
+      // desde el 19-12-2026: los juegos de hablar de la cartilla graban la voz del
+      // niño (queda en el celular, no se sube). La ubicación sigue apagada.
       expect(politica, archivo).toContain('camera=(self)')
-      expect(politica, archivo).toContain('microphone=()')
+      expect(politica, archivo).toContain('microphone=(self)')
       expect(politica, archivo).toContain('geolocation=()')
+    })
+  }
+})
+
+describe('la grabación de voz', () => {
+  for (const archivo of ['public/.htaccess', 'vercel.json']) {
+    it(`${archivo} deja escuchar la grabación (blob:) en el mismo celular`, () => {
+      expect(readFileSync(archivo, 'utf8')).toContain("media-src 'self' blob:")
     })
   }
 })
