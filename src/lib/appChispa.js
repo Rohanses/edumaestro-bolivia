@@ -15,7 +15,7 @@ export const NOVEDADES_CHISPA = [
     titulo: 'Ahora nos llamamos CHISPAS ✨',
     puntos: [
       'El mismo lugar, los mismos juegos y tus chispas de siempre.',
-      'Promo de vacaciones: todos los juegos abiertos hasta el 31 de enero.',
+      'Pase de vacaciones: todos los juegos hasta el 31 de enero.',
     ],
   },
   {
