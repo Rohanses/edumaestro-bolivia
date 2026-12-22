@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { htmlDeChispa } from './src/lib/marcaChispa.js'
+import { archivosDeChispa } from './src/lib/swChispa.js'
 
 // CHISPA (chispa.pdcfaster.com) se sirve desde dist/chispa.html: el mismo
 // index.html con el título y la imagen de CHISPA para quien comparte el enlace.
@@ -29,6 +30,190 @@ const versionApp = (() => {
     return fecha
   }
 })()
+
+// Los archivos que sólo usan las familias (CHISPA). Fuera del precaché de PDCFast.
+const SOLO_FAMILIAS = [
+  'familia/**',
+  'assets/Familia-*',
+  'assets/FamiliaEntrar-*',
+  'assets/JuegosFamilia-*',
+  'assets/FamiliaSecundaria-*',
+  'assets/JuegoCiencia-*',
+  'assets/informeFamilia*',
+  'assets/guiaFamiliaPdf-*',
+  'assets/diplomaFamiliaPdf-*',
+]
+
+/**
+ * EL SERVICE WORKER DE CHISPA (22-12-2026). Antes CHISPA usaba el mismo sw.js
+ * que PDCFast y cada celular de familia bajaba al instalar ~12 MB del maestro
+ * (Cuaderno, Excel, lector de PDF…) que nunca abre. Éste guarda sólo lo que
+ * usan las familias: la app, sus pantallas y lo que ellas cargan. El .htaccess
+ * sirve este archivo cuando chispa.* pide /sw.js, así que el registro no cambia
+ * y el precaché viejo se limpia solo al activarse.
+ */
+const swDeChispa = () => {
+  let grafo = null
+  return {
+    name: 'sw-de-chispa',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      grafo = Object.values(bundle)
+        .filter((f) => f.type === 'chunk')
+        .map((f) => ({
+          file: f.fileName,
+          entrada: f.isEntry,
+          modulos: Object.keys(f.modules).map((id) => id.replace(/\\/g, '/')),
+          imports: f.imports,
+          css: [...(f.viteMetadata?.importedCss ?? [])],
+        }))
+    },
+    closeBundle: {
+      order: 'post',
+      sequential: true,
+      async handler() {
+        if (!grafo) return
+        const archivos = archivosDeChispa(grafo)
+        const { generateSW } = await import('workbox-build')
+        const { warnings } = await generateSW({
+          ...WORKBOX,
+          globDirectory: 'dist',
+          globPatterns: [...archivos, 'index.html', 'chispa.html', 'icons/*.png'],
+          globIgnores: WORKBOX.globIgnores,
+          swDest: 'dist/sw-chispa.js',
+          navigateFallback: 'index.html',
+          dontCacheBustURLsMatching: /^assets\//,
+          mode: 'production',
+          sourcemap: false,
+        })
+        for (const w of warnings) console.warn('[sw-chispa]', w)
+      },
+    },
+  }
+}
+
+// Lo que comparten el service worker de PDCFast (sw.js) y el de CHISPA
+// (sw-chispa.js): todo menos qué archivos se guardan al instalar.
+const WORKBOX = {
+  globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
+  // La imagen que muestran WhatsApp y Facebook al compartir el enlace: la
+  // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
+  globIgnores: ['**/og-imagen.png', '**/marca-chispa/**'],
+  cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
+  // LOS ARCHIVOS DEL SITIO NO SON PANTALLAS DE LA APP (17-11-2026). Sin esto,
+  // con la app instalada, abrir /aldea/01-casa-navidena.pdf (o un PDF de los
+  // Packs) en una pestaña lo contestaba el service worker con index.html: se
+  // abría la app —y te mandaba a /login— en vez del archivo.
+  navigateFallbackDenylist: [/^\/(aldea|packs)\//, /\.(pdf|zip|docx|xlsx|webp|jpg|png)$/i],
+  // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
+  //
+  // Con 'prompt' a secas, la versión nueva se instala y queda EN ESPERA
+  // hasta que la app le manda la orden de tomar el mando. Pero esa orden la
+  // manda código que viaja en la versión nueva: un equipo que no abrió la
+  // app desde que se puso 'prompt' (13-09-2026) corre el código anterior,
+  // que espera otra señal y nunca la manda. Resultado: baja la versión
+  // nueva en cada visita, la deja en la sala de espera y no la estrena
+  // NUNCA. Le pasó al celular del usuario (23-09-2026) y a todo maestro que
+  // no hubiera entrado en esos diez días.
+  //
+  // `skipWaiting` lo arregla en el único lugar al que un equipo trabado
+  // llega: el propio sw.js, que se vuelve a bajar siempre. Y va SIN
+  // `clientsClaim` a propósito: el service worker nuevo manda desde la
+  // siguiente carga, pero no le arrebata el control a una pestaña abierta,
+  // así que nadie pierde el cuaderno ni el PDC a medias. Cuándo recargar lo
+  // sigue decidiendo `src/lib/versionNueva.js`.
+  skipWaiting: true,
+  clientsClaim: false,
+  runtimeCaching: [
+    {
+      // LOS TROZOS QUE NO VAN EN EL PRECACHÉ se guardan la primera vez que se
+      // usan (22-12-2026): los de CHISPA en PDCFast y los del maestro en CHISPA.
+      // Llevan hash en el nombre, así que nunca quedan viejos.
+      urlPattern: ({ url }) =>
+        url.origin === self.location.origin && /^\/assets\/.+\.(?:js|css)$/.test(url.pathname),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'trozos',
+        expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+        cacheableResponse: { statuses: [200] },
+      },
+    },
+    {
+      // EL LECTOR DE QR (ZXing, ~1 MB, src/lib/lectorCodigos.js) se guarda
+      // la PRIMERA vez que alguien abre la cámara, no en la instalación: así
+      // no le cuesta datos a quien nunca pasa lista con QR, y quien sí, lo
+      // tiene después sin señal. Su nombre lleva hash: nunca queda viejo.
+      urlPattern: ({ url }) =>
+        url.origin === self.location.origin && url.pathname.endsWith('.wasm'),
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'lector-qr',
+        expiration: { maxEntries: 3 },
+        cacheableResponse: { statuses: [200] },
+      },
+    },
+    {
+      // EL CATÁLOGO SÍ SE GUARDA, y va primero: workbox aplica la primera
+      // regla que case. Las tablas `cat_*` traen el currículo oficial —el
+      // mismo para todas y todos— y son lo que el maestro nota sin señal:
+      // sin esto, abrir el PDC con datos móviles flojos deja la ventana de
+      // temas en blanco. No hay aquí ningún dato de nadie.
+      urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/cat_/i,
+      handler: 'NetworkFirst',
+      options: {
+        cacheName: 'catalogo-sep',
+        networkTimeoutSeconds: 10,
+        expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    },
+    {
+      // TODO LO DEMÁS, NO. Aquí viajan los PDC, el perfil, los créditos,
+      // los comprobantes y los cuadernos: respuestas
+      // AUTENTICADAS que no pueden sobrevivir en una caché compartida —en
+      // la sala de profesores o en un cibercafé, el siguiente en entrar
+      // vería lo del anterior—.
+      urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+      handler: 'NetworkOnly',
+    },
+    {
+      // LOS DIBUJOS DEL ESPACIO FAMILIA SE GUARDAN EN EL CELULAR (dueño,
+      // 07-11-2026, idea de Kolibri: que funcione con poca señal). Son 64
+      // imágenes 3D y mapas (~1,4 MB) que no entran en el precaché —son
+      // .webp y no todos los maestros las necesitan—, así que sin esto se
+      // bajaban de nuevo y con datos flojos el juego salía sin dibujos.
+      // Son las mismas para todos: no hay ningún dato de nadie.
+      urlPattern: /\/familia\/.+\.(?:webp|png|jpg|svg)$/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'familia-dibujos',
+        expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    },
+    {
+      // Las ilustraciones de las preguntas de EF (~30 KB c/u) tampoco van al
+      // precaché: sólo las usa quien imprime una prueba de EF. Una vez bajadas
+      // quedan en el celular y la prueba se vuelve a imprimir sin señal.
+      urlPattern: /\/evaluaciones\/.+\.jpg$/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'evaluaciones-dibujos',
+        expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    },
+    {
+      urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'google-fonts',
+        expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    },
+  ],
+}
 
 export default defineConfig({
   define: { __VERSION_APP__: JSON.stringify(versionApp) },
@@ -77,112 +262,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
-        // La imagen que muestran WhatsApp y Facebook al compartir el enlace: la
-        // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
-        globIgnores: ['**/og-imagen.png', '**/marca-chispa/**'],
-        cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
-        // LOS ARCHIVOS DEL SITIO NO SON PANTALLAS DE LA APP (17-11-2026). Sin esto,
-        // con la app instalada, abrir /aldea/01-casa-navidena.pdf (o un PDF de los
-        // Packs) en una pestaña lo contestaba el service worker con index.html: se
-        // abría la app —y te mandaba a /login— en vez del archivo.
-        navigateFallbackDenylist: [/^\/(aldea|packs)\//, /\.(pdf|zip|docx|xlsx|webp|jpg|png)$/i],
-        // EL SERVICE WORKER NUEVO SE ACTIVA SOLO, Y ESTO NO ES OPCIONAL.
-        //
-        // Con 'prompt' a secas, la versión nueva se instala y queda EN ESPERA
-        // hasta que la app le manda la orden de tomar el mando. Pero esa orden la
-        // manda código que viaja en la versión nueva: un equipo que no abrió la
-        // app desde que se puso 'prompt' (13-09-2026) corre el código anterior,
-        // que espera otra señal y nunca la manda. Resultado: baja la versión
-        // nueva en cada visita, la deja en la sala de espera y no la estrena
-        // NUNCA. Le pasó al celular del usuario (23-09-2026) y a todo maestro que
-        // no hubiera entrado en esos diez días.
-        //
-        // `skipWaiting` lo arregla en el único lugar al que un equipo trabado
-        // llega: el propio sw.js, que se vuelve a bajar siempre. Y va SIN
-        // `clientsClaim` a propósito: el service worker nuevo manda desde la
-        // siguiente carga, pero no le arrebata el control a una pestaña abierta,
-        // así que nadie pierde el cuaderno ni el PDC a medias. Cuándo recargar lo
-        // sigue decidiendo `src/lib/versionNueva.js`.
-        skipWaiting: true,
-        clientsClaim: false,
-        runtimeCaching: [
-          {
-            // EL LECTOR DE QR (ZXing, ~1 MB, src/lib/lectorCodigos.js) se guarda
-            // la PRIMERA vez que alguien abre la cámara, no en la instalación: así
-            // no le cuesta datos a quien nunca pasa lista con QR, y quien sí, lo
-            // tiene después sin señal. Su nombre lleva hash: nunca queda viejo.
-            urlPattern: ({ url }) =>
-              url.origin === self.location.origin && url.pathname.endsWith('.wasm'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'lector-qr',
-              expiration: { maxEntries: 3 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            // EL CATÁLOGO SÍ SE GUARDA, y va primero: workbox aplica la primera
-            // regla que case. Las tablas `cat_*` traen el currículo oficial —el
-            // mismo para todas y todos— y son lo que el maestro nota sin señal:
-            // sin esto, abrir el PDC con datos móviles flojos deja la ventana de
-            // temas en blanco. No hay aquí ningún dato de nadie.
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/cat_/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'catalogo-sep',
-              networkTimeoutSeconds: 10,
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // TODO LO DEMÁS, NO. Aquí viajan los PDC, el perfil, los créditos,
-            // los comprobantes y los cuadernos: respuestas
-            // AUTENTICADAS que no pueden sobrevivir en una caché compartida —en
-            // la sala de profesores o en un cibercafé, el siguiente en entrar
-            // vería lo del anterior—.
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-            handler: 'NetworkOnly',
-          },
-          {
-            // LOS DIBUJOS DEL ESPACIO FAMILIA SE GUARDAN EN EL CELULAR (dueño,
-            // 07-11-2026, idea de Kolibri: que funcione con poca señal). Son 64
-            // imágenes 3D y mapas (~1,4 MB) que no entran en el precaché —son
-            // .webp y no todos los maestros las necesitan—, así que sin esto se
-            // bajaban de nuevo y con datos flojos el juego salía sin dibujos.
-            // Son las mismas para todos: no hay ningún dato de nadie.
-            urlPattern: /\/familia\/.+\.(?:webp|png|jpg|svg)$/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'familia-dibujos',
-              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // Las ilustraciones de las preguntas de EF (~30 KB c/u) tampoco van al
-            // precaché: sólo las usa quien imprime una prueba de EF. Una vez bajadas
-            // quedan en el celular y la prueba se vuelve a imprimir sin señal.
-            urlPattern: /\/evaluaciones\/.+\.jpg$/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'evaluaciones-dibujos',
-              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        ...WORKBOX,
+        // LO DE LAS FAMILIAS NO VA EN EL PRECACHÉ DE PDCFAST (22-12-2026). Las
+        // familias juegan en chispa.pdcfaster.com, que tiene su propio service
+        // worker (sw-chispa.js, abajo): aquí sólo le costaban ~2 MB de datos a
+        // cada maestro en cada versión nueva. Si alguien abre /familia en
+        // pdcfaster igual funciona: los trozos se bajan y se guardan al usarlos.
+        globIgnores: [...WORKBOX.globIgnores, ...SOLO_FAMILIAS],
       },
     }),
+    swDeChispa(),
   ],
 })

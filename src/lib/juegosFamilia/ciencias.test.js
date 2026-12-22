@@ -9,7 +9,10 @@ import {
   leerMapa,
   tarjetasDe,
 } from './ciencias.js'
-import { CARTILLA, temasDe } from './cartilla.js'
+// Cada nivel se registra al cargarse: en la app lo hace su pantalla.
+import { CARTILLA } from './cartillaPrimaria.js'
+import './cartillaSecundaria.js'
+import { temasDe } from './cartilla.js'
 
 const GRADOS = [1, 2, 3, 4, 5, 6]
 const AREAS = ['cn', 'cs', 'ing', 'val', 'mus', 'tec', 'art', 'ef']
@@ -182,5 +185,36 @@ describe('ecuacionParabola (dueño, 21-12-2026: mostrar la ecuación)', () => {
     expect(ecuacionParabola(leerGrafica('q 1,-1,-4'))).toBe('y = (x + 1)² − 4')
     expect(ecuacionParabola(leerGrafica('q -2,0,4'))).toBe('y = −2x² + 4')
     expect(ecuacionParabola(leerGrafica('r 2,1'))).toBe(null)
+  })
+})
+
+describe('preguntas al revés: más preguntas con los mismos datos (22-12-2026)', () => {
+  const opcion = (x) => (x.startsWith('/familia/') ? x.replace(/^\S+\s+/, '') : x)
+  it('«¿Cuál va en X?» tiene una sola respuesta buena, y es de ese grupo', () => {
+    let vistas = 0
+    for (const j of JUEGOS_CIENCIA.filter((x) => x.molde === 'canastas' || x.molde === 'mapa'))
+      for (let s = 1; s <= 10; s++)
+        for (const p of armarCiencia(j, semilla(s * 104729)).pasos.filter((x) => x.alReves)) {
+          vistas += 1
+          const g = /«(.+)»/.exec(p.pregunta)[1]
+          const delGrupo = tarjetasDe(j)
+            .filter(([, gg]) => gg === g)
+            .map(([t]) => opcion(t))
+          expect(delGrupo, j.id).toContain(p.correcta)
+          for (const o of p.ops)
+            if (o !== p.correcta) expect(delGrupo, `${j.id}: ${o}`).not.toContain(o)
+        }
+    expect(vistas).toBeGreaterThan(100)
+  })
+
+  it('«¿Qué va primero?» respeta el orden de la línea', () => {
+    for (const j of JUEGOS_CIENCIA.filter((x) => x.molde === 'linea'))
+      for (const p of armarCiencia(j, semilla(7)).pasos.filter((x) => x.alReves)) {
+        const [a, b] = [...p.ops].sort((x, y) => p.tarjeta.indexOf(x) - p.tarjeta.indexOf(y))
+        const linea = j.data.lineas.find((l) => p.pregunta.includes(`«${l.titulo}»`))
+        const ps = linea.pasos.split('>').map((x) => x.trim())
+        expect(ps.indexOf(a), j.id).toBeLessThan(ps.indexOf(b))
+        expect(p.correcta).toBe(a)
+      }
   })
 })

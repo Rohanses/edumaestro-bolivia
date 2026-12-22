@@ -4,13 +4,13 @@ import {
   LUGARES,
   TOTAL_RONDA,
   actividadSecundaria,
-  armarRonda,
   capacidadFamilia,
   caminoGeneral,
   informeSecundaria,
   pasosDe,
   siguientePaso,
 } from './capacidades.js'
+import { armarRonda } from './rondasSecundaria.js'
 import { CASA } from './casa.js'
 import { LECTURAS } from './lecturas.js'
 import { PROBLEMAS } from './problemas.js'

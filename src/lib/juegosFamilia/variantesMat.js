@@ -39,7 +39,8 @@ import {
 } from './cosas1.js'
 import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
 
-export const SEP = ' · '
+import { SEP } from './sep.js'
+export { SEP }
 
 export function ordena({ pregunta, buenos, pista, hablar, visual }) {
   const items = buenos.map(String)

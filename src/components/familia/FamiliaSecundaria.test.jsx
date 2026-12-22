@@ -7,6 +7,7 @@ import { progresoVacio } from '../../lib/juegosFamilia/escalera.js'
 
 let guardado = {}
 vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
+  sincronizarJugados: async () => null,
   cargarProgreso: async () => ({ ...guardado }),
   guardarProgreso: vi.fn(async (_hijo, id, pr) => {
     guardado[id] = pr

@@ -144,11 +144,26 @@ describe('escalera 🌱 → 🌿 → ⭐ → ✅', () => {
     expect(cerrarRonda(pr('N'), ronda(0, 0, 6), D1).bajar).toBe(false)
   })
 
-  it('el historial guarda cada ronda y se corta en 30', () => {
+  it('el historial guarda cada ronda y se corta en 15 (22-12-2026: antes 30)', () => {
     let p = pr('N')
     for (let i = 0; i < 35; i++) p = cerrarRonda(p, ronda(1, 0, 5), D1).pr
-    expect(p.historial).toHaveLength(30)
-    expect(p.historial[29]).toMatchObject({ fecha: D1, nivel: 'N', solo: 1, ayuda: 0, no: 5 })
+    expect(p.historial).toHaveLength(15)
+    expect(p.historial[14]).toMatchObject({ fecha: D1, nivel: 'N', solo: 1, ayuda: 0, no: 5 })
+  })
+
+  it('al recortar no se pierde el día en que lo superó, y el escalón no cambia', () => {
+    const superado = { fecha: '2026-10-01', nivel: 'OK', tipo: 'super' }
+    const rondas = Array.from({ length: 30 }, (_, i) => ({
+      fecha: `2026-11-${String(1 + (i % 28)).padStart(2, '0')}`,
+      nivel: 'OK',
+      solo: 6,
+      tipo: 'repaso',
+    }))
+    let p = { ...pr('OK'), historial: [superado, ...rondas] }
+    p = cerrarRonda(p, ronda(6, 0, 0), D1).pr
+    expect(p.historial[0]).toBe(superado)
+    expect(p.historial.length).toBeLessThanOrEqual(16)
+    expect(p.nivel).toBe('OK')
   })
 
   it('no modifica el progreso que recibe', () => {

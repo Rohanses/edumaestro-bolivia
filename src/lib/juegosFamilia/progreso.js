@@ -10,6 +10,7 @@
 import { supabase, authReady } from '../supabase.js'
 import { enTemporadaNavidad, fechaLocal } from './escalera.js'
 import { traducirError } from '../traducirError.js'
+import { alMarcarJugado, guardarJugados, leerJugados } from './cartilla.js'
 
 const SIN_TABLA = /PGRST205|42P01|does not exist|Could not find/i
 // La columna `monedas` llega con la migración 2026-10-19-familia-monedas.sql,
@@ -216,3 +217,53 @@ export async function metaDelCurso(hijoId) {
     return null
   }
 }
+
+// ── Las medallas de «Mi cartilla» en la cuenta (22-12-2026) ────────────────
+// Antes quedaban sólo en el celular: al cambiar de equipo se perdían. Ahora van
+// también a `familia_cartilla` (una fila por hijo con la lista de juegos que ya
+// jugó desde la cartilla; migración 2026-12-22-familia-cartilla.sql). Nunca se
+// borra nada: lo del celular y lo de la cuenta se SUMAN. Si la tabla todavía no
+// existe o no hay señal, todo sigue en el celular como antes y sube después.
+let cartillaEnBase = true
+const SIN_TABLA_CARTILLA = SIN_TABLA
+
+async function subirJugados(hijoId, lista) {
+  if (!cartillaEnBase) return
+  const { error } = await supabase
+    .from('familia_cartilla')
+    .upsert(
+      { hijo_id: hijoId, jugados: lista, actualizado: new Date().toISOString() },
+      { onConflict: 'hijo_id' },
+    )
+  if (error) {
+    if (SIN_TABLA_CARTILLA.test(`${error.code ?? ''} ${error.message ?? ''}`))
+      cartillaEnBase = false
+    else throw new Error(error.message)
+  }
+}
+
+/** Junta lo jugado en este celular con lo de la cuenta. Devuelve el Set junto, o null si no pudo leer. */
+export async function sincronizarJugados(hijoId) {
+  const local = leerJugados(hijoId)
+  await authReady
+  const { data, error } = await supabase
+    .from('familia_cartilla')
+    .select('jugados')
+    .eq('hijo_id', hijoId)
+    .maybeSingle()
+  if (error) {
+    if (SIN_TABLA_CARTILLA.test(`${error.code ?? ''} ${error.message ?? ''}`))
+      cartillaEnBase = false
+    return null
+  }
+  cartillaEnBase = true
+  const enCuenta = new Set(Array.isArray(data?.jugados) ? data.jugados : [])
+  const juntos = new Set([...enCuenta, ...local])
+  if (juntos.size > local.size) guardarJugados(hijoId, juntos)
+  if (juntos.size > enCuenta.size) await subirJugados(hijoId, [...juntos]).catch(() => {})
+  return juntos
+}
+
+alMarcarJugado((hijoId, lista) => {
+  subirJugados(hijoId, lista).catch(() => {})
+})

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { armarPrueba, cerrarPrueba, cuentaPrueba, necesitaPrueba, ubicar } from './pruebaInicio.js'
+import { cerrarPrueba, cuentaPrueba, necesitaPrueba, ubicar } from './pruebaInicio.js'
+import { armarPrueba } from './armarPrueba.js'
 import { progresoVacio, rondasDeJuego } from './escalera.js'
 
 const N6 = ['N', 'N', 'P', 'P', 'L', 'L']

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
@@ -6,8 +6,13 @@ import Logo from '../components/Logo.jsx'
 import MarcaChispa from '../components/MarcaChispa.jsx'
 import { esChispa } from '../lib/sitio.js'
 import Button from '../components/ui/Button.jsx'
-import JuegosFamilia from '../components/familia/JuegosFamilia.jsx'
-import FamiliaSecundaria from '../components/familia/FamiliaSecundaria.jsx'
+// CADA NIVEL BAJA SÓLO LO SUYO (dueño, 22-12-2026: «haz crecer la base de
+// CHISPA evitando costos»). Antes un niño de 1.° de Primaria descargaba también
+// todos los juegos de Secundaria, y al revés: ~1,7 MB de una vez en el celular.
+// Cada espacio va en su propio trozo y arrastra sólo sus datos (los registra al
+// cargarse: ver juegosFamilia/cartillaPrimaria.js y familiaSecundaria/registrar.js).
+const JuegosFamilia = lazy(() => import('../components/familia/JuegosFamilia.jsx'))
+const FamiliaSecundaria = lazy(() => import('../components/familia/FamiliaSecundaria.jsx'))
 import PasarDeCurso from '../components/familia/PasarDeCurso.jsx'
 import JuegosParaImprimir from '../components/familia/JuegosParaImprimir.jsx'
 import {
@@ -406,38 +411,40 @@ export default function Familia() {
     propio?.nivel === 'Primaria'
   ) {
     return (
-      <JuegosFamilia
-        key={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : 'juegos'}
-        inicio={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : undefined}
-        hijo={propio}
-        encargo={encargo}
-        pase={pase}
-        onPagado={alPagar}
-        cuenta={cuenta}
-        Marco={Pantalla}
-        onPuente={() => setVista('puente')}
-        onVolver={() => {
-          setPorQr(false)
-          setVista('inicio')
-        }}
-        verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
-          const act = actividadDeAprendizaje(id, nivel)
-          if (!act) return <ActividadPendiente id={id} onVolver={onVolver} />
-          return (
-            <Actividad
-              act={act}
-              nombre={propio.apodo}
-              registro={{ hijoId: propio.id, indId: id, nivel }}
-              onVolver={onVolver}
-              pie={pie}
-              onRegistrado={(r) => {
-                setRegistros((rs) => [r, ...rs])
-                onRegistrado?.(r)
-              }}
-            />
-          )
-        }}
-      />
+      <Suspense fallback={<PreparandoJuegos />}>
+        <JuegosFamilia
+          key={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : 'juegos'}
+          inicio={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : undefined}
+          hijo={propio}
+          encargo={encargo}
+          pase={pase}
+          onPagado={alPagar}
+          cuenta={cuenta}
+          Marco={Pantalla}
+          onPuente={() => setVista('puente')}
+          onVolver={() => {
+            setPorQr(false)
+            setVista('inicio')
+          }}
+          verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => {
+            const act = actividadDeAprendizaje(id, nivel)
+            if (!act) return <ActividadPendiente id={id} onVolver={onVolver} />
+            return (
+              <Actividad
+                act={act}
+                nombre={propio.apodo}
+                registro={{ hijoId: propio.id, indId: id, nivel }}
+                onVolver={onVolver}
+                pie={pie}
+                onRegistrado={(r) => {
+                  setRegistros((rs) => [r, ...rs])
+                  onRegistrado?.(r)
+                }}
+              />
+            )
+          }}
+        />
+      </Suspense>
     )
   }
 
@@ -451,31 +458,35 @@ export default function Familia() {
     puente
   ) {
     return (
-      <FamiliaSecundaria
-        key={vista}
-        entrada={vista}
-        hijo={
-          puente ? { ...propio, nivel: 'Secundaria', grado: 1, paralelo: '', puente: true } : propio
-        }
-        pase={pase}
-        onPagado={alPagar}
-        cuenta={cuenta}
-        Marco={Pantalla}
-        onVolver={() => setVista(puente ? 'aprendizajes' : 'inicio')}
-        verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
-          <Actividad
-            act={actividadSecundaria(id, nivel)}
-            nombre={propio.apodo}
-            registro={{ hijoId: propio.id, indId: id, nivel }}
-            onVolver={onVolver}
-            pie={pie}
-            onRegistrado={(r) => {
-              setRegistros((rs) => [r, ...rs])
-              onRegistrado?.(r)
-            }}
-          />
-        )}
-      />
+      <Suspense fallback={<PreparandoJuegos />}>
+        <FamiliaSecundaria
+          key={vista}
+          entrada={vista}
+          hijo={
+            puente
+              ? { ...propio, nivel: 'Secundaria', grado: 1, paralelo: '', puente: true }
+              : propio
+          }
+          pase={pase}
+          onPagado={alPagar}
+          cuenta={cuenta}
+          Marco={Pantalla}
+          onVolver={() => setVista(puente ? 'aprendizajes' : 'inicio')}
+          verActividad={({ id, nivel, onVolver, onRegistrado, pie }) => (
+            <Actividad
+              act={actividadSecundaria(id, nivel)}
+              nombre={propio.apodo}
+              registro={{ hijoId: propio.id, indId: id, nivel }}
+              onVolver={onVolver}
+              pie={pie}
+              onRegistrado={(r) => {
+                setRegistros((rs) => [r, ...rs])
+                onRegistrado?.(r)
+              }}
+            />
+          )}
+        />
+      </Suspense>
     )
   }
 
@@ -2369,5 +2380,17 @@ function DibujoGuia({ imagen }) {
         <figcaption className="mt-2 text-center text-sm text-slate-600">{imagen.pie}</figcaption>
       ) : null}
     </figure>
+  )
+}
+
+/** Mientras baja el trozo de juegos del nivel del niño (la primera vez, o tras una versión nueva). */
+function PreparandoJuegos() {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="text-4xl" aria-hidden="true">
+        ✨
+      </div>
+      <p className="text-muted-foreground text-base">Preparando los juegos…</p>
+    </div>
   )
 }
