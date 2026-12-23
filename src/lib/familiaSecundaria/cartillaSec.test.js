@@ -7,9 +7,12 @@ import {
   juegoCiencia,
   leerGrafica,
 } from '../juegosFamilia/ciencias.js'
+// Cada nivel se registra al cargarse: en la app lo hace su pantalla.
+import '../juegosFamilia/cartillaPrimaria.js'
+import '../juegosFamilia/cartillaSecundaria.js'
 import { materiasDe, resolverJuego, temasDe, tieneCartilla } from '../juegosFamilia/cartilla.js'
 import { CARTILLA_SEC, JUEGOS_SEC, MATERIAS_SEC } from './juegosCartillaSec.js'
-import { juegosCap } from './capacidades.js'
+import { juegosCap } from './rondasSecundaria.js'
 
 const SEC = 'Secundaria'
 const GRADOS = [1, 2, 3, 4, 5, 6]

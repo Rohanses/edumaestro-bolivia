@@ -1773,28 +1773,4 @@ export const LECTURAS_MAS = {
   },
 }
 
-export const JUEGOS_MAS = {
-  'mat-1-n-f1': 'Suma y quita',
-  'mat-1-g-f0': 'Las figuras de mi casa',
-  'mat-1-g-f1': '¿Cuál es más?',
-  'mat-1-e-f0': 'Sigue el patrón',
-  'mat-1-e-f1': 'Cuenta los dibujos',
-  'mat-2-n-f1': 'Grupos y repartos',
-  'mat-2-g-f0': 'Lados, esquinas y caras',
-  'mat-2-g-f1': 'Mide con la regla',
-  'mat-2-e-f1': 'Tablas y pictogramas',
-  'cyl-1-co-f0': 'Escucha y haz',
-  'cyl-1-cl-f0': 'Lee y responde',
-  'cyl-1-go-f0': 'Mayúscula y punto',
-  'cyl-2-co-f0': 'Escucha el relato',
-  'cyl-2-go-f0': 'Comas y signos',
-  'cyl-4-co-f0': 'Escucha y siente',
-  'cyl-4-cl-f0': 'Lee, piensa y opina',
-  'cyl-4-go-f0': 'Tildes y concordancia',
-  'cyl-5-co-f0': '¿Hecho u opinión?',
-  'cyl-5-cl-f0': 'Lee y relaciona',
-  'cyl-5-go-f0': 'Palabras y acentos',
-  'cyl-6-co-f0': '¿Qué quiere el mensaje?',
-  'cyl-6-cl-f0': 'Analiza el texto',
-  'cyl-6-go-f0': 'Escribe sin errores',
-}
+export { JUEGOS_MAS } from './nombresJuegos.js'

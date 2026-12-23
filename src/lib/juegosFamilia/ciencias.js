@@ -36,20 +36,20 @@
  *
  * Las tarjetas se escriben en el archivo de cada grado (cienciasDatos.js).
  */
-import { JUEGOS_CIENCIA as CN_CS } from './cienciasDatos.js'
-import { JUEGOS_ING_VAL } from './datosIngVal.js'
-import { JUEGOS_MUS_TEC } from './datosMusTec.js'
-import { JUEGOS_ART_EF } from './datosArtEf.js'
-import { JUEGOS_SEC } from '../familiaSecundaria/juegosCartillaSec.js'
 
 /** Los de Secundaria llevan `sec: true`: su grado es de otro nivel. */
-export const JUEGOS_CIENCIA = [
-  ...CN_CS,
-  ...JUEGOS_ING_VAL,
-  ...JUEGOS_MUS_TEC,
-  ...JUEGOS_ART_EF,
-  ...JUEGOS_SEC.map((j) => ({ ...j, sec: true })),
-]
+// Se llena al cargarse cada nivel (cienciasPrimaria.js, cienciasSecundaria.js),
+// para que un niño de Primaria no baje los de Secundaria y al revés.
+export const JUEGOS_CIENCIA = []
+const porId = new Map()
+/** Lo llama el archivo de cada nivel al cargarse. Dos veces el mismo, no duplica. */
+export function registrarCiencias(lista) {
+  for (const j of lista) {
+    if (porId.has(j.id)) continue
+    porId.set(j.id, j)
+    JUEGOS_CIENCIA.push(j)
+  }
+}
 
 export const MOLDES = [
   'canastas',
@@ -87,7 +87,6 @@ export const NOMBRE_MOLDE = {
 }
 export const RONDA = 6
 
-const porId = new Map(JUEGOS_CIENCIA.map((j) => [j.id, j]))
 export const juegoCiencia = (id) => porId.get(id) ?? null
 export const juegosCienciaDe = (grado, area, sec = false) =>
   JUEGOS_CIENCIA.filter(
@@ -134,6 +133,82 @@ export function tarjetasDe(j) {
   return Object.entries(j.data.grupos).flatMap(([g, ts]) => lista(ts).map((t) => [t, g]))
 }
 
+// ── Preguntas al revés (22-12-2026) ─────────────────────────────────────────
+// Casi todos los juegos de la cartilla tenían 6 a 8 preguntas: el niño veía la
+// misma ronda cada vez. Con los MISMOS datos (nada inventado) se pregunta
+// también al revés: en vez de «¿A qué grupo va el sapo?», «¿Cuál va en
+// Anfibios?» con una tarjeta de ese grupo y otras de grupos distintos. Así cada
+// juego tiene muchas más preguntas distintas sin escribir ni pesar más.
+const PARTE_AL_REVES = 0.4
+// La tarjeta como opción: con su emoji (ayuda a quien todavía no lee), pero
+// sin la ruta de la imagen 3D, que no se puede mostrar en un botón.
+const opcionDeTarjeta = (x) => (x.startsWith('/familia/') ? conEmoji(x)[1] : x)
+
+/** «¿Cuál va en Anfibios?»: una de ese grupo y hasta tres de otros. Null si no toca o no se puede. */
+function alRevesCanasta(j, tarjetas, t, g, usados, rnd) {
+  if (usados.has(g) || rnd() >= PARTE_AL_REVES) return null
+  const texto = opcionDeTarjeta
+  const delGrupo = new Set(tarjetas.filter(([, gg]) => gg === g).map(([x]) => texto(x)))
+  const buena = texto(t)
+  // Una tarjeta escrita igual en dos grupos no sirve de opción mala.
+  const malas = [...new Set(tarjetas.filter(([, gg]) => gg !== g).map(([x]) => texto(x)))].filter(
+    (x) => !delGrupo.has(x),
+  )
+  if (malas.length < 1) return null
+  usados.add(g)
+  return {
+    tipo: 'mc',
+    pregunta: j.molde === 'mapa' ? `¿Cuál es de «${g}»?` : `¿Cuál va en «${g}»?`,
+    tarjeta: null,
+    emoji: null,
+    correcta: buena,
+    ops: mezclar([buena, ...mezclar(malas, rnd).slice(0, 3)], rnd),
+    alReves: true,
+  }
+}
+
+/** «¿Cuál va con madera?»: sólo si esa respuesta es de una sola pareja. */
+function alRevesPareja(pares, a, b, usados, rnd) {
+  if (usados.has(b) || rnd() >= PARTE_AL_REVES) return null
+  if (pares.filter(([, bb]) => bb === b).length !== 1) return null
+  const texto = opcionDeTarjeta
+  const buena = texto(a)
+  const malas = [...new Set(pares.filter(([, bb]) => bb !== b).map(([x]) => texto(x)))].filter(
+    (x) => x !== buena,
+  )
+  if (malas.length < 1) return null
+  usados.add(b)
+  return {
+    tipo: 'mc',
+    pregunta: `¿Cuál va con «${b}»?`,
+    tarjeta: null,
+    emoji: null,
+    correcta: buena,
+    ops: mezclar([buena, ...mezclar(malas, rnd).slice(0, 3)], rnd),
+    alReves: true,
+  }
+}
+
+/** «En el ciclo del agua, ¿qué va primero?»: dos pasos de una línea, sin repetir pregunta. */
+function antesQue(lineas, rnd, cuantos) {
+  const pares = lineas.flatMap((l) => {
+    const ps = l.pasos.split('>').map((x) => x.trim())
+    return ps.flatMap((a, i) => ps.slice(i + 1).map((b) => [l.titulo, a, b]))
+  })
+  return mezclar(pares, rnd)
+    .slice(0, cuantos)
+    .map(([titulo, a, b]) => ({
+      tipo: 'mc',
+      pregunta: `En «${titulo}», ¿qué va primero?`,
+      // Va en la tarjeta (no se muestra otra cosa): así dos de la misma línea no se confunden.
+      tarjeta: `${a} o ${b}`,
+      emoji: null,
+      correcta: a,
+      ops: mezclar([a, b], rnd),
+      alReves: true,
+    }))
+}
+
 /**
  * Una ronda del juego: hasta seis pasos. Cada paso es
  *   { tipo: 'mc', pregunta, tarjeta, emoji, ops, correcta }   elegir una
@@ -146,9 +221,13 @@ export function armarCiencia(j, rnd = Math.random) {
   if (j.molde === 'canastas' || j.molde === 'mapa') {
     const grupos = Object.keys(d.grupos)
     const pregunta = d.pregunta ?? (j.molde === 'mapa' ? '¿Dónde va?' : '¿A qué grupo va?')
-    const pasos = mezclar(tarjetasDe(j), rnd)
+    const tarjetas = tarjetasDe(j)
+    const usados = new Set()
+    const pasos = mezclar(tarjetas, rnd)
       .slice(0, RONDA)
       .map(([t, g]) => {
+        const alReves = alRevesCanasta(j, tarjetas, t, g, usados, rnd)
+        if (alReves) return alReves
         const [emoji, texto] = conEmoji(t)
         return {
           tipo: 'mc',
@@ -164,9 +243,12 @@ export function armarCiencia(j, rnd = Math.random) {
   if (j.molde === 'parejas') {
     const pares = lista(d.pares).map((p) => p.split('=').map((x) => x.trim()))
     const bs = pares.map(([, b]) => b)
+    const usados = new Set()
     const pasos = mezclar(pares, rnd)
       .slice(0, RONDA)
       .map(([a, b]) => {
+        const alReves = alRevesPareja(pares, a, b, usados, rnd)
+        if (alReves) return alReves
         const [emoji, texto] = conEmoji(a)
         return {
           tipo: 'mc',
@@ -193,14 +275,16 @@ export function armarCiencia(j, rnd = Math.random) {
     return { pasos }
   }
   if (j.molde === 'linea') {
-    const pasos = mezclar(d.lineas, rnd)
+    const ordenes = mezclar(d.lineas, rnd)
       .slice(0, 3)
       .map((l) => ({
         tipo: 'orden',
         titulo: l.titulo,
         pasos: l.pasos.split('>').map((x) => x.trim()),
       }))
-    return { pasos }
+    // Y dos de «¿qué va primero?» (22-12-2026): con una o dos líneas, la ronda
+    // era siempre la misma. Salen de las mismas líneas, en su mismo orden.
+    return { pasos: [...ordenes, ...antesQue(d.lineas, rnd, 2)] }
   }
   if (j.molde === 'dibujo') {
     const hoja = lista(d.partes).map((p) => {

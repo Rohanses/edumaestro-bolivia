@@ -3,31 +3,31 @@
 // Los dibujos salen como SVG/HTML propios: nada viene de afuera ni del usuario.
 // Las lecturas sí están escritas a mano y se eligen al azar.
 
-import { GEN_456, JUEGOS_456, cuerpo } from './generadores456.js'
-import { GEN_MAS, JUEGOS_MAS, LECTURAS_MAS } from './generadoresMas.js'
+import { GEN_456, cuerpo } from './generadores456.js'
+import { GEN_MAS, LECTURAS_MAS } from './generadoresMas.js'
 import { PUESTOS, QUIENES, elegir } from './productos.js'
 import { FRUTAS, SIMBOLOS, cuentoResta, cuantosDe, etiquetas, variado } from './cosas1.js'
 import { VARIANTES } from './variantes.js'
 import { poligono3d } from './figuras3d.js'
+import { esc, mezclar, pick, rnd } from './azar.js'
+import { porqueDiv, porqueMul, porquePrueba, porqueSaltos } from './porques.js'
+import { JUEGOS, nombreJuego } from './nombresJuegos.js'
+export {
+  esc,
+  mezclar,
+  pick,
+  rnd,
+  porqueDiv,
+  porqueMul,
+  porquePrueba,
+  porqueSaltos,
+  JUEGOS,
+  nombreJuego,
+}
 
 // Los cuerpos de 3.° se dibujan igual que los de 4.°, en vez de un emoji.
 const SOLIDO = { '🧊': 'cubo', '📦': 'prisma', '🥫': 'cilindro' }
 
-export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1))
-export const pick = (arr) => arr[rnd(0, arr.length - 1)]
-export const mezclar = (arr) => {
-  const a = arr.slice()
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = rnd(0, i)
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-export const esc = (s) =>
-  String(s).replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
-  )
 export function opciones(correcta, distractores, n = 4) {
   const vistos = new Set([String(correcta)])
   const out = [correcta]
@@ -119,24 +119,6 @@ export function tira(partes, pintadas, extra = 0, quitadas = 0) {
 export const emojis = (e, n) => Array.from({ length: n }, () => `<span>${e}</span>`).join('')
 
 // Cuando se equivoca, el juego le muestra por qué con su propio número.
-export function porqueDiv(p, a, x) {
-  const t = a * x
-  if (t === p) return ''
-  return t < p
-    ? `Si a cada uno le tocaran ${x}: ${a} × ${x} = ${t}. Todavía sobran ${p - t}, así que le tocan más.`
-    : `Si a cada uno le tocaran ${x}: ${a} × ${x} = ${t}. Harían falta ${t - p} más de los que hay, así que le tocan menos.`
-}
-export function porquePrueba(p, a, x) {
-  const t = a * x
-  return `Prueba: ${a} × ${x} = ${t}. ${t < p ? `Es menos que ${p}, tiene que ser un número más grande.` : `Es más que ${p}, tiene que ser un número más chico.`}`
-}
-export function porqueSaltos(p, a, x) {
-  const t = a * x
-  return `Con ${x} saltos de ${a} llegas a ${t}. ${t < p ? `Todavía no llegas a ${p}: faltan saltos.` : `Te pasas de ${p}: son menos saltos.`}`
-}
-export function porqueMul(f, c, x) {
-  return `${f} filas de ${c} es ${Array(f).fill(c).join(' + ')} = ${f * c}, no ${x}.`
-}
 
 // ---------- generadores: cada uno arma un ejercicio nuevo, sin IA ----------
 export const GEN = {
@@ -1411,34 +1393,6 @@ export const LECTURAS_POR = {
       L: 'Piensa en el problema del inicio y en cómo se resolvió al final.',
     },
   },
-}
-
-// Qué juego tiene cada aprendizaje fundamental. Los que no están aquí se
-// trabajan con la actividad en casa (parada «en casa» del camino).
-export const JUEGOS = {
-  ...JUEGOS_456,
-  ...JUEGOS_MAS,
-  'mat-1-n-f0': 'Elige la respuesta',
-  'mat-2-n-f0': 'Elige la respuesta',
-  'mat-2-e-f0': 'Completa la serie',
-  'cyl-2-cl-f0': 'Lee y responde',
-  'mat-3-n-f0': {
-    N: 'El maple de huevos',
-    P: 'Los saltos de la rana',
-    L: 'Multiplica como experto',
-  },
-  'mat-3-n-f1': 'Fracciones con tiras',
-  'mat-3-g-f0': 'Figuras y cuerpos',
-  'mat-3-g-f1': 'Mide con la regla',
-  'mat-3-e-f0': 'Completa la serie',
-  'mat-3-e-f1': 'Lee el gráfico',
-  'cyl-3-co-f0': 'Escucha y responde',
-  'cyl-3-cl-f0': 'Lee y responde',
-  'cyl-3-go-f0': 'Escribe bien',
-}
-export const nombreJuego = (id, nivel) => {
-  const j = JUEGOS[id]
-  return typeof j === 'string' ? j : (j?.[nivel] ?? null)
 }
 
 /** Una ronda: 6 ejercicios (3 preguntas si es lectura); el reto son 40 de cálculo rápido. */

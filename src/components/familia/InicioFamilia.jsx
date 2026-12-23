@@ -31,7 +31,7 @@ import { CAPACIDADES_FAMILIA, LUGARES } from '../../lib/familiaSecundaria/capaci
 import { fraseKusi } from '../../lib/juegosFamilia/kusiHabla.js'
 import { leerMascota, mascotaDe } from '../../lib/juegosFamilia/mascota.js'
 import { ALDEA, aldeaDe } from '../../lib/aldeaNavidena.js'
-import { TarjetaInforme } from './JuegosFamilia.jsx'
+import { TarjetaInforme } from './JuegosComunes.jsx'
 import { CaraHijo, ElegirAvatar } from './AvatarHijo.jsx'
 import { useAvatar } from '../../lib/juegosFamilia/avatar.js'
 

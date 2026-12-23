@@ -1453,27 +1453,6 @@ export const GEN_456 = {
   },
 }
 
-export const JUEGOS_456 = {
-  'mat-4-n-f0': 'La tienda de billetes',
-  'mat-4-n-f1': 'Fracciones por fracciones',
-  'mat-4-g-f0': 'Detective de figuras',
-  'mat-4-g-f1': '¿Cuánto mide, cuánto pesa?',
-  'mat-4-e-f0': 'Descubre la regla',
-  'mat-4-e-f1': 'Tablas del mercado',
-  'mat-5-n-f0': '¿Qué va primero?',
-  'mat-5-n-f1': 'Tiras que se juntan',
-  'mat-5-g-f0': 'Ángulos y rectas',
-  'mat-5-g-f1': 'Convierte medidas',
-  'mat-5-e-f0': 'Patrones que crecen',
-  'mat-5-e-f1': 'La feria en barras',
-  'mat-6-n-f0': 'Compras en el mercado',
-  'mat-6-n-f1': 'El termómetro',
-  'mat-6-g-f0': 'Cuadrículas',
-  'mat-6-g-f1': 'Cambia de unidad',
-  'mat-6-e-f0': 'El lugar que quieras',
-  'mat-6-e-f1': 'La torta de datos',
-}
-
 // Para los juegos de variantesMat.js (31-10-2026).
 export {
   angulo,
@@ -1491,3 +1470,5 @@ export {
   termometro,
   torta,
 }
+
+export { JUEGOS_456 } from './nombresJuegos.js'

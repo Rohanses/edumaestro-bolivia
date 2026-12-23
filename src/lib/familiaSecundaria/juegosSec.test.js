@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CAPACIDADES_FAMILIA, armarRonda, juegosCap, tramoDe } from './capacidades.js'
+import { CAPACIDADES_FAMILIA, tramoDe } from './capacidades.js'
+import { armarRonda, juegosCap } from './rondasSecundaria.js'
 
 // Dueño, 31-10-2026: «20 juegos por área y curso». En Secundaria la Estrategia
 // trabaja por capacidad, no por año: 20 juegos por capacidad que se juega, con

@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest'
+// Cada nivel se registra al cargarse: en la app lo hace su pantalla.
+import './cartillaPrimaria.js'
+import './cartillaSecundaria.js'
 import {
-  CARTILLA,
   avanceTema,
   leerJugados,
   marcarJugado,
@@ -9,6 +11,7 @@ import {
   temasDe,
   trimestreDe,
 } from './cartilla.js'
+import { CARTILLA } from './cartillaPrimaria.js'
 import { juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { APRENDIZAJES } from '../familiaAprendizajesIndice.js'

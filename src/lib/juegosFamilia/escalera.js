@@ -13,7 +13,8 @@
  *
  * Todo es lógica pura (sin React ni base) para poder probarla con fechas fijas.
  */
-import { JUEGOS, porqueDiv, porqueMul, porqueSaltos } from './generadores.js'
+import { JUEGOS } from './nombresJuegos.js'
+import { porqueDiv, porqueMul, porqueSaltos } from './porques.js'
 import { pistaDelError } from './pistasError.js'
 
 export const ORDEN = ['N', 'P', 'L', 'OK']
@@ -181,18 +182,23 @@ export function avanzar(pr, paso, hoy) {
   }
 }
 
-const HISTORIAL_MAX = 30
+// 15 rondas, no 30 (dueño, 22-12-2026: que la base dure años en el plan gratis
+// de Supabase). Alcanza para todo lo que se muestra: la ronda anterior, la
+// semana, el gráfico de las últimas rondas. Nunca toca el escalón, los días ni
+// las chispas: sólo cuántas rondas viejas se recuerdan.
+const HISTORIAL_MAX = 15
 /**
- * Lo último del historial, sin perder las dos pruebas (refuerzo en casa,
- * 08-11-2026): la de inicio y la última de cierre son el principio y el final
- * del recorrido que va en el informe del maestro. Con 30 rondas más esas dos,
- * nunca pasa de las 40 que acepta la base.
+ * Lo último del historial, sin perder lo que no se repite: la prueba de inicio
+ * y la última de cierre (refuerzo en casa, 08-11-2026: principio y final del
+ * recorrido en el informe del maestro) y el día en que lo superó. Con 15
+ * rondas más esas tres, nunca pasa de las 40 que acepta la base.
  */
 export function recortarHistorial(lista) {
   if (lista.length <= HISTORIAL_MAX) return lista
   const inicio = lista.find((h) => h.tipo === 'inicio')
+  const superado = lista.find((h) => h.tipo === 'super')
   const cierre = lista.findLast((h) => h.tipo === 'cierre')
-  const fijas = [inicio, cierre].filter(Boolean)
+  const fijas = [inicio, superado, cierre].filter(Boolean)
   const resto = lista.filter((h) => !fijas.includes(h)).slice(-HISTORIAL_MAX)
   // En orden de fecha: la prueba de inicio primero.
   return lista.filter((h) => fijas.includes(h) || resto.includes(h))

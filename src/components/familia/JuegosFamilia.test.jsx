@@ -9,6 +9,7 @@ import { rachaDeDias } from '../../lib/juegosFamilia/escalera.js'
 // cargar): aquí se sustituye por memoria para ver qué se guardaría.
 let guardado = {}
 vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
+  sincronizarJugados: async () => null,
   cargarProgreso: async () => ({ ...guardado }),
   guardarProgreso: vi.fn(async (_hijo, id, pr) => {
     guardado[id] = pr
@@ -24,13 +25,12 @@ vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
 // La prueba de inicio saca 2 ejercicios de cada escalón; en ⭐ son problemas
 // con texto. Para poder contestarlos aquí, los tres pares salen del primer
 // escalón (sólo cambia la etiqueta del escalón).
-vi.mock('../../lib/juegosFamilia/pruebaInicio.js', async (importOriginal) => {
-  const real = await importOriginal()
+vi.mock('../../lib/juegosFamilia/armarPrueba.js', async () => {
+  const { NIVELES_PRUEBA } = await import('../../lib/juegosFamilia/pruebaInicio.js')
   const { armarRonda } = await import('../../lib/juegosFamilia/generadores.js')
   return {
-    ...real,
     armarPrueba: (id) =>
-      real.NIVELES_PRUEBA.flatMap((n) =>
+      NIVELES_PRUEBA.flatMap((n) =>
         armarRonda(id, 'N')
           .slice(0, 2)
           .map((e) => ({ ...e, nivelPrueba: n })),
@@ -624,9 +624,16 @@ describe('Mi cartilla (19-12-2026)', () => {
     const grupo = new Map(
       tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
     )
+    const enGrupo = new Map(tarjetasDe(juegoCiencia('huesos-3')))
     for (let k = 0; k < 6; k++) {
-      const t = document.querySelector('.jc-tarjeta span:last-child').textContent
-      fireEvent.click(boton(grupo.get(t)))
+      const tarjeta = document.querySelector('.jc-tarjeta span:last-child')
+      if (tarjeta) fireEvent.click(boton(grupo.get(tarjeta.textContent)))
+      else {
+        // Pregunta al revés: «¿Cuál va en X?» — la buena es la tarjeta de ese grupo.
+        const g = /«(.+)»/.exec(document.querySelector('.vl-dato').textContent)[1]
+        const ops = [...document.querySelectorAll('.vl-parte')].map((b) => b.textContent)
+        fireEvent.click(boton(ops.find((o) => enGrupo.get(o) === g)))
+      }
       fireEvent.click(boton('¡Muy bien! Siguiente ›'))
     }
     expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')

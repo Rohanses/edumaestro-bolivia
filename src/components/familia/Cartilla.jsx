@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ICONO, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
   avanceTema,
@@ -8,6 +8,7 @@ import {
   tieneCartilla,
   trimestreDe,
 } from '../../lib/juegosFamilia/cartilla.js'
+import { sincronizarJugados } from '../../lib/juegosFamilia/progreso.js'
 
 const Ic = ({ n, className = '' }) => (
   <img className={`ic3d ${className}`} src={img3d(n)} alt="" loading="lazy" />
@@ -30,7 +31,19 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
   const ahora = trimestreDe(hoy)
   const area = vista?.area && materias[vista.area] ? vista.area : sec ? 'lyc' : 'mat'
   const tri = vista?.tri ?? ahora
-  const [jugados] = useState(() => leerJugados(hijo.id))
+  const [jugados, setJugados] = useState(() => leerJugados(hijo.id))
+  // Lo de la cuenta se suma a lo de este celular (medallas jugadas en otro equipo).
+  useEffect(() => {
+    let vivo = true
+    sincronizarJugados(hijo.id)
+      .then((s) => {
+        if (vivo && s) setJugados(s)
+      })
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [hijo.id])
   const temas = useMemo(() => temasDe(grado, area, nivel), [grado, area, nivel])
   const delTri = temas[tri - 1] ?? []
   const avances = delTri.map((t) => avanceTema(t, jugados))

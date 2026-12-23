@@ -11,7 +11,7 @@
  * - En Lenguaje, el texto se puede escuchar: gratis en 🌱 (todavía no lee
  *   solo); en 🌿 y ⭐ cuenta como ayuda, porque ahí el aprendizaje es leer.
  */
-import { mezclar } from './generadores.js'
+import { mezclar } from './azar.js'
 
 export const GRADOS_CHIQUITOS = [1, 2]
 

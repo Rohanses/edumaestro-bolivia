@@ -32,6 +32,13 @@ DirectoryIndex index.html index.php
   # queda en el celular de la familia es el de CHISPA, no el de PDCFast.
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]
   RewriteRule ^manifest\.webmanifest$ /chispa.webmanifest [L]
+  # Y su propio service worker (22-12-2026): guarda sólo lo de las familias, no
+  # los ~12 MB del maestro. Mismo nombre /sw.js para que el registro no cambie.
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^sw\.js$ /sw-chispa.js [L]
+  # sw-chispa.js no debe abrirse directo en pdcfaster.com.
+  RewriteCond %{HTTP_HOST} !^chispa\. [NC]
+  RewriteRule ^sw-chispa\.js$ - [R=404,L]
   # EN GOOGLE, DOS SITIOS SEPARADOS (dueño, 17-12-2026: «separados para el
   # ingreso desde el buscador»). CHISPA tiene su propio robots.txt y sitemap
   # (sólo su portada), y lo que es del maestro —las guías del PDC, los packs,
@@ -83,7 +90,7 @@ DirectoryIndex index.html index.php
   <FilesMatch "\.(js|css|woff2|png|jpg|jpeg|svg|webp|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "(index\.html|chispa\.html|sw\.js|manifest\.webmanifest|chispa\.webmanifest)$">
+  <FilesMatch "(index\.html|chispa\.html|sw\.js|sw-chispa\.js|manifest\.webmanifest|chispa\.webmanifest)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 </IfModule>

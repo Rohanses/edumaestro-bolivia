@@ -5,16 +5,15 @@ import GuiaFamilia, { TarjetaGuia } from './GuiaFamilia.jsx'
 import {
   CAPACIDADES_FAMILIA,
   LUGARES,
-  armarRonda,
   PASOS_POR_CAP,
   capacidadFamilia,
   caminoGeneral,
   erroresDeFallos,
   informeSecundaria,
-  juegosCap,
   pasosDe,
   siguientePaso,
 } from '../../lib/familiaSecundaria/capacidades.js'
+import { armarRonda, juegosCap } from '../../lib/familiaSecundaria/rondasSecundaria.js'
 import {
   ESCALON,
   minutosConMonedas,
@@ -58,7 +57,7 @@ import {
   MetaEnVivo,
   Subida,
   TarjetaInforme,
-} from './JuegosFamilia.jsx'
+} from './JuegosComunes.jsx'
 import { ICONO, ICONO_ESCALON, KUSI, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import {
   MAPA_ALTO,
@@ -83,6 +82,8 @@ import './familiaSecundaria.css'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import JuegoCiencia from './JuegoCiencia.jsx'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
+// Registra los temas y juegos de este nivel en la cartilla (sólo los de este nivel).
+import '../../lib/juegosFamilia/cartillaSecundaria.js'
 import { juegoCiencia } from '../../lib/juegosFamilia/ciencias.js'
 
 /**

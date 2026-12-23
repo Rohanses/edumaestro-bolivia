@@ -17,7 +17,6 @@
  * guarda, sin `solo` numérico para que no se mezcle con las rondas al
  * comparar (escalera.js rondasDeJuego).
  */
-import { armarRonda } from './generadores.js'
 import { ESCALON, cambiarNivel, recortarHistorial } from './escalera.js'
 
 export const NIVELES_PRUEBA = ['N', 'P', 'L']
@@ -25,14 +24,8 @@ export const NIVELES_PRUEBA = ['N', 'P', 'L']
 /** Sólo al estrenar el aprendizaje: sin nada jugado y en el primer escalón. */
 export const necesitaPrueba = (pr) => !(pr?.historial ?? []).length && (pr?.nivel ?? 'N') === 'N'
 
-/** Los ejercicios de la prueba, cada uno con el escalón del que sale. */
-export function armarPrueba(id) {
-  return NIVELES_PRUEBA.flatMap((nivel) => {
-    const ronda = armarRonda(id, nivel)
-    const cuantos = ronda[0]?.tipo === 'lectura' || ronda[0]?.tipo === 'oral' ? 1 : 2
-    return ronda.slice(0, cuantos).map((e) => ({ ...e, nivelPrueba: nivel }))
-  })
-}
+// armarPrueba está en armarPrueba.js: usa los generadores de Primaria, que
+// Secundaria no necesita bajar.
 
 /** Cuántos de cada escalón resolvió: { N: [bien, total], P: […], L: […] }. */
 export function cuentaPrueba(niveles, res) {
