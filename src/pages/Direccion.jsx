@@ -7,6 +7,8 @@ import Input from '../components/ui/Input.jsx'
 import { useToast } from '../components/ui/Toast.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import Puerta from '../components/direccion/Puerta.jsx'
+import Licencias from '../components/direccion/Licencias.jsx'
+import Conducta from '../components/direccion/Conducta.jsx'
 import {
   Configuracion,
   Estudiantes,
@@ -18,8 +20,9 @@ import { nombreCurso } from '../lib/direccion/reglas.js'
 import { descargarPdf } from '../lib/descargarArchivo.js'
 
 /**
- * MÓDULO DIRECCIÓN, PARTE 1 (24-12-2026): puerta con QR sin internet, panel
- * del día, estudiantes con carnet y reportes en CSV.
+ * MÓDULO DIRECCIÓN (24-12-2026). Parte 1: puerta con QR sin internet, panel
+ * del día, estudiantes con carnet y reportes en CSV. Parte 2: licencias y
+ * conducta con citaciones.
  * Diseño: https://claude.ai/artifact/5wQnadY1DZj5ZfNZ33cCVs
  *
  * Por ahora sólo entra el administrador (RutaAdmin en App.jsx): las tablas
@@ -30,6 +33,11 @@ import { descargarPdf } from '../lib/descargarArchivo.js'
 const PESTANAS = [
   { id: 'puerta', titulo: '🚪 Puerta', roles: ['director', 'secretaria', 'regente', 'portero'] },
   { id: 'hoy', titulo: '📋 Hoy', roles: ['director', 'secretaria', 'regente'] },
+  { id: 'licencias', titulo: '📝 Licencias', roles: ['director', 'secretaria', 'regente'] },
+  // El docente ya puede registrar conducta en la base, pero todavía no lee la
+  // lista de estudiantes del colegio: su pestaña llega cuando se conecte la
+  // asistencia de la puerta con su Cuaderno (paso 3 del diseño).
+  { id: 'conducta', titulo: '⭐ Conducta', roles: ['director', 'regente'] },
   { id: 'estudiantes', titulo: '🎒 Estudiantes', roles: ['director', 'secretaria'] },
   { id: 'reportes', titulo: '📊 Reportes', roles: ['director', 'secretaria', 'regente'] },
   { id: 'config', titulo: '⚙️ Configuración', roles: ['director', 'secretaria'] },
@@ -135,6 +143,8 @@ function ConEstudiantes({ ue, config, pestana, toast }) {
   }
   const corrige = ue.roles.some((r) => ['director', 'secretaria'].includes(r))
   if (pestana === 'hoy') return <PanelDia ue={ue} datos={datos} puedeCorregir={corrige} />
+  if (pestana === 'licencias') return <Licencias ue={ue} datos={datos} />
+  if (pestana === 'conducta') return <Conducta ue={ue} datos={datos} />
   if (pestana === 'estudiantes')
     return <Estudiantes ue={ue} config={config} datos={datos} onCarnets={carnets} />
   return <Reportes ue={ue} config={config} datos={datos} />

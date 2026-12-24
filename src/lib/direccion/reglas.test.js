@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CATEGORIAS_SUGERIDAS,
   asistenciaDelDia,
+  diasDeLicencia,
+  licenciasQueSeCruzan,
+  resumenConducta,
   enBolivia,
   esRepetida,
   estadoDeEntrada,
@@ -135,5 +139,56 @@ describe('la lista pegada desde Excel', () => {
     const { filas, dudosas } = parsearLista('SoloUnaPalabra\nPrueba; Ana; x; y')
     expect(filas).toEqual([])
     expect(dudosas).toHaveLength(2)
+  })
+})
+
+describe('licencias', () => {
+  const base = { estudiantes: [ana, beto], turnoDe: () => turno, fecha: '2027-03-01' }
+  const lic = (estado) => [
+    { estudiante_id: 'e2', desde: '2027-03-01', hasta: '2027-03-03', estado },
+  ]
+  it('una licencia aprobada convierte la falta en licencia', () => {
+    expect(asistenciaDelDia({ ...base, licencias: lic('aprobada') })[1].estado).toBe('licencia')
+  })
+  it('una pendiente o rechazada no justifica nada', () => {
+    expect(asistenciaDelDia({ ...base, licencias: lic('pendiente') })[1].estado).toBe('falta')
+    expect(asistenciaDelDia({ ...base, licencias: lic('rechazada') })[1].estado).toBe('falta')
+  })
+  it('si igual vino, vale la marca', () => {
+    const filas = asistenciaDelDia({
+      ...base,
+      licencias: lic('aprobada'),
+      marcas: [{ estudiante_id: 'e2', hora_celular: a('07:40') }],
+    })
+    expect(filas[1].estado).toBe('presente')
+  })
+  it('avisa si se cruza con otra licencia y cuenta los días', () => {
+    expect(licenciasQueSeCruzan(lic('pendiente'), 'e2', '2027-03-03', '2027-03-05')).toHaveLength(1)
+    expect(licenciasQueSeCruzan(lic('rechazada'), 'e2', '2027-03-03', '2027-03-05')).toHaveLength(0)
+    expect(diasDeLicencia(lic('aprobada')[0])).toBe(3)
+  })
+})
+
+describe('conducta', () => {
+  it('las categorías sugeridas empiezan por los méritos', () => {
+    expect(CATEGORIAS_SUGERIDAS[0].tipo).toBe('merito')
+    expect(CATEGORIAS_SUGERIDAS.every((c) => (c.tipo === 'merito') === (c.gravedad === null))).toBe(
+      true,
+    )
+  })
+  it('resume méritos, incidentes y casos abiertos', () => {
+    const cats = [
+      { id: 'm', tipo: 'merito' },
+      { id: 'i', tipo: 'incidente' },
+    ]
+    const r = resumenConducta(
+      [
+        { categoria_id: 'm', estado: 'cerrado' },
+        { categoria_id: 'i', estado: 'abierto' },
+        { categoria_id: 'i', estado: 'seguimiento' },
+      ],
+      cats,
+    )
+    expect(r).toEqual({ meritos: 1, incidentes: 2, abiertos: 2 })
   })
 })

@@ -259,12 +259,19 @@ export function Reportes({ ue, config, datos }) {
   async function mensual() {
     try {
       const dias = diasHabiles(mes)
-      const { marcas, correcciones } = await marcasEntre(ue.id, dias[0], dias.at(-1))
+      const { marcas, correcciones, licencias } = await marcasEntre(ue.id, dias[0], dias.at(-1))
       const estudiantes = datos.estudiantes.filter((e) => e.curso_id === cursoId)
       const filasPorDia = Object.fromEntries(
         dias.map((d) => [
           d,
-          asistenciaDelDia({ estudiantes, marcas, correcciones, turnoDe: datos.turnoDe, fecha: d }),
+          asistenciaDelDia({
+            estudiantes,
+            marcas,
+            correcciones,
+            licencias,
+            turnoDe: datos.turnoDe,
+            fecha: d,
+          }),
         ]),
       )
       const curso = config.cursos.find((c) => c.id === cursoId)

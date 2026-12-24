@@ -110,6 +110,7 @@ export function asistenciaDelDia({
   estudiantes = [],
   marcas = [],
   correcciones = [],
+  licencias = [],
   turnoDe,
   fecha,
 }) {
@@ -124,6 +125,14 @@ export function asistenciaDelDia({
   const corregida = new Map(
     correcciones.filter((c) => c.fecha === fecha).map((c) => [c.estudiante_id, c]),
   )
+  // Una licencia APROBADA que cubre el día convierte la falta en licencia
+  // (diseño: «al aprobarla, las faltas de esos días pasan a justificadas»).
+  // Si el estudiante igual vino, vale la marca: estuvo.
+  const conLicencia = new Set(
+    licencias
+      .filter((l) => l.estado === 'aprobada' && l.desde <= fecha && fecha <= l.hasta)
+      .map((l) => l.estudiante_id),
+  )
   return estudiantes.map((e) => {
     const c = corregida.get(e.id)
     if (c) {
@@ -136,7 +145,8 @@ export function asistenciaDelDia({
       }
     }
     const m = primera.get(e.id)
-    if (!m) return { estudiante: e, estado: 'falta', minutos: 0 }
+    if (!m)
+      return { estudiante: e, estado: conLicencia.has(e.id) ? 'licencia' : 'falta', minutos: 0 }
     const { estado, minutos } = estadoDeEntrada(m.hora_celular, turnoDe?.(e))
     return { estudiante: e, estado, minutos, hora: m.hora_celular, metodo: m.metodo }
   })
@@ -202,4 +212,52 @@ export function parsearLista(texto) {
     filas.push({ apellidos, nombres, rude: /^[0-9A-Za-z]{6,20}$/.test(r) ? r : null })
   }
   return { filas, dudosas }
+}
+
+/** Las licencias que se cruzan con un día, para avisar al registrar otra. */
+export function licenciasQueSeCruzan(licencias, estudianteId, desde, hasta) {
+  return licencias.filter(
+    (l) =>
+      l.estudiante_id === estudianteId &&
+      l.estado !== 'rechazada' &&
+      l.desde <= hasta &&
+      desde <= l.hasta,
+  )
+}
+
+/** Días de una licencia, contados de calendario (lo que el padre entiende). */
+export function diasDeLicencia(l) {
+  return (
+    Math.round((new Date(`${l.hasta}T12:00:00Z`) - new Date(`${l.desde}T12:00:00Z`)) / 86400000) + 1
+  )
+}
+
+/**
+ * Categorías de conducta para empezar: cada colegio las cambia. Se escriben
+ * en positivo donde se puede, y los méritos van primero: el diseño pide que el
+ * padre vea sobre todo lo bueno.
+ */
+export const CATEGORIAS_SUGERIDAS = [
+  { nombre: 'Ayudó a un compañero', tipo: 'merito', gravedad: null },
+  { nombre: 'Participación destacada', tipo: 'merito', gravedad: null },
+  { nombre: 'Responsabilidad con sus tareas', tipo: 'merito', gravedad: null },
+  { nombre: 'Atrasos repetidos', tipo: 'incidente', gravedad: 'leve' },
+  { nombre: 'Uso del celular en clase', tipo: 'incidente', gravedad: 'leve' },
+  { nombre: 'Falta de respeto', tipo: 'incidente', gravedad: 'grave' },
+  { nombre: 'Daño a bienes de la unidad educativa', tipo: 'incidente', gravedad: 'grave' },
+  { nombre: 'Agresión física', tipo: 'incidente', gravedad: 'muy_grave' },
+]
+
+/** Resumen de conducta de un estudiante: méritos, incidentes y abiertos. */
+export function resumenConducta(registros, categorias) {
+  const tipo = new Map(categorias.map((c) => [c.id, c.tipo]))
+  let meritos = 0
+  let incidentes = 0
+  let abiertos = 0
+  for (const r of registros) {
+    if (tipo.get(r.categoria_id) === 'merito') meritos++
+    else incidentes++
+    if (r.estado !== 'cerrado') abiertos++
+  }
+  return { meritos, incidentes, abiertos }
 }

@@ -4,7 +4,13 @@
 set -e
 PSQL=${PSQL:-psql}
 T=supabase/tests/direccion-base.test.sql
+DB="-q -X -v ON_ERROR_STOP=1 -d prueba_direccion"
 $PSQL -q -X -c "DROP DATABASE IF EXISTS prueba_direccion" -c "CREATE DATABASE prueba_direccion"
-sed '/^-- casos$/q' $T | $PSQL -q -X -v ON_ERROR_STOP=1 -d prueba_direccion
-$PSQL -q -X -v ON_ERROR_STOP=1 -d prueba_direccion -f supabase/migrations/2026-12-24-direccion-base.sql
-sed '1,/^-- casos$/d' $T | $PSQL -q -X -v ON_ERROR_STOP=1 -d prueba_direccion
+sed '/^-- casos$/q' $T | $PSQL $DB
+$PSQL $DB -f supabase/migrations/2026-12-24-direccion-base.sql
+[ -f supabase/migrations/2026-12-24-direccion-licencias-conducta.sql ] &&
+  $PSQL $DB -f supabase/migrations/2026-12-24-direccion-licencias-conducta.sql
+sed '1,/^-- casos$/d' $T | $PSQL $DB
+[ -f supabase/tests/direccion-licencias-conducta.test.sql ] &&
+  $PSQL $DB -f supabase/tests/direccion-licencias-conducta.test.sql
+true

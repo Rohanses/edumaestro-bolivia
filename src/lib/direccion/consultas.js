@@ -175,7 +175,7 @@ export async function enviarMarcas(ueId, lote) {
 
 /** Marcas y correcciones entre dos fechas (AAAA-MM-DD, hora de Bolivia). */
 export async function marcasEntre(ueId, desde, hasta) {
-  const [m, c] = await Promise.all([
+  const [m, c, l] = await Promise.all([
     supabase
       .from('direccion_marcas')
       .select('id, estudiante_id, tipo, metodo, hora_celular, revisar')
@@ -190,8 +190,17 @@ export async function marcasEntre(ueId, desde, hasta) {
       .eq('ue_id', ueId)
       .gte('fecha', desde)
       .lte('fecha', hasta),
+    supabase
+      .from('direccion_licencias')
+      .select('estudiante_id, desde, hasta, estado')
+      .eq('ue_id', ueId)
+      .eq('estado', 'aprobada')
+      .lte('desde', hasta)
+      .gte('hasta', desde),
   ])
-  return { marcas: ok(m), correcciones: ok(c) }
+  // Si las licencias no se pueden leer, el panel no se rompe: se ve la falta
+  // tal como pasó en la puerta.
+  return { marcas: ok(m), correcciones: ok(c), licencias: l.error ? [] : l.data }
 }
 
 export const corregirAsistencia = async (ueId, fila) =>
@@ -206,3 +215,116 @@ export function siguienteDia(fecha) {
   d.setUTCDate(d.getUTCDate() + 1)
   return d.toISOString().slice(0, 10)
 }
+
+// ── Licencias ───────────────────────────────────────────────────────────────
+export const licenciasDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_licencias')
+      .select('id, estudiante_id, tipo, desde, hasta, motivo, estado, revisada_en, created_at')
+      .eq('ue_id', ueId)
+      .order('created_at', { ascending: false })
+      .limit(500),
+  )
+
+export const registrarLicencia = async (ueId, l) =>
+  ok(
+    await supabase
+      .from('direccion_licencias')
+      .insert({ ...l, ue_id: ueId })
+      .select()
+      .single(),
+  )
+
+/** Sólo la dirección: la base frena a cualquier otro rol (trigger). */
+export const revisarLicencia = async (id, estado) =>
+  ok(await supabase.from('direccion_licencias').update({ estado }).eq('id', id))
+
+/**
+ * El certificado va a un almacenamiento privado, en <ue>/<licencia>/: la
+ * regla de la base lee el primer tramo para saber de qué colegio es.
+ */
+export async function subirCertificado(ueId, licenciaId, archivo) {
+  const ext = (archivo.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const ruta = `${ueId}/${licenciaId}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage
+    .from('direccion-certificados')
+    .upload(ruta, archivo, { upsert: false })
+  if (error) throw new Error(error.message)
+  ok(
+    await supabase
+      .from('direccion_licencia_adjuntos')
+      .insert({ ue_id: ueId, licencia_id: licenciaId, archivo_path: ruta }),
+  )
+}
+
+/** Enlace que vence en 5 minutos: no queda una dirección pública del certificado. */
+export async function verCertificados(licenciaId) {
+  const adj = ok(
+    await supabase
+      .from('direccion_licencia_adjuntos')
+      .select('archivo_path')
+      .eq('licencia_id', licenciaId),
+  )
+  const urls = []
+  for (const a of adj) {
+    const { data, error } = await supabase.storage
+      .from('direccion-certificados')
+      .createSignedUrl(a.archivo_path, 300)
+    if (!error) urls.push(data.signedUrl)
+  }
+  return urls
+}
+
+// ── Conducta ────────────────────────────────────────────────────────────────
+export const categoriasConducta = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_conducta_categorias')
+      .select('*')
+      .eq('ue_id', ueId)
+      .order('tipo')
+      .order('nombre'),
+  )
+
+export const crearCategorias = async (ueId, cats) =>
+  ok(
+    await supabase
+      .from('direccion_conducta_categorias')
+      .insert(cats.map((c) => ({ ...c, ue_id: ueId }))),
+  )
+
+export const registrosConducta = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_conducta_registros')
+      .select('*')
+      .eq('ue_id', ueId)
+      .order('fecha', { ascending: false })
+      .limit(500),
+  )
+
+export const registrarConducta = async (ueId, r) =>
+  ok(
+    await supabase
+      .from('direccion_conducta_registros')
+      .insert({ ...r, ue_id: ueId })
+      .select()
+      .single(),
+  )
+
+export const cambiarEstadoConducta = async (id, estado) =>
+  ok(await supabase.from('direccion_conducta_registros').update({ estado }).eq('id', id))
+
+export const citar = async (ueId, c) =>
+  ok(await supabase.from('direccion_citaciones').insert({ ...c, ue_id: ueId }))
+
+export const citacionesDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_citaciones')
+      .select('*')
+      .eq('ue_id', ueId)
+      .order('fecha_hora', { ascending: false })
+      .limit(200),
+  )
