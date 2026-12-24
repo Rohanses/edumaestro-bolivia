@@ -8,6 +8,7 @@ import { JUEGOS_LECTURA } from './juegosLectura.js'
 import { JUEGOS_LOGICA } from './juegosLogica.js'
 import { LECTURAS } from './lecturas.js'
 import { PROBLEMAS } from './problemas.js'
+import { POR_QUE_NO } from './porQueNo.js'
 
 function mezclar(lista, azar) {
   const a = [...lista]
@@ -89,6 +90,7 @@ export function armarRonda(
         ops: mezclar(p.ops, azar),
         correcta: p.ops[p.ok],
         pista: p.pista,
+        errores: POR_QUE_NO[`${l.id}.${k}`],
         como: `La respuesta es «${p.ops[p.ok]}». ${p.pista}`,
       })),
     )
@@ -105,6 +107,7 @@ export function armarRonda(
       ops: mezclar(p.ops, azar),
       correcta: p.ops[0],
       pista: p.pista,
+      errores: POR_QUE_NO[p.id],
       como: p.como,
     }))
   }

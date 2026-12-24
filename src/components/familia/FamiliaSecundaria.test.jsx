@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render } from '../../test/domTesting.js'
 import FamiliaSecundaria from './FamiliaSecundaria.jsx'
 import { LECTURAS } from '../../lib/familiaSecundaria/lecturas.js'
 import { progresoVacio } from '../../lib/juegosFamilia/escalera.js'
+import { POR_QUE_NO } from '../../lib/familiaSecundaria/porQueNo.js'
 
 let guardado = {}
 vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
@@ -110,6 +111,30 @@ describe('FamiliaSecundaria', () => {
     fireEvent.click(boton('Entendí'))
     expect(document.querySelector('.explica')).toBeNull()
     expect(document.querySelector('.pregunta').textContent).not.toBe(q)
+  })
+
+  it('al equivocarse, el mensaje habla de la opción que eligió (no la misma pista para todas)', async () => {
+    vi.useFakeTimers()
+    await montar()
+    fireEvent.click(document.querySelectorAll('.cap')[0].querySelector('.jugar'))
+    const q = document.querySelector('.pregunta').textContent
+    const lectura = LECTURAS.find((l) => l.preguntas.some((x) => x.q === q))
+    const k = lectura.preguntas.findIndex((x) => x.q === q)
+    const p = lectura.preguntas[k]
+    const malas = () =>
+      [...document.querySelectorAll('.op')].filter(
+        (b) => b.textContent !== p.ops[p.ok] && !b.disabled,
+      )
+    const primera = malas()[0].textContent
+    fireEvent.click(malas()[0])
+    expect(document.querySelector('.pista').textContent).toContain(
+      POR_QUE_NO[`${lectura.id}.${k}`][primera],
+    )
+    const segunda = malas()[0].textContent
+    fireEvent.click(malas()[0])
+    expect(document.querySelector('.explica').textContent).toContain(
+      POR_QUE_NO[`${lectura.id}.${k}`][segunda],
+    )
   })
 
   it('en Escritura, lo que cuenta la familia mueve la escalera', async () => {
