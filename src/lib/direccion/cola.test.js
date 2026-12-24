@@ -61,3 +61,37 @@ describe('la puerta sin internet', () => {
     expect(await olvidarPuerta('ue5', 'u1')).toEqual({ borrado: true, quedan: 0 })
   })
 })
+
+describe('la salida sin internet (cola de recojos)', () => {
+  it('los recojos van en su propia cola: subir las marcas no los toca', async () => {
+    await encolarMarca('ue9', 'u1', marca('m9'))
+    await encolarMarca(
+      'ue9',
+      'u1',
+      { id: 'r1', estudiante_id: 'e1', adulto_id: 'a1', hora_celular: new Date().toISOString() },
+      'recojos',
+    )
+    expect(await cuantasPorSubir('ue9', 'u1')).toBe(2)
+    await subirPendientes('ue9', 'u1', async (lote) => lote.map((m) => m.id))
+    expect(await cuantasPorSubir('ue9', 'u1', 'marcas')).toBe(0)
+    expect(await cuantasPorSubir('ue9', 'u1', 'recojos')).toBe(1)
+    await subirPendientes('ue9', 'u1', async (lote) => lote.map((m) => m.id), new Date(), 'recojos')
+    expect(await cuantasPorSubir('ue9', 'u1')).toBe(0)
+  })
+
+  it('el padrón de recojo no se mezcla con el de entrada', async () => {
+    await guardarPadron('ue9', 'u1', [{ token: 'A1', nombre: 'Rosa M.' }], 'padron_recojo')
+    expect(await buscarEnPadron('ue9', 'u1', 'A1')).toBeNull()
+    expect((await buscarEnPadron('ue9', 'u1', 'A1', 'padron_recojo')).nombre).toBe('Rosa M.')
+  })
+
+  it('no deja olvidar el celular con un recojo sin subir', async () => {
+    await encolarMarca(
+      'ue10',
+      'u1',
+      { id: 'r2', estudiante_id: 'e1', hora_celular: new Date().toISOString() },
+      'recojos',
+    )
+    expect(await olvidarPuerta('ue10', 'u1')).toEqual({ borrado: false, quedan: 1 })
+  })
+})

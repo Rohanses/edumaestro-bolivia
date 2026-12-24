@@ -10,7 +10,11 @@ sed '/^-- casos$/q' $T | $PSQL $DB
 $PSQL $DB -f supabase/migrations/2026-12-24-direccion-base.sql
 [ -f supabase/migrations/2026-12-24-direccion-licencias-conducta.sql ] &&
   $PSQL $DB -f supabase/migrations/2026-12-24-direccion-licencias-conducta.sql
+[ -f supabase/migrations/2026-12-24-direccion-recojo.sql ] &&
+  $PSQL $DB -f supabase/migrations/2026-12-24-direccion-recojo.sql
 sed '1,/^-- casos$/d' $T | $PSQL $DB
 [ -f supabase/tests/direccion-licencias-conducta.test.sql ] &&
   $PSQL $DB -f supabase/tests/direccion-licencias-conducta.test.sql
+[ -f supabase/tests/direccion-recojo.test.sql ] &&
+  $PSQL $DB -f supabase/tests/direccion-recojo.test.sql
 true

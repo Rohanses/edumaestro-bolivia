@@ -42,6 +42,7 @@ const Suscripcion = lazy(() => import('./pages/Suscripcion.jsx'))
 const CentroAyuda = lazy(() => import('./pages/CentroAyuda.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Direccion = lazy(() => import('./pages/Direccion.jsx'))
+const MiColegio = lazy(() => import('./pages/MiColegio.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 const Familia = lazy(() => import('./pages/Familia.jsx'))
@@ -297,6 +298,15 @@ export default function App() {
                         element={
                           <RutaAdmin>
                             <Direccion />
+                          </RutaAdmin>
+                        }
+                      />
+                      {/* Lo que ve la familia en el colegio (recojo): sólo el administrador por ahora. */}
+                      <Route
+                        path="/mi-colegio"
+                        element={
+                          <RutaAdmin>
+                            <MiColegio />
                           </RutaAdmin>
                         }
                       />

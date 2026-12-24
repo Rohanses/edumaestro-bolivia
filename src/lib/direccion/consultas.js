@@ -328,3 +328,195 @@ export const citacionesDe = async (ueId) =>
       .order('fecha_hora', { ascending: false })
       .limit(200),
   )
+
+// ── Recojo de niños (parte 3) ───────────────────────────────────────────────
+const FOTOS = 'direccion-recojo'
+
+/** Foto de un adulto en <ue>/<archivo>: la regla de la base lee el colegio del primer tramo. */
+export async function subirFotoAdulto(ueId, archivo) {
+  const ext =
+    (archivo.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+  const ruta = `${ueId}/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from(FOTOS).upload(ruta, archivo, { upsert: false })
+  if (error) throw new Error(error.message)
+  return ruta
+}
+
+/** Enlace a la foto que vence en 2 minutos: el portero la ve al pasar el QR y nada más. */
+export async function urlFoto(ruta) {
+  if (!ruta) return null
+  const { data, error } = await supabase.storage.from(FOTOS).createSignedUrl(ruta, 120)
+  return error ? null : data.signedUrl
+}
+
+export const recojoPorToken = async (ueId, token) =>
+  ok(await supabase.rpc('direccion_recojo_por_token', { p_ue: ueId, p_token: token }))
+
+export const padronRecojo = async (ueId) =>
+  ok(await supabase.rpc('direccion_padron_recojo', { p_ue: ueId }))
+
+export const registrarRecojo = async (ueId, recojo) =>
+  ok(await supabase.rpc('direccion_registrar_recojo', { p_ue: ueId, p_recojo: recojo }))
+
+export const pedirAprobacion = async (ueId, solicitud) =>
+  ok(await supabase.rpc('direccion_pedir_aprobacion', { p_ue: ueId, p_sol: solicitud }))
+
+export const solicitudesDeHoy = async (ueId, desdeIso) =>
+  ok(
+    await supabase
+      .from('direccion_solicitudes_recojo')
+      .select('id, estudiante_id, nombre, parentesco, respuesta, creada_en, respondida_en')
+      .eq('ue_id', ueId)
+      .gte('creada_en', desdeIso)
+      .order('creada_en', { ascending: false }),
+  )
+
+export const recojosEntre = async (ueId, desde, hasta) =>
+  ok(
+    await supabase
+      .from('direccion_recojos')
+      .select('id, estudiante_id, adulto_id, solicitud_id, hora_celular, puerta, tipo, resultado')
+      .eq('ue_id', ueId)
+      .gte('hora_celular', `${desde}T04:00:00Z`)
+      .lt('hora_celular', `${siguienteDia(hasta)}T04:00:00Z`)
+      .order('hora_celular', { ascending: false }),
+  )
+
+export const adultosDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_adultos_recojo')
+      .select('id, nombre, ci_ultimos4, tipo, qr_token, qr_estado, foto_path')
+      .eq('ue_id', ueId)
+      .order('nombre'),
+  )
+
+export const autorizacionesDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_autorizaciones_recojo')
+      .select('id, adulto_id, estudiante_id, parentesco, valido_desde, valido_hasta, activo')
+      .eq('ue_id', ueId),
+  )
+
+/** Crea el adulto con su QR al azar. Con foto, exige el permiso del adulto. */
+export async function crearAdulto(ueId, { nombre, ci_ultimos4, foto_path, tipo = 'familiar' }) {
+  return ok(
+    await supabase
+      .from('direccion_adultos_recojo')
+      .insert({
+        ue_id: ueId,
+        nombre,
+        ci_ultimos4,
+        foto_path: foto_path ?? null,
+        foto_consentida_en: foto_path ? new Date().toISOString() : null,
+        tipo,
+        qr_token: nuevoToken(),
+      })
+      .select()
+      .single(),
+  )
+}
+
+export const autorizar = async (ueId, a) =>
+  ok(await supabase.from('direccion_autorizaciones_recojo').insert({ ...a, ue_id: ueId }))
+
+export const quitarAutorizacion = async (id) =>
+  ok(await supabase.from('direccion_autorizaciones_recojo').update({ activo: false }).eq('id', id))
+
+/** QR perdido: se anula y se da otro. */
+export const reponerQRAdulto = async (id) =>
+  ok(
+    await supabase.from('direccion_adultos_recojo').update({ qr_token: nuevoToken() }).eq('id', id),
+  )
+
+export const restriccionesDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_restricciones_recojo')
+      .select('*')
+      .eq('ue_id', ueId)
+      .order('created_at'),
+  )
+
+export const crearRestriccion = async (ueId, r) =>
+  ok(await supabase.from('direccion_restricciones_recojo').insert({ ...r, ue_id: ueId }))
+
+// ── Lo que ve el padre o la madre ───────────────────────────────────────────
+/** Los hijos de este usuario en cada colegio que usa el módulo. */
+export async function misHijosEnColegios(userId) {
+  // Sólo los registros de ESTE usuario como familiar: si además es director,
+  // la base le dejaría ver todos los de su colegio.
+  const fam = ok(
+    await supabase.from('direccion_familiares').select('id, ue_id, nombre').eq('user_id', userId),
+  )
+  if (!fam.length) return []
+  const vinc = ok(
+    await supabase
+      .from('direccion_estudiante_familiar')
+      .select('estudiante_id, familiar_id, parentesco, ue_id')
+      .in(
+        'familiar_id',
+        fam.map((f) => f.id),
+      ),
+  )
+  const est = vinc.length
+    ? ok(
+        await supabase
+          .from('direccion_estudiantes')
+          .select('id, nombres, apellidos, ue_id')
+          .in(
+            'id',
+            vinc.map((v) => v.estudiante_id),
+          ),
+      )
+    : []
+  return est.map((e) => ({
+    ...e,
+    parentesco: vinc.find((v) => v.estudiante_id === e.id)?.parentesco,
+  }))
+}
+
+export const solicitudesPendientes = async (estudianteIds) =>
+  ok(
+    await supabase
+      .from('direccion_solicitudes_recojo')
+      .select('id, ue_id, estudiante_id, nombre, parentesco, ci_ultimos4, foto_path, creada_en')
+      .eq('respuesta', 'pendiente')
+      .in('estudiante_id', estudianteIds)
+      .order('creada_en', { ascending: false }),
+  )
+
+export const responderSolicitud = async (id, aprobar, agregar = false) =>
+  ok(
+    await supabase.rpc('direccion_responder_solicitud', {
+      p_id: id,
+      p_aprobar: aprobar,
+      p_agregar: agregar,
+    }),
+  )
+
+export const misAvisos = async () =>
+  ok(
+    await supabase
+      .from('direccion_avisos')
+      .select('id, tipo, texto, ref_id, enviado, leido')
+      .order('enviado', { ascending: false })
+      .limit(50),
+  )
+
+export const marcarLeidos = async (ids) =>
+  ids.length &&
+  ok(
+    await supabase
+      .from('direccion_avisos')
+      .update({ leido: new Date().toISOString() })
+      .in('id', ids),
+  )
+
+export const firmarSalidaSola = async (ueId, estudianteId, desde, hasta) =>
+  ok(
+    await supabase
+      .from('direccion_permisos_salida_solo')
+      .insert({ ue_id: ueId, estudiante_id: estudianteId, desde, hasta }),
+  )

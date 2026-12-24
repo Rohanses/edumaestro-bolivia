@@ -17,7 +17,15 @@ const M = 12
 const ANCHO = 88
 const ALTO = 50
 
-export async function carnetsPdf({ unidad, gestion, grupos }) {
+export async function carnetsPdf({
+  unidad,
+  gestion,
+  grupos,
+  titulo = 'CARNET DE ASISTENCIA',
+  tituloHoja = 'CARNETS DE ASISTENCIA',
+  qrDe = (e) => e.tarjeta?.qr_token && textoQRDireccion(e.tarjeta.qr_token),
+  nombreDe = nombreCompleto,
+}) {
   const [{ jsPDF }, { default: QRCode }] = await Promise.all([import('jspdf'), import('qrcode')])
   const doc = new jsPDF({
     compress: COMPRIMIR,
@@ -31,13 +39,13 @@ export async function carnetsPdf({ unidad, gestion, grupos }) {
   const porHoja = columnas * Math.max(1, Math.floor((alto - 2 * M - 8) / ALTO))
   let primera = true
   for (const { curso, estudiantes } of grupos) {
-    const conTarjeta = estudiantes.filter((e) => e.tarjeta?.qr_token)
+    const conTarjeta = estudiantes.filter((e) => qrDe(e))
     for (let i = 0; i < conTarjeta.length; i++) {
       const e = conTarjeta[i]
       if (i % porHoja === 0) {
         if (!primera) doc.addPage('letter', 'portrait')
         primera = false
-        tituloFormal(doc, `CARNETS DE ASISTENCIA · ${curso}`, {
+        tituloFormal(doc, `${tituloHoja} · ${curso}`, {
           y: M - 9,
           x1: M,
           x2: ancho - M,
@@ -53,7 +61,7 @@ export async function carnetsPdf({ unidad, gestion, grupos }) {
       doc.setFont('times', 'bold')
       doc.setFontSize(6.8)
       doc.setTextColor(...FORMAL.texto)
-      doc.text('CARNET DE ASISTENCIA', x + 4, y + 5.3, { charSpace: 0.5 })
+      doc.text(titulo, x + 4, y + 5.3, { charSpace: 0.5 })
       const qr = await QRCode.toDataURL(textoQRDireccion(e.tarjeta.qr_token), {
         margin: 0,
         width: 240,
@@ -61,7 +69,7 @@ export async function carnetsPdf({ unidad, gestion, grupos }) {
       doc.addImage(qr, 'PNG', x + 3.5, y + 8.5, 29, 29, undefined, 'FAST')
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(8.5)
-      doc.text(doc.splitTextToSize(nombreCompleto(e), ANCHO - 42).slice(0, 3), x + 36, y + 14)
+      doc.text(doc.splitTextToSize(nombreDe(e), ANCHO - 42).slice(0, 3), x + 36, y + 14)
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(7.5)
       doc.setTextColor(...FORMAL.suave)
@@ -72,6 +80,6 @@ export async function carnetsPdf({ unidad, gestion, grupos }) {
       doc.text(String(unidad ?? '').slice(0, 44), x + 4, y + 42.5)
     }
   }
-  if (primera) throw new Error('No hay estudiantes con tarjeta para imprimir.')
+  if (primera) throw new Error('No hay carnets para imprimir.')
   return doc
 }
