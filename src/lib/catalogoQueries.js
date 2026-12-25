@@ -1,6 +1,6 @@
 import { supabase, authReady } from './supabase.js'
 import { repartirSemanas, construirSemanas } from './planificadorTemas.js'
-import { elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
+import { criteriosNeutros, elegirMomento, indexar, momentoNeutro } from './momentosPorTema.js'
 import { elegirHermano } from './temaHermano.js'
 import { primeroLaInicial } from './secuenciaContinuacion.js'
 import { esDeDosSemanas } from './temasSugeridos.js'
@@ -443,7 +443,9 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
   // maestro al guardar su secuencia viven en esta misma tabla; sin este filtro
   // aparecían, sueltos, en el PDC de otro maestro de la misma área.
   const momentos = (momRes.data ?? []).filter((m) => !m.created_by)
-  if (momentos.length === 0) return null
+  // En Primaria y Secundaria el relleno es el neutro, que no necesita momentos
+  // del área: un área sin ninguno dejaba esas semanas en blanco.
+  if (momentos.length === 0 && !NIVELES_CON_HERMANO.includes(ctx.nivel)) return null
   const criteriosRaw = critRes.data ?? []
 
   // Los recursos que enganchan los propios momentos, en una sola consulta.
@@ -504,7 +506,8 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     // En Primaria y Secundaria los «genéricos» son momentos de OTROS temas, de
     // cualquier grado: elegidos uno por uno salía una semana con la práctica de
     // un tema y la teoría de otro. Ahí, si no hubo hermano, el neutro.
-    if (NIVELES_CON_HERMANO.includes(ctx.nivel)) return conRecursos(momentoNeutro(tipo, tema, ctx))
+    if (NIVELES_CON_HERMANO.includes(ctx.nivel))
+      return conRecursos(momentoNeutro(tipo, tema, { ...ctx, variante: i }))
     const elegido = elegirMomento(genericosPor[tipo], tema, usados)
     if (elegido) return conRecursos(elegido)
     // Nada se parece. Un área con POCOS genéricos (una carrera de BTH o CEA) los
@@ -515,7 +518,7 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     if (genericos.length && genericos.length <= MAX_GENERICOS_ABSTRACTOS) {
       return conRecursos(genericos[i % genericos.length].m)
     }
-    return conRecursos(momentoNeutro(tipo, tema, ctx))
+    return conRecursos(momentoNeutro(tipo, tema, { ...ctx, variante: i }))
   }
 
   let idx = 0
@@ -535,7 +538,12 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
         teoria: momento(pools, 'Teoría', idx, tema, tienePropios('Teoría')),
         produccion: momento(pools, 'Producción', idx, tema, tienePropios('Producción')),
         valoracion: momento(pools, 'Valoración', idx, tema, tienePropios('Valoración')),
-        criterios,
+        // En Primaria y Secundaria los criterios del área son de OTROS temas y de
+        // cualquier grado (la tabla no tiene grado): se imprimían en el PDC. Ahí,
+        // los que nombran el tema de la semana (momentosPorTema.js).
+        criterios: NIVELES_CON_HERMANO.includes(ctx.nivel)
+          ? criteriosNeutros(tema, { area: ctx.area, variante: idx })
+          : criterios,
         recursos: [],
         duracion_periodos: null,
       })
