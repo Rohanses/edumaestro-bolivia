@@ -58,11 +58,18 @@ export function recursosDeSemana(secuencia) {
 const RE_VALORACION = /\(\s*valoraci[oó]n\s*\)|qu[eé]\s+aprend[ií]/i
 const RE_PROHIBIDOS = /\b(cuadernos?|l[aá]pices?|l[aá]piz|bol[ií]grafos?|borradores?|borrador)\b/i
 
+/** Cuaderno, lápiz, bolígrafo o borrador: útiles que no son material de la clase. */
+export function esRecursoGenerico(r) {
+  return RE_PROHIBIDOS.test(typeof r === 'string' ? r : (r?.titulo ?? ''))
+}
+
 /**
  * Valida una área ya aplanada al formato del documento:
  *   { area, objetivoAprendizaje, semanas: [{contenido, momentos, recursos, periodos}], criterios }
- * Devuelve [{ tipo: 'error' | 'aviso', mensaje }]. `error` = puede ser observado
- * por la RM; `aviso` = recomendación de mejora.
+ * Devuelve [{ tipo: 'error' | 'aviso', mensaje, codigo, semana? }]. `error` = puede
+ * ser observado por la RM; `aviso` = recomendación de mejora. `codigo` (y `semana`,
+ * desde 0) dicen QUÉ falta, para que `arreglosPDC.js` pueda ofrecer el arreglo sin
+ * tener que leer el mensaje.
  */
 export function validarCoherenciaArea(area, { periodosSemana } = {}) {
   const obs = []
@@ -71,7 +78,7 @@ export function validarCoherenciaArea(area, { periodosSemana } = {}) {
   const conContenido = semanas.filter((s) => (s.contenido || '').trim())
 
   if (!area.objetivoAprendizaje?.trim()) {
-    obs.push({ tipo: 'error', mensaje: 'Falta el objetivo de aprendizaje.' })
+    obs.push({ tipo: 'error', codigo: 'objetivo', mensaje: 'Falta el objetivo de aprendizaje.' })
   }
 
   // Valoración metacognitiva: obligatoria al menos una vez por PDC.
@@ -79,6 +86,7 @@ export function validarCoherenciaArea(area, { periodosSemana } = {}) {
   if (conContenido.length > 0 && !hayValoracion) {
     obs.push({
       tipo: 'error',
+      codigo: 'valoracion',
       mensaje:
         'Falta la Valoración metacognitiva del estudiante (¿Qué aprendí? ¿Cómo lo aprendí?…) en alguna semana.',
     })
@@ -90,15 +98,21 @@ export function validarCoherenciaArea(area, { periodosSemana } = {}) {
   const c = area.criterios ?? {}
   const cuenta = (x) => (Array.isArray(x) ? x.length : 0)
   if (cuenta(c.ser) < min.ser)
-    obs.push({ tipo: 'aviso', mensaje: `Criterios SER: ${cuenta(c.ser)} de ${min.ser} mínimos.` })
+    obs.push({
+      tipo: 'aviso',
+      codigo: 'criterios',
+      mensaje: `Criterios SER: ${cuenta(c.ser)} de ${min.ser} mínimos.`,
+    })
   if (cuenta(c.saber) < min.saber)
     obs.push({
       tipo: 'aviso',
+      codigo: 'criterios',
       mensaje: `Criterios SABER: ${cuenta(c.saber)} de ${min.saber} mínimos.`,
     })
   if (cuenta(c.hacer) < min.hacer)
     obs.push({
       tipo: 'aviso',
+      codigo: 'criterios',
       mensaje: `Criterios HACER: ${cuenta(c.hacer)} de ${min.hacer} mínimos.`,
     })
 
@@ -106,11 +120,18 @@ export function validarCoherenciaArea(area, { periodosSemana } = {}) {
   semanas.forEach((s, i) => {
     const tieneContenido = (s.contenido || '').trim()
     if (tieneContenido && !(s.recursos || '').trim()) {
-      obs.push({ tipo: 'aviso', mensaje: `Semana ${i + 1}: no tiene recursos asignados.` })
+      obs.push({
+        tipo: 'aviso',
+        codigo: 'sin-recursos',
+        semana: i,
+        mensaje: `Semana ${i + 1}: no tiene recursos asignados.`,
+      })
     }
     if (RE_PROHIBIDOS.test(s.recursos || '')) {
       obs.push({
         tipo: 'error',
+        codigo: 'recursos-genericos',
+        semana: i,
         mensaje: `Semana ${i + 1}: evita recursos genéricos (cuaderno, lápiz, bolígrafo, borrador).`,
       })
     }
