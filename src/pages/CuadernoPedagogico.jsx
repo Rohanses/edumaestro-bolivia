@@ -6040,6 +6040,7 @@ function CuadernoEditor({ userId }) {
           onCerrar={() => setNotasAbierto(false)}
           cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
           periodos={periodosCuaderno}
+          todosLosPeriodos={config.sistema === "regular" ? periods : []}
           periodoInicial={periodoDeNotas}
           calcular={calcularNotas}
           onAutoevaluacion={() => {
