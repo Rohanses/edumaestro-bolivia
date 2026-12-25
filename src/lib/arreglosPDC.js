@@ -283,3 +283,75 @@ export function adaptarSinInternet(areaObj) {
     }),
   }
 }
+
+// ── Producto que une los temas ────────────────────────────────────────────
+// La RM 0001/2026 no trae una sección de «producto del trimestre», y el Art. 5
+// ya unificó en el PDC la intencionalidad del PSP: agregar un apartado así sería
+// repetir el error del PSP. Lo que sí cabe en el formato es que la Producción de
+// la última semana pida un producto que reúna lo trabajado en las cuatro.
+
+const MARCA_INTEGRADOR = 'Producto integrador:'
+
+// Qué producto tiene sentido en cada área. El orden importa: «Ciencias Sociales»
+// tiene que caer antes que la regla general de «ciencias».
+const PRODUCTOS = [
+  [/matem/, 'un problemario con situaciones de nuestro contexto'],
+  [/social|historia|cosmovisi|valores|espiritualidad|religi/, 'un periódico mural'],
+  [
+    /biolog|f[ií]sica-qu[ií]mica|qu[ií]mica|ciencias naturales|ciencia|naturaleza/,
+    'una feria de ciencias del curso',
+  ],
+  [/comunicaci|lengua|lenguaje|literatura|extranjera|castellana|ingl/, 'una revista del curso'],
+  [/educaci[oó]n f[ií]sica|deport/, 'una demostración con un circuito de lo practicado'],
+  [/m[uú]sic|arte|pl[aá]stic|visual/, 'una muestra o presentación ante la comunidad'],
+  [/t[eé]cnic|tecnol|productiv|emprend/, 'un prototipo o producto terminado'],
+]
+
+const productoDelArea = (area) => {
+  const a = String(area ?? '')
+    .toLowerCase()
+    .normalize('NFC')
+  return PRODUCTOS.find(([re]) => re.test(a))?.[1] ?? 'un portafolio'
+}
+
+/** Los temas distintos del área, en orden. */
+const temasDelArea = (areaObj) => {
+  const vistos = []
+  for (const s of areaObj?.semanas ?? []) {
+    const t = temaDe(s)
+    if (s?.secuencia && t && !vistos.includes(t)) vistos.push(t)
+  }
+  return vistos
+}
+
+const enLista = (xs) =>
+  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
+
+/** ¿Tiene sentido ofrecerlo? Dos temas o más, y que no esté puesto ya. */
+export function puedeLlevarIntegrador(areaObj) {
+  if (temasDelArea(areaObj).length < 2) return false
+  return !(areaObj.semanas ?? []).some((s) =>
+    String(s?.secuencia?.produccion?.texto ?? '').includes(MARCA_INTEGRADOR),
+  )
+}
+
+/**
+ * Suma a la Producción de la última semana con plan una línea que pide un
+ * producto que reúne los temas del PDC. No toca lo que ya había.
+ */
+export function agregarProductoIntegrador(areaObj) {
+  if (!puedeLlevarIntegrador(areaObj)) return areaObj
+  const idx = semanasConSecuencia(areaObj).at(-1)
+  const temas = temasDelArea(areaObj).map(cita)
+  const linea = `${MARCA_INTEGRADOR} elaboramos ${productoDelArea(areaObj.area)} que reúne lo trabajado en ${enLista(temas)}.`
+  return conSemana(areaObj, idx, (s) => {
+    const previo = String(s.secuencia.produccion?.texto ?? '').trim()
+    return {
+      ...s,
+      secuencia: {
+        ...s.secuencia,
+        produccion: { ...s.secuencia.produccion, texto: previo ? `${previo}\n${linea}` : linea },
+      },
+    }
+  })
+}

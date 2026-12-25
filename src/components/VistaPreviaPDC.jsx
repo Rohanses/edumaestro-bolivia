@@ -34,6 +34,8 @@ import {
  *  - onArreglar(idxArea, obs): aplica ese arreglo; con obs = null, todos los del PDC
  *  - enLinea: cuántos recursos del PDC necesitan internet; con onSinInternet, se
  *    ofrece cambiarlos por material impreso (aula sin conexión)
+ *  - conIntegrador: cuántas áreas pueden cerrar con un producto que une sus temas;
+ *    con onIntegrador, se ofrece agregarlo a la Producción de la última semana
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -61,6 +63,8 @@ export default function VistaPreviaPDC({
   onArreglar = null,
   enLinea = 0,
   onSinInternet = null,
+  conIntegrador = 0,
+  onIntegrador = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -358,6 +362,25 @@ export default function VistaPreviaPDC({
             className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
           >
             Cambiar por material impreso
+          </button>
+        </div>
+      )}
+
+      {/* Producto que une los temas: va en la Producción de la última semana, no
+          en un apartado nuevo (la RM 0001/2026 no lo trae; ver arreglosPDC.js). */}
+      {conIntegrador > 0 && onIntegrador && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <span className="flex-1 text-slate-700">
+            <span aria-hidden="true">🧩 </span>
+            ¿Cerrar el PDC con un producto que une sus temas? Se suma a la Producción de la última
+            semana.
+          </span>
+          <button
+            type="button"
+            onClick={onIntegrador}
+            className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+          >
+            Agregar producto
           </button>
         </div>
       )}
