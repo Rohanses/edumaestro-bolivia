@@ -34,11 +34,11 @@
  * Los moldes sirven también para Inglés, Valores, Música, Artes, Técnica y
  * Educación Física (plan SZrj9jA92GR7nicALkkXLL): mismas reglas, sin chispas.
  *
- * Las tarjetas se escriben en el archivo de cada grado (cienciasDatos.js).
+ * Las tarjetas se escriben en el archivo de cada grado (porGrado/cienciaN.js).
  */
 
 /** Los de Secundaria llevan `sec: true`: su grado es de otro nivel. */
-// Se llena al cargarse cada nivel (cienciasPrimaria.js, cienciasSecundaria.js),
+// Se llena al cargarse cada nivel (porGrado.js para cada grado de Primaria, cienciasSecundaria.js),
 // para que un niño de Primaria no baje los de Secundaria y al revés.
 export const JUEGOS_CIENCIA = []
 const porId = new Map()

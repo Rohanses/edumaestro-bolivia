@@ -44,6 +44,10 @@ const SOLO_FAMILIAS = [
   'assets/diplomaFamiliaPdf-*',
   // La prueba de Phaser (~1,5 MB sin comprimir): sólo quien abre la carrera de la llama.
   'assets/escenaLlama-*',
+  // Lo de cada grado de Primaria (src/lib/juegosFamilia/porGrado.js).
+  'assets/ciencia[1-6]-*',
+  'assets/retos[1-6]-*',
+  'assets/bancosCiencia-*',
 ]
 
 /**

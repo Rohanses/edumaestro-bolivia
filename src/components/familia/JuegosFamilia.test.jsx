@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { baseDe } from '../../lib/juegosFamilia/base.js'
 import { act, cleanup, fireEvent, render, screen } from '../../test/domTesting.js'
 import JuegosFamilia from './JuegosFamilia.jsx'
+import { cargarGrado } from '../../lib/juegosFamilia/porGrado.js'
 import { rachaDeDias } from '../../lib/juegosFamilia/escalera.js'
 
 // El avance se guarda en la base (progreso.js crea el cliente de Supabase al
@@ -108,6 +109,9 @@ function responderBien() {
   fireEvent.click([...document.querySelectorAll('.op')].find((b) => b.textContent === String(r)))
   act(() => vi.advanceTimersByTime(1100))
 }
+
+// Lo de cada grado llega en su propio trozo; aquí ya está bajado.
+beforeAll(() => Promise.all([1, 2, 3, 4, 5, 6].map(cargarGrado)))
 
 beforeEach(() => {
   guardado = {}

@@ -33,7 +33,6 @@ import { CARTILLA_456 } from './cartilla456.js'
 import { CARTILLA_CIENCIAS, EXPLORADOR } from './cartillaCiencias.js'
 import { CARTILLA_OTRAS } from './cartillaOtras.js'
 import { juegoCiencia } from './ciencias.js'
-import './cienciasPrimaria.js'
 import { MATERIAS_CARTILLA, claveJuego, registrarCartilla } from './cartilla.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────

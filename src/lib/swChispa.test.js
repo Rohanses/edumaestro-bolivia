@@ -70,7 +70,7 @@ describe('cada nivel de CHISPA baja sólo lo suyo', () => {
     for (const a of [
       'juegosFamilia/generadores.js',
       'juegosFamilia/variantes.js',
-      'juegosFamilia/cienciasDatos.js',
+      'juegosFamilia/porGrado/ciencia1.js',
       'juegosFamilia/cartillaPrimaria.js',
       'familia/JuegosFamilia.jsx',
     ])
