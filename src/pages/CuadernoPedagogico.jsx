@@ -60,12 +60,12 @@ import {
   claveEstudiante,
   fechasPasadas,
 } from "../lib/asistenciaCuaderno.js";
-import PasarLista from "../components/PasarLista.jsx";
+const PasarLista = diferido(() => import("../components/PasarLista.jsx"));
 import HoyEnClase from "../components/HoyEnClase.jsx";
-import DiaSinClases from "../components/DiaSinClases.jsx";
+const DiaSinClases = diferido(() => import("../components/DiaSinClases.jsx"));
 import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
 import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
-import EditorLista from "../components/EditorLista.jsx";
+const EditorLista = diferido(() => import("../components/EditorLista.jsx"));
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import EstadoGuardado from "../components/EstadoGuardado.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
@@ -81,22 +81,22 @@ import PasoCuaderno from "../components/PasoCuaderno.jsx";
 const pdfCuadernillo = () => import("../lib/cuadernilloPdf.js");
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
-import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
-import EstudiantesNee from "../components/EstudiantesNee.jsx";
-import ImportarNee from "../components/ImportarNee.jsx";
-import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
-import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
+const RegistroEnPapel = diferido(() => import("../components/RegistroEnPapel.jsx"));
+const EstudiantesNee = diferido(() => import("../components/EstudiantesNee.jsx"));
+const ImportarNee = diferido(() => import("../components/ImportarNee.jsx"));
+const AusenciasCuaderno = diferido(() => import("../components/AusenciasCuaderno.jsx"));
+const ProyectoDemostracion = diferido(() => import("../components/ProyectoDemostracion.jsx"));
 import ArmarTrimestre from "../components/ArmarTrimestre.jsx";
 import ArmadoEnCurso from "../components/ArmadoEnCurso.jsx";
 import { PanelAdaptaciones, RevisarAdaptaciones } from "../components/AdaptacionesCuaderno.jsx";
 import { cursoDelPdcGuardado, propuestaParaPdc, unirAdaptaciones } from "../lib/adaptacionesEnCuaderno.js";
 import { deportesDelGrado, describirPdc, filaDelPdc, gradoDelDocumento, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
-import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+const EvaluacionLogros = diferido(() => import("../components/EvaluacionLogros.jsx"));
 // Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
 const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
 const EstrategiaSecundariaCuaderno = lazy(() => import("../components/EstrategiaSecundariaCuaderno.jsx"));
-import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
+const ImprimirAutoevaluacion = diferido(() => import("../components/ImprimirAutoevaluacion.jsx"));
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
 import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
@@ -108,19 +108,19 @@ import { casillasParaExcel } from "../lib/casillasExport.js";
 import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import PanelCuaderno from "../components/PanelCuaderno.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
-import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
-import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
-import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
-import AyudaCuaderno from "../components/AyudaCuaderno.jsx";
+const TrabajosCuaderno = diferido(() => import("../components/TrabajosCuaderno.jsx"));
+const PermisosCuaderno = diferido(() => import("../components/PermisosCuaderno.jsx"));
+const PorcentajesCuaderno = diferido(() => import("../components/PorcentajesCuaderno.jsx"));
+const AyudaCuaderno = diferido(() => import("../components/AyudaCuaderno.jsx"));
 import { quienNecesitaAyuda, urgentesSinAtender } from "../lib/quienNecesitaAyuda.js";
-import ObservacionesSer from "../components/ObservacionesSer.jsx";
+const ObservacionesSer = diferido(() => import("../components/ObservacionesSer.jsx"));
 import { ponerParticipacionSugerida, resumenObservaciones } from "../lib/observacionesSer.js";
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
-import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
-import EvaluacionesCuaderno from "../components/EvaluacionesCuaderno.jsx";
+const PruebaBurbujas = diferido(() => import("../components/PruebaBurbujas.jsx"));
+const EvaluacionesCuaderno = diferido(() => import("../components/EvaluacionesCuaderno.jsx"));
 import { temaDeLaPrueba } from "../lib/preguntasSugeridas.js";
-import NotasTrimestre from "../components/NotasTrimestre.jsx";
+const NotasTrimestre = diferido(() => import("../components/NotasTrimestre.jsx"));
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
@@ -154,7 +154,31 @@ import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
+import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
 import { traducirError } from "../lib/traducirError.js";
+
+// Las ventanas que se bajan aparte (ver lib/cargaDiferida.js). Pasar lista va
+// primero: es la que se abre todos los días.
+const VENTANAS_DIFERIDAS = [
+  PasarLista,
+  DiaSinClases,
+  EditorLista,
+  RegistroEnPapel,
+  EstudiantesNee,
+  ImportarNee,
+  AusenciasCuaderno,
+  ProyectoDemostracion,
+  EvaluacionLogros,
+  ImprimirAutoevaluacion,
+  TrabajosCuaderno,
+  PermisosCuaderno,
+  PorcentajesCuaderno,
+  AyudaCuaderno,
+  ObservacionesSer,
+  PruebaBurbujas,
+  EvaluacionesCuaderno,
+  NotasTrimestre,
+];
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
 // cargada actual e incluyen ambos formatos (Excel y PDF) y las re-descargas;
@@ -1345,6 +1369,7 @@ function escribirGuardado(key, payload) {
 export default function CuadernoPedagogico() {
   const { profile } = useAuth();
   const userId = profile?.id ?? null;
+  useEffect(() => precargarCuandoQuieto(VENTANAS_DIFERIDAS), []);
   return <CuadernoEditor key={userId ?? "anon"} userId={userId} />;
 }
 
