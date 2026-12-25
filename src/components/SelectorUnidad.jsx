@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 /**
  * Con qué unidad educativa se trabaja el cuaderno, arriba de todo.
@@ -15,7 +15,14 @@ export default function SelectorUnidad({
   onAgregar,
   onQuitar,
   onRenombrar,
+  gestion = '',
+  onAbrirCopia,
 }) {
+  const archivo = useRef(null)
+  // Con una copia de otra gestión abierta (lib/nuevaGestion.js), el nombre
+  // solo no alcanza: «U.E. Simón Bolívar» eran dos, la de 2026 y la de 2027.
+  const conGestion = otras.some((u) => u.gestion && u.gestion !== gestion)
+  const etiqueta = (n, g) => (conGestion && g ? `${n} · ${g}` : n)
   const [modo, setModo] = useState(null) // null | 'agregar' | 'renombrar'
   const [texto, setTexto] = useState('')
   // En el celular, las acciones van plegadas: eran dos líneas de botones antes
@@ -51,10 +58,10 @@ export default function SelectorUnidad({
             onChange={(event) => onCambiar(event.target.value)}
             className="rounded-lg border border-slate-300 bg-card px-3 py-1.5 text-sm font-semibold text-slate-800"
           >
-            <option value="__activa">{nombre}</option>
+            <option value="__activa">{etiqueta(nombre, gestion)}</option>
             {otras.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.nombre}
+                {etiqueta(u.nombre, u.gestion)}
               </option>
             ))}
           </select>
@@ -87,6 +94,29 @@ export default function SelectorUnidad({
           >
             + Otra unidad educativa
           </button>
+          {onAbrirCopia ? (
+            <>
+              <button
+                type="button"
+                onClick={() => archivo.current?.click()}
+                title="El archivo .json que guardaste al empezar una gestión nueva"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary"
+              >
+                📂 Abrir una copia
+              </button>
+              <input
+                ref={archivo}
+                type="file"
+                accept=".json,application/json"
+                aria-label="Elegir la copia del cuaderno"
+                className="hidden"
+                onChange={(event) => {
+                  onAbrirCopia(event.target.files?.[0])
+                  event.target.value = ''
+                }}
+              />
+            </>
+          ) : null}
           {otras.length ? (
             <button
               type="button"
