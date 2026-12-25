@@ -193,3 +193,93 @@ export function arreglarTodo(areaObj, observaciones, opciones) {
   }
   return a
 }
+
+// ── Aula sin internet ─────────────────────────────────────────────────────
+// No es una falta: quien tiene internet no tiene por qué ver un aviso. Por eso
+// no pasa por la revisión de coherencia; la vista previa lo ofrece aparte, y
+// sólo si el PDC trae algo que no se puede usar sin conexión.
+
+const RE_EN_LINEA = /\b(videos?|youtube|internet|en l[ií]nea|p[aá]gina web|sitio web|enlace)\b/i
+
+/** Un recurso que sin internet no se puede usar en la clase. */
+export function necesitaInternet(r) {
+  if (!r) return false
+  // Ya es el reemplazo: su título nombra el recurso original («en lugar de
+  // «Página web…»»), y sin esto se volvería a reemplazar en cada toque.
+  if (String(r.id ?? '').startsWith('sin-internet:')) return false
+  if (r.tipo === 'video') return true
+  if (r.url && /^https?:/i.test(r.url) && r.tipo !== 'texto') return true
+  return RE_EN_LINEA.test(r.titulo ?? '')
+}
+
+/**
+ * Lo que se usa en su lugar. Un video muestra algo; láminas o fotos impresas
+ * muestran lo mismo. Se conserva de qué trata para que la columna Recursos siga
+ * diciendo qué material lleva el maestro.
+ */
+export function recursoSinInternet(r) {
+  const titulo = String(r?.titulo ?? '').trim()
+  const deQue = (re) =>
+    titulo
+      .replace(re, '')
+      .replace(/\s*\((youtube|en l[ií]nea|internet)\)\s*$/i, '')
+      .trim()
+  const video = deQue(/^(videos?( tutorial)?|tutorial)\s*(de|del|sobre|:)?\s*/i)
+  const web = deQue(/^(p[aá]gina|sitio) web\s*:?\s*/i)
+  const nuevo =
+    video && video !== titulo
+      ? `Láminas o fotos impresas: ${video}`
+      : web && web !== titulo
+        ? /^(de|del)\b/i.test(web)
+          ? `Fichas impresas con información ${web}`
+          : `Fichas impresas: ${web}`
+        : `Fichas impresas: ${titulo}`
+  const { url: _url, ...resto } = r
+  return { ...resto, id: `sin-internet:${r.id ?? titulo}`, titulo: nuevo, tipo: 'material' }
+}
+
+// «Observamos un video sobre…» → «Observamos láminas sobre…». Sólo las formas
+// que salen en el catálogo; lo demás (un simulador, GeoGebra) se deja como está
+// porque no tiene un reemplazo que no cambie la actividad.
+const FRASES_VIDEO = [
+  [/\bvideos? o (fotos|im[aá]genes)\b/gi, 'fotos impresas'],
+  [/\b(fotos|im[aá]genes) o videos?\b/gi, 'fotos impresas'],
+  [/\bun video\b/gi, 'láminas'],
+  [/\bel video\b/gi, 'las láminas'],
+  [/\b(los|unos) videos\b/gi, 'láminas'],
+]
+const sinVideo = (texto) => FRASES_VIDEO.reduce((t, [re, por]) => t.replace(re, por), texto)
+
+/** Cuántos recursos del área necesitan internet (sin repetir). */
+export function recursosEnLinea(areaObj) {
+  const vistos = new Set()
+  for (const s of areaObj?.semanas ?? []) {
+    const sec = s?.secuencia
+    if (!sec) continue
+    const listas = [...MOMENTOS_SECUENCIA.map(([c]) => sec[c]?.recursos), sec.recursos]
+    for (const r of listas.flat()) if (necesitaInternet(r)) vistos.add(r.id ?? r.titulo)
+  }
+  return vistos.size
+}
+
+/** El área preparada para un aula sin internet: recursos y frases de video. */
+export function adaptarSinInternet(areaObj) {
+  const cambiar = (lista) => lista?.map((r) => (necesitaInternet(r) ? recursoSinInternet(r) : r))
+  return {
+    ...areaObj,
+    semanas: (areaObj?.semanas ?? []).map((s) => {
+      if (!s?.secuencia) return s
+      const sec = { ...s.secuencia }
+      for (const [c] of MOMENTOS_SECUENCIA) {
+        if (!sec[c]) continue
+        sec[c] = {
+          ...sec[c],
+          ...(sec[c].texto ? { texto: sinVideo(sec[c].texto) } : {}),
+          ...(sec[c].recursos ? { recursos: cambiar(sec[c].recursos) } : {}),
+        }
+      }
+      if (sec.recursos) sec.recursos = cambiar(sec.recursos)
+      return { ...s, secuencia: sec }
+    }),
+  }
+}

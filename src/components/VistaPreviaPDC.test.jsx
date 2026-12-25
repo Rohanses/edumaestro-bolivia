@@ -286,3 +286,34 @@ describe('VistaPreviaPDC — revisa antes de descargar', () => {
     expect(screen.queryByText(/✨ Arreglar/)).toBeNull()
   })
 })
+
+describe('VistaPreviaPDC — aula sin internet', () => {
+  it('sólo ofrece el cambio si el PDC trae recursos en línea', () => {
+    let tocado = false
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        enLinea={2}
+        onSinInternet={() => (tocado = true)}
+      />,
+    )
+    expect(screen.getByText(/2 recursos de este PDC necesitan internet/)).toBeTruthy()
+    screen.getByText('Cambiar por material impreso').click()
+    expect(tocado).toBe(true)
+    cleanup()
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        enLinea={0}
+        onSinInternet={() => {}}
+      />,
+    )
+    expect(screen.queryByText('Cambiar por material impreso')).toBeNull()
+  })
+})
