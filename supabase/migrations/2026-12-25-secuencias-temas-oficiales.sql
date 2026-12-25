@@ -1,6 +1,6 @@
 -- Secuencias para los enunciados oficiales (18-08-2026) que no tenían secuencia ni tema hermano.
 -- Generado por scripts/secuencias-oficiales/generar.py: NO editar a mano.
--- 619 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
+-- 699 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
 -- Revertir: borrar de cat_secuencias_didacticas, cat_momentos_formativos y cat_criterios_evaluacion WHERE notas = 'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia'.
 
 -- S0001 · Artes Plásticas y Visuales 1° T1 · La línea (clasificación, tipos de trazado y su relación con el entorno
@@ -17331,6 +17331,2246 @@ BEGIN
     INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
       practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
       VALUES (c,'El ser humano en la colonia','El ser humano en la colonia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0620 · Educación Física y Deportes 1° T1 · Ejercicios de organización y control (giros y marchas)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='Ejercicios de organización y control (giros y marchas)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Realizamos en formación ejercicios de giros a la derecha, izquierda y media vuelta, y marchas a la voz de mando (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios de orden y control: voces de mando, formaciones, giros y marchas, y su utilidad en actos y desfiles (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Presentamos una rutina de orden cerrado por grupos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los ejercicios de orden? ¿Qué me costó coordinar? ¿Para qué sirve la disciplina de grupo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la disciplina y la coordinación en grupo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las voces de mando, giros y marchas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta giros y marchas coordinados.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Giros y marchas','Giros y marchas','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0621 · Educación Física y Deportes 1° T1 · Mecanismos y pautas de alimentación sana, uso adecuado del agua en háb
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='Mecanismos y pautas de alimentación sana, uso adecuado del agua en hábitos y cuidados higiénico – corporales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Registramos lo que comemos y bebemos en un día (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la alimentación sana, el consumo adecuado de agua, los hábitos higiénico-corporales y los riesgos del consumo indebido de bebidas y sustancias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un plan semanal de alimentación e hidratación para deportistas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la alimentación sana? ¿Qué hábito debo mejorar? ¿Cómo afecta al rendimiento físico? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora los hábitos saludables.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica pautas de alimentación sana e higiene corporal.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora planes de alimentación e hidratación.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Alimentación sana e higiene','Alimentación sana e higiene','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0622 · Educación Física y Deportes 1° T1 · Importancia de una buena respiración
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='Importancia de una buena respiración' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos respiración abdominal y torácica antes y después de trotar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la importancia de una buena respiración: fases, tipos y su relación con el esfuerzo físico (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una rutina de respiración para calentamiento y vuelta a la calma (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la respiración? ¿Cómo cambia mi esfuerzo al respirar bien? ¿Cuándo la aplicaré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la importancia de la respiración en la actividad física.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica técnicas de respiración.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Respirar bien','Respirar bien','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0623 · Educación Física y Deportes 1° T1 · Pruebas de pista carreras de 60m - 100m, relevos 5 X
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='Pruebas de pista carreras de 60m - 100m, relevos 5 X' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos salidas baja y alta, y el pase del testimonio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica de velocidad en 60 y 100 m y de relevos: salida, aceleración, zona de cambio y pase del testimonio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un festival de velocidad y relevos con registro de tiempos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la velocidad? ¿Mejoró mi tiempo? ¿Cómo coordinamos el relevo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica el juego limpio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica de carreras de velocidad y relevos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta carreras de velocidad y relevos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Carreras de 60 m, 100 m y relevos','Carreras de 60 m, 100 m y relevos','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0624 · Educación Física y Deportes 1° T1 · Reglamento básico en juegos de aplicación, competencias (intercursos) 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='Reglamento básico en juegos de aplicación, competencias (intercursos) y juegos tradicionales orientados al' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos juegos tradicionales de carrera y salto (la thunkuña, carrera de costales) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el reglamento básico de juegos de aplicación, competencias intercursos y juegos tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una competencia intercursos con jueces del propio curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del reglamento? ¿Fui buen juez? ¿Cómo respeté las reglas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Respeta las reglas y a los demás.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el reglamento básico de juegos atléticos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza competencias con reglamento.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Reglas del atletismo escolar','Reglas del atletismo escolar','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0625 · Educación Física y Deportes 1° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos entre todos una disciplina atlética o deportiva practicada en nuestra comunidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los fundamentos técnicos, el reglamento básico y los beneficios de la disciplina elegida según el contexto (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro deportivo con la disciplina elegida (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de esta disciplina? ¿Qué fundamento mejoré? ¿Por qué se practica en mi comunidad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0626 · Educación Física y Deportes 1° T2 · Beneficios y recomendaciones del estiramiento muscular
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=2 AND titulo='Beneficios y recomendaciones del estiramiento muscular' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Realizamos estiramientos estáticos y dinámicos por grupos musculares (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los beneficios y recomendaciones del estiramiento muscular: tiempos, intensidad y momentos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una tarjeta de estiramientos con dibujos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del estiramiento? ¿Qué músculo tengo más tenso? ¿Cuándo estiro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los beneficios del estiramiento.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta rutinas de estiramiento.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Estirar bien','Estirar bien','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0627 · Educación Física y Deportes 1° T2 · El compañerismo y la competencia sana en la práctica físico-deportiva
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=2 AND titulo='El compañerismo y la competencia sana en la práctica físico-deportiva' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos un juego cooperativo y luego uno competitivo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el compañerismo y la competencia sana: juego limpio, respeto al rival y manejo de la derrota (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un decálogo del juego limpio del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del compañerismo? ¿Cómo reaccioné al perder? ¿Qué es competir sano? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica el juego limpio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el compañerismo y la competencia sana.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora acuerdos de juego limpio.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Compañerismo y competencia sana','Compañerismo y competencia sana','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0628 · Educación Física y Deportes 1° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto practicado en la comunidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los fundamentos técnicos y tácticos básicos y el reglamento del deporte de conjunto elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de este deporte? ¿Cómo jugamos en equipo? ¿Qué fundamento debo mejorar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte de conjunto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0629 · Educación Física y Deportes 1° T3 · Ejercicios de relajación para la salud física y mental
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=3 AND titulo='Ejercicios de relajación para la salud física y mental' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos relajación progresiva con música suave (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios de relajación para la salud física y mental: técnicas y beneficios (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Diseñamos una rutina de relajación para después del estudio (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la relajación? ¿Cómo me sentí? ¿Cuándo la necesito? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la salud mental.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los beneficios de la relajación.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta técnicas de relajación.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Relajación para el cuerpo y la mente','Relajación para el cuerpo y la mente','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0630 · Educación Física y Deportes 1° T3 · Importancia de la postura corporal
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=3 AND titulo='Importancia de la postura corporal' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Nos fotografiamos sentados y de pie para observar la postura (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la importancia de la postura corporal: columna, alineación y efectos de las malas posturas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un afiche de posturas correctas al estudiar (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la postura? ¿Qué mala postura tengo? ¿Cómo la corrijo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de la columna.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la importancia de la postura corporal.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Corrige su postura.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La postura corporal','La postura corporal','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0631 · Educación Física y Deportes 1° T3 · Juegos de habilidades gimnásticas combinadas y juegos tradicionales or
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=3 AND titulo='Juegos de habilidades gimnásticas combinadas y juegos tradicionales orientados a la gimnasia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos rol adelante, atrás, vertical con apoyo y saltos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las habilidades gimnásticas combinadas y los juegos tradicionales orientados a la gimnasia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Presentamos una secuencia gimnástica por grupos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la gimnasia? ¿Qué habilidad logré? ¿Qué cuidados de seguridad tuve? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la seguridad y la ayuda mutua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las habilidades gimnásticas básicas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta secuencias gimnásticas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Habilidades gimnásticas y juegos tradicionales','Habilidades gimnásticas y juegos tradicionales','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0632 · Educación Física y Deportes 1° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='1°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina gimnástica, de raqueta o tradicional practicada en la comunidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la disciplina? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0633 · Educación Física y Deportes 2° T1 · Pruebas de pista, carreras 100m – 200m, relevos 5 X
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=1 AND titulo='Pruebas de pista, carreras 100m – 200m, relevos 5 X' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos la carrera en curva y el pase del testimonio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica de 100 y 200 m y relevos: salida en curva, distribución del esfuerzo y zona de cambio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una prueba con registro de tiempos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la velocidad prolongada? ¿Cómo distribuí mi esfuerzo? ¿Mejoró el relevo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica el juego limpio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica de 100 m, 200 m y relevos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta carreras con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Carreras de 100 m, 200 m y relevos','Carreras de 100 m, 200 m y relevos','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0634 · Educación Física y Deportes 2° T1 · Reglamento básico en juegos de aplicación y juegos tradicionales orien
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=1 AND titulo='Reglamento básico en juegos de aplicación y juegos tradicionales orientados al atletismo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos juegos tradicionales de carrera y lanzamiento de nuestra región (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el reglamento básico de juegos de aplicación y tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una jornada de juegos tradicionales (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los juegos tradicionales? ¿Qué capacidades trabajan? ¿Cómo los preservamos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora los juegos tradicionales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica reglas de juegos tradicionales atléticos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza jornadas de juegos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Juegos tradicionales de atletismo','Juegos tradicionales de atletismo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0635 · Educación Física y Deportes 2° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina atlética del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos, reglamento y beneficios de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro con registro de marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué marca logré? ¿Cómo mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0636 · Educación Física y Deportes 2° T2 · Importancia del estiramiento muscular después del ejercicio físico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=2 AND titulo='Importancia del estiramiento muscular después del ejercicio físico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Comparamos cómo nos sentimos al día siguiente con y sin estiramiento (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la importancia del estiramiento muscular después del ejercicio: recuperación y prevención de lesiones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una rutina de vuelta a la calma (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del estiramiento final? ¿Lo hago siempre? ¿Qué cambia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la importancia del estiramiento después del ejercicio.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta rutinas de vuelta a la calma.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Estirar después del ejercicio','Estirar después del ejercicio','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0637 · Educación Física y Deportes 2° T2 · Respeto a la distribución equitativa de espacios comunes en la conducc
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=2 AND titulo='Respeto a la distribución equitativa de espacios comunes en la conducción del balón' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos un partido donde todos deben tocar el balón antes de anotar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el respeto a la distribución equitativa de espacios comunes en la conducción del balón: ocupación del espacio, pase y participación de todos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos acuerdos de uso equitativo de la cancha (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del uso equitativo del espacio? ¿Participaron todos? ¿Cómo incluimos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la inclusión en el juego.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la distribución equitativa del espacio de juego.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Conduce el balón respetando espacios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Espacios equitativos con el balón','Espacios equitativos con el balón','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0638 · Educación Física y Deportes 2° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y tácticos del deporte elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del deporte? ¿Cómo jugamos en equipo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte con fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0639 · Educación Física y Deportes 2° T3 · Ejercicios físicos para el cuidado de la columna
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=3 AND titulo='Ejercicios físicos para el cuidado de la columna' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos ejercicios de movilidad y fortalecimiento de espalda (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios físicos para el cuidado de la columna: estructura, curvaturas y riesgos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una rutina de cuidado de la columna (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la columna? ¿Qué hábitos la dañan? ¿Qué ejercicio haré en casa? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de la columna.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el cuidado de la columna vertebral.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta rutinas para la columna.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cuidar la columna','Cuidar la columna','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0640 · Educación Física y Deportes 2° T3 · Juegos de habilidades gimnásticas combinadas tradicionales orientados 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=3 AND titulo='Juegos de habilidades gimnásticas combinadas tradicionales orientados a la gimnasia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos combinaciones de rol, rueda y saltos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las habilidades gimnásticas combinadas y los juegos tradicionales orientados a la gimnasia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Presentamos una secuencia gimnástica con música (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la gimnasia? ¿Qué combinación logré? ¿Cómo ayudé a mis compañeros? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la ayuda mutua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica habilidades gimnásticas combinadas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta secuencias gimnásticas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Gimnasia y juegos tradicionales','Gimnasia y juegos tradicionales','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0641 · Educación Física y Deportes 2° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='2°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0642 · Educación Física y Deportes 3° T1 · Control de la respiración en la resistencia aeróbica
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=1 AND titulo='Control de la respiración en la resistencia aeróbica' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Trotamos 12 minutos controlando el ritmo respiratorio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el control de la respiración en la resistencia aeróbica: ritmo, frecuencia y umbral (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Registramos pulso y ritmo respiratorio en un gráfico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la respiración en resistencia? ¿Cómo controlé el ritmo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo constante.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el control respiratorio en la resistencia aeróbica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica control respiratorio en carreras.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Respiración en la resistencia','Respiración en la resistencia','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0643 · Educación Física y Deportes 3° T1 · Pruebas de pista carreras 400m – 800m, 3000m relevos 4x100m
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=1 AND titulo='Pruebas de pista carreras 400m – 800m, 3000m relevos 4x100m' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos ritmo de carrera en 400 y 800 m (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica de carreras de 400, 800 y 3000 m y relevos 4x100: ritmo, táctica y pase (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una prueba con registro de tiempos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del medio fondo? ¿Cómo dosifiqué? ¿Qué tiempo logré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica de medio fondo y relevos 4x100.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta carreras de medio fondo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Medio fondo y relevos 4x100','Medio fondo y relevos 4x100','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0644 · Educación Física y Deportes 3° T1 · Pruebas campo saltos largo y triple
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=1 AND titulo='Pruebas campo saltos largo y triple' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos la carrera de impulso y la batida (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica del salto largo y triple: carrera, batida, vuelo y caída (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una competencia con medición de marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los saltos? ¿Qué fase mejoré? ¿Qué marca logré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica del salto largo y triple.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta saltos con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Salto largo y triple','Salto largo y triple','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0645 · Educación Física y Deportes 3° T1 · Reglamento básico en juegos de aplicación y competencias, juegos tradi
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=1 AND titulo='Reglamento básico en juegos de aplicación y competencias, juegos tradicionales orientados al atletismo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Simulamos una competencia con jueces y planillas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el reglamento básico de juegos de aplicación, competencias y juegos tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una competencia atlética del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del reglamento? ¿Fui justo como juez? ¿Respeté las reglas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Respeta las reglas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el reglamento de competencias atléticas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza competencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Competencias atléticas escolares','Competencias atléticas escolares','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0646 · Educación Física y Deportes 3° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina atlética del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y reglamento de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro con marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué mejoré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0647 · Educación Física y Deportes 3° T2 · Contraindicaciones del estiramiento muscular
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=2 AND titulo='Contraindicaciones del estiramiento muscular' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Analizamos casos de lesiones y si conviene estirar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las contraindicaciones del estiramiento muscular: lesiones agudas, hipermovilidad y estiramiento en frío (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una guía de cuándo sí y cuándo no estirar (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las contraindicaciones? ¿Qué error cometía? ¿Cómo me cuido? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las contraindicaciones del estiramiento.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora guías de prevención.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cuándo no estirar','Cuándo no estirar','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0648 · Educación Física y Deportes 3° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y tácticos del deporte elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del deporte? ¿Cómo jugamos en equipo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte con fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0649 · Educación Física y Deportes 3° T3 · Desventajas de la relajación muscular
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=3 AND titulo='Desventajas de la relajación muscular' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Comparamos un calentamiento activo con uno solo de relajación (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las desventajas de la relajación muscular antes del esfuerzo: pérdida de tono y rendimiento (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un esquema de cuándo relajar y cuándo activar (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la relajación? ¿Cuándo no conviene? ¿Cómo organizo mi calentamiento? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las desventajas de la relajación antes del esfuerzo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza calentamientos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Desventajas de la relajación','Desventajas de la relajación','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0650 · Educación Física y Deportes 3° T3 · Ejercicios para corregir malos hábitos de postura
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=3 AND titulo='Ejercicios para corregir malos hábitos de postura' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Identificamos malas posturas con fotos al usar el celular y la mochila (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios para corregir malos hábitos de postura (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un plan de ejercicios correctivos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las posturas? ¿Qué hábito tengo? ¿Cuál corregiré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de la columna.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los malos hábitos posturales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta ejercicios correctivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Corregir malas posturas','Corregir malas posturas','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0651 · Educación Física y Deportes 3° T3 · Juegos de habilidades gimnásticas combinadas y juegos tradicionales or
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=3 AND titulo='Juegos de habilidades gimnásticas combinadas y juegos tradicionales orientados a la gimnasia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos pirámides humanas sencillas y saltos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos habilidades gimnásticas combinadas y juegos tradicionales orientados a la gimnasia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Presentamos una coreografía gimnástica grupal (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la gimnasia grupal? ¿Cómo nos coordinamos? ¿Qué cuidados tuvimos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la ayuda mutua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica habilidades gimnásticas combinadas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta coreografías gimnásticas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Gimnasia combinada y tradicional','Gimnasia combinada y tradicional','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0652 · Educación Física y Deportes 3° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='3°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0653 · Educación Física y Deportes 4° T1 · Fortalecimiento de valores contra todo tipo de violencia y discriminac
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='Fortalecimiento de valores contra todo tipo de violencia y discriminación' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Analizamos casos de violencia y racismo en el deporte (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el fortalecimiento de valores contra la violencia y la discriminación en la práctica deportiva (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una campaña del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la violencia en el deporte? ¿La he visto? ¿Cómo la evito? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Rechaza la violencia y la discriminación.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los valores contra la violencia en el deporte.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Produce campañas de prevención.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Deporte sin violencia ni discriminación','Deporte sin violencia ni discriminación','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0654 · Educación Física y Deportes 4° T1 · Influencia negativa del tabaco en el organismo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='Influencia negativa del tabaco en el organismo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos nuestra capacidad pulmonar con un globo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la influencia negativa del tabaco: pulmones, corazón y rendimiento físico (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una campaña de prevención (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del tabaco? ¿Qué daño produce? ¿Cómo digo no? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la vida saludable.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los efectos del tabaco en el organismo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Produce campañas de prevención.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El tabaco y el organismo','El tabaco y el organismo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0655 · Educación Física y Deportes 4° T1 · Pruebas de pista carreras 100m – 800m, 1500m 3000m obstáculos, relevos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='Pruebas de pista carreras 100m – 800m, 1500m 3000m obstáculos, relevos 4x100m' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos el paso de obstáculo con vallas bajas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las pruebas de pista: 100 a 800 m, 1500 m, 3000 m con obstáculos y relevos 4x100 (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un festival de pista (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las pruebas de pista? ¿Cuál se me da mejor? ¿Cómo mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las pruebas de pista.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta pruebas de pista.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Carreras de pista y obstáculos','Carreras de pista y obstáculos','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0656 · Educación Física y Deportes 4° T1 · Pruebas de campo lanzamiento de bala
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='Pruebas de campo lanzamiento de bala' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos el agarre y el empuje con balón medicinal (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica del lanzamiento de bala: agarre, posición, desplazamiento y empuje; normas de seguridad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una competencia con medición (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del lanzamiento? ¿Qué fase mejoré? ¿Cuidé la seguridad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica las normas de seguridad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica del lanzamiento de bala.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta lanzamientos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Lanzamiento de bala','Lanzamiento de bala','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0657 · Educación Física y Deportes 4° T1 · Reglamento básico en juegos de aplicación y juegos tradicionales orien
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='Reglamento básico en juegos de aplicación y juegos tradicionales orientados al atletismo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Leemos el reglamento de una prueba y simulamos faltas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el reglamento básico de juegos de aplicación y tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una competencia con jueces (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del reglamento? ¿Qué faltas reconozco? ¿Fui justo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Respeta las reglas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el reglamento del atletismo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza competencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Reglamento de atletismo','Reglamento de atletismo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0658 · Educación Física y Deportes 4° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina atlética del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y reglamento de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro con marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué mejoré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0659 · Educación Física y Deportes 4° T2 · Características y tipos de contracción muscular
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=2 AND titulo='Características y tipos de contracción muscular' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Sentimos el bíceps al sostener y al levantar un peso (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las características y tipos de contracción muscular: isotónica, isométrica, concéntrica y excéntrica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una rutina con ejemplos de cada tipo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la contracción? ¿Qué tipo usé? ¿Cómo lo aplico al entrenar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los tipos de contracción muscular.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta ejercicios por tipo de contracción.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La contracción muscular','La contracción muscular','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0660 · Educación Física y Deportes 4° T2 · Importancia del trabajo de flexibilidad articular
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=2 AND titulo='Importancia del trabajo de flexibilidad articular' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos nuestra flexibilidad con la prueba de sentarse y alcanzar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la importancia del trabajo de flexibilidad articular (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un plan de flexibilidad y lo evaluamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la flexibilidad? ¿Mejoré? ¿Por qué importa? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la constancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la importancia de la flexibilidad.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta planes de flexibilidad.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Flexibilidad articular','Flexibilidad articular','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0661 · Educación Física y Deportes 4° T2 · Posiciones de jugadores en ataque y defensa
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=2 AND titulo='Posiciones de jugadores en ataque y defensa' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos rotando posiciones (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las posiciones de los jugadores en ataque y defensa en el deporte de conjunto elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un esquema táctico y lo aplicamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las posiciones? ¿Qué posición me queda mejor? ¿Cómo apoyé al equipo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las posiciones en ataque y defensa.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica posiciones tácticas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Posiciones en ataque y defensa','Posiciones en ataque y defensa','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0662 · Educación Física y Deportes 4° T2 · Ataque a la defensa individual y desplazamientos defensivos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=2 AND titulo='Ataque a la defensa individual y desplazamientos defensivos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos uno contra uno (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el ataque a la defensa individual y los desplazamientos defensivos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Aplicamos lo trabajado en un partido (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del uno contra uno? ¿Qué desplazamiento mejoré? ¿Cómo defendí? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica el juego limpio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el ataque y los desplazamientos defensivos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta acciones de ataque y defensa.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ataque y desplazamiento defensivo','Ataque y desplazamiento defensivo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0663 · Educación Física y Deportes 4° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y tácticos del deporte elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del deporte? ¿Cómo jugamos en equipo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte con fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0664 · Educación Física y Deportes 4° T3 · El sistema respiratorio y su intervención en
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=3 AND titulo='El sistema respiratorio y su intervención en' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos la frecuencia respiratoria en reposo y tras correr (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el sistema respiratorio y su intervención en la actividad física (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos gráficos de frecuencia respiratoria (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del sistema respiratorio? ¿Cómo cambia al ejercitarme? ¿Cómo lo cuido? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la salud respiratoria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el sistema respiratorio en la actividad física.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Registra y grafica datos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El sistema respiratorio en el ejercicio','El sistema respiratorio en el ejercicio','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0665 · Educación Física y Deportes 4° T3 · Dril de estrategias de defensa espacio propio
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=3 AND titulo='Dril de estrategias de defensa espacio propio' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos defensa zonal en grupos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el dril de estrategias de defensa del espacio propio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Aplicamos la estrategia en un partido (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la defensa zonal? ¿Cómo coordinamos? ¿Qué falló? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica estrategias de defensa del espacio propio.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica drills defensivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Dril de defensa del espacio propio','Dril de defensa del espacio propio','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0666 · Educación Física y Deportes 4° T3 · Dril de ataque al espacio libre
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=3 AND titulo='Dril de ataque al espacio libre' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos desmarques y pases al espacio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el dril de ataque al espacio libre (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Aplicamos la estrategia en un partido (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del ataque al espacio? ¿Cómo me desmarqué? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica estrategias de ataque al espacio libre.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica drills ofensivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Dril de ataque al espacio libre','Dril de ataque al espacio libre','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0667 · Educación Física y Deportes 4° T3 · Ejercicios para fortalecer músculos dorsales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=3 AND titulo='Ejercicios para fortalecer músculos dorsales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos ejercicios con bandas o peso corporal (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios para fortalecer los músculos dorsales y su función postural (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una rutina de fortalecimiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los dorsales? ¿Qué ejercicio me cuesta? ¿Lo haré en casa? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la constancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la función de los músculos dorsales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta rutinas de fortalecimiento.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Fortalecer los dorsales','Fortalecer los dorsales','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0668 · Educación Física y Deportes 4° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='4°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0669 · Educación Física y Deportes 5° T1 · Efectos de la resistencia aeróbica y anaeróbica (pulmones – corazón)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=1 AND titulo='Efectos de la resistencia aeróbica y anaeróbica (pulmones – corazón)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos el pulso tras trotar y tras un sprint (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los efectos de la resistencia aeróbica y anaeróbica en pulmones y corazón (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un gráfico de pulsos y lo interpretamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la resistencia? ¿Qué diferencia noté? ¿Cómo entreno cada una? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora la salud cardiovascular.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la resistencia aeróbica y anaeróbica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Interpreta datos de pulso.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Resistencia aeróbica y anaeróbica','Resistencia aeróbica y anaeróbica','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0670 · Educación Física y Deportes 5° T1 · Pruebas de pista, carreras de vallas, 3000m
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=1 AND titulo='Pruebas de pista, carreras de vallas, 3000m' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos el paso de valla con pierna de ataque (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica de carreras con vallas y de 3000 m (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un festival con registro de tiempos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las vallas? ¿Qué me costó? ¿Cómo dosifiqué en 3000 m? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica de vallas y fondo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta pruebas de vallas y fondo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Vallas y 3000 m','Vallas y 3000 m','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0671 · Educación Física y Deportes 5° T1 · Pruebas campo lanzamientos de disco y jabalina
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=1 AND titulo='Pruebas campo lanzamientos de disco y jabalina' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos el agarre con implementos de práctica (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica de los lanzamientos de disco y jabalina y sus normas de seguridad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una competencia con medición (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los lanzamientos? ¿Qué fase mejoré? ¿Cuidé la seguridad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica las normas de seguridad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica de disco y jabalina.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta lanzamientos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disco y jabalina','Disco y jabalina','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0672 · Educación Física y Deportes 5° T1 · Reglamento básico en juegos de aplicación, juegos tradicionales orient
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=1 AND titulo='Reglamento básico en juegos de aplicación, juegos tradicionales orientados al atletismo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Simulamos el juzgamiento de una prueba (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el reglamento básico de juegos de aplicación y tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una competencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del reglamento? ¿Cómo juzgué? ¿Respeté las reglas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Respeta las reglas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el reglamento del atletismo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza competencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Reglamento atlético y juegos tradicionales','Reglamento atlético y juegos tradicionales','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0673 · Educación Física y Deportes 5° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina atlética del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y reglamento de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro con marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué mejoré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0674 · Educación Física y Deportes 5° T2 · Clasificación de las manifestaciones de la fuerza
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=2 AND titulo='Clasificación de las manifestaciones de la fuerza' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Realizamos pruebas de salto, abdominales y sostener posición (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la clasificación de la fuerza: máxima, explosiva y de resistencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una tabla de ejercicios por tipo de fuerza (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la fuerza? ¿Qué tipo tengo más desarrollado? ¿Cómo entreno sin lesionarme? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Clasifica las manifestaciones de la fuerza.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta ejercicios por tipo de fuerza.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Manifestaciones de la fuerza','Manifestaciones de la fuerza','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0675 · Educación Física y Deportes 5° T2 · Rol de los jugadores y portero
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=2 AND titulo='Rol de los jugadores y portero' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Rotamos el puesto de portero en un partido (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el rol de los jugadores y del portero en el deporte de conjunto (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un esquema de funciones y lo aplicamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los roles? ¿Cómo me sentí de portero? ¿Qué rol me queda mejor? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el rol de los jugadores y del portero.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Desempeña roles de juego.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Jugadores y portero','Jugadores y portero','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0676 · Educación Física y Deportes 5° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y tácticos del deporte elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del deporte? ¿Cómo jugamos en equipo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte con fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0677 · Educación Física y Deportes 5° T3 · Cuidado y prevención de lesiones articulares
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=3 AND titulo='Cuidado y prevención de lesiones articulares' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Analizamos lesiones comunes del deporte escolar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos el cuidado y la prevención de lesiones articulares: esguinces, luxaciones y calentamiento (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una guía de prevención y primeros auxilios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las lesiones? ¿Cómo las prevengo? ¿Qué hago si ocurren? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la prevención de lesiones articulares.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora guías de prevención.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Prevenir lesiones articulares','Prevenir lesiones articulares','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0678 · Educación Física y Deportes 5° T3 · Ejercicios contraindicados para la columna vertebral
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=3 AND titulo='Ejercicios contraindicados para la columna vertebral' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Revisamos ejercicios comunes que dañan la columna (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios contraindicados para la columna vertebral y sus alternativas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un cuadro de ejercicios a evitar y alternativas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los ejercicios contraindicados? ¿Cuál hacía? ¿Cómo lo reemplazo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de la columna.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los ejercicios contraindicados para la columna.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Selecciona ejercicios seguros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ejercicios contraindicados para la columna','Ejercicios contraindicados para la columna','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0679 · Educación Física y Deportes 5° T3 · Normas básicas de gimnasia acrobática y gimnasia rítmica
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=3 AND titulo='Normas básicas de gimnasia acrobática y gimnasia rítmica' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos figuras acrobáticas en parejas y movimientos con cinta (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las normas básicas de gimnasia acrobática y rítmica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Presentamos una coreografía (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la gimnasia? ¿Qué figura logré? ¿Cómo cuidamos la seguridad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la ayuda mutua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica normas de gimnasia acrobática y rítmica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta coreografías gimnásticas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Gimnasia acrobática y rítmica','Gimnasia acrobática y rítmica','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0680 · Educación Física y Deportes 5° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='5°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0681 · Educación Física y Deportes 6° T1 · Las relaciones de pareja y la responsabilidad afectiva, la prevención 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Las relaciones de pareja y la responsabilidad afectiva, la prevención de noviazgos violentos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Analizamos letras de canciones sobre el amor (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las relaciones de pareja, la responsabilidad afectiva y la prevención de noviazgos violentos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un violentómetro del noviazgo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de las relaciones sanas? ¿Qué señales de alerta reconozco? ¿A quién acudo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Rechaza la violencia en el noviazgo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la responsabilidad afectiva y las señales de violencia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora material de prevención.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Relaciones de pareja sanas','Relaciones de pareja sanas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0682 · Educación Física y Deportes 6° T1 · Medidas Biométricas - IMC Test funcionales para determinar la condició
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Medidas Biométricas - IMC Test funcionales para determinar la condición física (diagnóstico)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos peso, talla y calculamos el IMC (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las medidas biométricas, el IMC y los test funcionales para diagnosticar la condición física (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos nuestra ficha de condición física (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del IMC? ¿Cuál es mi condición? ¿Qué meta me propongo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el autocuidado.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el IMC y los test de condición física.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora fichas de condición física.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'IMC y condición física','IMC y condición física','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0683 · Educación Física y Deportes 6° T1 · Complicaciones médicas e inyectables de esteroides
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Complicaciones médicas e inyectables de esteroides' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Leemos casos de deportistas sancionados por dopaje (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las complicaciones médicas de los esteroides inyectables (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos una campaña antidopaje (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los esteroides? ¿Qué riesgos tienen? ¿Qué es competir limpio? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el juego limpio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las complicaciones de los esteroides.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Produce campañas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los riesgos de los esteroides','Los riesgos de los esteroides','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0684 · Educación Física y Deportes 6° T1 · Pruebas de pista relevos 4x400m, carrera de vallas, 5000m�
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Pruebas de pista relevos 4x400m, carrera de vallas, 5000m�' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos el relevo 4x400 con pase visual (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las pruebas de relevos 4x400, vallas y 5000 m (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un festival (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de estas pruebas? ¿Cuál me cuesta? ¿Cómo mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las pruebas de pista de fondo y relevos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta pruebas de pista.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Relevos 4x400, vallas y 5000 m','Relevos 4x400, vallas y 5000 m','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0685 · Educación Física y Deportes 6° T1 · Pruebas campo salto alto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Pruebas campo salto alto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Practicamos la carrera curva y el despegue (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la técnica del salto alto: carrera, batida, paso de la varilla y caída (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una competencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del salto alto? ¿Qué fase mejoré? ¿Cuidé la seguridad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica las normas de seguridad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la técnica del salto alto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta saltos con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Salto alto','Salto alto','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0686 · Educación Física y Deportes 6° T1 · Interpretación análisis de reglamento, planillaje y jueceo en juegos d
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='Interpretación análisis de reglamento, planillaje y jueceo en juegos de aplicación juegos tradicionales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Llenamos planillas de una competencia simulada (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la interpretación del reglamento, el planillaje y el jueceo en juegos de aplicación y tradicionales orientados al atletismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos y juzgamos una competencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del jueceo? ¿Qué decisión fue difícil? ¿Fui imparcial? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica la imparcialidad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Interpreta el reglamento y el planillaje.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Juzga competencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Planillaje y jueceo','Planillaje y jueceo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0687 · Educación Física y Deportes 6° T1 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=1 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina atlética del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y reglamento de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos un encuentro con marcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué mejoré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el esfuerzo personal.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con técnica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (1.er trimestre)','Disciplina deportiva del contexto (1.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0688 · Educación Física y Deportes 6° T2 · Beneficios de compresión con hielo en traumatismos musculares
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=2 AND titulo='Beneficios de compresión con hielo en traumatismos musculares' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Simulamos la atención de un esguince con el método RICE (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los beneficios de la compresión con hielo en traumatismos musculares (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un protocolo de primeros auxilios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del hielo y la compresión? ¿Cuándo usarlos? ¿Qué no hacer? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de los demás.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica el uso del hielo y la compresión.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Aplica primeros auxilios básicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Hielo y compresión','Hielo y compresión','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0689 · Educación Física y Deportes 6° T2 · Juegos dirigidos reglamentados
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=2 AND titulo='Juegos dirigidos reglamentados' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos juegos predeportivos con reglas acordadas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los juegos dirigidos reglamentados: objetivos, reglas y adaptación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Diseñamos un juego reglamentado para otros cursos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de los juegos dirigidos? ¿Qué regla funcionó? ¿Cómo incluimos a todos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Respeta las reglas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los juegos dirigidos reglamentados.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Diseña juegos reglamentados.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Juegos dirigidos reglamentados (2.º trimestre)','Juegos dirigidos reglamentados (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0690 · Educación Física y Deportes 6° T2 · Lesiones frecuentes por falta de flexibilidad
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=2 AND titulo='Lesiones frecuentes por falta de flexibilidad' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Medimos la flexibilidad del curso y comparamos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos las lesiones frecuentes por falta de flexibilidad: desgarros y tendinitis (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un plan preventivo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de estas lesiones? ¿Estoy en riesgo? ¿Qué haré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado del cuerpo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica las lesiones por falta de flexibilidad.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Elabora planes preventivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Lesiones por falta de flexibilidad','Lesiones por falta de flexibilidad','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0691 · Educación Física y Deportes 6° T2 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=2 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos un deporte de conjunto del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos técnicos y tácticos del deporte elegido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos un minitorneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí del deporte? ¿Cómo jugamos en equipo? ¿Qué mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos del deporte de conjunto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica el deporte con fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (2.º trimestre)','Disciplina deportiva del contexto (2.º trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0692 · Educación Física y Deportes 6° T3 · Juegos dirigidos reglamentados
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=3 AND titulo='Juegos dirigidos reglamentados' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Jugamos juegos tradicionales con reglas formales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos la organización de juegos dirigidos reglamentados para eventos escolares (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Organizamos una jornada de juegos para cursos menores (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí organizando? ¿Cómo dirigí? ¿Qué mejoraría? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Practica el liderazgo responsable.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica la organización de juegos reglamentados.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Organiza jornadas de juegos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Juegos dirigidos reglamentados (3.er trimestre)','Juegos dirigidos reglamentados (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0693 · Educación Física y Deportes 6° T3 · Ejercicios físicos para de corrección de la postura
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=3 AND titulo='Ejercicios físicos para de corrección de la postura' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Evaluamos la postura con una plomada (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos los ejercicios físicos para la corrección de la postura (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Elaboramos un plan personal correctivo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí de la postura? ¿Qué corrijo? ¿Cómo lo mantengo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora el cuidado de la columna.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica ejercicios correctivos de postura.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Ejecuta planes correctivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Corrección de la postura','Corrección de la postura','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0694 · Educación Física y Deportes 6° T3 · De acuerdo a la disciplina y contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Física y Deportes' AND grado='6°'
+    AND trimestre=3 AND titulo='De acuerdo a la disciplina y contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Práctica',c,'Elegimos una disciplina del contexto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Teoría',c,'Estudiamos fundamentos y reglamento básico de la disciplina elegida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Producción',c,'Realizamos una demostración o encuentro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué logré? ¿Qué me falta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SER','Valora las prácticas deportivas de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','SABER','Explica los fundamentos de la disciplina elegida.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Física y Deportes','HACER','Practica la disciplina con sus fundamentos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Disciplina deportiva del contexto (3.er trimestre)','Disciplina deportiva del contexto (3.er trimestre)','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0695 · Educación Musical 2° T3 · Ensambles instrumentales de acuerdo al contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Musical' AND grado='2°'
+    AND trimestre=3 AND titulo='Ensambles instrumentales de acuerdo al contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Práctica',c,'Escuchamos agrupaciones musicales de nuestra región (tarqueada, banda, conjunto de cuerdas) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Teoría',c,'Estudiamos los ensambles instrumentales según el contexto: instrumentos, roles y organización (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Producción',c,'Preparamos y presentamos un ensamble del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Valoración',c,'Reflexionamos: ¿Qué aprendí del ensamble? ¿Cómo nos coordinamos? ¿Qué instrumento toqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SER','Valora la música de su contexto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SABER','Explica la organización de ensambles instrumentales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','HACER','Interpreta en ensamble.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ensambles del contexto','Ensambles del contexto','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0696 · Educación Musical 5° T2 · Práctica vocal Instrumental con aplicación de los parámetros del sonid
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Musical' AND grado='5°'
+    AND trimestre=2 AND titulo='Práctica vocal Instrumental con aplicación de los parámetros del sonido' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Práctica',c,'Jugamos a cambiar altura, duración, intensidad y timbre al cantar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Teoría',c,'Estudiamos la práctica vocal e instrumental aplicando los parámetros del sonido (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Producción',c,'Interpretamos una canción variando intencionalmente los parámetros (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Valoración',c,'Reflexionamos: ¿Qué aprendí de los parámetros? ¿Cómo cambian la expresión? ¿Qué mejoré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SER','Valora la expresión musical.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SABER','Explica los parámetros del sonido.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','HACER','Aplica los parámetros en la interpretación.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Parámetros del sonido en la práctica','Parámetros del sonido en la práctica','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0697 · Educación Musical 5° T2 · Ejecución de repertorio musical variado
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Musical' AND grado='5°'
+    AND trimestre=2 AND titulo='Ejecución de repertorio musical variado' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Práctica',c,'Escuchamos piezas de géneros bolivianos y universales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Teoría',c,'Estudiamos la ejecución de repertorio musical variado: géneros, estilos y técnica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Producción',c,'Presentamos un recital con piezas de distintos géneros (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Valoración',c,'Reflexionamos: ¿Qué aprendí del repertorio? ¿Qué género me gustó? ¿Cómo me preparé? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SER','Valora la diversidad musical.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SABER','Describe géneros del repertorio musical.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','HACER','Ejecuta repertorio variado.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Repertorio variado','Repertorio variado','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0698 · Educación Musical 5° T3 · Introducción: a las herramientas tecnológicas musicales de acuerdo con
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Musical' AND grado='5°'
+    AND trimestre=3 AND titulo='Introducción: a las herramientas tecnológicas musicales de acuerdo con el contexto (programas, apps, web y' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Práctica',c,'Exploramos una app gratuita de grabación o edición musical (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Teoría',c,'Estudiamos herramientas tecnológicas musicales según el contexto: programas, apps y web (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Producción',c,'Grabamos y editamos una pieza breve del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Valoración',c,'Reflexionamos: ¿Qué aprendí de la tecnología musical? ¿Qué herramienta usé? ¿Qué podría crear? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SER','Valora el uso responsable de la tecnología.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SABER','Explica herramientas tecnológicas musicales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','HACER','Graba y edita piezas musicales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tecnología musical','Tecnología musical','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0699 · Educación Musical 6° T2 · Compás compuesto 6/8, 9/8, 12/8, semicorchea, negra, corchea, negra co
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Educación Musical' AND grado='6°'
+    AND trimestre=2 AND titulo='Compás compuesto 6/8, 9/8, 12/8, semicorchea, negra, corchea, negra con punto, blanca con punto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Práctica',c,'Palmeamos una cueca en 6/8 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Teoría',c,'Estudiamos el compás compuesto 6/8, 9/8 y 12/8 y las figuras: semicorchea, corchea, negra, negra con punto y blanca con punto (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Producción',c,'Escribimos y ejecutamos ritmos en compás compuesto (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Educación Musical','Valoración',c,'Reflexionamos: ¿Qué aprendí del compás compuesto? ¿Qué ritmos bolivianos lo usan? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SER','Valora la música boliviana.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','SABER','Explica el compás compuesto y sus figuras.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Educación Musical','HACER','Escribe y ejecuta ritmos compuestos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Compás compuesto','Compás compuesto','ludica',6,
       mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
   END IF;
 END $do$;
