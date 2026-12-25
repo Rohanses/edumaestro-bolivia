@@ -38,3 +38,23 @@ const hoyISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 export const esNueva = (h, hoy = hoyISO()) => Boolean(h.nuevoHasta && hoy <= h.nuevoHasta)
+
+/**
+ * Las de todos los días, en este orden: a la vista hasta SEIS (25-12-2026).
+ * POR QUÉ. Con tres botones grandes arriba (Pasar lista · Tareas · Evaluar)
+ * quedaban diez tarjetas más debajo, y el dueño pidió (22-11-2026) «con
+ * demasiadas opciones se atrofian o no pueden decidir». Lo que tiene algo
+ * urgente (contador en rojo) o es propio de su curso (destacada) pasa primero.
+ */
+export const DIARIAS = ['ayuda', 'notas', 'evaluaciones', 'estudiantes', 'ausencias', 'cuaderno']
+export const A_LA_VISTA = 6
+
+/** Las tarjetas que se ven sin tocar «Más herramientas». */
+export function tarjetasALaVista(herramientas) {
+  const peso = (h) => (h.contadorAlerta ? 0 : h.destacada ? 1 : 2)
+  const orden = (h) => (DIARIAS.includes(h.id) ? DIARIAS.indexOf(h.id) : DIARIAS.length)
+  return filtrarHerramientas(herramientas)
+    .filter((h) => !h.principal && (DIARIAS.includes(h.id) || h.destacada || h.contadorAlerta))
+    .sort((a, b) => peso(a) - peso(b) || orden(a) - orden(b))
+    .slice(0, A_LA_VISTA)
+}
