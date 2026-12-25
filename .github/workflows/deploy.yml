@@ -69,6 +69,11 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado (FTPS explícito, puerto 21). Hostinger deja de aceptar FTP
+          # sin cifrar el 06-01-2027. `security: loose` porque FTP_SERVER es una IP
+          # y el certificado de Hostinger no lleva ese nombre; igual va cifrado.
+          protocol: ftps
+          security: loose
           # Sube SOLO el contenido compilado.
           local-dir: ./dist/
           # La cuenta FTP u612828336.pdcfaster.com aterriza DIRECTO en el document
@@ -94,6 +99,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado: ver el primer paso de subida.
+          protocol: ftps
+          security: loose
           local-dir: ./dist/
           server-dir: ./
           timeout: 120000
@@ -111,6 +119,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado: ver el primer paso de subida.
+          protocol: ftps
+          security: loose
           local-dir: ./dist/
           server-dir: ./
           timeout: 120000
@@ -132,6 +143,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado: ver el primer paso de subida.
+          protocol: ftps
+          security: loose
           local-dir: ./dist/
           server-dir: ./chispa/
           timeout: 120000
@@ -149,6 +163,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado: ver el primer paso de subida.
+          protocol: ftps
+          security: loose
           local-dir: ./dist/
           server-dir: ./chispa/
           timeout: 120000
@@ -164,6 +181,9 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # FTP cifrado: ver el primer paso de subida.
+          protocol: ftps
+          security: loose
           local-dir: ./dist/
           server-dir: ./chispa/
           timeout: 120000
