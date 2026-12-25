@@ -29,6 +29,9 @@ import {
  *  - onConfirmar: callback "Confirmar y descargar"
  *  - descargando: el documento se está generando; el botón gira y no acepta otro toque
  *  - advertencia: texto opcional (borrador incompleto) mostrado arriba en ámbar
+ *  - etiquetaArreglo(idxArea, obs): texto del botón que arregla esa observación,
+ *    o null si no tiene arreglo automático (`lib/arreglosPDC.js`)
+ *  - onArreglar(idxArea, obs): aplica ese arreglo; con obs = null, todos los del PDC
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -52,6 +55,8 @@ export default function VistaPreviaPDC({
   formato,
   orientacion = 'vertical',
   onCambiarOrientacion = null,
+  etiquetaArreglo = null,
+  onArreglar = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -123,10 +128,18 @@ export default function VistaPreviaPDC({
   const tipoNEE = nombreNecesidad
 
   // Revisión de coherencia (recursos↔momentos, valoración, criterios, etc.)
+  // Con los periodos DEL ÁREA, que son los que fijan cuántos criterios imprime el
+  // documento: con los del PDC, un área de 2 h pedía un tercer criterio que
+  // después no salía.
   const obsPorArea = areas.map((a) =>
-    validarCoherenciaArea(a, { periodosSemana: datos.periodos_semana }),
+    validarCoherenciaArea(a, { periodosSemana: a.periodos ?? datos.periodos_semana }),
   )
   const todas = obsPorArea.flat()
+  const arreglo = (idx, o) => (onArreglar && etiquetaArreglo ? etiquetaArreglo(idx, o) : null)
+  const arreglables = obsPorArea.reduce(
+    (n, obs, idx) => n + obs.filter((o) => arreglo(idx, o)).length,
+    0,
+  )
   const errores = todas.filter((o) => o.tipo === 'error').length
   const avisos = todas.filter((o) => o.tipo === 'aviso').length
 
@@ -265,20 +278,29 @@ export default function VistaPreviaPDC({
           </p>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={() => setObsAbiertas((v) => !v)}
-              aria-expanded={obsAbiertas}
-              className="flex w-full items-center gap-1.5 text-left font-medium text-slate-700"
-            >
-              <span aria-hidden="true" className="text-xs">
-                {obsAbiertas ? '▾' : '▸'}
-              </span>
-              Revisión de coherencia:{' '}
-              {errores > 0 && <span className="text-danger">{errores} a corregir</span>}
-              {errores > 0 && avisos > 0 && ' · '}
-              {avisos > 0 && <span className="text-amber-600">{avisos} sugerencia(s)</span>}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setObsAbiertas((v) => !v)}
+                aria-expanded={obsAbiertas}
+                className="flex flex-1 items-center gap-1.5 text-left font-medium text-slate-700"
+              >
+                <span aria-hidden="true" className="text-xs">
+                  {obsAbiertas ? '▾' : '▸'}
+                </span>
+                Revisión de coherencia:{' '}
+                {errores > 0 && <span className="text-danger">{errores} a corregir</span>}
+                {errores > 0 && avisos > 0 && ' · '}
+                {avisos > 0 && <span className="text-amber-600">{avisos} sugerencia(s)</span>}
+              </button>
+              {/* Un toque arregla todo lo que no necesita una decisión del maestro;
+                  lo demás queda en la lista, con su explicación. */}
+              {arreglables > 0 && (
+                <Button size="sm" onClick={() => onArreglar(null, null)}>
+                  ✨ Arreglar {arreglables === 1 ? 'esto' : `estas ${arreglables}`}
+                </Button>
+              )}
+            </div>
             {obsAbiertas &&
               obsPorArea.map((obs, idx) =>
                 obs.length === 0 ? null : (
@@ -295,7 +317,16 @@ export default function VistaPreviaPDC({
                           className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
                         >
                           <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
-                          <span>{o.mensaje}</span>
+                          <span className="flex-1">{o.mensaje}</span>
+                          {arreglo(idx, o) && (
+                            <button
+                              type="button"
+                              onClick={() => onArreglar(idx, o)}
+                              className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+                            >
+                              {arreglo(idx, o)}
+                            </button>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -546,15 +577,26 @@ function PreviaFortalecimiento({ lista }) {
           <table key={f.id} className="mb-3 w-full border-collapse text-[10px]">
             <tbody>
               <tr>
-                <td colSpan={claves.length} className="border border-[#cbd5e1] bg-blue-900 px-1.5 py-1 font-bold uppercase text-white">
+                <td
+                  colSpan={claves.length}
+                  className="border border-[#cbd5e1] bg-blue-900 px-1.5 py-1 font-bold uppercase text-white"
+                >
                   {rotulo}
                 </td>
               </tr>
               <tr>
                 <td colSpan={claves.length} className="border border-[#cbd5e1] px-1.5 py-1">
-                  <p><span className="font-semibold">Objetivo de fortalecimiento:</span> {f.objetivo}</p>
-                  <p><span className="font-semibold">Propósito:</span> {f.proposito}</p>
-                  {f.fuente ? <p className="text-[9px]"><span className="font-semibold">Fuente:</span> {f.fuente}</p> : null}
+                  <p>
+                    <span className="font-semibold">Objetivo de fortalecimiento:</span> {f.objetivo}
+                  </p>
+                  <p>
+                    <span className="font-semibold">Propósito:</span> {f.proposito}
+                  </p>
+                  {f.fuente ? (
+                    <p className="text-[9px]">
+                      <span className="font-semibold">Fuente:</span> {f.fuente}
+                    </p>
+                  ) : null}
                 </td>
               </tr>
               <tr>

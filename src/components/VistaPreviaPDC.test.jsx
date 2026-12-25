@@ -231,10 +231,58 @@ describe('VistaPreviaPDC — datos referenciales', () => {
 
 describe('VistaPreviaPDC — objetivo holístico como la plantilla oficial 2026', () => {
   it('arriba el «Objetivo holístico de nivel» oficial y debajo el del área, rotulado aparte', () => {
-    render(<VistaPreviaPDC open onClose={() => {}} datos={datosCon('periodos')} onConfirmar={() => {}} />)
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+      />,
+    )
     expect(screen.queryByText('Objetivo holístico de nivel')).toBeTruthy()
-    expect(screen.queryByText(/^Fortalecemos la práctica de valores sociocomunitarios/)).toBeTruthy()
+    expect(
+      screen.queryByText(/^Fortalecemos la práctica de valores sociocomunitarios/),
+    ).toBeTruthy()
     expect(screen.queryByText('Objetivo holístico del área')).toBeTruthy()
     expect(screen.queryByText('Asumimos principios comunitarios')).toBeTruthy()
+  })
+})
+
+describe('VistaPreviaPDC — revisa antes de descargar', () => {
+  // Sin Valoración metacognitiva y con un criterio por dimensión: dos faltas
+  // que tienen arreglo de un toque.
+  const sinValoracion = {
+    ...areaBase,
+    semanas: [1, 2, 3, 4].map((n) => ({ ...semana(n), momentos: `Práctica de la semana ${n}` })),
+  }
+
+  it('ofrece «Arreglar» y lo aplica con un toque', async () => {
+    const llamadas = []
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos', [sinValoracion])}
+        onConfirmar={() => {}}
+        etiquetaArreglo={(i, o) => (o.codigo === 'objetivo' ? null : 'Arreglar')}
+        onArreglar={(i, o) => llamadas.push([i, o])}
+      />,
+    )
+    // Valoración + SABER + HACER (SER ya trae 1 de 2 → también): las 4 tienen arreglo.
+    const boton = screen.getByText(/Arreglar estas 4/)
+    boton.click()
+    expect(llamadas).toEqual([[null, null]])
+  })
+
+  it('sin arreglos disponibles no muestra el botón', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos', [sinValoracion])}
+        onConfirmar={() => {}}
+      />,
+    )
+    expect(screen.queryByText(/✨ Arreglar/)).toBeNull()
   })
 })

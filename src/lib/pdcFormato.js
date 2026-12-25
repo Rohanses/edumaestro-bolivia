@@ -191,6 +191,18 @@ export function criteriosModulares(areaObj, periodosSemana) {
 }
 
 /**
+ * Periodos por semana con los que se cuentan los criterios de un área: los del
+ * área, si el maestro los cambió; si no, la carga oficial; si no, la del PDC.
+ * La revisión y el documento tienen que contar con LA MISMA, o la revisión pide
+ * un tercer criterio que el documento después no imprime.
+ */
+export function periodosDelArea(areaObj, { nivel, grado, periodosSemana } = {}) {
+  return (
+    areaObj?.periodos ?? cargaHorariaSemanal({ nivel, area: areaObj?.area, grado }) ?? periodosSemana
+  )
+}
+
+/**
  * @param opciones `{ nivel, grado, periodosSemana }` para resolver la carga
  * horaria del área, que es la que fija cuántos criterios entran.
  */
@@ -199,8 +211,7 @@ export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
   const semanas = (areaObj.semanas ?? []).map((s, i) =>
     semanaAFormato(s, estrategia?.porSemana[i] ?? null),
   )
-  const periodos =
-    areaObj.periodos ?? cargaHorariaSemanal({ nivel, area: areaObj.area, grado }) ?? periodosSemana
+  const periodos = periodosDelArea(areaObj, { nivel, grado, periodosSemana })
   return {
     area: areaObj.area,
     objetivoAprendizaje: areaObj.objetivo?.texto ?? '',
