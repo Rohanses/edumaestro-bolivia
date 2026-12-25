@@ -109,6 +109,7 @@ import {
   sumarSegundos,
 } from '../../lib/juegosFamilia/progreso.js'
 import { retoAlAzar } from '../../lib/juegosFamilia/miniRetos.js'
+import { cargarGrado, gradoListo } from '../../lib/juegosFamilia/porGrado.js'
 import {
   QUE_SIGNIFICA,
   cerrarPrueba,
@@ -260,6 +261,48 @@ function primeraPantalla(hijo, pase, encargo, inicio) {
  * por contexto: Kusi aparece en el camino, los festejos y al lado de cada juego.
  */
 export default function JuegosFamilia(props) {
+  const grado = props.hijo.grado
+  // Lo del grado (ciencias y demás materias, mini retos) llega en su propio
+  // trozo (lib/juegosFamilia/porGrado.js): hasta que llegue no se dibuja nada,
+  // para que la cartilla no muestre temas sin sus juegos.
+  const [, avisar] = useState(0)
+  const [fallo, setFallo] = useState(null)
+  const listo = gradoListo(grado)
+  useEffect(() => {
+    if (gradoListo(grado)) return
+    let vivo = true
+    cargarGrado(grado).then(
+      () => vivo && avisar((n) => n + 1),
+      () => vivo && setFallo(grado),
+    )
+    return () => {
+      vivo = false
+    }
+  }, [grado, fallo])
+  if (!listo)
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="text-4xl" aria-hidden="true">
+          ✨
+        </div>
+        {fallo === grado ? (
+          <>
+            <p className="text-muted-foreground text-base">
+              No se pudieron bajar los juegos. Revisa el internet.
+            </p>
+            <button type="button" className="sec" onClick={() => setFallo(null)}>
+              Intentar otra vez
+            </button>
+          </>
+        ) : (
+          <p className="text-muted-foreground text-base">Preparando los juegos…</p>
+        )}
+      </div>
+    )
+  return <JuegosDelGrado {...props} />
+}
+
+function JuegosDelGrado(props) {
   const hijoId = props.hijo.id
   const [elegida, setElegida] = useState(() => ({ hijoId, figurita: leerMascota(hijoId) }))
   const figurita = elegida.hijoId === hijoId ? elegida.figurita : leerMascota(hijoId)

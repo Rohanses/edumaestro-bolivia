@@ -2,7 +2,7 @@
  * La cartilla de Inglés (ing) y de Valores, espiritualidades y religiones (val),
  * 1.° a 6.° de Primaria (plan SZrj9jA92GR7nicALkkXLL). Temas de los Planes y
  * Programas 2023 (RM 1040/2022); estas materias tienen pocas horas, así que
- * va un tema por trimestre. Juegos en datosIngVal.js.
+ * va un tema por trimestre. Juegos en porGrado/cienciaN.js.
  *
  * Valores reusa «¿Cómo se siente?» de Lenguaje (ya existía): suma a su
  * aprendizaje como siempre.

@@ -3,7 +3,7 @@
  * Primaria (plan WXXCqt92wKfYekHQ3QraXr). Temas de los Textos de aprendizaje
  * 2025 (2.° a 6.°) y de los Planes y Programas 2023 (1.°).
  *
- * Un juego es ['ciencia', 'id-grado'] (cienciasDatos.js) o
+ * Un juego es ['ciencia', 'id-grado'] (porGrado/cienciaN.js) o
  * ['explorador', 'mundo' | 'pinta' | 'rincon'] (los mapas y banderas que ya
  * había). Un tema con `lectura` va como lectura en familia y no lleva juego.
  */

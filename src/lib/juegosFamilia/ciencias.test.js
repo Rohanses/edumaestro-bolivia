@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { JUEGOS_CIENCIA } from './cienciasDatos.js'
+import { CIENCIA_CN_CS as JUEGOS_CIENCIA, registrarTodo } from './porGrado/todos.js'
 import {
   MOLDES,
   armarCiencia,
@@ -13,6 +13,9 @@ import {
 import { CARTILLA } from './cartillaPrimaria.js'
 import './cartillaSecundaria.js'
 import { temasDe } from './cartilla.js'
+
+// En la app cada grado llega en su trozo (porGrado.js); aquí, todos.
+registrarTodo()
 
 const GRADOS = [1, 2, 3, 4, 5, 6]
 const AREAS = ['cn', 'cs', 'ing', 'val', 'mus', 'tec', 'art', 'ef']
