@@ -1204,6 +1204,7 @@ function Juego({
     i: 0,
     intentos: 0,
     conPista: false,
+    porque: '',
     descartadas: [],
     res: [],
     fallos: [],
@@ -1234,6 +1235,7 @@ function Juego({
           i: x.i + 1,
           intentos: 0,
           conPista: false,
+          porque: '',
           descartadas: [],
           marca: null,
         }
@@ -1271,12 +1273,15 @@ function Juego({
       }))
       return
     }
+    // Lo que dice depende de QUÉ eligió (porQueNo.js): Bs 24 y Bs 34 son
+    // errores distintos y se corrigen distinto.
+    const porque = e.errores?.[o] ?? ''
     if (prueba || j.intentos >= 1) {
       setJ((x) => ({
         ...x,
         intentos: x.intentos + 1,
         res: Object.assign([...x.res], { [x.i]: 'no' }),
-        marca: { ok: false, elegida: o, texto: e.como },
+        marca: { ok: false, elegida: o, texto: porque ? `${porque} ${e.como}` : e.como },
       }))
       return
     }
@@ -1285,6 +1290,7 @@ function Juego({
       ...x,
       intentos: x.intentos + 1,
       conPista: true,
+      porque,
       descartadas: [...x.descartadas, o],
       fallos: [...x.fallos, e],
     }))
@@ -1349,7 +1355,7 @@ function Juego({
         ) : null}
         {j.conPista && !j.marca ? (
           <div className="pista">
-            💡 <span>{j.intentos ? `${e.pista} Intenta otra vez.` : e.pista}</span>
+            💡 <span>{j.intentos ? `${j.porque || e.pista} Intenta otra vez.` : e.pista}</span>
           </div>
         ) : null}
         <div className="opciones largas">
