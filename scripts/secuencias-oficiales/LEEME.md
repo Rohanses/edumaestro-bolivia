@@ -20,4 +20,6 @@ inserta si existe y todavía no tiene secuencia. Probada en un Postgres 16 local
 3207 criterios; la segunda corrida no agrega nada. Revertir: borrar de las tres tablas
 `WHERE notas = 'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia'`.
 
-Para aplicarla, `scripts/contenidos-oficiales/cargar.py` (no el MCP: son ~3 MB).
+Para aplicarla, `scripts/contenidos-oficiales/cargar.py` (no el MCP: son ~3 MB). El script reconoce
+los bloques `DO $do$` y los manda en 43 lotes de ~80 KB sin partir ninguno; probado contra el
+Postgres local con el mismo resultado.
