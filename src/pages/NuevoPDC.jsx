@@ -61,7 +61,14 @@ import { esPdcOtro } from '../lib/pdcEsOtro.js'
 import { useToast } from '../components/ui/Toast.jsx'
 import { areaAFormato, periodosDelArea } from '../lib/pdcFormato.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
-import { arregloDe, arreglarTodo } from '../lib/arreglosPDC.js'
+import {
+  adaptarSinInternet,
+  agregarProductoIntegrador,
+  arregloDe,
+  arreglarTodo,
+  puedeLlevarIntegrador,
+  recursosEnLinea,
+} from '../lib/arreglosPDC.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -2426,6 +2433,14 @@ export default function NuevoPDC() {
         onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? cambiarOrientacion : null}
         etiquetaArreglo={etiquetaArreglo}
         onArreglar={onArreglar}
+        enLinea={vistaPreviaAbierta ? pdc.areas.reduce((n, a) => n + recursosEnLinea(a), 0) : 0}
+        onSinInternet={() =>
+          setPdc((prev) => ({ ...prev, areas: prev.areas.map(adaptarSinInternet) }))
+        }
+        conIntegrador={vistaPreviaAbierta ? pdc.areas.filter(puedeLlevarIntegrador).length : 0}
+        onIntegrador={() =>
+          setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
+        }
       />
       <EvaluacionModal
         open={evaluacionAbierta}

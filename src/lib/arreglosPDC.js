@@ -193,3 +193,165 @@ export function arreglarTodo(areaObj, observaciones, opciones) {
   }
   return a
 }
+
+// ── Aula sin internet ─────────────────────────────────────────────────────
+// No es una falta: quien tiene internet no tiene por qué ver un aviso. Por eso
+// no pasa por la revisión de coherencia; la vista previa lo ofrece aparte, y
+// sólo si el PDC trae algo que no se puede usar sin conexión.
+
+const RE_EN_LINEA = /\b(videos?|youtube|internet|en l[ií]nea|p[aá]gina web|sitio web|enlace)\b/i
+
+/** Un recurso que sin internet no se puede usar en la clase. */
+export function necesitaInternet(r) {
+  if (!r) return false
+  // Ya es el reemplazo: su título nombra el recurso original («en lugar de
+  // «Página web…»»), y sin esto se volvería a reemplazar en cada toque.
+  if (String(r.id ?? '').startsWith('sin-internet:')) return false
+  if (r.tipo === 'video') return true
+  if (r.url && /^https?:/i.test(r.url) && r.tipo !== 'texto') return true
+  return RE_EN_LINEA.test(r.titulo ?? '')
+}
+
+/**
+ * Lo que se usa en su lugar. Un video muestra algo; láminas o fotos impresas
+ * muestran lo mismo. Se conserva de qué trata para que la columna Recursos siga
+ * diciendo qué material lleva el maestro.
+ */
+export function recursoSinInternet(r) {
+  const titulo = String(r?.titulo ?? '').trim()
+  const deQue = (re) =>
+    titulo
+      .replace(re, '')
+      .replace(/\s*\((youtube|en l[ií]nea|internet)\)\s*$/i, '')
+      .trim()
+  const video = deQue(/^(videos?( tutorial)?|tutorial)\s*(de|del|sobre|:)?\s*/i)
+  const web = deQue(/^(p[aá]gina|sitio) web\s*:?\s*/i)
+  const nuevo =
+    video && video !== titulo
+      ? `Láminas o fotos impresas: ${video}`
+      : web && web !== titulo
+        ? /^(de|del)\b/i.test(web)
+          ? `Fichas impresas con información ${web}`
+          : `Fichas impresas: ${web}`
+        : `Fichas impresas: ${titulo}`
+  const { url: _url, ...resto } = r
+  return { ...resto, id: `sin-internet:${r.id ?? titulo}`, titulo: nuevo, tipo: 'material' }
+}
+
+// «Observamos un video sobre…» → «Observamos láminas sobre…». Sólo las formas
+// que salen en el catálogo; lo demás (un simulador, GeoGebra) se deja como está
+// porque no tiene un reemplazo que no cambie la actividad.
+const FRASES_VIDEO = [
+  [/\bvideos? o (fotos|im[aá]genes)\b/gi, 'fotos impresas'],
+  [/\b(fotos|im[aá]genes) o videos?\b/gi, 'fotos impresas'],
+  [/\bun video\b/gi, 'láminas'],
+  [/\bel video\b/gi, 'las láminas'],
+  [/\b(los|unos) videos\b/gi, 'láminas'],
+]
+const sinVideo = (texto) => FRASES_VIDEO.reduce((t, [re, por]) => t.replace(re, por), texto)
+
+/** Cuántos recursos del área necesitan internet (sin repetir). */
+export function recursosEnLinea(areaObj) {
+  const vistos = new Set()
+  for (const s of areaObj?.semanas ?? []) {
+    const sec = s?.secuencia
+    if (!sec) continue
+    const listas = [...MOMENTOS_SECUENCIA.map(([c]) => sec[c]?.recursos), sec.recursos]
+    for (const r of listas.flat()) if (necesitaInternet(r)) vistos.add(r.id ?? r.titulo)
+  }
+  return vistos.size
+}
+
+/** El área preparada para un aula sin internet: recursos y frases de video. */
+export function adaptarSinInternet(areaObj) {
+  const cambiar = (lista) => lista?.map((r) => (necesitaInternet(r) ? recursoSinInternet(r) : r))
+  return {
+    ...areaObj,
+    semanas: (areaObj?.semanas ?? []).map((s) => {
+      if (!s?.secuencia) return s
+      const sec = { ...s.secuencia }
+      for (const [c] of MOMENTOS_SECUENCIA) {
+        if (!sec[c]) continue
+        sec[c] = {
+          ...sec[c],
+          ...(sec[c].texto ? { texto: sinVideo(sec[c].texto) } : {}),
+          ...(sec[c].recursos ? { recursos: cambiar(sec[c].recursos) } : {}),
+        }
+      }
+      if (sec.recursos) sec.recursos = cambiar(sec.recursos)
+      return { ...s, secuencia: sec }
+    }),
+  }
+}
+
+// ── Producto que une los temas ────────────────────────────────────────────
+// La RM 0001/2026 no trae una sección de «producto del trimestre», y el Art. 5
+// ya unificó en el PDC la intencionalidad del PSP: agregar un apartado así sería
+// repetir el error del PSP. Lo que sí cabe en el formato es que la Producción de
+// la última semana pida un producto que reúna lo trabajado en las cuatro.
+
+const MARCA_INTEGRADOR = 'Producto integrador:'
+
+// Qué producto tiene sentido en cada área. El orden importa: «Ciencias Sociales»
+// tiene que caer antes que la regla general de «ciencias».
+const PRODUCTOS = [
+  [/matem/, 'un problemario con situaciones de nuestro contexto'],
+  [/social|historia|cosmovisi|valores|espiritualidad|religi/, 'un periódico mural'],
+  [
+    /biolog|f[ií]sica-qu[ií]mica|qu[ií]mica|ciencias naturales|ciencia|naturaleza/,
+    'una feria de ciencias del curso',
+  ],
+  [/comunicaci|lengua|lenguaje|literatura|extranjera|castellana|ingl/, 'una revista del curso'],
+  [/educaci[oó]n f[ií]sica|deport/, 'una demostración con un circuito de lo practicado'],
+  [/m[uú]sic|arte|pl[aá]stic|visual/, 'una muestra o presentación ante la comunidad'],
+  [/t[eé]cnic|tecnol|productiv|emprend/, 'un prototipo o producto terminado'],
+]
+
+const productoDelArea = (area) => {
+  const a = String(area ?? '')
+    .toLowerCase()
+    .normalize('NFC')
+  return PRODUCTOS.find(([re]) => re.test(a))?.[1] ?? 'un portafolio'
+}
+
+/** Los temas distintos del área, en orden. */
+const temasDelArea = (areaObj) => {
+  const vistos = []
+  for (const s of areaObj?.semanas ?? []) {
+    const t = temaDe(s)
+    if (s?.secuencia && t && !vistos.includes(t)) vistos.push(t)
+  }
+  return vistos
+}
+
+const enLista = (xs) =>
+  xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
+
+/** ¿Tiene sentido ofrecerlo? Dos temas o más, y que no esté puesto ya. */
+export function puedeLlevarIntegrador(areaObj) {
+  if (temasDelArea(areaObj).length < 2) return false
+  return !(areaObj.semanas ?? []).some((s) =>
+    String(s?.secuencia?.produccion?.texto ?? '').includes(MARCA_INTEGRADOR),
+  )
+}
+
+/**
+ * Suma a la Producción de la última semana con plan una línea que pide un
+ * producto que reúne los temas del PDC. No toca lo que ya había.
+ */
+export function agregarProductoIntegrador(areaObj) {
+  if (!puedeLlevarIntegrador(areaObj)) return areaObj
+  const idx = semanasConSecuencia(areaObj).at(-1)
+  const temas = temasDelArea(areaObj).map(cita)
+  const linea = `${MARCA_INTEGRADOR} elaboramos ${productoDelArea(areaObj.area)} que reúne lo trabajado en ${enLista(temas)}.`
+  return conSemana(areaObj, idx, (s) => {
+    const previo = String(s.secuencia.produccion?.texto ?? '').trim()
+    return {
+      ...s,
+      secuencia: {
+        ...s.secuencia,
+        produccion: { ...s.secuencia.produccion, texto: previo ? `${previo}\n${linea}` : linea },
+      },
+    }
+  })
+}
