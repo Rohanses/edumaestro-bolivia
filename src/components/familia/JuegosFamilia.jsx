@@ -153,6 +153,7 @@ import AldeaNavidena, { AvisoAldea, FiestaAldea, TarjetaAldea } from './AldeaNav
 import { figuraNuevaDeAldea } from '../../lib/aldeaNavidena.js'
 import EscenaContar, { CajaHerramientas, TextoConLuz } from './EscenaContar.jsx'
 import { BotonOir } from './chiquito.jsx'
+import CarreraLlama from './llama/CarreraLlama.jsx'
 import { ChicoCtx, useChico, useKusiDice } from './chiquitoVoz.js'
 import {
   escenaDe,
@@ -747,6 +748,18 @@ function PantallasFamilia({
     )
   }
 
+  if (pantalla.tipo === 'llama') {
+    const a = buscar(pantalla.id)
+    return (
+      <div className="juegos-familia min-h-screen bg-surface">
+        <CarreraLlama
+          onVolver={() => alCamino(a.area, a.grado)}
+          onCarreraDeSiempre={() => jugar(a.id, true)}
+        />
+      </div>
+    )
+  }
+
   if (pantalla.tipo === 'reto') {
     const a = buscar(pantalla.id)
     return (
@@ -760,6 +773,14 @@ function PantallasFamilia({
           <div className="botones">
             <button type="button" className="jugar" onClick={() => jugar(a.id, true)}>
               Otra carrera
+            </button>
+            {/* Prueba de Phaser (24-12-2026): la misma carrera, con dibujo animado. */}
+            <button
+              type="button"
+              className="sec"
+              onClick={() => setPantalla({ tipo: 'llama', id: a.id, desde: pantalla })}
+            >
+              🦙 Probar la carrera de la llama (nueva)
             </button>
             <button type="button" className="sec" onClick={() => alCamino(a.area, a.grado)}>
               Volver al camino

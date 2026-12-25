@@ -42,6 +42,8 @@ const SOLO_FAMILIAS = [
   'assets/informeFamilia*',
   'assets/guiaFamiliaPdf-*',
   'assets/diplomaFamiliaPdf-*',
+  // La prueba de Phaser (~1,5 MB sin comprimir): sólo quien abre la carrera de la llama.
+  'assets/escenaLlama-*',
 ]
 
 /**
