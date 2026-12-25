@@ -78,9 +78,41 @@ def consultar(sql):
     return codigo.startswith('2'), (cuerpo or r.stderr).strip()
 
 
+def partir_bloques(texto):
+    """Agrupa bloques `DO $do$ … END $do$;` en lotes de ~TAMANO_LOTE.
+
+    Las migraciones de secuencias (scripts/secuencias-oficiales) no son un INSERT
+    con VALUES sino un bloque por tema, porque cada secuencia necesita los ids de
+    sus momentos y criterios recién creados. Cada bloque es autónomo e idempotente,
+    así que basta con no partir ninguno a la mitad.
+    """
+    bloques, actual = [], []
+    for l in texto.split('\n'):
+        if l.startswith('DO $do$'):
+            actual = [l]
+        elif actual:
+            actual.append(l)
+            if l.startswith('END $do$;'):
+                bloques.append('\n'.join(actual))
+                actual = []
+    lotes, lote, peso = [], [], 0
+    for b in bloques:
+        lote.append(b)
+        peso += len(b) + 1
+        if peso >= TAMANO_LOTE:
+            lotes.append('\n'.join(lote))
+            lote, peso = [], 0
+    if lote:
+        lotes.append('\n'.join(lote))
+    return lotes
+
+
 def partir(ruta):
     """Divide un archivo de migración en sentencias INSERT completas."""
-    lineas = open(ruta, encoding='utf-8').read().split('\n')
+    texto = open(ruta, encoding='utf-8').read()
+    if '\nDO $do$' in texto:
+        return partir_bloques(texto)
+    lineas = texto.split('\n')
 
     ini = fin = None
     for i, l in enumerate(lineas):
