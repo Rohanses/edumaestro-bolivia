@@ -67,6 +67,8 @@ import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
 import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
 import EditorLista from "../components/EditorLista.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
+import NuevaGestion, { AvisoNuevaGestion } from "../components/NuevaGestion.jsx";
+import { abrirCopiaComoUnidad, copiaDeGestion, cuadernoDeNuevaGestion, hayGestionMasNueva, leerCopia, mostrarAvisoNuevaGestion, nombreCopia, siguienteGestion } from "../lib/nuevaGestion.js";
 import EstadoGuardado from "../components/EstadoGuardado.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
 import { agregarEstudiante, dudasDelCurso, editarEstudiante, moverEstudiante, ordenarAlfabetico, quitarEstudiante, reclavar, reordenarSiToca, sumarCurso } from "../lib/editarLista.js";
@@ -195,7 +197,9 @@ const WEEKDAYS = [
 ];
 
 const INITIAL_CONFIG = {
-  gestion: "2026",
+  // La del año en curso: con «2026» fijo, quien empezaba en 2027 arrancaba con
+  // las fechas del año pasado (lib/nuevaGestion.js).
+  gestion: String(new Date().getFullYear()),
   sistema: "regular",
   distrito: "",
   institucion: "",
@@ -1514,6 +1518,7 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  const [nuevaGestionAbierta, setNuevaGestionAbierta] = useState(false);
   // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
   const [sinClasesDe, setSinClasesDe] = useState(null);
   // «⭐ Clase extra» abierta: null o { vista, id, cursoId } (components/ClasesExtra.jsx).
@@ -1612,7 +1617,9 @@ function CuadernoEditor({ userId }) {
   const [localFallo, setLocalFallo] = useState(false);
   useEffect(() => {
     if (!storageKey) return undefined;
-    if (guardarEnEquipo && (data || hayOtrasConLista(unidades))) {
+    // Una gestión recién empezada se guarda aunque todavía no tenga lista: si
+    // no, al recargar volvía el cuaderno del año pasado (lib/nuevaGestion.js).
+    if (guardarEnEquipo && (data || hayOtrasConLista(unidades) || config.gestionEmpezadaEl)) {
       const payload = {
         data,
         config,
@@ -3007,6 +3014,56 @@ function CuadernoEditor({ userId }) {
       peligro: true,
     });
     if (ok) aplicarCambioDeUnidad(quitarUnidadActiva({ unidades }), "quitar");
+  }
+
+  // Empezar la gestión siguiente (lib/nuevaGestion.js, 25-12-2026): primero la
+  // copia de la que terminó, en el equipo; después el cuaderno nuevo reemplaza
+  // al viejo aquí y en la cuenta.
+  function guardarCopiaDeGestion() {
+    const actual = estadoActual();
+    const copia = copiaDeGestion(actual);
+    if (!copia) {
+      toast("No hay lista para guardar.", "error");
+      return false;
+    }
+    descargarArchivo(new Blob([JSON.stringify(copia)], { type: "application/json" }), nombreCopia(actual));
+    track("cuaderno_gestion_copia", { gestion: config.gestion });
+    return true;
+  }
+  async function empezarNuevaGestion({ conservarListas }) {
+    const siguiente = siguienteGestion(config.gestion);
+    const ok = await confirmar({
+      titulo: `¿Empezamos la gestión ${siguiente}?`,
+      mensaje: conservarListas
+        ? `Tu cuaderno ${config.gestion} se reemplaza aquí y en tu cuenta. Se quedan tus listas; la asistencia, las notas y las tareas empiezan en cero. Tu copia está en Descargas.`
+        : `Tu cuaderno ${config.gestion} se reemplaza aquí y en tu cuenta. Después pegas tus listas nuevas. Tu copia está en Descargas.`,
+      textoConfirmar: `Empezar ${siguiente}`,
+    });
+    if (!ok) return;
+    cargarUnidad(cuadernoDeNuevaGestion(estadoActual(), { gestion: siguiente, conservarListas, hoy: aISO(new Date()) }));
+    setNuevaGestionAbierta(false);
+    track("cuaderno_gestion_nueva", { gestion: siguiente, conservarListas });
+    toast(`¡Listo! Tu cuaderno ya es de la gestión ${siguiente}.`, "exito");
+    if (!conservarListas) {
+      setZona("preparar");
+      irAlPaso(1);
+    }
+  }
+  function posponerNuevaGestion() {
+    setConfig((c) => ({ ...c, nuevaGestionPospuesta: aISO(new Date()) }));
+  }
+  // Abrir una copia guardada como otra unidad: para verla o volver a descargar
+  // sus documentos sin tocar el cuaderno de ahora.
+  async function abrirCopia(archivo) {
+    if (!archivo) return;
+    const r = leerCopia(await archivo.text());
+    if (r.error) {
+      toast(r.error, "error");
+      return;
+    }
+    aplicarCambioDeUnidad(abrirCopiaComoUnidad({ actual: estadoActual(), unidades }, r.estado), "copia");
+    setZona("dia");
+    toast(`Abrimos tu copia de la gestión ${r.gestion || "anterior"}. Vuelve a tu cuaderno con el selector de arriba.`, "exito");
   }
 
   // Borra la lista de la app (memoria) y del guardado local si lo hubiera. Los
@@ -4679,10 +4736,13 @@ function CuadernoEditor({ userId }) {
         <EstadoGuardado estado={estadoGuardado} onReintentar={() => setReintento((n) => n + 1)} />
       ) : null}
 
-      {data || Object.keys(unidades.otras).length ? (
+      {/* Recién empezada una gestión, sin lista todavía, también: ahí está «📂 Abrir una copia». */}
+      {data || Object.keys(unidades.otras).length || config.gestionEmpezadaEl ? (
         <SelectorUnidad
           nombre={nombreUnidad({ config, data })}
-          otras={Object.entries(unidades.otras).map(([id, u]) => ({ id, nombre: u.nombre }))}
+          otras={Object.entries(unidades.otras).map(([id, u]) => ({ id, nombre: u.nombre, gestion: u.estado?.config?.gestion ?? "" }))}
+          gestion={config.gestion}
+          onAbrirCopia={abrirCopia}
           onCambiar={cambiarUnidad}
           onAgregar={nuevaUnidad}
           onQuitar={quitarUnidad}
@@ -4705,6 +4765,22 @@ function CuadernoEditor({ userId }) {
       {data && zona === "dia" ? (
         selectedGroups.length ? (
           <>
+            {!esEjemplo &&
+            !hayGestionMasNueva(config.gestion, unidades) &&
+            mostrarAvisoNuevaGestion({
+              gestion: config.gestion,
+              rangos,
+              hoy: aISO(ahora),
+              conLista: Boolean(data?.groups?.length),
+              pospuestoEl: config.nuevaGestionPospuesta,
+            }) ? (
+              <AvisoNuevaGestion
+                gestion={config.gestion}
+                siguiente={siguienteGestion(config.gestion)}
+                onAbrir={() => setNuevaGestionAbierta(true)}
+                onPosponer={posponerNuevaGestion}
+              />
+            ) : null}
             <DocumentosPorActualizar
               documentos={documentosViejos}
               onDescargar={volverADescargar}
@@ -5041,7 +5117,7 @@ function CuadernoEditor({ userId }) {
         </button>
       </PasoCuaderno>
 
-      {!data && respaldoNube ? (
+      {!data && respaldoNube?.resumen?.cursos ? (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
           <p className="text-sm font-semibold text-slate-800">Tienes un cuaderno guardado en tu cuenta</p>
           <p className="mt-1 text-xs text-slate-600">{descripcionRespaldo(respaldoNube.resumen, respaldoNube.actualizado_en)}</p>
@@ -6422,6 +6498,22 @@ function CuadernoEditor({ userId }) {
           area={config.area}
           inicial={claseExtraAbierta}
           toast={toast}
+        />
+      ) : null}
+      {nuevaGestionAbierta ? (
+        <NuevaGestion
+          abierto
+          gestion={config.gestion}
+          siguiente={siguienteGestion(config.gestion)}
+          nombreArchivo={nombreCopia(estadoActual())}
+          onGuardarCopia={guardarCopiaDeGestion}
+          onDescargarDocumentos={() => {
+            setNuevaGestionAbierta(false);
+            setZona("preparar");
+            irAlPaso(4);
+          }}
+          onEmpezar={empezarNuevaGestion}
+          onCerrar={() => setNuevaGestionAbierta(false)}
         />
       ) : null}
       {sinClasesDe ? (
