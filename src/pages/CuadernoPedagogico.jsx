@@ -1438,7 +1438,9 @@ function CuadernoEditor({ userId }) {
   const [modoLista, setModoLista] = useState(desdePdc && !guardado?.data ? "pegar" : "pdf");
   const [pegado, setPegado] = useState(() => {
     const curso = desdePdc ? cursoDelPdc(desdePdc) : {};
-    return { nivel: curso.nivel || "Secundaria", grado: curso.grado ?? "", paralelo: curso.paralelo ?? "", turno: "Mañana", texto: "" };
+    // Sin PDC de origen, el nivel del perfil: casi siempre es el de su lista.
+    const delPerfil = ["Inicial", "Primaria", "Secundaria"].includes(profile?.nivel) ? profile.nivel : "";
+    return { nivel: curso.nivel || delPerfil || "Secundaria", grado: curso.grado ?? "", paralelo: curso.paralelo ?? "", turno: "Mañana", texto: "" };
   });
   // Conectar los PDC: encendido de entrada. `eleccionesPDC` guarda sólo lo que el
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
@@ -2707,19 +2709,6 @@ function CuadernoEditor({ userId }) {
     });
   }
 
-  // El atajo al pegado: en el celular el cuadro está más abajo y mantener
-  // apretado para pegar es lo que más cuesta. Se abre el paso 1 en «pegar».
-  function irAPegarLista() {
-    if (esEjemplo) dejarEjemplo();
-    setModoLista("pegar");
-    setPasoAbierto(1);
-    track("cuaderno_ir_a_pegar", { desde_pdc: Boolean(desdePdc) });
-    setTimeout(() => {
-      document.getElementById("paso-cuaderno-1")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("lista-pegada")?.focus({ preventScroll: true });
-    }, 60);
-  }
-
   // El navegador pregunta antes de leer lo copiado; si no deja (o no sabe),
   // queda el pegado de siempre en el cuadro.
   const puedeLeerPortapapeles = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.readText);
@@ -2737,7 +2726,9 @@ function CuadernoEditor({ userId }) {
     }
   }
 
-  function agregarListaPegada() {
+  // `siguiente`: desde la tarjeta de bienvenida se sigue de una vez a «Mis clases»
+  // (marcar los días y pasar la lista de hoy); el PDC y los datos van después.
+  function agregarListaPegada({ siguiente = false } = {}) {
     const { grupo, descartadas } = cursoDesdeTexto(pegado.texto, pegado);
     if (!grupo.students.length) {
       setError("No encontramos nombres en lo que pegaste. Pon un estudiante por línea.");
@@ -2763,7 +2754,8 @@ function CuadernoEditor({ userId }) {
         " Si tienes otro curso, pégalo también.",
     );
     // Con la lista lista, el paso que toca es el siguiente que falte, no éste.
-    setPasoAbierto(null);
+    if (siguiente) irAPreparar(2);
+    else setPasoAbierto(null);
     track("cuaderno_lista_cargada", {
       origen: "pegada",
       cursos: nuevo.groups.length,
@@ -4660,6 +4652,71 @@ function CuadernoEditor({ userId }) {
     [configSinMarcas, data, nee, metas, trabajos, proyectos, pdcs, planes, calendarMap, selectedGroups, periodosCuaderno, usarPDC, hayPDC],
   );
 
+  // El mismo cuadro sirve en la tarjeta de bienvenida (sin lista) y en el paso 1:
+  // con la lista vacía el paso 1 no se muestra, para no pedir la lista dos veces.
+  const formularioPegar = (textoBoton, { siguiente = false } = {}) => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Nivel</span>
+                <select
+                  value={pegado.nivel}
+                  onChange={(event) => setPegado((p) => ({ ...p, nivel: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Inicial", "Primaria", "Secundaria", "Educación Alternativa", "Educación Especial"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <Field label="Año / grado" value={pegado.grado} onChange={(value) => setPegado((p) => ({ ...p, grado: value }))} placeholder="Ej. 3" />
+              <Field label="Paralelo" value={pegado.paralelo} onChange={(value) => setPegado((p) => ({ ...p, paralelo: value }))} placeholder="Ej. A" />
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Turno</span>
+                <select
+                  value={pegado.turno}
+                  onChange={(event) => setPegado((p) => ({ ...p, turno: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Mañana", "Tarde", "Noche"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-col gap-1.5 text-sm text-slate-700">
+              <span className="flex items-center justify-between gap-2">
+                <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
+                {puedeLeerPortapapeles ? (
+                  <button
+                    type="button"
+                    onClick={pegarDelPortapapeles}
+                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
+                  >
+                    📋 Pegar lo que copié
+                  </button>
+                ) : null}
+              </span>
+              <textarea
+                id="lista-pegada"
+                rows={8}
+                value={pegado.texto}
+                onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
+                placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
+                className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => agregarListaPegada({ siguiente })}
+              disabled={!pegado.texto.trim()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+            >
+              {textoBoton}
+            </button>
+          </div>
+  );
+
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <CabeceraAzul
@@ -4678,11 +4735,14 @@ function CuadernoEditor({ userId }) {
         </details>
       </CabeceraAzul>
 
-      {/* Sin lista todavía: probar con nombres inventados antes de buscar el
-          archivo. Flota sobre la cabecera porque es lo primero que se ve en el
-          celular: de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
+      {/* Sin lista todavía: un solo camino, pegar la lista aquí mismo. Flota sobre
+          la cabecera porque es lo primero que se ve en el celular: de 24 que
+          abrieron el cuaderno, 20 se fueron sin cargar una lista. Antes esta
+          tarjeta mandaba al paso 1, que volvía a preguntar cómo cargarla (y abría
+          en «Subir archivo»): la lista se pedía dos veces. El archivo del SIE y el
+          ejemplo quedan como enlaces chicos debajo. */}
       {!data?.groups?.length && (
-        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)]">
           <p className="text-sm text-slate-600">
             {desdePdc ? (
               <>
@@ -4691,24 +4751,33 @@ function CuadernoEditor({ userId }) {
               </>
             ) : (
               <>
-                <strong>Empieza con tu lista.</strong> Cópiala de WhatsApp, Excel o Word y pégala aquí, o
-                pruébalo antes con un curso de ejemplo.
+                <strong>Empieza con tu lista.</strong> Cópiala de WhatsApp, Excel o Word y pégala aquí.
+                Después marcas tus días y pasas lista; el PDC puede esperar.
               </>
             )}
           </p>
-          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-            <button
-              type="button"
-              onClick={irAPegarLista}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-            >
-              📋 Pegar mi lista
-            </button>
-            <button
-              type="button"
-              onClick={probarEjemplo}
-              className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
-            >
+          {formularioPegar("Agregar y seguir →", { siguiente: true })}
+          {error ? (
+            <div role="alert" className="rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger">
+              {error}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
+            <label className="cursor-pointer font-semibold text-primary underline-offset-2 hover:underline">
+              {busy ? "Procesando archivo..." : "📄 Tengo el archivo del SIE o Excel"}
+              <input
+                type="file"
+                accept=".pdf,.md,.markdown,.xlsx,.xls,.csv,.ods,application/pdf,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                disabled={busy}
+                onChange={(event) => {
+                  // Con la lista leída, el paso 1 muestra lo detectado y los avisos.
+                  setModoLista("pdf");
+                  handleFile(event.target.files?.[0]);
+                }}
+                className="sr-only"
+              />
+            </label>
+            <button type="button" onClick={probarEjemplo} className="font-semibold text-slate-600 underline-offset-2 hover:text-primary hover:underline">
               Ver un ejemplo
             </button>
           </div>
@@ -4859,6 +4928,7 @@ function CuadernoEditor({ userId }) {
       {!data || zona === "preparar" ? (
         <>
 
+      {data?.groups?.length ? (
       <PasoCuaderno
         {...pasos[0]}
         abierto={pasoActivo === 1}
@@ -4901,68 +4971,7 @@ function CuadernoEditor({ userId }) {
             />
           </label>
         ) : null}
-        {modoLista === "pdf" ? null : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-                <span className="font-medium">Nivel</span>
-                <select
-                  value={pegado.nivel}
-                  onChange={(event) => setPegado((p) => ({ ...p, nivel: event.target.value }))}
-                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
-                >
-                  {["Inicial", "Primaria", "Secundaria", "Educación Alternativa", "Educación Especial"].map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <Field label="Año / grado" value={pegado.grado} onChange={(value) => setPegado((p) => ({ ...p, grado: value }))} placeholder="Ej. 3" />
-              <Field label="Paralelo" value={pegado.paralelo} onChange={(value) => setPegado((p) => ({ ...p, paralelo: value }))} placeholder="Ej. A" />
-              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-                <span className="font-medium">Turno</span>
-                <select
-                  value={pegado.turno}
-                  onChange={(event) => setPegado((p) => ({ ...p, turno: event.target.value }))}
-                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
-                >
-                  {["Mañana", "Tarde", "Noche"].map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="flex flex-col gap-1.5 text-sm text-slate-700">
-              <span className="flex items-center justify-between gap-2">
-                <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
-                {puedeLeerPortapapeles ? (
-                  <button
-                    type="button"
-                    onClick={pegarDelPortapapeles}
-                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
-                  >
-                    📋 Pegar lo que copié
-                  </button>
-                ) : null}
-              </span>
-              <textarea
-                id="lista-pegada"
-                rows={8}
-                value={pegado.texto}
-                onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
-                placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
-                className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={agregarListaPegada}
-              disabled={!pegado.texto.trim()}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
-            >
-              Agregar este curso
-            </button>
-          </div>
-        )}
+        {modoLista === "pdf" ? null : formularioPegar("Agregar este curso")}
 
         {message ? (
           <div className="mt-4 rounded-lg border border-success/40 bg-success/5 px-3 py-2 text-sm text-slate-800">
@@ -5119,6 +5128,7 @@ function CuadernoEditor({ userId }) {
           Continuar: mis clases →
         </button>
       </PasoCuaderno>
+      ) : null}
 
       {!data && respaldoNube?.resumen?.cursos ? (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
