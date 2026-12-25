@@ -1,6 +1,6 @@
 -- Secuencias para los enunciados oficiales (18-08-2026) que no tenían secuencia ni tema hermano.
 -- Generado por scripts/secuencias-oficiales/generar.py: NO editar a mano.
--- 168 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
+-- 320 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
 -- Revertir: borrar de cat_secuencias_didacticas, cat_momentos_formativos y cat_criterios_evaluacion WHERE notas = 'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia'.
 
 -- S0001 · Artes Plásticas y Visuales 1° T1 · La línea (clasificación, tipos de trazado y su relación con el entorno
@@ -4703,6 +4703,4262 @@ BEGIN
     INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
       practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
       VALUES (c,'Territorios indígenas protegidos','Territorios indígenas protegidos','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0169 · Ciencias Sociales 1° T1 · Diferencias entre las Ciencias Sociales y Ciencias Naturales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Diferencias entre las Ciencias Sociales y Ciencias Naturales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Clasificamos preguntas cotidianas («¿por qué llueve?», «¿por qué migran las familias?») según si tratan de la naturaleza o de la sociedad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el objeto de estudio, los métodos y las diferencias entre las Ciencias Sociales y las Ciencias Naturales, y cómo se complementan (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo con ejemplos de nuestra comunidad (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las diferencias entre ciencias? ¿Cómo las clasifiqué? ¿Para qué me sirven las Ciencias Sociales? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el conocimiento científico de la sociedad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Diferencia el objeto y los métodos de las Ciencias Sociales y Naturales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora cuadros comparativos con ejemplos de su contexto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Dos maneras de estudiar el mundo','Dos maneras de estudiar el mundo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0170 · Ciencias Sociales 1° T1 · Ramas de la geografía
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Ramas de la geografía' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fotos del barrio y distinguimos lo natural (cerros, ríos) de lo humano (calles, mercados) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las ramas de la geografía: física (geomorfología, climatología, hidrografía, biogeografía) y humana (de la población, económica, política, urbana, rural) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un organizador gráfico de las ramas con ejemplos de nuestra región (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las ramas de la geografía? ¿Qué rama explica mejor mi entorno? ¿Para qué me sirve? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el territorio en que vive.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las ramas de la geografía física y humana.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza las ramas de la geografía con ejemplos de su región.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las ramas de la geografía','Las ramas de la geografía','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0171 · Ciencias Sociales 1° T1 · Geografía Física
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Geografía Física' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Describimos el paisaje que vemos desde la unidad educativa: relieve, ríos, vegetación y clima (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la geografía física: objeto de estudio, elementos del medio natural (relieve, clima, aguas, suelos, vegetación) y sus interrelaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un croquis del paisaje físico de nuestra comunidad con sus elementos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la geografía física? ¿Qué elementos identifiqué en mi paisaje? ¿Cómo influyen en la vida de mi comunidad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora y cuida el medio natural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el objeto de estudio y los elementos de la geografía física.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa los elementos físicos de su entorno en croquis.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El relieve, el clima y las aguas','El relieve, el clima y las aguas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0172 · Ciencias Sociales 1° T1 · ¿Cuáles son los campos de estudio de la Geografía física?
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='¿Cuáles son los campos de estudio de la Geografía física?' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Recolectamos datos de temperatura, lluvia y tipo de suelo de la región durante una semana (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los campos de estudio de la geografía física: geomorfología, climatología, hidrología, edafología, biogeografía y glaciología (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos fichas de cada campo con un ejemplo boliviano (Salar de Uyuni, lago Titicaca, glaciar Chacaltaya) (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los campos de la geografía física? ¿Qué ejemplo boliviano me sorprendió? ¿Qué campo me interesa? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad geográfica de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los campos de estudio de la geografía física.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas con ejemplos de la geografía de Bolivia.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los campos de la geografía física','Los campos de la geografía física','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0173 · Ciencias Sociales 1° T1 · Importancia de la Geografía física
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Importancia de la Geografía física' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos una noticia de inundación, sequía o deslizamiento en Bolivia (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la importancia de la geografía física para la planificación territorial, la agricultura, la prevención de desastres y el cuidado ambiental (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un afiche sobre cómo la geografía física ayuda a nuestra comunidad (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la importancia de la geografía física? ¿Cómo la relacioné con la noticia? ¿Cómo la aplico en mi vida? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Asume actitudes de prevención y cuidado del territorio.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la importancia de la geografía física para la sociedad.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Produce mensajes sobre la utilidad de la geografía física.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Para qué sirve la geografía física?','¿Para qué sirve la geografía física?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0174 · Ciencias Sociales 1° T1 · ¿Cuáles son los Campos de estudio de la Geografía Humana?
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='¿Cuáles son los Campos de estudio de la Geografía Humana?' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Entrevistamos a familias sobre de dónde vinieron, a qué se dedican y cómo es su barrio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los campos de la geografía humana: de la población, económica, urbana, rural, política, cultural y médica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa del barrio con datos de población, actividades y servicios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la geografía humana? ¿Qué descubrí de mi barrio? ¿Cómo influye el territorio en la vida de las personas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad cultural y social de su comunidad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los campos de estudio de la geografía humana.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa datos humanos de su entorno en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los campos de la geografía humana','Los campos de la geografía humana','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0175 · Ciencias Sociales 1° T1 · Características poblacionales de los continentes
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Características poblacionales de los continentes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos datos de población de Bolivia con los de China, Nigeria y Alemania (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las características poblacionales de los continentes: cantidad, densidad, distribución, crecimiento, migración y pirámides de población (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos gráficos comparativos de población por continente (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la población de los continentes? ¿Cómo interpreté los gráficos? ¿Qué desafíos enfrenta cada continente? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta la diversidad de los pueblos del mundo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las características poblacionales de los continentes.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora e interpreta gráficos de población.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La población de los continentes','La población de los continentes','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0176 · Ciencias Sociales 1° T1 · La Escala de Tiempo Geológico o la división del tiempo geológico: Eón,
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='La Escala de Tiempo Geológico o la división del tiempo geológico: Eón, Era, Periodo, Época' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Representamos la historia de la Tierra en un día de 24 horas y ubicamos cuándo aparecen los seres humanos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la escala de tiempo geológico: eones, eras, periodos y épocas, y los criterios de su división (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una cinta de tiempo geológico a escala en el pasillo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la escala geológica? ¿Qué me sorprendió del reloj de la Tierra? ¿Qué lugar ocupa la humanidad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia del planeta.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la división del tiempo geológico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la escala de tiempo geológico a escala.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El reloj de la Tierra','El reloj de la Tierra','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0177 · Ciencias Sociales 1° T1 · Eón Precámbrico o Criptozoico: Formación de la tierra
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Eón Precámbrico o Criptozoico: Formación de la tierra' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Simulamos la formación de capas mezclando arena, piedras y agua en una botella y dejándola reposar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Eón Precámbrico: formación de la Tierra, primeras rocas, atmósfera primitiva, océanos y las primeras formas de vida (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una historieta de la formación de la Tierra en el Precámbrico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Precámbrico? ¿Cómo representé la formación de la Tierra? ¿Qué preguntas me quedan? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Muestra curiosidad científica por el origen del planeta.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la formación de la Tierra durante el Precámbrico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa los procesos del Precámbrico en historietas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La Tierra se forma','La Tierra se forma','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0178 · Ciencias Sociales 1° T1 · Eón Fanerozoico: Vida visible ◦ Era Paleozoica: La vida en el mar ◦ Er
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Eón Fanerozoico: Vida visible ◦ Era Paleozoica: La vida en el mar ◦ Era Mesozoica: Predominio de los reptiles' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fósiles (o imágenes) de trilobites, amonites y dinosaurios encontrados en Bolivia (Cal Orck’o) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Eón Fanerozoico: eras Paleozoica (vida en el mar), Mesozoica (reptiles) y Cenozoica (mamíferos), y sus principales acontecimientos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo ilustrada de las eras con fósiles bolivianos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Fanerozoico? ¿Qué fósil boliviano me interesó? ¿Por qué cuidar los yacimientos paleontológicos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio paleontológico de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las eras del Fanerozoico y su vida característica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo de las eras geológicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La vida se hace visible','La vida se hace visible','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0179 · Ciencias Sociales 1° T1 · División del supercontinente Pangea. Teoría de la Deriva Continental
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='División del supercontinente Pangea. Teoría de la Deriva Continental' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Recortamos los continentes de un mapa y tratamos de unirlos como un rompecabezas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la teoría de la deriva continental de Wegener, la división de Pangea y la tectónica de placas con sus evidencias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una secuencia de mapas de la separación de Pangea hasta hoy (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la deriva continental? ¿Qué evidencias me convencieron? ¿Qué relación tiene con los Andes? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el pensamiento científico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la deriva continental y la división de Pangea.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la separación de los continentes en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El rompecabezas de Pangea','El rompecabezas de Pangea','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0180 · Ciencias Sociales 1° T1 · Proceso de desarrollo estructural de la tierra: capas internas y exter
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Proceso de desarrollo estructural de la tierra: capas internas y externas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Cortamos un durazno o un huevo duro y lo comparamos con las capas del planeta (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las capas internas (corteza, manto, núcleo) y externas (litósfera, hidrósfera, atmósfera, biósfera) de la Tierra (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Construimos una maqueta de las capas de la Tierra (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las capas de la Tierra? ¿Qué analogía me ayudó? ¿Cómo se relacionan las capas con la vida? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el planeta como hogar común.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las capas internas y externas de la Tierra.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Construye maquetas de la estructura terrestre.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las capas de la Tierra','Las capas de la Tierra','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0181 · Ciencias Sociales 1° T1 · La Tierra: su estructura según modelo: Geoquímico - Dinámico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='La Tierra: su estructura según modelo: Geoquímico - Dinámico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos dos dibujos de la Tierra cortada: uno por materiales y otro por comportamiento (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el modelo geoquímico (corteza, manto, núcleo) y el modelo dinámico (litósfera, astenósfera, mesósfera, endósfera) de la estructura terrestre (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo de ambos modelos con sus características (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los modelos de la Tierra? ¿En qué se diferencian? ¿Por qué la ciencia usa modelos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Muestra rigor en el análisis científico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Compara el modelo geoquímico y el dinámico de la Tierra.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora cuadros comparativos de los modelos terrestres.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Dos modelos de la Tierra','Dos modelos de la Tierra','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0182 · Ciencias Sociales 1° T1 · Surgimiento de la sociedad consumista afectando a la Madre Tierra
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Surgimiento de la sociedad consumista afectando a la Madre Tierra' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Revisamos lo que compramos en una semana y cuánto se convierte en basura (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el surgimiento de la sociedad de consumo, la obsolescencia programada, la publicidad y su impacto en la Madre Tierra (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una campaña de consumo responsable para la familia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí sobre la sociedad consumista? ¿Qué compro sin necesitar? ¿Qué cambiaré para cuidar la Madre Tierra? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Practica el consumo responsable.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el surgimiento de la sociedad consumista y su impacto ambiental.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Promueve el consumo responsable.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Consumimos de más','Consumimos de más','integrada',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0183 · Ciencias Sociales 1° T1 · Uso eficiente del agua potable y su adaptación al cambio climático par
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Uso eficiente del agua potable y su adaptación al cambio climático para vivir bien' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Medimos el agua que usamos en casa en un día (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el uso eficiente del agua potable, el cambio climático (retroceso de glaciares, sequías) y las medidas de adaptación en Bolivia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un plan familiar de uso eficiente del agua (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí sobre el agua y el cambio climático? ¿Cuánta agua usamos? ¿Qué haré para ahorrarla? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Asume hábitos de cuidado del agua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el uso eficiente del agua y la adaptación al cambio climático.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Aplica planes de ahorro de agua.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Agua para vivir bien','Agua para vivir bien','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0184 · Ciencias Sociales 1° T1 · El agua como recurso natural finito, vulnerable y estratégico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='El agua como recurso natural finito, vulnerable y estratégico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos con una jarra la cantidad de agua dulce disponible frente al total del planeta (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el agua como recurso natural finito, vulnerable y estratégico: distribución, conflictos por el agua (Guerra del Agua de 2000) y el derecho humano al agua (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una infografía sobre el agua en Bolivia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí sobre el agua como recurso? ¿Por qué es estratégico? ¿Cómo lo defendemos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el agua como derecho humano.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica por qué el agua es un recurso finito, vulnerable y estratégico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora infografías sobre el agua.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El agua no es infinita','El agua no es infinita','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0185 · Ciencias Sociales 1° T1 · La contaminación de las fuentes de agua superficiales y subterráneas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='La contaminación de las fuentes de agua superficiales y subterráneas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fotos de ríos contaminados en Bolivia (Choqueyapu, Pilcomayo) o un río cercano (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la contaminación de aguas superficiales y subterráneas: fuentes (minería, industria, basura, agroquímicos), efectos y soluciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un informe de un caso de contaminación con propuestas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la contaminación del agua? ¿Qué caso me impactó? ¿Qué puedo hacer? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Asume compromiso con el cuidado del agua.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las causas y efectos de la contaminación del agua.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Propone soluciones a la contaminación del agua.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Aguas contaminadas','Aguas contaminadas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0186 · Ciencias Sociales 1° T1 · Proceso de desarrollo de la ciencia histórica
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Proceso de desarrollo de la ciencia histórica' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos un relato familiar con un texto de historia y vemos cómo se construyen (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el desarrollo de la ciencia histórica: de la historia narrativa antigua a la historia científica, y sus principales escuelas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de la evolución de la historia como ciencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la ciencia histórica? ¿Cómo ha cambiado? ¿Para qué sirve estudiar historia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia como conocimiento para comprender el presente.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el desarrollo de la historia como ciencia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo sobre la ciencia histórica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La historia como ciencia','La historia como ciencia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0187 · Ciencias Sociales 1° T1 · Valorando la historia para desarrollar el pensamiento crítico: estudio
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Valorando la historia para desarrollar el pensamiento crítico: estudio histórico de tu contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Entrevistamos a personas mayores sobre cómo era la comunidad hace 50 años (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el pensamiento crítico en historia y cómo investigar la historia local: preguntas, fuentes y contraste de versiones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un relato histórico de nuestra comunidad con fotos y testimonios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la historia de mi comunidad? ¿Cómo contrasté las versiones? ¿Qué valoro de mi historia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia y la identidad de su comunidad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica cómo se construye el estudio histórico del contexto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora relatos históricos de su comunidad.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La historia de mi comunidad','La historia de mi comunidad','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0188 · Ciencias Sociales 1° T1 · Fuentes históricas: primarias, secundarias
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Fuentes históricas: primarias, secundarias' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Llevamos objetos y documentos de casa (certificados, fotos, monedas antiguas) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las fuentes históricas primarias y secundarias, sus características y cómo analizarlas críticamente (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Clasificamos los objetos traídos y elaboramos fichas de análisis de fuentes (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las fuentes históricas? ¿Cómo las clasifiqué? ¿Qué me contó cada fuente? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio documental de su familia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Diferencia fuentes primarias y secundarias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza fuentes históricas con fichas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Fuentes primarias y secundarias','Fuentes primarias y secundarias','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0189 · Ciencias Sociales 1° T1 · Tipos de fuentes históricas: tangibles e intangibles
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Tipos de fuentes históricas: tangibles e intangibles' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Recogemos ejemplos de patrimonio de la comunidad: tejidos, edificios, danzas, leyendas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las fuentes históricas tangibles (objetos, edificios, documentos) e intangibles (tradición oral, danzas, rituales) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un inventario del patrimonio tangible e intangible de la comunidad (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las fuentes tangibles e intangibles? ¿Qué patrimonio tiene mi comunidad? ¿Cómo lo preservamos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio cultural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Diferencia fuentes históricas tangibles e intangibles.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora inventarios del patrimonio de su comunidad.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Lo que se toca y lo que se transmite','Lo que se toca y lo que se transmite','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0190 · Ciencias Sociales 1° T1 · Visión de los procesos de desarrollo histórico: cíclico y lineal
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Visión de los procesos de desarrollo histórico: cíclico y lineal' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos el calendario agrícola andino (cíclico) con una línea de tiempo de la historia escolar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las visiones cíclica (pueblos andinos, Pachakuti) y lineal (progreso occidental) del desarrollo histórico (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema comparativo de ambas visiones con ejemplos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las visiones de la historia? ¿Con cuál me identifico? ¿Qué aporta cada una? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta las distintas cosmovisiones del tiempo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las visiones cíclica y lineal de la historia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara visiones de la historia en esquemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿La historia avanza o se repite?','¿La historia avanza o se repite?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0191 · Ciencias Sociales 1° T1 · Definición tradicional y positivista de la historia frente a la histor
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Definición tradicional y positivista de la historia frente a la historia critica actual Historia descriptiva' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos dos textos sobre un mismo hecho histórico, uno descriptivo y otro interpretativo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la historia tradicional y positivista frente a la historia crítica actual: historia descriptiva e interpretativa (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Reescribimos un hecho histórico de forma descriptiva y luego interpretativa (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los enfoques de la historia? ¿Qué diferencia noté al reescribir? ¿Por qué es importante la mirada crítica? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Diferencia la historia positivista de la historia crítica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Redacta textos históricos descriptivos e interpretativos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Describir o interpretar la historia','Describir o interpretar la historia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0192 · Ciencias Sociales 1° T1 · Métodos de la investigación histórica
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Métodos de la investigación histórica' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Planteamos una pregunta sobre un hecho de nuestra comunidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los métodos de la investigación histórica: heurística, crítica de fuentes, interpretación y síntesis o exposición (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Realizamos una pequeña investigación histórica siguiendo los pasos del método (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los métodos de investigación histórica? ¿Qué paso me costó más? ¿Qué descubrí? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Actúa con honestidad en la investigación.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los pasos de la investigación histórica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Aplica el método histórico en una investigación.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Investigamos como historiadores','Investigamos como historiadores','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0193 · Ciencias Sociales 1° T1 · Recurso metodológico: la línea del tiempo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=1 AND titulo='Recurso metodológico: la línea del tiempo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ordenamos tarjetas con hechos de nuestra vida en una cuerda (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la línea del tiempo como recurso metodológico: escala, periodización, a.C. y d.C., siglos y milenios (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos la línea del tiempo de nuestra vida y otra de la historia de Bolivia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la línea del tiempo? ¿Cómo elegí la escala? ¿Para qué me sirve? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora su historia personal y la de su país.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el uso de la línea del tiempo, la escala y la periodización.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo a escala.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La línea del tiempo','La línea del tiempo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0194 · Ciencias Sociales 1° T2 · África, cuna de la humanidad
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='África, cuna de la humanidad' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa los yacimientos de fósiles humanos más antiguos de África (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos por qué África es considerada cuna de la humanidad: evidencias fósiles (Lucy, Olduvai) y genéticas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de los principales hallazgos fósiles en África (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de África como cuna de la humanidad? ¿Qué evidencias existen? ¿Qué nos une como especie? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la unidad de la especie humana y rechaza el racismo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las evidencias del origen africano de la humanidad.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa en mapas los hallazgos fósiles.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'África, cuna de la humanidad','África, cuna de la humanidad','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0195 · Ciencias Sociales 1° T2 · Los primeros australopitecos y la evolución de los homínidos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Los primeros australopitecos y la evolución de los homínidos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos imágenes de cráneos de chimpancé, australopiteco y humano actual (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los primeros australopitecos y la evolución de los homínidos: bipedismo, capacidad craneal y características (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una secuencia ilustrada de la evolución de los homínidos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los australopitecos? ¿Qué cambios fueron clave? ¿Qué dudas tengo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el conocimiento científico sobre nuestro origen.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las características de los australopitecos y los homínidos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la evolución de los homínidos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los australopitecos','Los australopitecos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0196 · Ciencias Sociales 1° T2 · Las bifurcaciones y diversidades del género Homo. Homo erectus, homo h
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Las bifurcaciones y diversidades del género Homo. Homo erectus, homo hábilis, homo ergaster' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos réplicas o imágenes de herramientas de piedra de distintas épocas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el género Homo: Homo habilis, Homo ergaster y Homo erectus, sus herramientas, el fuego y su expansión (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo de las especies del género Homo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del género Homo? ¿Qué avances logró cada especie? ¿Cómo influyó la herramienta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el ingenio humano.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Compara las especies del género Homo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora cuadros comparativos de los homínidos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las especies del género Homo','Las especies del género Homo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0197 · Ciencias Sociales 1° T2 · La convivencia y lucha entre Neandertales y homo sapiens
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='La convivencia y lucha entre Neandertales y homo sapiens' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre el ADN neandertal en los humanos actuales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la convivencia y la competencia entre neandertales y Homo sapiens: características, cultura y extinción de los neandertales (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un debate o una historieta sobre su convivencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de neandertales y sapiens? ¿Por qué sobrevivimos? ¿Qué heredamos de ellos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta la diversidad humana.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la relación entre neandertales y Homo sapiens.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la convivencia de las especies humanas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Neandertales y sapiens','Neandertales y sapiens','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0198 · Ciencias Sociales 1° T2 · Comienzo del dominio geográfico: La expansión de los homínidos del Áfr
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Comienzo del dominio geográfico: La expansión de los homínidos del África al Asia y Europa' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa mundi las rutas de migración de los primeros humanos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la expansión de los homínidos desde África hacia Asia y Europa: rutas, causas y adaptaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de rutas migratorias con fechas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la expansión humana? ¿Por qué migraron? ¿Qué relación tiene con las migraciones actuales? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la migración como parte de la historia humana.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la expansión de los homínidos fuera de África.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa rutas migratorias en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los homínidos salen de África','Los homínidos salen de África','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0199 · Ciencias Sociales 1° T2 · Comunidades nómadas: recolectoras, cazadoras, pescadoras
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Comunidades nómadas: recolectoras, cazadoras, pescadoras' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Conversamos sobre pueblos de Bolivia que aún cazan, pescan y recolectan (como los ayoreos o los yuquis) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las comunidades nómadas: formas de subsistencia, organización social, herramientas y relación con la naturaleza (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una maqueta o dibujo de un campamento nómada (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las comunidades nómadas? ¿Qué saberes tenían? ¿Qué pueblos lo mantienen hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta los modos de vida de los pueblos indígenas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las formas de vida de las comunidades nómadas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la vida nómada en maquetas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cazadores, pescadores y recolectores','Cazadores, pescadores y recolectores','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0200 · Ciencias Sociales 1° T2 · El paleolítico y sus etapas y características
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='El paleolítico y sus etapas y características' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Fabricamos en clase una herramienta tallada con piedra o arcilla imitando las del Paleolítico (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Paleolítico inferior, medio y superior: herramientas, fuego, arte rupestre y organización social (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo con las etapas del Paleolítico y sus avances (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Paleolítico? ¿Qué avance me parece más importante? ¿Qué pinturas rupestres hay en Bolivia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio rupestre.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las etapas y características del Paleolítico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza las etapas del Paleolítico en líneas del tiempo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El Paleolítico','El Paleolítico','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0201 · Ciencias Sociales 1° T2 · La sedentarización y la comunidad aldeana. El mesolítico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='La sedentarización y la comunidad aldeana. El mesolítico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos la vida en un campamento y en una aldea a partir de imágenes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Mesolítico: sedentarización, primeras aldeas, microlitos, domesticación del perro y cambios climáticos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo nómada-sedentario (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Mesolítico? ¿Qué cambió con la sedentarización? ¿Qué ventajas y desventajas tuvo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los cambios en la organización humana.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la sedentarización y las características del Mesolítico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara la vida nómada y sedentaria.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'De nómadas a aldeanos','De nómadas a aldeanos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0202 · Ciencias Sociales 1° T2 · El neolítico. La revolución agrícola y el desarrollo de la ganadería
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='El neolítico. La revolución agrícola y el desarrollo de la ganadería' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Visitamos o recordamos un huerto o chacra y conversamos sobre cómo se cultiva (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Neolítico: revolución agrícola, ganadería, cerámica, tejido y la domesticación de la papa, la quinua y los camélidos en los Andes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Sembramos en grupos una planta andina y elaboramos su registro de crecimiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Neolítico? ¿Qué aportaron los Andes a la agricultura mundial? ¿Cómo cuidamos nuestras semillas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los aportes agrícolas de los pueblos andinos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la revolución agrícola y ganadera del Neolítico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Registra procesos de cultivo de plantas andinas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La revolución agrícola','La revolución agrícola','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0203 · Ciencias Sociales 1° T2 · Las Guerras entre Drávidas y Arios en las escrituras Vedas. Mohenjo Da
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Las Guerras entre Drávidas y Arios en las escrituras Vedas. Mohenjo Daro, Harapa. La estructura de castas en' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa el valle del Indo y observamos imágenes de Mohenjo Daro (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la civilización del Indo (Mohenjo Daro, Harappa), el conflicto entre drávidas y arios en los Vedas y el sistema de castas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una pirámide de castas y la comparamos con la sociedad colonial en Charcas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la India antigua? ¿Cómo funcionaban las castas? ¿Qué desigualdades persisten hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza toda forma de discriminación social.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la civilización del Indo y el sistema de castas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara estructuras sociales desiguales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La India antigua','La India antigua','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0204 · Ciencias Sociales 1° T2 · Sumeria, Akadia, Elamitas. El imperio Babilónico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Sumeria, Akadia, Elamitas. El imperio Babilónico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos el Tigris y el Éufrates y observamos tablillas cuneiformes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos Sumeria, Akadia, los elamitas y el Imperio Babilónico: ciudades-estado, escritura cuneiforme, zigurats y aportes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una tablilla de arcilla con escritura cuneiforme y una línea del tiempo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Mesopotamia? ¿Qué aportes usamos hoy? ¿Cómo la relaciono con otras culturas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los aportes de las civilizaciones antiguas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los pueblos y aportes de Mesopotamia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa aportes culturales de Mesopotamia.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Mesopotamia','Mesopotamia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0205 · Ciencias Sociales 1° T2 · Hamurabi y su código
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Hamurabi y su código' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos algunas leyes del Código y las comparamos con normas actuales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Código de Hammurabi: contexto, ley del talión, desigualdad ante la ley y su importancia como primer código escrito (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo entre leyes de Hammurabi y la CPE boliviana (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Código de Hammurabi? ¿Qué leyes me parecieron injustas? ¿Cómo han cambiado los derechos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la justicia y la igualdad ante la ley.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el contenido y la importancia del Código de Hammurabi.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara leyes antiguas y actuales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El Código de Hammurabi','El Código de Hammurabi','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0206 · Ciencias Sociales 1° T2 · Los nomos y la formación de los imperios
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Los nomos y la formación de los imperios' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos el mapa del Nilo y sus crecidas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los nomos como unidades territoriales del antiguo Egipto y su unificación en un imperio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa del Nilo con los nomos y el proceso de unificación (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los nomos? ¿Por qué el Nilo fue clave? ¿Qué similitudes veo con otras culturas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la relación entre territorio y sociedad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los nomos y la formación del imperio egipcio.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la organización territorial de Egipto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los nomos de Egipto','Los nomos de Egipto','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0207 · Ciencias Sociales 1° T2 · El Imperio menfita, el imperio medio, el imperio nuevo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='El Imperio menfita, el imperio medio, el imperio nuevo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de pirámides, templos y jeroglíficos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los imperios Antiguo (menfita), Medio y Nuevo de Egipto: faraones, organización social, religión y aportes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de los imperios egipcios con sus logros (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los imperios egipcios? ¿Qué aporte me impresionó? ¿Cómo era la vida del pueblo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio de la humanidad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las etapas del Egipto antiguo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo de los imperios egipcios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los imperios de Egipto','Los imperios de Egipto','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0208 · Ciencias Sociales 1° T2 · Evaluación crítica de la denominada Edad antigua en la Historia tradic
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Evaluación crítica de la denominada Edad antigua en la Historia tradicional Eurocentrista' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Revisamos el índice de un libro de historia y contamos cuántas páginas hablan de Europa y cuántas de América (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos críticamente la periodización eurocentrista de la Edad Antigua y las historias de otros continentes que deja fuera (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo alternativa que incluya civilizaciones de América, Asia y África (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del eurocentrismo en la historia? ¿Qué culturas estaban ausentes? ¿Por qué es importante descolonizar la historia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica y descolonizadora.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la crítica a la periodización eurocentrista.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora periodizaciones que incluyen a todas las culturas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Historia universal o europea?','¿Historia universal o europea?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0209 · Ciencias Sociales 1° T2 · La cultura Clovis y el consenso de Clovis
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='La cultura Clovis y el consenso de Clovis' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de puntas Clovis y las comparamos con otras puntas de proyectil (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la cultura Clovis y el «consenso Clovis» sobre el poblamiento de América, y las evidencias que lo cuestionaron (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha de la cultura Clovis y sus críticas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la cultura Clovis? ¿Por qué cambió el consenso? ¿Cómo avanza la ciencia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el debate científico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la cultura Clovis y el consenso Clovis.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza teorías sobre el poblamiento americano.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La cultura Clovis','La cultura Clovis','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0210 · Ciencias Sociales 1° T2 · Teoría del poblamiento temprano
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Teoría del poblamiento temprano' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa las posibles rutas de llegada a América (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las teorías del poblamiento de América: Bering, oceánica (Rivet), australiana (Mendes Correa) y el poblamiento temprano (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de rutas con argumentos de cada teoría (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las teorías del poblamiento? ¿Cuál me parece más sólida? ¿Por qué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta los debates científicos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las teorías del poblamiento de América.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa las rutas del poblamiento americano.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Cómo llegó el ser humano a América?','¿Cómo llegó el ser humano a América?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0211 · Ciencias Sociales 1° T2 · El yacimiento en Monte Verde
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='El yacimiento en Monte Verde' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos Monte Verde en Chile y comparamos su antigüedad con Clovis (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el yacimiento de Monte Verde: hallazgos, datación y su importancia para el poblamiento temprano de América (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un informe breve del yacimiento y su impacto (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Monte Verde? ¿Qué cambió en la historia de América? ¿Cómo se investiga un yacimiento? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio arqueológico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la importancia del yacimiento de Monte Verde.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora informes sobre yacimientos arqueológicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Monte Verde','Monte Verde','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0212 · Ciencias Sociales 1° T2 · Tenochtitlan, el centro teocrático del imperio
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Tenochtitlan, el centro teocrático del imperio' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de la ciudad de Tenochtitlan sobre el lago Texcoco (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos Tenochtitlan como centro teocrático del imperio azteca: fundación, urbanismo, templo mayor y poder religioso (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una maqueta o plano de Tenochtitlan (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Tenochtitlan? ¿Qué me sorprendió de su urbanismo? ¿Qué relación tenía religión y poder? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las culturas mesoamericanas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe Tenochtitlan como centro teocrático.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la organización urbana de Tenochtitlan.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tenochtitlan','Tenochtitlan','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0213 · Ciencias Sociales 1° T2 · Los calpulli, base de la estructura social y económica azteca
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Los calpulli, base de la estructura social y económica azteca' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos el calpulli con el ayllu andino a partir de lecturas breves (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el calpulli como base de la estructura social y económica azteca: tierra comunal, trabajo y tributo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo calpulli-ayllu (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del calpulli? ¿Qué semejanzas tiene con el ayllu? ¿Qué valores comunitarios rescato? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la organización comunitaria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el calpulli como base social y económica azteca.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara formas de organización comunitaria.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los calpulli','Los calpulli','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0214 · Ciencias Sociales 1° T2 · Estructura política; los 20 calpullis y el tlatoani
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Estructura política; los 20 calpullis y el tlatoani' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos un esquema de la organización política azteca (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la estructura política azteca: los veinte calpullis, el consejo, el tlatoani y la Triple Alianza (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un organigrama del poder azteca (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la política azteca? ¿Cómo se elegía al tlatoani? ¿Qué comparo con hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad de formas de gobierno.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la estructura política azteca.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la organización política en organigramas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El poder azteca','El poder azteca','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0215 · Ciencias Sociales 1° T2 · Las chinampas, base de la tecnología agrícola azteca
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Las chinampas, base de la tecnología agrícola azteca' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de chinampas y de los sukakollos del lago Titicaca (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las chinampas como tecnología agrícola azteca: construcción, productividad y sostenibilidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Construimos una maqueta de chinampa y la comparamos con los sukakollos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las chinampas? ¿Qué semejanzas tienen con los sukakollos? ¿Podríamos usarlas hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las tecnologías agrícolas ancestrales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el funcionamiento de las chinampas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Construye maquetas de tecnologías agrícolas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las chinampas','Las chinampas','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0216 · Ciencias Sociales 1° T2 · Elementos culturales de la cultura azteca: las pirámides escalonadas; 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Elementos culturales de la cultura azteca: las pirámides escalonadas; los calendarios aztecas; el sistema' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Contamos con el sistema vigesimal usando dedos de manos y pies (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los elementos culturales aztecas: pirámides escalonadas, calendarios (Piedra del Sol) y sistema de numeración vigesimal (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una réplica de la Piedra del Sol y ejercicios de numeración vigesimal (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la cultura azteca? ¿Cómo funciona la numeración vigesimal? ¿Qué aporte valoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los aportes científicos de los pueblos originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los elementos culturales aztecas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa elementos culturales aztecas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Pirámides, calendarios y números aztecas','Pirámides, calendarios y números aztecas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0217 · Ciencias Sociales 1° T2 · Ubicación espacial y temporal de la cultura Maya (2000 aC- 1527 dC)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Ubicación espacial y temporal de la cultura Maya (2000 aC- 1527 dC)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa la península de Yucatán y Centroamérica (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la ubicación espacial y temporal de la cultura maya (2000 a.C.–1527 d.C.) y su entorno geográfico (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa y una línea del tiempo de la cultura maya (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la ubicación maya? ¿Cómo influyó la geografía? ¿Qué duración tuvo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las culturas americanas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Ubica en el espacio y el tiempo la cultura maya.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas y líneas del tiempo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los mayas en el tiempo y el espacio','Los mayas en el tiempo y el espacio','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0218 · Ciencias Sociales 1° T2 · Los períodos de su evolución
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Los períodos de su evolución' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ordenamos tarjetas con hechos mayas en una línea del tiempo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los períodos de la evolución maya: preclásico, clásico y posclásico, y sus características (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de los períodos con sus principales logros (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los períodos mayas? ¿Qué cambios hubo? ¿Por qué decayeron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia de los pueblos originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los períodos de la cultura maya.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza los períodos mayas en cuadros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los períodos de la cultura maya','Los períodos de la cultura maya','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0219 · Ciencias Sociales 1° T2 · Clásico (250dC-900 dC)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Clásico (250dC-900 dC)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de Tikal, Palenque y Copán (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el período clásico maya (250–900 d.C.): ciudades-estado, gobernantes, comercio, guerras y avances científicos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un folleto turístico de una ciudad maya del período clásico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del período clásico? ¿Qué lo hizo esplendoroso? ¿Qué causó su colapso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio cultural maya.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las características del período clásico maya.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora folletos sobre ciudades mayas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El esplendor maya','El esplendor maya','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0220 · Ciencias Sociales 1° T2 · Posclásico (950 dC-1540dC)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='Posclásico (950 dC-1540dC)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de Chichén Itzá y Mayapán (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el período posclásico maya (950–1540 d.C.): nuevas ciudades, influencia tolteca, ligas políticas y llegada de los españoles (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo entre el clásico y el posclásico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del posclásico? ¿Qué cambió respecto al clásico? ¿Cómo resistieron a la invasión? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la resistencia de los pueblos originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las características del período posclásico maya.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara los períodos de la cultura maya.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El posclásico maya','El posclásico maya','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0221 · Ciencias Sociales 1° T2 · La cultura Maya: Las pirámides escalonadas, los calendarios, la escult
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=2 AND titulo='La cultura Maya: Las pirámides escalonadas, los calendarios, la escultura, los textiles, la cerámica, los' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Escribimos nuestro nombre con glifos mayas y números con puntos y barras (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la cultura maya: pirámides, calendarios, escultura, textiles, cerámica, escritura jeroglífica y el Popol Vuh (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Leemos un fragmento del Popol Vuh y lo representamos en una historieta (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la cultura maya? ¿Qué me enseñó el Popol Vuh? ¿Qué aportes valoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la literatura y la ciencia de los pueblos originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los logros culturales de los mayas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa elementos de la cultura maya.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Arte, ciencia y escritura maya','Arte, ciencia y escritura maya','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0222 · Ciencias Sociales 1° T3 · Características generales: Ubicación geográfica y Límites, Regiones ge
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Características generales: Ubicación geográfica y Límites, Regiones geográficas, Clima. Orografía e' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa de Bolivia nuestro municipio, departamento y región (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las características generales de Bolivia: ubicación, límites, regiones, clima, orografía, hidrografía y organización político-administrativa (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa físico-político de Bolivia con sus departamentos, ríos y cordilleras (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la geografía de Bolivia? ¿Qué me sorprendió? ¿Cómo influye en nuestra vida? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el territorio y la diversidad de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las características geográficas y políticas de Bolivia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas físico-políticos de Bolivia.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Conocemos Bolivia','Conocemos Bolivia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0223 · Ciencias Sociales 1° T3 · Las culturas aldeanas: Wancarani, Chiripa
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Las culturas aldeanas: Wancarani, Chiripa' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de cabezas de llama de piedra de Wankarani y casas de Chiripa (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las culturas aldeanas Wankarani y Chiripa: ubicación, economía, viviendas, cerámica y creencias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo de ambas culturas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las culturas aldeanas? ¿Qué legado dejaron? ¿Qué semejanzas encuentro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio prehispánico de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las culturas Wankarani y Chiripa.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara culturas aldeanas de Bolivia.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Wankarani y Chiripa','Wankarani y Chiripa','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0224 · Ciencias Sociales 1° T3 · Los Urus: Muratos, Chipayas e Irohitos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Los Urus: Muratos, Chipayas e Irohitos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Escuchamos o leemos testimonios de urus chipayas sobre su vida y su lengua (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los Urus (muratos, chipayas, irohitos): origen, relación con el agua, organización y situación actual (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha cultural de un pueblo uru (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los urus? ¿Qué amenaza su cultura? ¿Cómo apoyamos su preservación? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta y valora a los pueblos originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la historia y la cultura de los pueblos urus.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas culturales de pueblos originarios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los Urus: pueblo del agua','Los Urus: pueblo del agua','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0225 · Ciencias Sociales 1° T3 · La cultura Kallawaya
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='La cultura Kallawaya' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Conversamos sobre plantas medicinales que usa la familia (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la cultura kallawaya: ubicación, medicina tradicional, cosmovisión andina y su reconocimiento como patrimonio de la humanidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un herbario o fichero de plantas medicinales (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los kallawayas? ¿Qué saberes de salud conocí? ¿Por qué es patrimonio de la humanidad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los saberes ancestrales de salud.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la cultura y los saberes de los kallawayas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora ficheros de plantas medicinales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los Kallawaya','Los Kallawaya','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0226 · Ciencias Sociales 1° T3 · Período aldeano. Aldeas reducidas, agricultura básica, cerámica artíst
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Período aldeano. Aldeas reducidas, agricultura básica, cerámica artística y utilitaria. En este período, no' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Imaginamos y dibujamos una aldea agrícola sin Estado ni clases sociales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el período aldeano de Tiwanaku: aldeas reducidas, agricultura básica, cerámica y ausencia de diferenciación social (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una maqueta de una aldea del período aldeano (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del período aldeano? ¿Cómo vivían sin Estado? ¿Qué valores comunitarios rescato? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la organización comunitaria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las características del período aldeano de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa una aldea en maquetas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El período aldeano','El período aldeano','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0227 · Ciencias Sociales 1° T3 · Período urbano. La aldea crece y se convierte en ciudad. La ciudad de 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Período urbano. La aldea crece y se convierte en ciudad. La ciudad de Tiwanaku alcanza a los 100 mil' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos la población de Tiwanaku (100 mil habitantes) con la de nuestra ciudad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el período urbano de Tiwanaku: crecimiento, planificación urbana y organización social (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un plano de la ciudad de Tiwanaku (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del período urbano? ¿Qué permitió el crecimiento? ¿Qué comparo con mi ciudad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio de Tiwanaku.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el período urbano de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la ciudad de Tiwanaku en planos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tiwanaku se hace ciudad','Tiwanaku se hace ciudad','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0228 · Ciencias Sociales 1° T3 · Incremento de la productividad en la agricultura por medio de Sukakoll
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Incremento de la productividad en la agricultura por medio de Sukakollos y andenerías' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de sukakollos en el altiplano y andenes en los valles (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la tecnología agrícola de Tiwanaku: sukakollos o camellones, andenes, manejo del agua y de las heladas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Construimos una maqueta de sukakollo y explicamos cómo protege de las heladas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los sukakollos? ¿Cómo aumentaban la productividad? ¿Se usan hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la tecnología agrícola ancestral.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las técnicas agrícolas de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Construye maquetas de tecnologías agrícolas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Sukakollos y andenes','Sukakollos y andenes','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0229 · Ciencias Sociales 1° T3 · Construcción de templos y pirámides. Se evidencia amplia diversificaci
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Construcción de templos y pirámides. Se evidencia amplia diversificación de la economía (Agricultura' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Clasificamos imágenes de productos de Tiwanaku: textiles, cerámica, metales, camélidos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la diversificación económica de Tiwanaku, la diferenciación social y el surgimiento del Estado (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de la economía y la sociedad tiwanakota (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la economía de Tiwanaku? ¿Cómo surgió el Estado? ¿Qué cambió en la sociedad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el trabajo productivo de los pueblos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la diversificación económica y el surgimiento del Estado en Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la estructura económica y social de Tiwanaku.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Una economía diversa','Una economía diversa','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0230 · Ciencias Sociales 1° T3 · El Estado teocrático, visto desde los templos y esculturas megalíticas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='El Estado teocrático, visto desde los templos y esculturas megalíticas (Monolitos). Kalasasaya, Puma Punku' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fotos del Kalasasaya, la Puerta del Sol, el monolito Bennett y Puma Punku (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Estado teocrático de Tiwanaku a través de sus templos (Kalasasaya, Akapana, Puma Punku) y monolitos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una maqueta o réplica de un templo o monolito con su explicación (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los templos de Tiwanaku? ¿Qué nos dicen del poder religioso? ¿Cómo los protegemos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio arqueológico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el carácter teocrático del Estado de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora réplicas del patrimonio de Tiwanaku.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Templos y monolitos','Templos y monolitos','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0231 · Ciencias Sociales 1° T3 · Período expansivo. El desarrollo del comercio. Expansión del imperio a
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Período expansivo. El desarrollo del comercio. Expansión del imperio al sur del actual territorio peruano' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa la expansión de Tiwanaku hasta Perú, Chile y los valles (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el período expansivo de Tiwanaku: comercio, colonias, caravanas de llamas y la relación Tiwanaku-Wari (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de la expansión y las rutas comerciales (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la expansión de Tiwanaku? ¿Cómo comerciaban? ¿Qué relación tuvo con Wari? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la integración regional andina.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la expansión y las relaciones de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa en mapas la expansión de Tiwanaku.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tiwanaku se expande','Tiwanaku se expande','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0232 · Ciencias Sociales 1° T3 · Temas para la reflexión: Los enigmas de Tiwanaku; las construcciones m
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Temas para la reflexión: Los enigmas de Tiwanaku; las construcciones megalíticas; el misterio de la' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Planteamos preguntas sobre cómo se construyó Puma Punku y por qué desapareció Tiwanaku (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos las hipótesis sobre las construcciones megalíticas y la desaparición de Tiwanaku (sequías, crisis política) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Organizamos un debate o panel con hipótesis argumentadas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los enigmas de Tiwanaku? ¿Qué hipótesis me convence? ¿Cómo se investiga? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta los argumentos de sus compañeros.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las hipótesis sobre los enigmas de Tiwanaku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Argumenta hipótesis en debates.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los enigmas de Tiwanaku','Los enigmas de Tiwanaku','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0233 · Ciencias Sociales 1° T3 · El origen mítico de los pueblos aymaras: Los Achachilas La Pachamama. 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='El origen mítico de los pueblos aymaras: Los Achachilas La Pachamama. El debate sobre la relación entre' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Recogemos relatos de achachilas y de la Pachamama de nuestra familia (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el origen mítico de los pueblos aymaras, el debate Tiwanaku-aymaras y los señoríos (collas, pacajes, lupacas, caracaras, carangas) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de los señoríos aymaras (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los señoríos aymaras? ¿Qué relatos conocí? ¿Qué relación tienen con Tiwanaku? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la identidad de los pueblos aymaras.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el origen y los señoríos aymaras.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa los señoríos aymaras en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los señoríos aymaras','Los señoríos aymaras','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0234 · Ciencias Sociales 1° T3 · Organización social: El Suyu, la Marca, el Ayllu
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Organización social: El Suyu, la Marca, el Ayllu' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Investigamos si en nuestra comunidad existen ayllus o formas de organización comunal (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la organización social aymara: suyu, marka y ayllu, sus autoridades y la reciprocidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de la organización territorial y social aymara (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del ayllu? ¿Existe en mi comunidad? ¿Qué valores comunitarios rescato? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la organización comunitaria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la organización social del suyu, la marka y el ayllu.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la organización social aymara.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Suyu, marka y ayllu','Suyu, marka y ayllu','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0235 · Ciencias Sociales 1° T3 · Instituciones políticas aymaras: El Kari, la Ulakja, Los Amautas, el M
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Instituciones políticas aymaras: El Kari, la Ulakja, Los Amautas, el Mallku, el Hilakata' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Entrevistamos a autoridades originarias o leemos sobre ellas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las instituciones políticas aymaras: kari, ulakja, amautas, mallku, jilakata y el principio de rotación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un organigrama y un cuadro de funciones de las autoridades (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las autoridades aymaras? ¿Cómo se elegían? ¿Qué rescato para la democracia actual? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las formas de gobierno originarias.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las instituciones políticas aymaras.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa las autoridades aymaras en organigramas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Autoridades aymaras','Autoridades aymaras','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0236 · Ciencias Sociales 1° T3 · Las construcciones aymaras: los chulpares, las pucaras
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Las construcciones aymaras: los chulpares, las pucaras' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fotos de chullpas de Sajama o Pucarani y de pukaras (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las construcciones aymaras: chullpares (tumbas) y pukaras (fortalezas), su técnica y función (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos maquetas de una chullpa y una pukara (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las construcciones aymaras? ¿Qué función tenían? ¿Cómo las protegemos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio arquitectónico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las chullpas y pukaras aymaras.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Construye maquetas de construcciones aymaras.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Chullpas y pukaras','Chullpas y pukaras','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0237 · Ciencias Sociales 1° T3 · Relación de la historia y la astronomía como parte de desarrollo del a
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='Relación de la historia y la astronomía como parte de desarrollo del arqueo astronomía' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos la salida del sol en solsticio o equinoccio y lo relacionamos con el Año Nuevo Andino (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la arqueoastronomía: relación entre historia y astronomía, alineamientos de templos (Kalasasaya) y calendarios (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Registramos la posición del sol en el horizonte durante varios días y elaboramos un informe (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la arqueoastronomía? ¿Cómo observaban el cielo nuestros antepasados? ¿Qué descubrí? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los saberes astronómicos ancestrales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la arqueoastronomía y su relación con la historia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Registra observaciones astronómicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Historia y estrellas','Historia y estrellas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0238 · Ciencias Sociales 1° T3 · La astronomía en los pueblos antiguos, como elemento central en sus co
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='1°'
+    AND trimestre=3 AND titulo='La astronomía en los pueblos antiguos, como elemento central en sus cosmovisiones. La elaboración y el uso de' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Recogemos de la familia saberes sobre la Chakana, la Llama celeste o señales del cielo para sembrar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la astronomía en los pueblos antiguos: calendarios, mitología, cosmología y el culto al sol como expresión de poder (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un calendario agrofestivo andino ilustrado (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la astronomía antigua? ¿Qué saberes de mi familia descubrí? ¿Cómo orientaba la vida comunitaria? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las cosmovisiones originarias.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el papel de la astronomía en las cosmovisiones antiguas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora calendarios agrofestivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El cielo de los pueblos antiguos','El cielo de los pueblos antiguos','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0239 · Ciencias Sociales 2° T1 · El origen mítico de la cultura quechua
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='El origen mítico de la cultura quechua' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos los mitos de Manco Kapac y Mama Ocllo y de los hermanos Ayar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el origen mítico de la cultura quechua y su relación con el lago Titicaca y el Cusco (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Representamos en una dramatización o historieta el mito de origen (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del origen mítico inca? ¿Qué nos dicen los mitos de un pueblo? ¿Qué relatos conozco de mi región? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los relatos de origen de los pueblos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los mitos de origen de la cultura quechua.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa mitos de origen.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El origen de los incas','El origen de los incas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0240 · Ciencias Sociales 2° T1 · Expansión del imperio los cuatro Suyus; El Antisuyu, el Chinchasuyu, e
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Expansión del imperio los cuatro Suyus; El Antisuyu, el Chinchasuyu, el Contisuyu y el Colla suyu. El Cuzco' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en un mapa de Sudamérica los cuatro suyus y el Cusco (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la expansión del Tawantinsuyu: los cuatro suyus, el Cusco como centro, la mita incaica, la distribución de tierras en el ayllu y el curaca (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa del Tawantinsuyu con sus suyus y su organización (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Tawantinsuyu? ¿Cómo se organizaba el territorio? ¿Qué parte de Bolivia formaba el Collasuyu? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la organización territorial andina.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la organización territorial y económica del Tawantinsuyu.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa el Tawantinsuyu en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El Tawantinsuyu','El Tawantinsuyu','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0241 · Ciencias Sociales 2° T1 · El trabajo comunitario en las tierras del Ayllu y en las obras pública
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='El trabajo comunitario en las tierras del Ayllu y en las obras públicas. Los Quipus; sistema de contabilidad' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Hacemos un quipu con lanas y nudos para registrar datos del curso (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el trabajo comunitario en el ayllu (ayni, minka, mita), las obras públicas y los quipus como sistema de contabilidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Registramos en un quipu datos reales (asistencia, cosecha) y explicamos cómo leerlo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del trabajo comunitario y los quipus? ¿Cómo funcionó mi quipu? ¿Practicamos el ayni hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Practica la reciprocidad y el trabajo comunitario.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el trabajo comunitario y el sistema de quipus.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora quipus para registrar información.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ayni, minka y quipus','Ayni, minka y quipus','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0242 · Ciencias Sociales 2° T1 · Las mitimas como mecanismos de expansión del imperio inca. Los caminos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Las mitimas como mecanismos de expansión del imperio inca. Los caminos del Inca' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa el Qhapaq Ñan y los tramos que pasan por Bolivia (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los mitimaes como mecanismo de expansión y control, y la red de caminos del Inca con sus tambos y chasquis (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa del Qhapaq Ñan con sus tambos y una ficha de los mitimaes (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los mitimaes y los caminos? ¿Cómo integraban el imperio? ¿Qué tramos se conservan? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio del Qhapaq Ñan.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el sistema de mitimaes y los caminos del Inca.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la red vial incaica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Mitimaes y caminos del Inca','Mitimaes y caminos del Inca','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0243 · Ciencias Sociales 2° T1 · Estructura social de la sociedad incaica: Los comunarios, los yanacona
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Estructura social de la sociedad incaica: Los comunarios, los yanaconas, las acllas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ordenamos tarjetas con grupos sociales del Tawantinsuyu en una pirámide (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la estructura social incaica: comunarios (hatun runas), yanaconas, acllas y la nobleza (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una pirámide social con las funciones de cada grupo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la sociedad incaica? ¿Qué papel tenía cada grupo? ¿Había desigualdad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la reflexión crítica sobre la sociedad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la estructura social incaica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la estructura social en pirámides.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La sociedad incaica','La sociedad incaica','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0244 · Ciencias Sociales 2° T1 · Estructura Política. Los Curacas, Los Tucuy Ricu, El Inca
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Estructura Política. Los Curacas, Los Tucuy Ricu, El Inca' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos la autoridad del Inca con la de un presidente actual (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la estructura política incaica: el Inca, los tucuy ricuc (veedores), los curacas y el consejo imperial (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un organigrama del poder incaico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del poder inca? ¿Cómo controlaban el territorio? ¿Qué comparo con hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad de formas de gobierno.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la estructura política incaica.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la organización política en organigramas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El poder en el Tawantinsuyu','El poder en el Tawantinsuyu','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0245 · Ciencias Sociales 2° T1 · Primeros pueblos nómadas, cazadores, pescadores y recolectores
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Primeros pueblos nómadas, cazadores, pescadores y recolectores' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa de Bolivia la Amazonía y el Chaco (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los primeros pueblos nómadas de las tierras bajas: cazadores, pescadores y recolectores, y su relación con el bosque y los ríos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de formas de subsistencia y herramientas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los primeros pueblos de las tierras bajas? ¿Qué saberes tenían del bosque? ¿Qué pueblos existen hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los pueblos de las tierras bajas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la vida de los primeros pueblos de tierras bajas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza información sobre sus formas de vida.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los primeros pueblos de las tierras bajas','Los primeros pueblos de las tierras bajas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0246 · Ciencias Sociales 2° T1 · Ubicación temporal de los primeros asentamientos. Siglos IV ac. – Sigl
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Ubicación temporal de los primeros asentamientos. Siglos IV ac. – Siglo XIII' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ordenamos en una línea del tiempo fechas de asentamientos amazónicos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la ubicación temporal de los primeros asentamientos de los llanos de Moxos (siglo IV a.C. – siglo XIII) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo comparando los asentamientos de tierras bajas con Tiwanaku (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la cronología de los asentamientos? ¿Qué culturas fueron contemporáneas? ¿Qué me sorprendió? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia de la Amazonía.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Ubica temporalmente los primeros asentamientos de tierras bajas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo comparativas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Cuándo se poblaron los llanos?','¿Cuándo se poblaron los llanos?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0247 · Ciencias Sociales 2° T1 · Ubicación geográfica
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Ubicación geográfica' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes satelitales de los llanos de Moxos y sus lomas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la ubicación geográfica de las culturas hidráulicas de Moxos: ríos, sabanas inundables y bosques (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de la región con ríos y asentamientos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la geografía de Moxos? ¿Cómo influyó el agua en su cultura? ¿Qué descubrí en las imágenes? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el territorio amazónico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Ubica geográficamente las culturas de Moxos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas de la región de Moxos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los llanos de Moxos en el mapa','Los llanos de Moxos en el mapa','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0248 · Ciencias Sociales 2° T1 · Los canales y terraplenes precoloniales. Antigüedad, extensión y estru
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Los canales y terraplenes precoloniales. Antigüedad, extensión y estructura' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos fotos de lomas, canales y camellones de Moxos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los canales y terraplenes precoloniales: antigüedad, extensión y estructura (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Construimos una maqueta de canales y terraplenes y simulamos una inundación (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los canales de Moxos? ¿Cómo controlaban el agua? ¿Qué nos enseñan hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la ingeniería ancestral.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los canales y terraplenes de Moxos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Construye maquetas de obras hidráulicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Canales y terraplenes','Canales y terraplenes','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0249 · Ciencias Sociales 2° T1 · Teorías y explicaciones del por qué y cómo fueron construidos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Teorías y explicaciones del por qué y cómo fueron construidos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Planteamos en grupos hipótesis sobre quién y para qué construyó los terraplenes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos las teorías y explicaciones sobre la construcción de canales y terraplenes en Moxos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Organizamos un panel donde cada grupo defiende una teoría (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las teorías? ¿Qué argumento me convenció? ¿Cómo trabaja la arqueología? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta los argumentos de los demás.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las teorías sobre la construcción de las obras de Moxos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Argumenta teorías en paneles.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Cómo y por qué se construyeron?','¿Cómo y por qué se construyeron?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0250 · Ciencias Sociales 2° T1 · Los múltiples usos que se dio a los terraplenes y a los canales, en la
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Los múltiples usos que se dio a los terraplenes y a los canales, en la producción, en el comercio, en el' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Imaginamos un día de vida en una loma de Moxos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los usos de los terraplenes y canales en la producción, el comercio, el transporte y la organización social (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una infografía de los usos de estas obras (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los usos de canales y terraplenes? ¿Qué uso me sorprendió? ¿Podrían servir hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los saberes productivos ancestrales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los usos productivos y sociales de las obras de Moxos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora infografías sobre las obras hidráulicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Usos de canales y terraplenes','Usos de canales y terraplenes','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0251 · Ciencias Sociales 2° T1 · Análisis deductivos del tipo de sociedades que conformaron los pueblos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Análisis deductivos del tipo de sociedades que conformaron los pueblos que construyeron los canales y' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos pistas arqueológicas como detectives: tamaño de las obras, cerámica y lomas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos de forma deductiva el tipo de sociedad que construyó los canales: población, organización del trabajo y liderazgo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un informe deductivo sobre la sociedad de Moxos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí al deducir cómo era la sociedad? ¿Qué pistas usé? ¿Qué dudas quedan? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Deduce características sociales a partir de evidencias arqueológicas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora informes deductivos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Cómo eran esas sociedades?','¿Cómo eran esas sociedades?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0252 · Ciencias Sociales 2° T1 · Los Moxos, Baures, Casarabes, Moxos, Baures, Tacanas, Mosetenes, Tsima
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Los Moxos, Baures, Casarabes, Moxos, Baures, Tacanas, Mosetenes, Tsimanes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa a moxeños, baures, tacanas, mosetenes y tsimanes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los pueblos de la Amazonía boliviana: ubicación, lengua, economía, cosmovisión y situación actual (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos fichas culturales de los pueblos amazónicos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los pueblos amazónicos? ¿Qué desafíos enfrentan hoy? ¿Cómo respeto su cultura? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta la diversidad cultural de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe los pueblos de la Amazonía boliviana.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas culturales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Pueblos de la Amazonía','Pueblos de la Amazonía','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0253 · Ciencias Sociales 2° T1 · Las tres vías de llegada de los guaraníes al territorio que hoy es Bol
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Las tres vías de llegada de los guaraníes al territorio que hoy es Bolivia: desde el río Paraná hasta el río' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa las tres rutas de llegada guaraní (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las migraciones guaraníes desde el Paraná, el Chaco y Mato Grosso en busca del Ivy Marey (Tierra sin mal) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de las migraciones con fechas aproximadas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las migraciones guaraníes? ¿Por qué buscaban la Tierra sin mal? ¿Qué legado dejaron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia del pueblo guaraní.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las rutas y motivos de las migraciones guaraníes.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa las migraciones en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los guaraníes llegan a Bolivia','Los guaraníes llegan a Bolivia','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0254 · Ciencias Sociales 2° T1 · Interpretaciones del Ivy Marei
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Interpretaciones del Ivy Marei' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Conversamos sobre qué sería para nosotros una «tierra sin mal» (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos las interpretaciones del Ivy Marey: religiosa, económica, ecológica y política (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Escribimos un texto o un dibujo sobre el Ivy Marey y su sentido hoy (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Ivy Marey? ¿Qué interpretación me convence? ¿Qué relación tiene con el vivir bien? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora las cosmovisiones originarias.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las interpretaciones del Ivy Marey.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Produce textos sobre el Ivy Marey.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La Tierra sin mal','La Tierra sin mal','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0255 · Ciencias Sociales 2° T1 · Tekoh’a: Territorio, País o Patria. Interpretaciones
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Tekoh’a: Territorio, País o Patria. Interpretaciones' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Dialogamos sobre qué significa para nosotros el territorio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el concepto guaraní de tekoha (territorio, país o patria) y sus interpretaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa conceptual del tekoha y su relación con la identidad (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del tekoha? ¿Por qué el territorio es vida? ¿Qué relación tiene con las TCO? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el territorio de los pueblos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el concepto de tekoha.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas conceptuales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tekoha: territorio y vida','Tekoha: territorio y vida','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0256 · Ciencias Sociales 2° T1 · Los Ava-guaraní y los isoseños
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Los Ava-guaraní y los isoseños' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Escuchamos o leemos relatos ava-guaraníes e isoseños (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los ava-guaraníes y los isoseños: territorio, organización (capitanías), economía y resistencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo de ambos pueblos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los ava-guaraníes e isoseños? ¿Cómo resistieron? ¿Cómo viven hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la resistencia de los pueblos indígenas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe a los pueblos ava-guaraní e isoseño.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara pueblos guaraníes.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ava-guaraníes e isoseños','Ava-guaraníes e isoseños','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0257 · Ciencias Sociales 2° T1 · Bases Fundamentales del Estado
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Bases Fundamentales del Estado' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos el artículo 1 de la Constitución Política del Estado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las bases fundamentales del Estado Plurinacional: modelo de Estado, plurinacionalidad, idiomas oficiales y símbolos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa conceptual de las bases del Estado (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las bases del Estado? ¿Qué significa plurinacional? ¿Cómo lo vivo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la Constitución y la plurinacionalidad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las bases fundamentales del Estado Plurinacional.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas conceptuales de la CPE.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las bases del Estado','Las bases del Estado','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0258 · Ciencias Sociales 2° T1 · Principios, valores y fines del Estado
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='Principios, valores y fines del Estado' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos el artículo 8 de la CPE (ama qhilla, ama llulla, ama suwa, suma qamaña) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los principios, valores y fines del Estado según la CPE (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos afiches con principios y valores aplicados a la vida escolar (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los principios del Estado? ¿Cuál practico? ¿Cuál debo mejorar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Practica los principios y valores de la CPE.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los principios, valores y fines del Estado.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Produce afiches sobre los valores del Estado.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Principios y valores del Estado','Principios y valores del Estado','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0259 · Ciencias Sociales 2° T1 · LAS NACIONES Y PUEBLOS INDÍGENA ORIGINARIOS (NyPIOS) EN LA NORMATIVA N
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=1 AND titulo='LAS NACIONES Y PUEBLOS INDÍGENA ORIGINARIOS (NyPIOS) EN LA NORMATIVA NACIONAL. Ley N. 031 – Ley de Autonomías' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa autonomías indígenas reconocidas (Charagua, Raqaypampa) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los derechos de las naciones y pueblos indígena originario campesinos en la CPE y la Ley 031 de Autonomías (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de derechos y un caso de autonomía indígena (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las autonomías indígenas? ¿Qué derechos tienen las NyPIOs? ¿Cómo se ejercen? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta los derechos de los pueblos indígenas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los derechos de las NyPIOs y la Ley 031.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza casos de autonomías indígenas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las NyPIOs y las autonomías','Las NyPIOs y las autonomías','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0260 · Ciencias Sociales 2° T2 · La invasión española, y su requerimiento de riquezas naturales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La invasión española, y su requerimiento de riquezas naturales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos fragmentos de crónicas que describen la búsqueda de oro y plata (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la invasión española a América y su motivación económica: búsqueda de riquezas, mercantilismo y expansión europea (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de causas y consecuencias de la invasión (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la invasión española? ¿Qué buscaban? ¿Cómo afectó a los pueblos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica y descolonizadora.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las causas económicas de la invasión española.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora esquemas de causas y consecuencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La invasión y el oro','La invasión y el oro','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0261 · Ciencias Sociales 2° T2 · El sometimiento de los nativos en función a la explotación de las riqu
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='El sometimiento de los nativos en función a la explotación de las riquezas naturales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos imágenes de Guamán Poma de Ayala sobre el trabajo forzado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el sometimiento de los pueblos originarios para la explotación de las riquezas naturales: trabajo forzado, despojo y violencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de una lámina de Guamán Poma (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del sometimiento colonial? ¿Qué denunciaba Guamán Poma? ¿Qué consecuencias persisten? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza toda forma de explotación.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los mecanismos de sometimiento colonial.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza fuentes visuales históricas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El sometimiento de los pueblos','El sometimiento de los pueblos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0262 · Ciencias Sociales 2° T2 · Invasión a la cultura Azteca: La extorsión de Cortéz a Moctezuma
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Invasión a la cultura Azteca: La extorsión de Cortéz a Moctezuma' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos fragmentos de la Visión de los vencidos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la invasión al imperio azteca: llegada de Cortés, alianzas, la extorsión a Moctezuma y la caída de Tenochtitlan (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una historieta desde la mirada de los vencidos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la invasión azteca? ¿Cómo cambia la historia según quién la cuenta? ¿Qué sentí? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la empatía histórica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la invasión al imperio azteca.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Narra hechos históricos desde distintas miradas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cortés y Moctezuma','Cortés y Moctezuma','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0263 · Ciencias Sociales 2° T2 · Invasión a la cultura Inca: La extorsión de Pizarro a Atahuallpa
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Invasión a la cultura Inca: La extorsión de Pizarro a Atahuallpa' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos el relato de Cajamarca y el rescate de Atahuallpa (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la invasión al Tawantinsuyu: la guerra civil inca, Cajamarca, el rescate y la muerte de Atahuallpa (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Dramatizamos el encuentro de Cajamarca desde distintas perspectivas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la invasión al Tawantinsuyu? ¿Qué factores la facilitaron? ¿Qué opino del rescate? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la invasión al Tawantinsuyu.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa hechos históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Pizarro y Atahuallpa','Pizarro y Atahuallpa','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0264 · Ciencias Sociales 2° T2 · El adelantazgo como entidad colonizadora
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='El adelantazgo como entidad colonizadora' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos un ejemplo de título de adelantado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el adelantazgo como entidad colonizadora: funciones, derechos y obligaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro sobre el adelantazgo y sus efectos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del adelantazgo? ¿Quiénes se beneficiaban? ¿Cómo afectó a los pueblos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el adelantazgo como institución colonizadora.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza información sobre instituciones coloniales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los adelantados','Los adelantados','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0265 · Ciencias Sociales 2° T2 · Las capitulaciones
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Las capitulaciones' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos un fragmento de la Capitulación de Toledo (1529) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las capitulaciones como contratos entre la Corona y los conquistadores (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un contrato simulado y lo analizamos críticamente (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las capitulaciones? ¿Qué ganaba cada parte? ¿Quién no fue consultado? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las capitulaciones de conquista.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza documentos coloniales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las capitulaciones','Las capitulaciones','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0266 · Ciencias Sociales 2° T2 · La guerra entre los conquistadores
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La guerra entre los conquistadores' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre el enfrentamiento entre Pizarro y Almagro (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las guerras entre conquistadores (pizarristas y almagristas, rebelión de Gonzalo Pizarro) y sus causas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de las guerras civiles (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las guerras entre conquistadores? ¿Por qué pelearon? ¿Qué consecuencias tuvieron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la paz y el diálogo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las guerras entre conquistadores.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo de conflictos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Guerras entre conquistadores','Guerras entre conquistadores','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0267 · Ciencias Sociales 2° T2 · El mecanismo de explotación y sometimiento de las comunidades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='El mecanismo de explotación y sometimiento de las comunidades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos testimonios sobre el tributo y el trabajo forzado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los mecanismos de explotación y sometimiento de las comunidades: encomienda, tributo y servicio personal (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa conceptual de los mecanismos de explotación (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los mecanismos de explotación? ¿Cómo afectaron al ayllu? ¿Qué persiste hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza la explotación.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los mecanismos de explotación colonial.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas conceptuales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Mecanismos de explotación','Mecanismos de explotación','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0268 · Ciencias Sociales 2° T2 · La distorsión del curacazgo al servicio de la encomienda
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La distorsión del curacazgo al servicio de la encomienda' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos el papel del curaca antes y después de la invasión (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la distorsión del curacazgo al servicio de la encomienda: intermediario, cobrador de tributos y sus contradicciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo del curaca antes y después (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del curacazgo colonial? ¿Por qué cambió su papel? ¿Qué dilemas enfrentaba? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la transformación del curacazgo en la colonia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara instituciones antes y después de la invasión.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El curaca al servicio de la encomienda','El curaca al servicio de la encomienda','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0269 · Ciencias Sociales 2° T2 · La evangelización en la encomienda como mecanismo de aculturación de l
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La evangelización en la encomienda como mecanismo de aculturación de los comunarios' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de iglesias construidas sobre templos andinos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la evangelización en la encomienda como mecanismo de aculturación: extirpación de idolatrías y sincretismo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de ejemplos de sincretismo en nuestras fiestas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la evangelización? ¿Qué es la aculturación? ¿Qué sincretismo veo en mi comunidad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta la diversidad religiosa y cultural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la evangelización como mecanismo de aculturación.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza ejemplos de sincretismo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Evangelización y aculturación','Evangelización y aculturación','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0270 · Ciencias Sociales 2° T2 · La Inquisición como mecanismo de represión a las culturas indígenas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La Inquisición como mecanismo de represión a las culturas indígenas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos casos documentados de procesos inquisitoriales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la Inquisición como mecanismo de represión cultural y religiosa en la colonia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un informe de un caso y sus implicancias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la Inquisición? ¿Cómo reprimió las culturas? ¿Qué relación tiene con la libertad de culto? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la libertad de pensamiento y de culto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la Inquisición como mecanismo de represión.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza casos históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La Inquisición en América','La Inquisición en América','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0271 · Ciencias Sociales 2° T2 · La temporalidad de la dotación de la encomienda y el debate sobre el o
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La temporalidad de la dotación de la encomienda y el debate sobre el origen de la hacienda' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos dos documentos: una encomienda y una venta de tierras (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la temporalidad de la encomienda y el debate sobre el origen de la hacienda (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de la transición encomienda-hacienda (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del origen de la hacienda? ¿Qué posturas hay? ¿Cómo afectó a las comunidades? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el debate sobre el origen de la hacienda.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa procesos históricos en esquemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'De la encomienda a la hacienda','De la encomienda a la hacienda','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0272 · Ciencias Sociales 2° T2 · Las reformas de Toledo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Las reformas de Toledo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa las reducciones toledanas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las reformas del virrey Toledo: reducciones, mita minera, tributo y reorganización del territorio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de las reformas y sus efectos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las reformas de Toledo? ¿Qué cambiaron en la vida indígena? ¿Qué persiste? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las reformas toledanas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza las reformas en cuadros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las reformas de Toledo','Las reformas de Toledo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0273 · Ciencias Sociales 2° T2 · Sistema económico de explotación de la mita colonial
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Sistema económico de explotación de la mita colonial' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos testimonios de mitayos de Potosí (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la mita minera colonial: funcionamiento, turnos, provincias obligadas y condiciones de trabajo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una infografía sobre la mita (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la mita? ¿Cómo eran las condiciones? ¿Qué diferencia tiene con la mita incaica? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza la explotación laboral.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el sistema de la mita colonial.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora infografías sobre la mita.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La mita colonial','La mita colonial','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0274 · Ciencias Sociales 2° T2 · La Mita y su efecto disgregador del Ayllu
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La Mita y su efecto disgregador del Ayllu' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Representamos un ayllu con tarjetas y quitamos a los mitayos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el efecto disgregador de la mita sobre el ayllu: migración, forasteros y despoblamiento (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de causas y efectos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del efecto de la mita? ¿Qué pasó con el ayllu? ¿Cómo resistieron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la organización comunitaria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el efecto de la mita sobre el ayllu.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa causas y efectos en esquemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La mita y el ayllu','La mita y el ayllu','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0275 · Ciencias Sociales 2° T2 · La distribución de provincias tributarias de Mitayos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La distribución de provincias tributarias de Mitayos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa las provincias obligadas a enviar mitayos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la distribución de las provincias tributarias de mitayos y las distancias recorridas hasta Potosí (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de las provincias mitayas con rutas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las provincias mitayas? ¿Qué distancias recorrían? ¿Mi región estaba incluida? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la memoria histórica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Ubica las provincias tributarias de mitayos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Provincias de mitayos','Provincias de mitayos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0276 · Ciencias Sociales 2° T2 · La mortandad de los mitayos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La mortandad de los mitayos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos datos históricos de población indígena en el siglo XVI y XVII (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la mortandad de los mitayos: enfermedades, accidentes, intoxicación con mercurio y su impacto demográfico (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos gráficos de la caída demográfica (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la mortandad? ¿Qué causas encontré? ¿Cómo honramos esa memoria? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la memoria de las víctimas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las causas de la mortandad de los mitayos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora gráficos demográficos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La mortandad en las minas','La mortandad en las minas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0277 · Ciencias Sociales 2° T2 · Dinámica económica generada por Potosí, entre las costas del océano pa
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Dinámica económica generada por Potosí, entre las costas del océano pacífico, virreinato del Perú y del' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa las rutas de la plata de Potosí al Pacífico, Lima, Buenos Aires y Europa (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la dinámica económica generada por Potosí entre el Pacífico, el Virreinato del Perú y el del Río de La Plata (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de circuitos comerciales (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Potosí? ¿Cómo influyó en el mundo? ¿Qué quedó para Bolivia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la memoria de Potosí.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la dinámica económica de Potosí.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa circuitos comerciales en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Potosí y el mundo','Potosí y el mundo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0278 · Ciencias Sociales 2° T2 · La repartición de mercancías y su rol en el quiebre de la economía de 
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='La repartición de mercancías y su rol en el quiebre de la economía de las comunidades cautivas en las' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Simulamos una venta forzada de productos a precios abusivos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el reparto forzoso de mercancías por los corregidores y su rol en la quiebra de la economía comunitaria (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de causas y efectos del reparto (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del reparto de mercancías? ¿Por qué era injusto? ¿Qué rebeliones provocó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza las prácticas abusivas.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el reparto de mercancías y sus efectos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza causas y efectos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El reparto de mercancías','El reparto de mercancías','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0279 · Ciencias Sociales 2° T2 · Los obrajes como sistema de explotación semi esclavista
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Los obrajes como sistema de explotación semi esclavista' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de telares coloniales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los obrajes como sistema de explotación semiesclavista en la producción textil (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha del obraje y lo comparamos con el trabajo actual (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los obrajes? ¿Cómo eran las condiciones? ¿Qué derechos laborales tenemos hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora los derechos laborales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los obrajes como sistema de explotación.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara condiciones de trabajo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los obrajes','Los obrajes','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0280 · Ciencias Sociales 2° T2 · Los españoles, la casta privilegiada; económicamente dominante y deten
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Los españoles, la casta privilegiada; económicamente dominante y detentadora exclusiva de las funciones' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Construimos la pirámide social colonial con tarjetas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los españoles peninsulares como casta privilegiada: poder económico y monopolio de las funciones políticas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de privilegios de la casta española (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la casta española? ¿Qué privilegios tenían? ¿Qué desigualdades persisten? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza los privilegios injustos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la posición de los españoles en la sociedad colonial.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la sociedad colonial.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los españoles en la cima','Los españoles en la cima','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0281 · Ciencias Sociales 2° T2 · Los criollos, españoles nacidos en América, clases económicamente domi
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Los criollos, españoles nacidos en América, clases económicamente dominantes, pero excluidas del poder' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre criollos destacados de Charcas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los criollos: posición económica dominante, exclusión del poder político y su papel en la independencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha de los criollos y sus aspiraciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los criollos? ¿Por qué estaban descontentos? ¿Qué relación tiene con la independencia? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la situación de los criollos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas sobre grupos sociales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los criollos','Los criollos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0282 · Ciencias Sociales 2° T2 · Mestizos, capataces en haciendas y artesanos en ciudades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Mestizos, capataces en haciendas y artesanos en ciudades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Conversamos sobre el mestizaje en nuestras familias (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los mestizos en la colonia: capataces, artesanos, su situación social y aportes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro sobre la vida de los mestizos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los mestizos? ¿Qué lugar tenían? ¿Qué aportaron a la cultura? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad cultural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la situación de los mestizos en la colonia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza información sobre grupos sociales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los mestizos','Los mestizos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0283 · Ciencias Sociales 2° T2 · Indígenas; fuerza de trabajo, sobre explotada económicamente, oprimida
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Indígenas; fuerza de trabajo, sobre explotada económicamente, oprimida culturalmente, denigrada socialmente' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos testimonios de opresión indígena (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los indígenas como fuerza de trabajo sobreexplotada, oprimida culturalmente y discriminada socialmente (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mural de denuncia y resistencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la situación indígena colonial? ¿Cómo resistieron? ¿Qué discriminación persiste? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza el racismo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la situación de los indígenas en la colonia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Produce murales de memoria histórica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los indígenas en la colonia','Los indígenas en la colonia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0284 · Ciencias Sociales 2° T2 · Pirámide poblacional indígena: curacas, comunarios, agregados, yanakon
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Pirámide poblacional indígena: curacas, comunarios, agregados, yanakonas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Representamos con tarjetas la pirámide poblacional indígena (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la estratificación indígena colonial: curacas, comunarios (originarios), agregados (forasteros) y yanaconas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una pirámide con las funciones de cada grupo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la pirámide indígena? ¿Por qué había diferencias? ¿Cómo afectó al ayllu? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe la estratificación indígena colonial.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la estratificación social.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La pirámide indígena','La pirámide indígena','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0285 · Ciencias Sociales 2° T2 · Comunidades africanas, fuerza de trabajo sin remuneración. sobreexplot
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=2 AND titulo='Comunidades africanas, fuerza de trabajo sin remuneración. sobreexplotada' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre la llegada de africanos esclavizados a Charcas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a las comunidades africanas esclavizadas: trabajo sin remuneración, sobreexplotación y resistencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha de la historia afroboliviana (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los africanos esclavizados? ¿Cómo resistieron? ¿Cómo es hoy el pueblo afroboliviano? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza el racismo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la situación de las comunidades africanas en la colonia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas históricas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las comunidades africanas','Las comunidades africanas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0286 · Ciencias Sociales 2° T3 · Los Virreinatos, máxima Autoridad política en la colonia
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Los Virreinatos, máxima Autoridad política en la colonia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa los virreinatos de Nueva España, Perú, Nueva Granada y Río de La Plata (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los virreinatos como máxima autoridad política colonial: virrey, funciones y territorio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de los virreinatos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los virreinatos? ¿Qué poder tenía el virrey? ¿A cuál perteneció Charcas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los virreinatos y sus funciones.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa los virreinatos en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los virreinatos','Los virreinatos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0287 · Ciencias Sociales 2° T3 · El Consejo de Indias, entidad radicada en España para la elaboración d
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El Consejo de Indias, entidad radicada en España para la elaboración de leyes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos un esquema de cómo se hacían las leyes coloniales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el Consejo de Indias: funciones legislativas, judiciales y de gobierno desde España (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un organigrama del gobierno colonial (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del Consejo de Indias? ¿Por qué las leyes venían de lejos? ¿Se cumplían? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las funciones del Consejo de Indias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa el gobierno colonial.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El Consejo de Indias','El Consejo de Indias','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0288 · Ciencias Sociales 2° T3 · Las Generales, entidades para el control Capitanías militar de territo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Las Generales, entidades para el control Capitanías militar de territorios' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa las capitanías generales de América (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las capitanías generales como entidades de control militar del territorio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro comparativo de virreinatos y capitanías (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las capitanías? ¿Por qué eran necesarias? ¿Qué diferencias tenían? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las capitanías generales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Compara instituciones coloniales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las capitanías generales','Las capitanías generales','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0289 · Ciencias Sociales 2° T3 · Las Audiencias, entidades de administración de justicia
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Las Audiencias, entidades de administración de justicia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Simulamos un juicio colonial (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las audiencias como entidades de administración de justicia y gobierno (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de funciones de las audiencias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las audiencias? ¿Cómo se impartía justicia? ¿Era igual para todos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la justicia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las funciones de las audiencias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza información sobre la justicia colonial.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Las audiencias','Las audiencias','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0290 · Ciencias Sociales 2° T3 · Creación de la Audiencia de Charcas con sus provincias: Chuquisaca, la
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Creación de la Audiencia de Charcas con sus provincias: Chuquisaca, la Paz, Potosí, Santa Cruz, Cochabamba' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa el territorio de la Audiencia de Charcas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la creación de la Audiencia de Charcas (1559) y sus provincias: Chuquisaca, La Paz, Potosí, Santa Cruz y Cochabamba (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de la Audiencia y su relación con el territorio boliviano (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la Audiencia de Charcas? ¿Por qué es la base de Bolivia? ¿Qué territorio abarcaba? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia de Bolivia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la creación y el territorio de la Audiencia de Charcas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La Audiencia de Charcas','La Audiencia de Charcas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0291 · Ciencias Sociales 2° T3 · El Cabildo y su papel en la fundación de las ciudades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El Cabildo y su papel en la fundación de las ciudades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Investigamos la fundación de nuestra ciudad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el cabildo: funciones, cabildo abierto y su papel en la fundación de ciudades (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de la fundación de las ciudades bolivianas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del cabildo? ¿Cómo se fundó mi ciudad? ¿Qué papel tuvo el cabildo después? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la historia de su ciudad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las funciones del cabildo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo de fundaciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El cabildo y las ciudades','El cabildo y las ciudades','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0292 · Ciencias Sociales 2° T3 · El corregimiento como entidad extractora de recursos. Sus funciones: c
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El corregimiento como entidad extractora de recursos. Sus funciones: cobro de impuestos, reclutamiento de' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos denuncias contra corregidores (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el corregimiento: cobro de impuestos, reclutamiento de mitayos, reparto de mercancías y venta de cargos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de los abusos del corregidor (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del corregimiento? ¿Por qué se compraba el cargo? ¿Qué rebeliones provocó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza la corrupción.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las funciones del corregimiento.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza abusos coloniales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El corregimiento','El corregimiento','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0293 · Ciencias Sociales 2° T3 · Distorsión del cacicazgo o curacazgo, convertida en institución de som
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Distorsión del cacicazgo o curacazgo, convertida en institución de sometimiento a los comunarios' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos el papel de un cacique leal a su comunidad y otro aliado del corregidor (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la distorsión del cacicazgo en institución de sometimiento de los comunarios (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de dilemas del cacique colonial (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del cacicazgo colonial? ¿Qué dilemas tenía? ¿Qué caciques defendieron a su pueblo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la transformación del cacicazgo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza dilemas históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El cacicazgo distorsionado','El cacicazgo distorsionado','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0294 · Ciencias Sociales 2° T3 · El debate sobre el origen de la hacienda: La encomienda o las repartic
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El debate sobre el origen de la hacienda: La encomienda o las reparticiones de tierras' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos dos posturas historiográficas sobre el origen de la hacienda (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos el debate sobre el origen de la hacienda: encomienda o repartición de tierras (mercedes, composiciones) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un ensayo breve con nuestra postura (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del debate? ¿Qué postura asumí? ¿Con qué argumentos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las posturas sobre el origen de la hacienda.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Argumenta posturas en ensayos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Cómo nació la hacienda?','¿Cómo nació la hacienda?','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0295 · Ciencias Sociales 2° T3 · La Hacienda y la renta fundiaria
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La Hacienda y la renta fundiaria' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Simulamos el reparto de la cosecha entre hacendado y colonos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la hacienda colonial y la renta fundiaria: renta en trabajo, en especie y en dinero (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de la economía de la hacienda (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la hacienda? ¿Quién se beneficiaba? ¿Qué cambió con la Reforma Agraria? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la justicia social.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la hacienda y la renta fundiaria.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la economía de la hacienda.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La hacienda y la renta','La hacienda y la renta','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0296 · Ciencias Sociales 2° T3 · El pongueaje, el yanaconazgo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El pongueaje, el yanaconazgo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos testimonios de pongos y yanaconas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el pongueaje y el yanaconazgo: servidumbre, obligaciones y abolición en 1952 (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de la servidumbre hasta su abolición (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del pongueaje? ¿Cómo vivían los pongos? ¿Qué significó su abolición? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza la servidumbre.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el pongueaje y el yanaconazgo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Pongueaje y yanaconazgo','Pongueaje y yanaconazgo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0297 · Ciencias Sociales 2° T3 · La expansión del latifundio en detrimento de las tierras comunales del
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La expansión del latifundio en detrimento de las tierras comunales del ayllu' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos un mapa de tierras comunales y de haciendas en dos épocas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la expansión del latifundio en detrimento de las tierras comunales del ayllu (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de causas y efectos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del latifundio? ¿Cómo perdieron sus tierras los ayllus? ¿Qué pasa hoy con la tierra? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el derecho a la tierra.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la expansión del latifundio.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza procesos de despojo de tierras.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El latifundio crece','El latifundio crece','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0298 · Ciencias Sociales 2° T3 · Misiones franciscanas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Misiones franciscanas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de misiones en Tarija y el Chaco (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos las misiones franciscanas: objetivos, organización, relación con los pueblos guaraníes y chiriguanos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha de una misión y su impacto (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las misiones franciscanas? ¿Qué impacto tuvieron? ¿Qué legado queda? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Respeta la diversidad cultural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Describe las misiones franciscanas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas históricas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Misiones franciscanas','Misiones franciscanas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0299 · Ciencias Sociales 2° T3 · La expulsión de los jesuitas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La expulsión de los jesuitas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Observamos imágenes de las misiones de Chiquitos y Moxos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la expulsión de los jesuitas (1767): causas, consecuencias para las misiones y los pueblos indígenas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de causas y consecuencias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la expulsión? ¿Qué pasó con las misiones? ¿Qué patrimonio queda? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora el patrimonio misional.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la expulsión de los jesuitas y sus consecuencias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza causas y consecuencias.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La expulsión de los jesuitas','La expulsión de los jesuitas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0300 · Ciencias Sociales 2° T3 · El comercio de esclavos africanos durante la colonia. Posibles procede
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El comercio de esclavos africanos durante la colonia. Posibles procedencias de los esclavos africanos que' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Trazamos en un mapa la ruta de la trata esclavista desde África hasta Charcas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el comercio de esclavos africanos en la colonia y sus posibles procedencias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa de la trata con datos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la trata esclavista? ¿De dónde venían? ¿Qué sufrieron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza la esclavitud y el racismo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el comercio de esclavos africanos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa la trata en mapas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La trata de africanos','La trata de africanos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0301 · Ciencias Sociales 2° T3 · La inserción de esclavos africanos al trabajo en las minas del Alto Pe
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La inserción de esclavos africanos al trabajo en las minas del Alto Perú. La mortandad de los esclavos en las' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre la Casa de la Moneda de Potosí y los esclavizados (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la inserción de esclavos africanos en las minas y la Casa de la Moneda, y su mortandad por la altura y el trabajo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un informe sobre su situación (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los africanos en las minas? ¿Por qué morían? ¿Cómo los recordamos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la memoria histórica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la situación de los africanos en las minas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora informes históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Africanos en las minas','Africanos en las minas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0302 · Ciencias Sociales 2° T3 · Esclavos afros huidos al oriente boliviano de los bandeirantes
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Esclavos afros huidos al oriente boliviano de los bandeirantes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos relatos de cimarrones y quilombos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a los esclavizados huidos al oriente boliviano y su relación con los bandeirantes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una historieta sobre la huida y la resistencia (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los cimarrones? ¿Cómo resistieron? ¿Qué es la libertad? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha por la libertad.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la resistencia de los esclavizados huidos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Narra hechos de resistencia.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Huida al oriente','Huida al oriente','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0303 · Ciencias Sociales 2° T3 · Aislamiento y fragmentación de la unidad familiar y de los pueblos sec
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Aislamiento y fragmentación de la unidad familiar y de los pueblos secuestrados' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Reflexionamos sobre lo que significa ser separado de la familia (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el aislamiento y la fragmentación de las familias y pueblos secuestrados en la trata (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Escribimos una carta imaginaria de una persona esclavizada (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la fragmentación familiar? ¿Qué sentí al escribir? ¿Qué derechos se vulneraron? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la empatía histórica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica los efectos de la trata en las familias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Produce textos con empatía histórica.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Familias separadas','Familias separadas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0304 · Ciencias Sociales 2° T3 · Mestizaje: Negros, mulatos, zambos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Mestizaje: Negros, mulatos, zambos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre las castas coloniales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el mestizaje colonial: negros, mulatos y zambos, y la clasificación de castas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro crítico del sistema de castas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del mestizaje? ¿Por qué se clasificaba a las personas? ¿Qué racismo persiste? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Rechaza el racismo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el mestizaje y el sistema de castas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza críticamente el sistema de castas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El mestizaje afro','El mestizaje afro','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0305 · Ciencias Sociales 2° T3 · Desplazamientos de los esclavos africanos a los yungas y su sometimien
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Desplazamientos de los esclavos africanos a los yungas y su sometimiento a la servidumbre de las haciendas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Escuchamos saya afroboliviana y leemos sobre los Yungas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el desplazamiento de los afrodescendientes a los Yungas, la servidumbre en las haciendas y la formación del pueblo afroboliviano (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha cultural del pueblo afroboliviano (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del pueblo afroboliviano? ¿Cómo llegaron a los Yungas? ¿Qué cultura conservan? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la cultura afroboliviana.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la historia del pueblo afroboliviano.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas culturales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los afros en los Yungas','Los afros en los Yungas','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0306 · Ciencias Sociales 2° T3 · El sincretismo cultural
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='El sincretismo cultural' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Identificamos elementos andinos y católicos en una fiesta de nuestra comunidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el sincretismo cultural y religioso en la colonia: fiestas, imágenes, arte barroco mestizo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de una fiesta con sus elementos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del sincretismo? ¿Qué elementos identifiqué? ¿Qué valoro de nuestras fiestas? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la diversidad cultural.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el sincretismo cultural.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza expresiones de sincretismo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El sincretismo cultural','El sincretismo cultural','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0307 · Ciencias Sociales 2° T3 · Expulsión de la orden de los jesuitas de tierras americanas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Expulsión de la orden de los jesuitas de tierras americanas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa las misiones jesuíticas de América (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la expulsión de la orden jesuita de América: contexto de las reformas borbónicas y efectos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de las misiones hasta la expulsión (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la expulsión jesuita? ¿Por qué la ordenó la Corona? ¿Qué consecuencias tuvo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la expulsión de los jesuitas de América.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los jesuitas fuera de América','Los jesuitas fuera de América','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0308 · Ciencias Sociales 2° T3 · Impuestos durante la colonia. Clasificación de impuestos. Incremento a
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Impuestos durante la colonia. Clasificación de impuestos. Incremento a los impuestos de producción en América' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos los impuestos coloniales con los actuales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos los impuestos coloniales: quinto real, alcabala, diezmo, tributo indígena y su incremento (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de impuestos y quiénes los pagaban (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de los impuestos coloniales? ¿Quién pagaba más? ¿Por qué causaron rebeliones? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la justicia tributaria.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Clasifica los impuestos coloniales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza impuestos en cuadros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Los impuestos coloniales','Los impuestos coloniales','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0309 · Ciencias Sociales 2° T3 · Libre comercio con Inglaterra
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Libre comercio con Inglaterra' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Analizamos productos ingleses que llegaban a América (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el libre comercio con Inglaterra, el contrabando y su efecto en la economía colonial (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un esquema de los cambios comerciales (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del libre comercio? ¿Quién ganó y quién perdió? ¿Qué relación tiene con hoy? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el libre comercio con Inglaterra.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa cambios comerciales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El libre comercio con Inglaterra','El libre comercio con Inglaterra','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0310 · Ciencias Sociales 2° T3 · Creación de nuevos virreinatos, (Nueva Granada y La Plata). Las intend
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Creación de nuevos virreinatos, (Nueva Granada y La Plata). Las intendencias' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Comparamos mapas de América antes y después de 1776 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la creación de los virreinatos de Nueva Granada y del Río de La Plata y el sistema de intendencias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un mapa comparativo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de las reformas territoriales? ¿Qué pasó con Charcas? ¿Por qué se reorganizó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla la mirada crítica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las reformas territoriales borbónicas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora mapas comparativos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Nuevos virreinatos e intendencias','Nuevos virreinatos e intendencias','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0311 · Ciencias Sociales 2° T3 · Los vicuñas y vascongados-1611, Alonzo de Ibañes
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Los vicuñas y vascongados-1611, Alonzo de Ibañes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre el conflicto en Potosí en 1611 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la guerra entre vicuñas (criollos) y vascongados en Potosí y el papel de Alonso de Ibáñez (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una historieta del conflicto (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del conflicto? ¿Por qué se enfrentaron? ¿Qué anunciaba? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la resolución pacífica de conflictos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el conflicto entre vicuñas y vascongados.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Narra conflictos en historietas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Vicuñas y vascongados','Vicuñas y vascongados','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0312 · Ciencias Sociales 2° T3 · Levantamiento de Antonio Gallardo - 1661
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Levantamiento de Antonio Gallardo - 1661' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre el levantamiento de 1661 en La Paz (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos el levantamiento de Antonio Gallardo: causas, desarrollo y represión (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una ficha del levantamiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del levantamiento? ¿Por qué se rebelaron? ¿Qué consecuencias tuvo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha por la justicia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el levantamiento de Antonio Gallardo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora fichas de levantamientos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Antonio Gallardo','Antonio Gallardo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0313 · Ciencias Sociales 2° T3 · La sublevación mestiza liderada por Alejo Calatayud en Cochabamba en 1
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La sublevación mestiza liderada por Alejo Calatayud en Cochabamba en 1731' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre la sublevación de 1730 en Cochabamba (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la sublevación mestiza de Alejo Calatayud: causas (revisita y tributo), desarrollo y desenlace (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una dramatización breve (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Calatayud? ¿Por qué se sublevaron los mestizos? ¿Qué legado dejó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha social.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la sublevación de Alejo Calatayud.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa hechos históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Alejo Calatayud','Alejo Calatayud','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0314 · Ciencias Sociales 2° T3 · La Revolución en 1781 en Oruro liderada por Santos y S. Pagador. La pa
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La Revolución en 1781 en Oruro liderada por Santos y S. Pagador. La participación de todas las castas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre los hermanos Rodríguez y la participación popular en Oruro (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la revolución de Oruro de 1781: líderes, participación de todas las castas oprimidas y desenlace (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un cuadro de actores y demandas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la revolución de Oruro? ¿Qué unió a las castas? ¿Por qué fracasó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la unidad en la lucha social.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la revolución de Oruro de 1781.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Organiza actores y demandas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Oruro 1781','Oruro 1781','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0315 · Ciencias Sociales 2° T3 · La sublevación de Tomás Katari
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La sublevación de Tomás Katari' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre el viaje de Tomás Katari a Buenos Aires (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la sublevación de Tomás Katari en Chayanta: demandas, viaje, prisión y muerte (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una línea del tiempo de su lucha (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Tomás Katari? ¿Qué reclamaba? ¿Qué nos enseña su lucha? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha por la justicia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la sublevación de Tomás Katari.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Elabora líneas del tiempo.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tomás Katari','Tomás Katari','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0316 · Ciencias Sociales 2° T3 · La rebelión del cacique de Tungasuka
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La rebelión del cacique de Tungasuka' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre José Gabriel Condorcanqui (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos la rebelión del cacique de Tungasuca: causas, proclamas y alcance (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un análisis de sus proclamas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de la rebelión? ¿Qué proponía? ¿Por qué fue importante? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha anticolonial.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la rebelión de Tungasuca.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Analiza proclamas históricas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El cacique de Tungasuca','El cacique de Tungasuca','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0317 · Ciencias Sociales 2° T3 · Tupac Amaru. El cerco al Cuzco
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Tupac Amaru. El cerco al Cuzco' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Ubicamos en el mapa el área de la rebelión (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a Túpac Amaru II, el cerco al Cusco, la derrota y la represión (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una historieta de su rebelión (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Túpac Amaru? ¿Por qué fracasó el cerco? ¿Qué legado dejó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha anticolonial.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica la rebelión de Túpac Amaru II.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Narra hechos en historietas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Túpac Amaru y el cerco al Cusco','Túpac Amaru y el cerco al Cusco','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0318 · Ciencias Sociales 2° T3 · Tupak Katari y el cerco a La Paz
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='Tupak Katari y el cerco a La Paz' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos sobre Bartolina Sisa y Gregoria Apaza (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Estudiamos a Túpac Katari, el cerco a La Paz (1781), el papel de Bartolina Sisa y Gregoria Apaza y su muerte (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos una dramatización sobre el cerco (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del cerco a La Paz? ¿Qué papel tuvieron las mujeres? ¿Qué significa «volveré y seré millones»? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Valora la lucha de hombres y mujeres originarios.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica el cerco a La Paz y sus líderes.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Representa hechos históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Túpac Katari y el cerco a La Paz','Túpac Katari y el cerco a La Paz','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0319 · Ciencias Sociales 2° T3 · La participación de Pedro Domingo Murillo en la represión a los rebeld
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La participación de Pedro Domingo Murillo en la represión a los rebeldes indígenas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos documentos sobre Pedro Domingo Murillo en 1781 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos críticamente la participación de Murillo en la represión a los rebeldes indígenas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Organizamos un debate sobre los héroes y sus contradicciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí de Murillo? ¿Cómo analizo a los personajes históricos? ¿Qué opino? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla el pensamiento crítico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Analiza críticamente la actuación de Murillo en 1781.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Argumenta en debates históricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Murillo y la represión','Murillo y la represión','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0320 · Ciencias Sociales 2° T3 · La tesis de la negación de la “leyenda negra de España” vs la tesis de
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Ciencias Sociales' AND grado='2°'
+    AND trimestre=3 AND titulo='La tesis de la negación de la “leyenda negra de España” vs la tesis descolonizadora: “No fue descubrimiento' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Práctica',c,'Leemos dos textos opuestos sobre la llegada de los españoles (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Teoría',c,'Analizamos la tesis de la «leyenda negra» y la tesis descolonizadora «no fue descubrimiento, fue invasión» (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Producción',c,'Elaboramos un ensayo argumentativo con nuestra postura (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Ciencias Sociales','Valoración',c,'Reflexionamos: ¿Qué aprendí del debate? ¿Qué postura asumí? ¿Por qué es importante descolonizar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SER','Desarrolla una mirada crítica y descolonizadora.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','SABER','Explica las tesis sobre la llegada de los españoles.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Ciencias Sociales','HACER','Argumenta posturas en ensayos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'¿Descubrimiento o invasión?','¿Descubrimiento o invasión?','investigativa',6,
       mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
   END IF;
 END $do$;
