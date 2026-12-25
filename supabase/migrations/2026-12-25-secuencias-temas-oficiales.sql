@@ -1,6 +1,6 @@
 -- Secuencias para los enunciados oficiales (18-08-2026) que no tenían secuencia ni tema hermano.
 -- Generado por scripts/secuencias-oficiales/generar.py: NO editar a mano.
--- 781 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
+-- 861 de 1081 temas. Idempotente: sólo inserta donde el tema existe y no tiene secuencia.
 -- Revertir: borrar de cat_secuencias_didacticas, cat_momentos_formativos y cat_criterios_evaluacion WHERE notas = 'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia'.
 
 -- S0001 · Artes Plásticas y Visuales 1° T1 · La línea (clasificación, tipos de trazado y su relación con el entorno
@@ -21867,6 +21867,2246 @@ BEGIN
     INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
       practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
       VALUES (c,'I had never suffered cyberbullying!','I had never suffered cyberbullying!','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0782 · Matemática 1° T1 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=1 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Jugamos «el ascensor»: sumamos y restamos pisos sobre y bajo cero contra reloj (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el cálculo mental con números enteros: suma, resta, multiplicación y ley de signos aplicados al contexto (temperaturas, deudas, altitudes) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de temperaturas del altiplano y saldos de una tienda, y explicamos la estrategia usada (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del cálculo mental con enteros? ¿Qué estrategia me resultó más rápida? ¿Dónde uso números negativos? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento propio y el de sus compañeros.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Opera mentalmente con números enteros aplicando la ley de signos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas del contexto con números enteros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cálculo mental con enteros','Cálculo mental con enteros','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0783 · Matemática 1° T1 · Problemas con ángulos aplicados al contexto
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=1 AND titulo='Problemas con ángulos aplicados al contexto' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos con transportador ángulos de puertas, techos y escaleras del colegio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los ángulos: clasificación (agudo, recto, obtuso, llano), complementarios, suplementarios y su medición (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de ángulos tomados de nuestro entorno y los representamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los ángulos? ¿Dónde los encontré? ¿Qué me costó medir? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la precisión en el trabajo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Clasifica y relaciona ángulos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con ángulos del contexto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ángulos en el contexto','Ángulos en el contexto','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0784 · Matemática 1° T1 · Puntos, segmentos, rectas y polígonos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=1 AND titulo='Puntos, segmentos, rectas y polígonos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Buscamos en textiles andinos puntos, rectas y polígonos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los elementos de la geometría: punto, segmento, recta, semirrecta y polígonos con su clasificación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Diseñamos un motivo geométrico inspirado en un aguayo con polígonos nombrados (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los elementos geométricos? ¿Qué polígonos encontré en los textiles? ¿Qué me gustó de mi diseño? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la geometría en el arte andino.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Identifica puntos, segmentos, rectas y polígonos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Diseña composiciones geométricas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Puntos, segmentos, rectas y polígonos','Puntos, segmentos, rectas y polígonos','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0785 · Matemática 1° T1 · Distancias entre dos puntos en rectas horizontales y verticales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=1 AND titulo='Distancias entre dos puntos en rectas horizontales y verticales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Ubicamos en una cuadrícula del patio lugares del colegio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las distancias entre dos puntos en rectas horizontales y verticales del plano cartesiano (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos un croquis del colegio en el plano y calculamos distancias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las distancias en el plano? ¿Cómo las calculo? ¿Para qué sirve un plano? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora su entorno.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula distancias horizontales y verticales en el plano.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora croquis en el plano cartesiano.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Distancias en el plano','Distancias en el plano','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0786 · Matemática 1° T2 · Fracciones propias, impropias y mixtas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=2 AND titulo='Fracciones propias, impropias y mixtas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Repartimos una marraqueta o una pizza de papel en partes iguales (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos fracciones propias, impropias y mixtas y las operaciones con racionales: suma, resta, multiplicación, división, potencia y raíz (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos recetas y repartos con fracciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las fracciones? ¿Qué operación me cuesta? ¿Dónde uso fracciones? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el reparto justo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Opera con números racionales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con fracciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Fracciones y racionales','Fracciones y racionales','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0787 · Matemática 1° T2 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=2 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Calculamos descuentos y precios por kilo en una lista de mercado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas aplicados al contexto y la tecnología con números racionales: interpretar, plantear, resolver y verificar (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Planteamos problemas reales del mercado y los resolvemos en grupo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas? ¿Qué paso me cuesta? ¿Verifiqué mis resultados? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica estrategias de resolución de problemas con racionales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Plantea y resuelve problemas del contexto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con racionales','Problemas con racionales','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0788 · Matemática 1° T3 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=3 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos el contorno de la cancha y de la huerta escolar (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas aplicados al contexto con perímetros y medidas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos cuánto alambre se necesita para cercar un terreno y su costo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas de medida? ¿Qué unidad usé? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica perímetros en problemas del contexto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de medida.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas de medida y perímetro','Problemas de medida y perímetro','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0789 · Matemática 1° T3 · Perímetro de polígonos regulares e irregulares
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=3 AND titulo='Perímetro de polígonos regulares e irregulares' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos con cinta polígonos dibujados en el patio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el perímetro de polígonos regulares e irregulares (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos perímetros de terrenos reales o planos de casas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del perímetro? ¿Qué diferencia hay entre regular e irregular? ¿Dónde lo uso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el trabajo preciso.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula perímetros de polígonos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de perímetro.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Perímetro de polígonos','Perímetro de polígonos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0790 · Matemática 1° T3 · Manejo de la calculadora
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=3 AND titulo='Manejo de la calculadora' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Hacemos una carrera de cálculos: mental contra calculadora (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el manejo de la calculadora: teclas, memoria, jerarquía de operaciones y verificación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas con la calculadora y comprobamos mentalmente (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la calculadora? ¿Cuándo conviene usarla? ¿Cuándo me equivoqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el uso responsable de la tecnología.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Usa la calculadora respetando la jerarquía de operaciones.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve y verifica cálculos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Manejo de la calculadora','Manejo de la calculadora','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0791 · Matemática 1° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='1°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Jugamos partidas de ajedrez y resolvemos sudokus (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos nociones básicas de ajedrez (piezas, movimientos, jaque mate en 1) y estrategias del sudoku (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Organizamos un torneo de mate en 1 y sudokus del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del ajedrez? ¿Qué estrategia usé? ¿Cómo me ayuda a pensar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica el respeto al rival.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica movimientos del ajedrez y estrategias del sudoku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de razonamiento.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ajedrez I y sudoku','Ajedrez I y sudoku','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0792 · Matemática 2° T1 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=1 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Expresamos con letras situaciones como «el doble de la edad de Juan» (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el planteamiento de problemas del contexto con expresiones algebraicas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Planteamos y resolvemos problemas del entorno con lenguaje algebraico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del lenguaje algebraico? ¿Qué me costó traducir? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Traduce situaciones al lenguaje algebraico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Plantea problemas algebraicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con expresiones algebraicas','Problemas con expresiones algebraicas','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0793 · Matemática 2° T1 · Grado relativo y absoluto de un monomio y un polinomio
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=1 AND titulo='Grado relativo y absoluto de un monomio y un polinomio' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Clasificamos tarjetas con monomios y polinomios por grado (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el grado relativo y absoluto de un monomio y de un polinomio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y creamos polinomios con grado dado (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del grado? ¿Qué diferencia hay entre relativo y absoluto? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Determina el grado de monomios y polinomios.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios de grado.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Grado de monomios y polinomios','Grado de monomios y polinomios','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0794 · Matemática 2° T2 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=2 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos adivinanzas numéricas («pienso un número...») (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas del contexto con ecuaciones de primer grado (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Planteamos problemas de compras y edades y los resolvemos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas con ecuaciones? ¿Qué paso me cuesta? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Resuelve problemas con ecuaciones de primer grado.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Plantea y resuelve problemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con ecuaciones','Problemas con ecuaciones','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0795 · Matemática 2° T2 · Definición de ecuaciones de primer grado Lenguaje matemático
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=2 AND titulo='Definición de ecuaciones de primer grado Lenguaje matemático' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Equilibramos una balanza de platillos con objetos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la definición de ecuación de primer grado, el lenguaje matemático y la propiedad de la igualdad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ecuaciones y explicamos cada paso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las ecuaciones? ¿Qué relación tiene con la balanza? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica las ecuaciones de primer grado.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ecuaciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ecuaciones de primer grado','Ecuaciones de primer grado','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0796 · Matemática 2° T3 · Suma de ángulos internos de un triángulo cualquiera
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=3 AND titulo='Suma de ángulos internos de un triángulo cualquiera' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Recortamos los ángulos de un triángulo de papel y los juntamos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la suma de los ángulos internos de un triángulo y su demostración (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de ángulos en triángulos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la suma de ángulos? ¿Siempre suman 180°? ¿Cómo lo demostré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la demostración matemática.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica la suma de ángulos internos del triángulo.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con triángulos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ángulos internos del triángulo','Ángulos internos del triángulo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0797 · Matemática 2° T3 · Problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=3 AND titulo='Problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos triángulos en estructuras del colegio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas del contexto con triángulos y ángulos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Planteamos problemas de construcción con triángulos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas? ¿Dónde veo triángulos? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica propiedades de triángulos en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas geométricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con triángulos','Problemas con triángulos','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0798 · Matemática 2° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos acertijos lógicos y problemas de ajedrez (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos estrategias de razonamiento lógico: patrones, deducción y ensayo-error (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Creamos acertijos para otro grupo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del pensamiento lógico? ¿Qué estrategia usé? ¿Cómo me ayuda en otras materias? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica la paciencia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica estrategias de razonamiento lógico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Crea acertijos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Taller de pensamiento lógico','Taller de pensamiento lógico','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0799 · Matemática 2° T3 · Sudoku
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='2°'
+    AND trimestre=3 AND titulo='Sudoku' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos sudokus de dificultad creciente (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las estrategias del sudoku: candidatos, descarte y casillas únicas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Creamos un sudoku para un compañero (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del sudoku? ¿Qué estrategia funciona? ¿Me frustré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica estrategias del sudoku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve y crea sudokus.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Sudoku','Sudoku','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0800 · Matemática 3° T1 · Términos semejantes y su relación con la producción
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=1 AND titulo='Términos semejantes y su relación con la producción' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Agrupamos productos de una tienda por tipo para contar inventario (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los términos semejantes y su reducción, relacionados con inventarios y costos de producción (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Reducimos expresiones que modelan costos de una producción local (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los términos semejantes? ¿Qué relación tienen con un inventario? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la producción local.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Reduce términos semejantes.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Modela costos con expresiones algebraicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Términos semejantes en la producción','Términos semejantes en la producción','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0801 · Matemática 3° T1 · Productos notables (identidades algebraicas)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=1 AND titulo='Productos notables (identidades algebraicas)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Armamos con papel el cuadrado de un binomio (a+b)² (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los productos notables: cuadrado de binomio, diferencia de cuadrados, cubo de binomio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y verificamos con áreas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los productos notables? ¿Cómo lo vi con papel? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento visual.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica productos notables.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Verifica identidades con modelos geométricos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Productos notables','Productos notables','creativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0802 · Matemática 3° T1 · Deducción del binomio a la n- ésima potencia
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=1 AND titulo='Deducción del binomio a la n- ésima potencia' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Construimos el triángulo de Pascal (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la deducción del binomio a la n-ésima potencia con el triángulo de Pascal (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Desarrollamos binomios y comprobamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del binomio? ¿Qué patrón encontré? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora los patrones matemáticos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Desarrolla binomios a la n-ésima potencia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Aplica el triángulo de Pascal.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Binomio a la n','Binomio a la n','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0803 · Matemática 3° T2 · Mínimo Común Múltiplo (M.C.M)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=2 AND titulo='Mínimo Común Múltiplo (M.C.M)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos: ¿cada cuántos días coinciden dos micros? (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el MCM: múltiplos, descomposición en factores primos y aplicaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de coincidencias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del MCM? ¿Dónde lo uso? ¿Qué método prefiero? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula el MCM.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con MCM.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Mínimo común múltiplo','Mínimo común múltiplo','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0804 · Matemática 3° T2 · Máximo Común Divisor (M.C.D.)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=2 AND titulo='Máximo Común Divisor (M.C.D.)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Repartimos caramelos en bolsitas iguales sin que sobre (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el MCD: divisores, descomposición en factores primos y aplicaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de repartos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del MCD? ¿Qué diferencia tiene con el MCM? ¿Dónde lo uso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el reparto justo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula el MCD.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con MCD.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Máximo común divisor','Máximo común divisor','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0805 · Matemática 3° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos problemas de mejor jugada (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos aperturas, tácticas y problemas de razonamiento en ajedrez (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Organizamos un torneo del curso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del ajedrez? ¿Qué táctica usé? ¿Cómo manejé la derrota? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica el respeto al rival.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica tácticas del ajedrez.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de ajedrez.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ajedrez III','Ajedrez III','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0806 · Matemática 3° T3 · Sudoku
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='3°'
+    AND trimestre=3 AND titulo='Sudoku' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos sudokus difíciles en parejas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos estrategias avanzadas del sudoku: pares desnudos y descarte en bloque (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Creamos una competencia de sudokus (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del sudoku avanzado? ¿Qué estrategia nueva usé? ¿Cómo trabajé en pareja? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica estrategias avanzadas del sudoku.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve sudokus difíciles.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Sudoku avanzado','Sudoku avanzado','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0807 · Matemática 4° T1 · Resolución de problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=1 AND titulo='Resolución de problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos por qué no existe la raíz real de -1 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas con números reales y complejos aplicados al contexto y la tecnología (circuitos) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas y explicamos su uso en electricidad (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los complejos? ¿Para qué sirven? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la matemática aplicada.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica números complejos en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas tecnológicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con números complejos','Problemas con números complejos','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0808 · Matemática 4° T1 · Unidad Imaginaria y sus propiedades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=1 AND titulo='Unidad Imaginaria y sus propiedades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Intentamos resolver x² = -1 (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la unidad imaginaria i y sus propiedades (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios con i (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la unidad imaginaria? ¿Por qué se creó? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el pensamiento abstracto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica la unidad imaginaria y sus propiedades.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios con i.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La unidad imaginaria','La unidad imaginaria','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0809 · Matemática 4° T1 · Potencias de la unidad imaginaria
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=1 AND titulo='Potencias de la unidad imaginaria' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Descubrimos el ciclo de las potencias de i (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las potencias de la unidad imaginaria y su periodicidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios con potencias grandes (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las potencias de i? ¿Qué patrón encontré? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora los patrones matemáticos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula potencias de la unidad imaginaria.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Potencias de i','Potencias de i','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0810 · Matemática 4° T1 · Operaciones (adición, sustracción, multiplicación y división)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=1 AND titulo='Operaciones (adición, sustracción, multiplicación y división)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Representamos complejos en el plano (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la suma, resta, multiplicación y división de números complejos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y los representamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las operaciones? ¿Cuál me cuesta? ¿Cómo verifico? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Opera con números complejos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Operaciones con complejos','Operaciones con complejos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0811 · Matemática 4° T1 · Operaciones combinadas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=1 AND titulo='Operaciones combinadas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos en equipo un ejercicio largo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las operaciones combinadas con números complejos y la jerarquía de operaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos y verificamos ejercicios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las operaciones combinadas? ¿Qué error cometí? ¿Cómo lo corregí? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el trabajo en equipo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Resuelve operaciones combinadas con complejos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Verifica resultados.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Operaciones combinadas con complejos','Operaciones combinadas con complejos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0812 · Matemática 4° T2 · Métodos de resolución de una ecuación cuadrática
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Métodos de resolución de una ecuación cuadrática' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Armamos con fichas el completamiento de cuadrados (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los métodos de resolución de la ecuación cuadrática: completar cuadrados, factorización, fórmula general y método de Po-Shen Loh (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos una ecuación por los cuatro métodos y comparamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los métodos? ¿Cuál prefiero? ¿Cuándo conviene cada uno? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la diversidad de estrategias.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Resuelve ecuaciones cuadráticas por distintos métodos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Compara métodos de resolución.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Métodos para la ecuación cuadrática','Métodos para la ecuación cuadrática','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0813 · Matemática 4° T2 · Análisis de la discriminante
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Análisis de la discriminante' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Graficamos tres parábolas y contamos sus cortes con el eje x (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el análisis del discriminante y la naturaleza de las raíces (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Clasificamos ecuaciones según su discriminante (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del discriminante? ¿Qué me dice sin resolver? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Analiza el discriminante.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Clasifica ecuaciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El discriminante','El discriminante','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0814 · Matemática 4° T2 · Soluciones imaginarias, propiedades y operaciones
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Soluciones imaginarias, propiedades y operaciones' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos una ecuación con discriminante negativo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las soluciones imaginarias de la ecuación cuadrática y sus propiedades (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios con soluciones complejas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las soluciones imaginarias? ¿Qué significan en la gráfica? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el pensamiento abstracto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Resuelve ecuaciones con soluciones imaginarias.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Soluciones imaginarias','Soluciones imaginarias','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0815 · Matemática 4° T2 · Propiedades de las raíces de una ecuación cuadrática
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Propiedades de las raíces de una ecuación cuadrática' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Comprobamos suma y producto de raíces en ejemplos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las propiedades de las raíces: suma, producto y reconstrucción de la ecuación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Formamos ecuaciones a partir de sus raíces (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las propiedades? ¿Para qué sirven? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica las propiedades de las raíces.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Construye ecuaciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Propiedades de las raíces','Propiedades de las raíces','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0816 · Matemática 4° T2 · Aplicaciones
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Aplicaciones' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Lanzamos una pelota y estimamos su altura máxima (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos aplicaciones de la ecuación cuadrática: áreas, trayectorias y ganancias (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas reales con cuadráticas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las aplicaciones? ¿Qué problema resolví? ¿Tiene sentido la respuesta? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la matemática aplicada.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica la ecuación cuadrática.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas reales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Aplicaciones de la ecuación cuadrática','Aplicaciones de la ecuación cuadrática','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0817 · Matemática 4° T2 · Resolución de problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Resolución de problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos el crecimiento de una población o de un ahorro (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas aplicados al contexto con ecuaciones cuadráticas, intervalos y logaritmos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Planteamos y resolvemos problemas en grupo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas? ¿Qué herramienta usé? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica ecuaciones e intervalos en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas del contexto.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con cuadráticas y logaritmos','Problemas con cuadráticas y logaritmos','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0818 · Matemática 4° T2 · Intervalo real y representación gráfica de los intervalos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Intervalo real y representación gráfica de los intervalos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Representamos en la recta las edades permitidas para votar o conducir (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los intervalos reales: abiertos, cerrados, semiabiertos e infinitos y su gráfica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y operaciones con intervalos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los intervalos? ¿Dónde los uso? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Representa intervalos reales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Opera con intervalos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Intervalos reales','Intervalos reales','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0819 · Matemática 4° T2 · Sistema de logaritmos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=2 AND titulo='Sistema de logaritmos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Contamos cuántas veces duplicamos un papel para llegar a cierta altura (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los logaritmos: definición, propiedades y sistemas decimal y natural (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y problemas de crecimiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los logaritmos? ¿Qué relación tienen con las potencias? ¿Dónde se usan? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el pensamiento abstracto.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica las propiedades de los logaritmos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con logaritmos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Sistema de logaritmos','Sistema de logaritmos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0820 · Matemática 4° T3 · Problemas del contexto aplicados la ciencia y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Problemas del contexto aplicados la ciencia y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Comparamos dos ofertas de crédito de una feria (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos problemas del contexto aplicados a la ciencia y la tecnología con matemática financiera (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos casos reales y elegimos la mejor opción (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los problemas financieros? ¿Qué opción convenía? ¿Por qué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el consumo responsable.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica matemática financiera en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve casos financieros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas financieros del contexto','Problemas financieros del contexto','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0821 · Matemática 4° T3 · Valor del dinero en el tiempo
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Valor del dinero en el tiempo' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Comparamos lo que compraba Bs 100 hace diez años y hoy (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el valor del dinero en el tiempo: interés simple, compuesto e inflación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos el crecimiento de un ahorro (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del valor del dinero? ¿Por qué conviene ahorrar? ¿Qué es la inflación? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el ahorro.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula interés simple y compuesto.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de ahorro.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El valor del dinero en el tiempo','El valor del dinero en el tiempo','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0822 · Matemática 4° T3 · Créditos, inversiones y utilidades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Créditos, inversiones y utilidades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos un plan de pagos de un crédito (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los créditos, las inversiones y las utilidades: cuotas, tasas y rentabilidad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos el costo real de un crédito (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los créditos? ¿Cuánto se paga de más? ¿Cuándo conviene endeudarse? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el consumo responsable.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula costos de créditos y utilidades.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Analiza planes de pago.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Créditos, inversiones y utilidades','Créditos, inversiones y utilidades','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0823 · Matemática 4° T3 · Emprendimientos productivos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Emprendimientos productivos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Proponemos un emprendimiento del curso (venta de refrigerios, artesanías) (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos costos, precio de venta, punto de equilibrio y utilidades de un emprendimiento (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos el plan financiero del emprendimiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del emprendimiento? ¿Es rentable? ¿Qué riesgo tiene? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el trabajo productivo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula costos y utilidades de un emprendimiento.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora planes financieros.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Emprendimientos productivos','Emprendimientos productivos','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0824 · Matemática 4° T3 · Clasificación de fórmulas proposicionales (tautologia, Contradicción y
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Clasificación de fórmulas proposicionales (tautologia, Contradicción y Contingencia)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos frases como «Llueve o no llueve» (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la clasificación de fórmulas proposicionales con tablas de verdad (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos tablas de verdad y clasificamos fórmulas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la lógica proposicional? ¿Qué es una tautología? ¿Dónde la veo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Clasifica fórmulas proposicionales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora tablas de verdad.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tautología, contradicción y contingencia','Tautología, contradicción y contingencia','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0825 · Matemática 4° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='4°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Jugamos partidas con análisis de jugadas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos tácticas intermedias de ajedrez: clavada, horquilla y ataque doble (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Organizamos un torneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del ajedrez? ¿Qué táctica usé? ¿Cómo mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica el respeto al rival.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica tácticas intermedias del ajedrez.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Aplica tácticas en partidas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ajedrez IV','Ajedrez IV','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0826 · Matemática 5° T1 · Factorial de un número natural y sus propiedades
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Factorial de un número natural y sus propiedades' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Contamos de cuántas formas se ordenan 3, 4 y 5 compañeros en fila (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el factorial de un número natural y sus propiedades (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y problemas de ordenamiento (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del factorial? ¿Por qué crece tan rápido? ¿Dónde se usa? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula factoriales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas de ordenamiento.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El factorial','El factorial','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0827 · Matemática 5° T1 · Binomio de Newton
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Binomio de Newton' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Relacionamos el triángulo de Pascal con números combinatorios (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el binomio de Newton y el término general (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Desarrollamos binomios y calculamos términos específicos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del binomio de Newton? ¿Qué relación tiene con Pascal? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora los patrones matemáticos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica el binomio de Newton.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Calcula términos de binomios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'El binomio de Newton','El binomio de Newton','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0828 · Matemática 5° T1 · Recolección y organización de datos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Recolección y organización de datos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Diseñamos una encuesta sobre hábitos del curso (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la recolección y organización de datos: población, muestra, encuesta y tablas de frecuencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Aplicamos la encuesta y organizamos los datos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la recolección de datos? ¿Mi encuesta fue clara? ¿Qué mejoraría? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la veracidad de los datos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Organiza datos en tablas de frecuencia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Aplica encuestas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Recolección de datos','Recolección de datos','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0829 · Matemática 5° T1 · Tipos de variable: cuantitativa (discretas y continuas) y cualitativas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Tipos de variable: cuantitativa (discretas y continuas) y cualitativas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Clasificamos preguntas de la encuesta según su respuesta (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los tipos de variables: cuantitativas (discretas y continuas) y cualitativas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Clasificamos las variables de nuestra encuesta (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las variables? ¿Cuál es continua? ¿Qué gráfico corresponde a cada una? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el trabajo riguroso.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Clasifica variables estadísticas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Clasifica variables de su encuesta.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Tipos de variables','Tipos de variables','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0830 · Matemática 5° T1 · Ajuste de curvas y regresión lineal
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Ajuste de curvas y regresión lineal' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos talla y largo del brazo del curso y los graficamos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el ajuste de curvas y la regresión lineal: diagrama de dispersión y recta de ajuste (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos la recta de regresión y hacemos predicciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la regresión? ¿Hay relación entre las variables? ¿Qué tan confiable es la predicción? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el análisis de datos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica la regresión lineal.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Realiza predicciones con datos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Regresión lineal','Regresión lineal','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0831 · Matemática 5° T1 · Representación gráfica e interpretación de la información
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Representación gráfica e interpretación de la información' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos gráficos de periódicos bolivianos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la representación gráfica e interpretación de la información: barras, sectores, histogramas y líneas (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos gráficos con los datos de nuestra encuesta (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los gráficos? ¿Cuál representa mejor mis datos? ¿Cómo detecto un gráfico engañoso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la información veraz.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Interpreta gráficos estadísticos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora gráficos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Gráficos e interpretación','Gráficos e interpretación','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0832 · Matemática 5° T1 · Manejo de datos estadísticos en Excel
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=1 AND titulo='Manejo de datos estadísticos en Excel' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Introducimos los datos de la encuesta en una hoja de cálculo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el manejo de datos estadísticos en Excel: tablas, fórmulas (PROMEDIO, CONTAR.SI) y gráficos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos un informe estadístico digital (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de Excel? ¿Qué fórmula me sirvió? ¿Qué ventajas tiene? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el uso responsable de la tecnología.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Usa Excel para procesar datos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora informes estadísticos digitales.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Estadística en Excel','Estadística en Excel','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0833 · Matemática 5° T2 · Conversión de un sistema a otro
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Conversión de un sistema a otro' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos un ángulo con transportador y lo expresamos en grados y radianes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los sistemas de medida angular: sexagesimal, centesimal y radial, y la conversión de un sistema a otro (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios de conversión (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los sistemas angulares? ¿Por qué existe el radián? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Convierte medidas angulares.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios de conversión.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Sistemas de medida angular','Sistemas de medida angular','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0834 · Matemática 5° T2 · Funciones trigonométricas pares e impares
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Funciones trigonométricas pares e impares' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Graficamos seno y coseno y observamos su simetría (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las funciones trigonométricas pares e impares (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Clasificamos funciones y comprobamos con gráficas (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la paridad? ¿Qué simetría tiene cada función? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento visual.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Clasifica funciones trigonométricas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Comprueba con gráficas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Funciones pares e impares','Funciones pares e impares','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0835 · Matemática 5° T2 · Definición
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Definición' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos lados de triángulos rectángulos de cartón (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la definición de las razones trigonométricas en el triángulo rectángulo (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos razones de triángulos medidos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las razones? ¿Se mantienen en triángulos semejantes? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el trabajo preciso.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Define las razones trigonométricas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Calcula razones en triángulos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Razones trigonométricas: definición','Razones trigonométricas: definición','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0836 · Matemática 5° T2 · Teorema de Pitágoras
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Teorema de Pitágoras' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Comprobamos con cuadrados de papel el teorema (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el teorema de Pitágoras y su demostración (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de alturas y distancias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de Pitágoras? ¿Cómo lo demostré? ¿Dónde lo uso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la demostración matemática.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica el teorema de Pitágoras.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Teorema de Pitágoras','Teorema de Pitágoras','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0837 · Matemática 5° T2 · Funciones trigonométricas (seno, coseno y tangente)
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Funciones trigonométricas (seno, coseno y tangente)' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Construimos un clinómetro y medimos la altura de un árbol (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las funciones trigonométricas seno, coseno y tangente (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos alturas de objetos del colegio (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las funciones trigonométricas? ¿Coincidió la altura? ¿Qué error hubo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la matemática aplicada.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica seno, coseno y tangente.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Calcula alturas inaccesibles.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Seno, coseno y tangente','Seno, coseno y tangente','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0838 · Matemática 5° T2 · Teorema de Seno
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Teorema de Seno' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos un triángulo no rectángulo en el patio (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el teorema del seno (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos triángulos oblicuángulos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del teorema del seno? ¿Cuándo se usa? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica el teorema del seno.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve triángulos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Teorema del seno','Teorema del seno','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0839 · Matemática 5° T2 · Teorema de Coseno
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=2 AND titulo='Teorema de Coseno' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Calculamos la distancia entre dos puntos separados por un obstáculo (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el teorema del coseno (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos triángulos oblicuángulos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del teorema del coseno? ¿Cuándo lo uso en vez del seno? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica el teorema del coseno.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve triángulos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Teorema del coseno','Teorema del coseno','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0840 · Matemática 5° T3 · Transformación de suma a producto y de suma
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=3 AND titulo='Transformación de suma a producto y de suma' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Comprobamos con calculadora una identidad (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la transformación de suma a producto y de producto a suma (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Demostramos identidades (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las transformaciones? ¿Para qué sirven? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la demostración matemática.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica transformaciones trigonométricas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Demuestra identidades.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Identidades: suma a producto','Identidades: suma a producto','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0841 · Matemática 5° T3 · Sistemas de coordenadas rectangulares y su los saberes ancestrales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=3 AND titulo='Sistemas de coordenadas rectangulares y su los saberes ancestrales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Observamos el trazado de Tiwanaku y de terrazas agrícolas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el sistema de coordenadas rectangulares y su relación con los saberes ancestrales de orientación y trazado (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Ubicamos en el plano puntos de un sitio arqueológico (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las coordenadas? ¿Cómo se orientaban nuestros ancestros? ¿Qué me sorprendió? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora los saberes ancestrales.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica el sistema de coordenadas rectangulares.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Ubica puntos en el plano.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Coordenadas y saberes ancestrales','Coordenadas y saberes ancestrales','cultural',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0842 · Matemática 5° T3 · Condiciones de paralelismo y perpendicularidad
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=3 AND titulo='Condiciones de paralelismo y perpendicularidad' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Identificamos rectas paralelas y perpendiculares en el aula (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las condiciones de paralelismo y perpendicularidad entre rectas: pendientes (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios y graficamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del paralelismo? ¿Qué relación tienen las pendientes? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica condiciones de paralelismo y perpendicularidad.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Grafica rectas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Paralelismo y perpendicularidad','Paralelismo y perpendicularidad','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0843 · Matemática 5° T3 · Resolución de problemas aplicados al tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=3 AND titulo='Resolución de problemas aplicados al tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Calculamos distancias en un mapa digital con coordenadas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas aplicados a la tecnología con geometría analítica (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de rutas y ubicaciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas? ¿Qué herramienta usé? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la perseverancia.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica la geometría analítica en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas tecnológicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas de geometría analítica','Problemas de geometría analítica','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0844 · Matemática 5° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='5°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos combinaciones de mate (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos ejercicios de razonamiento en ajedrez: combinaciones y mates (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Organizamos un torneo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del ajedrez? ¿Qué combinación descubrí? ¿Cómo mejoro? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica el respeto al rival.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica combinaciones de ajedrez.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios de combinación.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ajedrez V','Ajedrez V','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0845 · Matemática 6° T1 · Definición y antecedentes
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=1 AND titulo='Definición y antecedentes' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Cortamos un cono de papel para ver las cónicas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la definición de la parábola como lugar geométrico y sus antecedentes (Apolonio) (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Trazamos una parábola con hilo, regla y escuadra (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la parábola? ¿Dónde la veo? ¿Cómo la tracé? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la historia de la matemática.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Define la parábola como lugar geométrico.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Traza parábolas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'La parábola: definición y antecedentes','La parábola: definición y antecedentes','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0846 · Matemática 6° T1 · Resolución de problemas aplicados al contexto y la tecnología
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=1 AND titulo='Resolución de problemas aplicados al contexto y la tecnología' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Analizamos antenas parabólicas y puentes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de problemas aplicados al contexto y la tecnología con la parábola (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de antenas y trayectorias (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí resolviendo problemas? ¿Qué aplicación me sorprendió? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la matemática aplicada.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica la parábola en problemas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas tecnológicos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Problemas con la parábola','Problemas con la parábola','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0847 · Matemática 6° T1 · Elementos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=1 AND titulo='Elementos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Identificamos en una gráfica el foco, el vértice y la directriz (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los elementos de la parábola: vértice, foco, directriz, eje y lado recto (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Determinamos elementos a partir de ecuaciones (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los elementos? ¿Para qué sirve el foco? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Identifica los elementos de la parábola.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Determina elementos desde ecuaciones.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Elementos de la parábola','Elementos de la parábola','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0848 · Matemática 6° T1 · Parábola que pasa por tres puntos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=1 AND titulo='Parábola que pasa por tres puntos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Marcamos tres puntos de la trayectoria de una pelota en una foto (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la ecuación de la parábola que pasa por tres puntos con sistemas de ecuaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Calculamos la ecuación y la comprobamos en GeoGebra (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Coincidió la ecuación con la trayectoria? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la tecnología como apoyo.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Determina la parábola que pasa por tres puntos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Comprueba con software.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Parábola por tres puntos','Parábola por tres puntos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0849 · Matemática 6° T2 · Agrupamiento de elementos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=2 AND titulo='Agrupamiento de elementos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Agrupamos objetos del aula con distintos criterios (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la noción de conjunto como agrupamiento de elementos y la relación de pertenencia (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Formamos conjuntos con criterios propios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los conjuntos? ¿Qué criterio usé? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el orden lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica la noción de conjunto y pertenencia.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Forma conjuntos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Noción de conjunto','Noción de conjunto','ludica',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0850 · Matemática 6° T2 · Notación de conjuntos numéricos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=2 AND titulo='Notación de conjuntos numéricos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Clasificamos números en N, Z, Q, I y R (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la notación de los conjuntos numéricos y sus relaciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos un diagrama de los conjuntos numéricos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los conjuntos numéricos? ¿Cómo se incluyen? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Usa la notación de conjuntos numéricos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora diagramas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Conjuntos numéricos','Conjuntos numéricos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0851 · Matemática 6° T2 · Determinación de un conjunto por extensión o comprensión
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=2 AND titulo='Determinación de un conjunto por extensión o comprensión' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Describimos un mismo conjunto de dos formas (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la determinación de un conjunto por extensión y por comprensión (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de las formas de determinar conjuntos? ¿Cuándo uso cada una? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la precisión.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Determina conjuntos por extensión y comprensión.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Extensión y comprensión','Extensión y comprensión','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0852 · Matemática 6° T2 · Conjuntos especiales: unitario, vacío, universal
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=2 AND titulo='Conjuntos especiales: unitario, vacío, universal' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Buscamos ejemplos de conjuntos vacíos y unitarios (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos los conjuntos especiales: unitario, vacío y universal (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos ejemplos propios (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de los conjuntos especiales? ¿Qué ejemplo me gustó? ¿Qué me costó? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Identifica conjuntos especiales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Construye ejemplos.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Conjuntos especiales','Conjuntos especiales','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0853 · Matemática 6° T2 · Cardinalidad y problemas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=2 AND titulo='Cardinalidad y problemas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Encuestamos qué deportes practica el curso (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la cardinalidad y la resolución de problemas con diagramas de Venn (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos el problema con los datos de la encuesta (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de la cardinalidad? ¿Cómo me ayudó el diagrama? ¿Verifiqué? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el análisis de datos.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula cardinalidades.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas con diagramas de Venn.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Cardinalidad y problemas','Cardinalidad y problemas','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0854 · Matemática 6° T3 · Exponentes y radicales
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Exponentes y radicales' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos en grupo una cadena de potencias (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las leyes de exponentes y radicales (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios tipo examen de ingreso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de exponentes y radicales? ¿Qué ley olvido? ¿Cómo me preparo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la preparación académica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica leyes de exponentes y radicales.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Exponentes y radicales','Exponentes y radicales','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0855 · Matemática 6° T3 · Operaciones con expresiones algebraicas
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Operaciones con expresiones algebraicas' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos ejercicios de repaso en estaciones (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las operaciones con expresiones algebraicas: productos notables, factorización y fracciones (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios tipo examen de ingreso (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué tema debo repasar? ¿Cómo me organizo? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la preparación académica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Opera con expresiones algebraicas.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Expresiones algebraicas','Expresiones algebraicas','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0856 · Matemática 6° T3 · Resolución de triángulos rectángulos y oblicuángulos
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Resolución de triángulos rectángulos y oblicuángulos' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Medimos un terreno irregular con cinta y ángulos (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos la resolución de triángulos rectángulos y oblicuángulos (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas tipo examen (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué teorema uso en cada caso? ¿Qué debo repasar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la preparación académica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Resuelve triángulos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas tipo examen.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Resolución de triángulos','Resolución de triángulos','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0857 · Matemática 6° T3 · Progresiones y análisis combinatorio
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Progresiones y análisis combinatorio' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Contamos el ahorro diario creciente de un mes (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos las progresiones aritméticas y geométricas y el análisis combinatorio (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos problemas de ahorro y conteo (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de progresiones y combinatoria? ¿Qué me costó? ¿Dónde lo uso? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el razonamiento lógico.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica progresiones y combinatoria.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve problemas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Progresiones y combinatoria','Progresiones y combinatoria','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0858 · Matemática 6° T3 · Cálculo del término n-simo aplicando el Binomio de Newton
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Cálculo del término n-simo aplicando el Binomio de Newton' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Recordamos el triángulo de Pascal (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el cálculo del término n-ésimo aplicando el binomio de Newton (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Resolvemos ejercicios tipo examen (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Recordé la fórmula? ¿Qué debo repasar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la preparación académica.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Calcula el término n-ésimo de un binomio.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Resuelve ejercicios.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Término n-ésimo del binomio','Término n-ésimo del binomio','investigativa',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0859 · Matemática 6° T3 · Resolución de exámenes para diferentes instituciones superiores
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Resolución de exámenes para diferentes instituciones superiores' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Resolvemos un examen de ingreso de una universidad pública boliviana (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos estrategias para resolver exámenes de ingreso: manejo del tiempo, descarte y verificación (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos un banco de preguntas comentado (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí? ¿Qué temas debo reforzar? ¿Cómo manejo los nervios? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora la preparación para su proyecto de vida.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Aplica estrategias de resolución de exámenes.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora bancos de preguntas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Exámenes de ingreso','Exámenes de ingreso','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0860 · Matemática 6° T3 · GeoGebra
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='GeoGebra' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Exploramos GeoGebra en celulares o computadoras (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos el uso de GeoGebra para graficar funciones, construir figuras y comprobar resultados (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Elaboramos una construcción dinámica y la presentamos (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí de GeoGebra? ¿Qué construí? ¿Cómo me ayuda a estudiar? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Valora el uso responsable de la tecnología.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Usa GeoGebra para representar objetos matemáticos.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Elabora construcciones dinámicas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'GeoGebra','GeoGebra','productiva',6,
+      mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
+  END IF;
+END $do$;
+
+-- S0861 · Matemática 6° T3 · Taller de pensamiento lógico
+DO $do$
+DECLARE c uuid; mp uuid; mt uuid; mr uuid; mv uuid; cs uuid; cb uuid; ch uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos WHERE nivel='Secundaria' AND area='Matemática' AND grado='6°'
+    AND trimestre=3 AND titulo='Taller de pensamiento lógico' ORDER BY created_at LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_secuencias_didacticas WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Práctica',c,'Jugamos partidas con reloj (Práctica)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mp;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Teoría',c,'Estudiamos combinaciones y mates avanzados en ajedrez (Teoría)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mt;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Producción',c,'Organizamos un torneo final (Producción)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mr;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, momento, contenido_id, texto, notas)
+      VALUES ('Secundaria','Matemática','Valoración',c,'Reflexionamos: ¿Qué aprendí del ajedrez en estos años? ¿Cómo me ayudó a pensar? ¿Qué logré? (Valoración)','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO mv;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SER','Practica el respeto al rival.','actitudinal',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cs;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','SABER','Explica combinaciones y mates avanzados.','conceptual',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO cb;
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, dimension, texto, tipo_contenido, contenido_id, notas)
+      VALUES ('Secundaria','Matemática','HACER','Aplica combinaciones en partidas.','procedimental',c,'Ampliación 2026-12: secuencia para enunciado oficial sin secuencia') RETURNING id INTO ch;
+    INSERT INTO public.cat_secuencias_didacticas (contenido_id, titulo, descripcion_corta, enfoque, duracion_periodos,
+      practica_id, teoria_id, produccion_id, valoracion_id, criterios_sugeridos, recursos_sugeridos, origen, notas)
+      VALUES (c,'Ajedrez VI','Ajedrez VI','ludica',6,
       mp,mt,mr,mv,ARRAY[cs,cb,ch],ARRAY[]::uuid[],'oficial','Ampliación 2026-12: secuencia para enunciado oficial sin secuencia');
   END IF;
 END $do$;
