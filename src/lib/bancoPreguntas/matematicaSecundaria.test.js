@@ -55,7 +55,9 @@ describe('qué banco le toca a cada curso', () => {
     expect(
       await bancoDe({ area: 'Matemática', curso: { level: 'Primaria', grade: '4' } }).cargar(),
     ).not.toBe(MATEMATICA_SEC_1)
-    expect(bancoDe({ area: 'Matemática', curso: { level: 'Primaria', grade: '1' } })).toBeNull()
+    expect(
+      await bancoDe({ area: 'Matemática', curso: { level: 'Primaria', grade: '1' } }).cargar(),
+    ).not.toBe(MATEMATICA_SEC_1)
   })
 })
 

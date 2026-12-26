@@ -3,10 +3,12 @@
  * el PDC del maestro (ver lib/preguntasSugeridas.js).
  *
  * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
- * 4.° y Educación Física 4.°, 5.° y 6.° de Primaria (08-11-2026), y Matemática
- * 1.° a 6.° de Secundaria (25-12-2026); las demás
- * áreas se agregan por tandas. Cada banco
- * se baja recién cuando el maestro pide las preguntas: son cientos de textos
+ * 1.° a 6.° de Primaria (1.° a 3.°, 5.° y 6.° desde el 26-12-2026), Educación
+ * Física 4.°, 5.° y 6.° de Primaria (08-11-2026), Ciencias Naturales,
+ * Comunicación y Lenguajes y Ciencias Sociales 1.° a 6.° de Primaria
+ * (26-12-2026) y Matemática 1.° a 6.° de Secundaria (25-12-2026); las demás
+ * áreas se agregan por tandas. Cada banco se baja recién cuando el maestro
+ * pide las preguntas: son cientos de textos
  * que no tienen por qué pesar en el cuaderno de quien no los usa.
  */
 
@@ -22,8 +24,13 @@ const BANCOS = [
   {
     area: /matematica/,
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
-    grados: [4],
-    cargar: () => import('./matematica4.js').then((m) => m.MATEMATICA_4),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) =>
+      ({
+        4: () => import('./matematica4.js').then((m) => m.MATEMATICA_4),
+        5: () => import('./matematica5.js').then((m) => m.MATEMATICA_5),
+        6: () => import('./matematica6.js').then((m) => m.MATEMATICA_6),
+      })[g]?.() ?? import('./matematica1a3.js').then((m) => m[`MATEMATICA_${g}`]),
   },
   {
     area: /matematica/,
@@ -38,6 +45,33 @@ const BANCOS = [
         5: () => import('./matematicaSec5.js').then((m) => m.MATEMATICA_SEC_5),
         6: () => import('./matematicaSec6.js').then((m) => m.MATEMATICA_SEC_6),
       })[g](),
+  },
+  {
+    area: /ciencias naturales/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) =>
+      import(g < 4 ? './cienciasNaturales1a3.js' : './cienciasNaturales4a6.js').then(
+        (m) => m[`CIENCIAS_NATURALES_${g}`],
+      ),
+  },
+  {
+    area: /comunicacion/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) =>
+      import(g < 4 ? './comunicacion1a3.js' : './comunicacion4a6.js').then(
+        (m) => m[`COMUNICACION_${g}`],
+      ),
+  },
+  {
+    area: /ciencias sociales/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) =>
+      import(g < 4 ? './cienciasSociales1a3.js' : './cienciasSociales4a6.js').then(
+        (m) => m[`CIENCIAS_SOCIALES_${g}`],
+      ),
   },
   {
     area: /educacion fisica/,

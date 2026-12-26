@@ -212,7 +212,7 @@ describe('la prueba con hoja de burbujas', () => {
   it('sin banco para el área no ofrece sugerir', () => {
     const { trabajos } = crearPrueba({}, 'c1', { titulo: 'X', fecha: '2026-03-16', preguntas: 2 })
     const tema = { num: 1, semana: 1, contenidos: [{ titulo: 'El cuento' }], criterios: [] }
-    render(<Envoltura inicial={trabajos} tema={tema} area="Comunicación y Lenguajes" />)
+    render(<Envoltura inicial={trabajos} tema={tema} area="Educación Musical" />)
     expect(document.body.textContent).not.toMatch(/Sugerir preguntas/)
   })
 })
