@@ -950,3 +950,1523 @@ BEGIN
       ('BTH','Gestión Ambiental',c,'HACER','Diseña un emprendimiento de economía circular.','Ampliación 2026-12: actividades propias del módulo de BTH');
   END IF;
 END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'MAQUINARIA AGRÍCOLA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Organizamos el taller y reconocemos las herramientas y máquinas agrícolas de la unidad educativa, con la guía de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: evolución, clasificación y uso seguro de la maquinaria agrícola','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un inventario ilustrado de herramientas y máquinas con su uso y mantenimiento según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el uso responsable de la maquinaria para no dañar el suelo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Cuida las herramientas y el espacio de trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Clasifica la maquinaria agrícola según su función.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora el inventario y la ficha de mantenimiento de herramientas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'FISIOLOGÍA VEGETAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Realizamos experimentos sencillos de ósmosis y transpiración con plantas del huerto para observar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: difusión, ósmosis, absorción y conducción del agua y fotosíntesis','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Registramos en un informe con dibujos los resultados de los experimentos sobre {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre cómo el cuidado del agua influye en la vida de las plantas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la vida de las plantas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los procesos fisiológicos de las plantas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Realiza y registra experimentos de fisiología vegetal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN AL ESTUDIO DE SUELOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Abrimos un perfil de suelo en el terreno escolar y observamos sus horizontes, relacionándolo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: edafología, factores de formación, perfil y componentes del suelo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos una maqueta o lámina del perfil del suelo observado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el suelo como ser vivo que debemos cuidar','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora el suelo como base de la producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la formación y el perfil del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Describe el perfil de un suelo local.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'IMPLEMENTOS AGRÍCOLAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Observamos en una parcela cómo se usan y regulan los arados y las rastras, vinculándolo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: clases de arados, rastras, subsoladores, niveladoras y su regulación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos fichas técnicas de los implementos con su uso adecuado según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la labranza que conserva el suelo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Cuida el suelo al usar implementos agrícolas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las clases de implementos agrícolas y su regulación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora fichas técnicas de implementos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A BOTÁNICA GENERAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Recolectamos plantas del entorno y las agrupamos por sus características, iniciando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: definición y divisiones de la botánica pura y aplicada','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Armamos un pequeño herbario escolar con fichas, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el valor de las plantas en la vida de la comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la diversidad vegetal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las divisiones de la botánica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora un herbario con fichas botánicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'ORGANOLOGÍA VEGETAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Disecamos plantas completas y separamos raíz, tallo, hoja, flor y fruto para estudiar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: estructura del cormo, morfología y órganos reproductivos de las plantas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos láminas con los órganos vegetales rotulados según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre cómo cada órgano cumple una función para la vida','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la vida de las plantas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Describe los órganos vegetales y sus funciones.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora láminas de organografía vegetal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ASPECTOS BÁSICOS DEL FUNCIONAMIENTO DE LOS AGRO ECOSISTEMAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Recorremos una chacra y registramos los seres vivos que conviven en ella, mirando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: el agroecosistema, su biodiversidad y su evolución','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos el esquema del agroecosistema visitado con sus relaciones, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la biodiversidad como aliada de la producción','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la biodiversidad en la producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica el funcionamiento de un agroecosistema.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Representa las relaciones de un agroecosistema local.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PROPIEDADES FÍSICAS DEL SUELO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Determinamos la textura de muestras de suelo con la prueba del tacto y del frasco, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: textura, clases texturales, densidad y estructura del suelo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos el informe de laboratorio de textura de los suelos analizados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre cómo conocer el suelo mejora la siembra','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Trabaja con orden y precisión en el laboratorio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las propiedades físicas del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Determina la textura de muestras de suelo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PROPIEDADES QUÍMICAS DEL SUELO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Medimos el pH de muestras de suelo con tiras o indicadores caseros, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: pH, conductividad, coloides y capacidad de intercambio del suelo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un cuadro comparativo de pH de los suelos y su recomendación de manejo según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el uso de abonos que no dañen el suelo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Cuida el equilibrio químico del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las propiedades químicas del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Mide e interpreta el pH de muestras de suelo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'BASES ECOLÓGICO PARA EL MANEJO SUSTENTABLES DE AGRO ECOSISTEMAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Identificamos plagas y malezas de la parcela y sus enemigos naturales, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: principios del manejo ecológico de plagas, malezas y enfermedades','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Preparamos un biopreparado o plan de control ecológico para la parcela aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre los daños de los agroquímicos en la salud y el ambiente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Asume prácticas de producción sin agroquímicos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los principios del manejo ecológico de plagas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora un plan de control ecológico.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'AGUA Y AIRE DEL SUELO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Medimos la infiltración del agua en distintos suelos con un cilindro sencillo, observando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: comportamiento y movimiento del agua y del aire en el suelo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un informe comparativo de infiltración con recomendaciones de riego según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el uso eficiente del agua en la agricultura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Usa el agua con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica el movimiento del agua y el aire en el suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Mide la infiltración y propone un manejo del riego.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'BASES CONCEPTUALES DE LA AGROECOLOGÍA Y LA AGRICULTURA SUSTENTABLE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Comparamos una parcela convencional y una agroecológica de la zona, guiándonos por {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: agroecología, agricultura de altos insumos y sustentabilidad','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un cuadro comparativo de ambos modelos de producción con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el modelo de producción que conviene a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la producción sustentable.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los fundamentos de la agroecología.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Compara modelos de producción agrícola.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'PRECIPITACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Construimos un pluviómetro casero y registramos la lluvia durante la semana para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: clases y medida de la precipitación, isoyetas y régimen pluviométrico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un gráfico de precipitación con los datos registrados aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la importancia de la lluvia para el calendario agrícola','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora el saber local sobre el clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las clases y la medida de la precipitación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Registra y grafica datos de precipitación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'BOTÁNICA SISTEMÁTICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Clasificamos muestras de plantas, hongos y algas del entorno según sus características para iniciar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: clasificaciones antiguas y modernas y los organismos inferiores','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un cuadro de clasificación con ejemplos locales según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la diversidad de vida de nuestra región','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la diversidad de los seres vivos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los sistemas de clasificación botánica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Clasifica organismos del entorno.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'CLASIFICACIÓN DE BOTÁNICA SISTEMÁTICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Comparamos semillas y hojas de monocotiledóneas y dicotiledóneas de cultivos locales, observando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: clases, órdenes y familias de monocotiledóneas y dicotiledóneas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un catálogo de cultivos locales por familia botánica aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la riqueza de especies cultivadas en Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora las especies nativas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Diferencia monocotiledóneas y dicotiledóneas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora un catálogo de cultivos por familia.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'INTRODUCCIÓN A LA AGRO CLIMATOLOGÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Observamos y anotamos el estado del tiempo cada día de la semana, como base de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: atmósfera, tiempo y clima y su aplicación a la agricultura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un registro meteorológico semanal con conclusiones agrícolas según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre los indicadores naturales del clima que usan nuestros abuelos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora los saberes ancestrales sobre el clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Diferencia tiempo y clima y su relación con la agricultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Registra datos meteorológicos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'TEMPERATURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Medimos la temperatura del aire y del suelo a distintas horas con termómetro, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: distribución y variación de la temperatura y su efecto en los cultivos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Graficamos las temperaturas registradas y su relación con los cultivos según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre cómo proteger los cultivos de los cambios de temperatura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Cuida los cultivos ante el clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la variación de la temperatura y su efecto en los cultivos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Mide y grafica la temperatura.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'ELEMENTOS Y FACTORES DEL CLIMA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Armamos una pequeña estación meteorológica con veleta y medidor de humedad para estudiar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: radiación, viento, evaporación, presión, humedad y heladas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un informe del clima local con medidas de protección ante heladas según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre las prácticas ancestrales contra las heladas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora las prácticas locales frente al clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los elementos y factores del clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Registra elementos del clima y propone medidas de protección.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'ABONOS ORGÁNICOS EN LA PRODUCCIÓN AGROECOLÓGICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Preparamos compost o bocashi con residuos del colegio y de la casa, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: tipos de abonos orgánicos, su importancia y su preparación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos una ficha técnica del abono preparado con su registro de temperatura según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el aprovechamiento de los residuos orgánicos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Asume el aprovechamiento de residuos orgánicos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los tipos de abonos orgánicos y su elaboración.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Prepara un abono orgánico siguiendo un procedimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'BASES CONCEPTUALES DE LA AGROECOLOGÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Entrevistamos a un productor agroecológico de la zona sobre sus prácticas, relacionándolas con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: desarrollo de la agroecología, sustentabilidad y agricultura de altos insumos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un mural sobre los principios agroecológicos aplicados en la comunidad con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la soberanía alimentaria de nuestras familias','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la soberanía alimentaria.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los principios de la agroecología.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Presenta prácticas agroecológicas de su comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ECOLOGÍA DE CULTIVOS AGRÍCOLAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Observamos y registramos las fases fenológicas de un cultivo del huerto, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: fases fenológicas, observaciones e índices bioclimáticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos la ficha fenológica del cultivo observado con sus registros según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la paciencia y la observación en el trabajo agrícola','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Muestra constancia en la observación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las fases fenológicas de los cultivos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Registra las fases fenológicas de un cultivo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'INFRAESTRUCTURA AGROECOLÓGICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Visitamos depósitos y silos de la comunidad y vemos cómo conservan la cosecha, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: depósitos, silos y almacenes agroecológicos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Diseñamos en maqueta una infraestructura de almacenamiento para la cosecha escolar con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre cómo evitar la pérdida de alimentos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Cuida los alimentos y evita su desperdicio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los tipos de infraestructura agroecológica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Diseña una infraestructura de almacenamiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'HORTICULTURA GENERAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Preparamos almácigos y trasplantamos hortalizas en el huerto escolar, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: multiplicación, implantación y labores culturales de las hortalizas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos el calendario hortícola del huerto escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el consumo de hortalizas sanas en la familia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la alimentación saludable.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la multiplicación y las labores de las hortalizas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Implanta y maneja cultivos hortícolas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'FLORICULTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Cultivamos flores de corte en macetas o canteros del colegio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: tipos de flores, flores de corte y diseño de parques y jardines','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Diseñamos un jardín para el colegio con las especies estudiadas según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el valor estético y económico de las flores','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora el cuidado de los espacios verdes.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica el cultivo de flores de corte.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Diseña un jardín con especies florales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'LA FRUTICULTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Recorremos huertos frutales de la zona y registramos especies y cuidados, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: importancia económica y alimentaria de la fruticultura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un mapa de frutales de la comunidad aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el potencial frutícola de nuestra región','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora la producción frutícola local.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la importancia de la fruticultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora un mapa de frutales locales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'CULTIVO DE CÍTRICOS (LIMA, LIMÓN, NARANJA Y MANDARINA)' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Seleccionamos semillas y preparamos porta injertos de cítricos en el vivero, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: selección de semillas, porta injertos, clima, suelo y prácticas culturales de los cítricos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos la ficha técnica del cultivo de un cítrico aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el cuidado paciente que requieren los frutales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Muestra constancia en el cuidado de los frutales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica el manejo del cultivo de cítricos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Prepara porta injertos y elabora fichas técnicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'EL CULTIVO DE LAS DIVERSAS FRUTAS DEL CONTEXTO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Practicamos injertos en plantas del vivero escolar, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: características botánicas, variedades, injertación y cuidado de frutales locales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un registro de los injertos realizados y su prendimiento según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la recuperación de variedades frutales nativas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora las variedades frutales nativas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica las técnicas de injertación de frutales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Realiza injertos y registra su avance.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'DASONOMÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Visitamos un bosque o plantación cercana y observamos su estructura, guiados por {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: dasonomía, silvicultura, densidad y características del bosque','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos una ficha descriptiva del bosque visitado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la deforestación y su impacto en la comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Asume el cuidado de los bosques.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la dasonomía y la silvicultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Describe la estructura de un bosque local.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'DASOMETRÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Medimos altura y diámetro de árboles del colegio con instrumentos sencillos, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: medición de árboles y cálculo de volumen de madera','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos una planilla con las medidas y el volumen calculado de los árboles aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre el aprovechamiento forestal sostenible','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora el aprovechamiento sostenible del bosque.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la medición forestal y el cálculo de volumen.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Mide árboles y calcula su volumen.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'VIVERO FORESTAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Preparamos bolsas y sustrato y sembramos especies forestales en el vivero escolar, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: factores, instalaciones y manejo de un vivero forestal','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos el plan de manejo del vivero con su calendario de riego según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la reforestación como compromiso con la Madre Tierra','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Asume compromiso con la reforestación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la instalación y el manejo de un vivero forestal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Produce plantines forestales en vivero.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'AGROFORESTERÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Identificamos en la comunidad parcelas donde conviven árboles, cultivos y animales, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: sistemas agrosilvícola, silvopastoril y agrosilvopastoril','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Diseñamos un sistema agroforestal para una parcela local aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre la producción integrada que cuida el suelo y el agua','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Valora los sistemas productivos integrados.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica los sistemas agroforestales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Diseña un sistema agroforestal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agroecología' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'GESTIÓN AMBIENTAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agroecología',c,'Práctica','Identificamos los impactos ambientales de la producción agrícola de la zona, mirando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Teoría','Estudiamos {tema}: ecología, administración ambiental y desarrollo sostenible','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Producción','Elaboramos un plan de gestión ambiental para la unidad productiva escolar con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'Valoración','Reflexionamos sobre producir sin dañar la Madre Tierra','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agroecología',c,'SER','Asume prácticas de producción sostenible.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'SABER','Explica la gestión ambiental y el desarrollo sostenible.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agroecología',c,'HACER','Elabora un plan de gestión ambiental.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'SEGURIDAD OCUPACIONAL Y MEDIO AMBIENTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Recorremos la unidad productiva identificando riesgos y el estado del ecosistema, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: ecosistema regional, conservación, mitigación y normas de seguridad en el trabajo agropecuario','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos un mapa de riesgos y de cuidados ambientales de la unidad productiva con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre trabajar seguros y en armonía con la naturaleza','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Cumple normas de seguridad y cuida el ambiente.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica los riesgos del trabajo agropecuario y su prevención.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora el mapa de riesgos de la unidad productiva.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'BOTÁNICA Y FISIOLOGÍA VEGETAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Observamos células vegetales al microscopio o con lupa y dibujamos sus partes, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: célula y tejido vegetal, morfología y funciones de la planta','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos láminas de la célula y los tejidos vegetales aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre la vida que sostienen las plantas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora la vida vegetal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la célula y los tejidos vegetales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Representa estructuras vegetales observadas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HERRAMIENTAS Y TALLER DE MAQUINARIA AGRÍCOLA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Organizamos el taller con su croquis y ubicamos herramientas y máquinas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: organización del taller, herramientas y maquinaria agrícola','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos el croquis del taller y el inventario de herramientas con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el orden y el cuidado de los bienes comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Cuida las herramientas comunes.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la organización del taller y el uso de herramientas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Organiza el taller y su inventario.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'INTRODUCCIÓN A LA ECOLOGÍA Y AGRO CLIMATOLOGÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Registramos factores del ecosistema local y el estado del tiempo durante la semana para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: historia y división de la ecología, ecosistemas y clima','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos un informe ecológico y climático de la comunidad aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el equilibrio entre producción y naturaleza','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora el equilibrio ecológico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica los ecosistemas y su relación con el clima.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora un informe ecológico local.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'EDAFOLOGÍA Y CONSERVACIÓN DE SUELOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Observamos un perfil de suelo y señales de erosión en la zona, relacionándolos con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: formación del suelo, perfil, erosión y prácticas de conservación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Construimos una práctica de conservación (terraza, zanja de infiltración o barrera viva) según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el suelo que heredaremos a nuestros hijos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Asume la conservación del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la formación y la conservación del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Aplica una práctica de conservación de suelos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'AGUA Y RIEGOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Medimos el caudal de una fuente de agua y probamos un riego por goteo sencillo, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: el suelo como reservorio de agua y los sistemas de riego','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Diseñamos un sistema de riego para el huerto escolar con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el uso justo del agua en la comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Usa el agua de manera responsable y solidaria.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica los sistemas de riego y la retención de agua del suelo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Diseña un sistema de riego sencillo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PRODUCCIÓN AGRÍCOLA Y BIOINSUMOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Preparamos un bioinsumo (biol o caldo) y lo aplicamos a un cultivo del huerto, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: importancia económica de los cultivos y elaboración de bioinsumos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos la ficha técnica del bioinsumo y su registro de aplicación según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre producir alimentos sanos sin químicos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora la producción de alimentos sanos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la producción agrícola con bioinsumos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Prepara y aplica bioinsumos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'SISTEMAS COMPUTACIONALES Y REDACCIÓN TÉCNICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Registramos en la computadora los datos de producción del huerto escolar, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: procesador de textos, hoja de cálculo y redacción de informes técnicos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos el informe técnico de producción con tablas y gráficos usando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre la importancia de registrar y comunicar bien el trabajo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Trabaja con orden y claridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la estructura de un informe técnico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora informes técnicos con herramientas digitales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'DESARROLLO DE LA CREATIVIDAD Y MIRADA EMPRESARIAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Identificamos oportunidades de negocio con productos agropecuarios de la zona, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: creatividad, innovación, emprendimiento y plan de negocio','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos la propuesta de un emprendimiento agropecuario aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el valor de emprender en nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora la iniciativa emprendedora.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica las etapas de un emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora la propuesta de un emprendimiento agropecuario.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'ANATOMÍA Y FISIOLOGÍA ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Observamos animales de la granja y ubicamos sus órganos con láminas y modelos, estudiando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: terminología anatómica y funcionamiento de los órganos de las especies de producción','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos láminas comparativas de los sistemas de distintas especies con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el trato digno a los animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Trata con respeto a los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la anatomía y la fisiología de los animales de producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora láminas comparativas de anatomía animal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PRODUCCIÓN PECUARIA Y NUTRICIÓN ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Preparamos una ración balanceada con insumos locales para animales de la granja, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: producción pecuaria, razas y requerimientos nutricionales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos la ficha de una ración balanceada y su costo según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre la alimentación adecuada de los animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Cuida el bienestar de los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica los requerimientos nutricionales de los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Formula raciones con insumos locales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'SANIDAD ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Revisamos el estado de salud de animales de la granja con una ficha de observación de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: salud, enfermedad y prevención en los animales de producción','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos un calendario sanitario de vacunas y desparasitación aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre la relación entre la salud animal y la salud humana','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Asume el cuidado sanitario de los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la prevención de enfermedades animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora un calendario sanitario.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'TRANSFORMACIÓN DE PRODUCTOS AGROPECUARIOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Elaboramos un producto transformado (queso, mermelada o harina) con materia prima local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: naturaleza, funciones y conservación de los alimentos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos la ficha de proceso y el etiquetado del producto transformado según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el valor agregado de nuestros productos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora la producción local.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica los procesos de transformación de alimentos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora productos transformados con higiene.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'ESTADÍSTICA APLICADA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Recogemos datos de producción de familias de la comunidad y los organizamos, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: razones, proporciones, regla de tres y estadística descriptiva','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Elaboramos tablas y gráficos de la producción comunal con conclusiones según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Reflexionamos sobre el uso de los datos para planificar la producción','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Valora la información veraz.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Aplica la estadística a datos de producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Elabora tablas y gráficos de producción.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Agropecuaria' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'TALLER MODALIDAD DE GRADUACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'Práctica','Revisamos en grupos el avance del trabajo de grado agropecuario, guiándonos por {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Teoría','Estudiamos {tema}: ejecución de la modalidad de graduación y preparación de la defensa','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Producción','Presentamos el producto de grado y su informe ante el curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'Valoración','Evaluamos nuestra preparación para la defensa con una rúbrica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Agropecuaria',c,'SER','Asume con responsabilidad su trabajo de grado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'SABER','Explica la estructura de su trabajo de grado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Agropecuaria',c,'HACER','Presenta y defiende su producto de grado.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Gastronomía' AND grado = '3°' AND trimestre = 2
+     AND titulo = 'LA MERIENDA ESCOLAR COMO PRIMER SERVICIO DE COCINA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Gastronomía',c,'Práctica','Costeamos una merienda para veinte estudiantes y compramos en la feria con una lista, trabajando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Teoría','Estudiamos {tema}: costeo, compra, recepción de insumos y servicio de una merienda','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Producción','Preparamos y servimos la merienda escolar con su ficha de costos según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Valoración','Reflexionamos sobre la alimentación sana y el trabajo en equipo en la cocina','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Gastronomía',c,'SER','Trabaja en equipo con higiene y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'SABER','Explica el costeo y la organización de un servicio de cocina.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'HACER','Prepara y sirve una merienda costeada.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Gastronomía' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'TALLER DE MODALIDAD DE GRADUACIÓN Y DESARROLLO DE LA CREATIVIDAD' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Gastronomía',c,'Práctica','Identificamos ideas de emprendimiento gastronómico de la zona y elegimos una para el trabajo de grado, con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Teoría','Estudiamos {tema}: creatividad, innovación, emprendimiento y modalidades de graduación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Producción','Elaboramos el perfil de un emprendimiento gastronómico como trabajo de grado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'Valoración','Reflexionamos sobre el aporte de la gastronomía local a la economía familiar','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Gastronomía',c,'SER','Valora la gastronomía local.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'SABER','Explica las etapas del emprendimiento y la modalidad de graduación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Gastronomía',c,'HACER','Elabora el perfil de su emprendimiento gastronómico.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mecánica Automotriz' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'DESARROLLO DE LA CREATIVIDAD Y MIRADA EMPRESARIAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mecánica Automotriz',c,'Práctica','Visitamos talleres mecánicos de la zona e identificamos servicios que faltan, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mecánica Automotriz',c,'Teoría','Estudiamos {tema}: creatividad, innovación, emprendimiento y plan de negocio','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mecánica Automotriz',c,'Producción','Elaboramos la propuesta de un emprendimiento de servicio automotriz aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mecánica Automotriz',c,'Valoración','Reflexionamos sobre el servicio honesto al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mecánica Automotriz',c,'SER','Actúa con honestidad en el servicio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mecánica Automotriz',c,'SABER','Explica las etapas de un emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mecánica Automotriz',c,'HACER','Elabora la propuesta de un emprendimiento automotriz.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'VETERINARIA Y ZOOTÉCNICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Visitamos una granja o veterinaria de la zona y observamos el trabajo del técnico, iniciando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: veterinaria, principios de la zootecnia y ámbitos laborales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un cuadro de animales mayores y menores de la región y su manejo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la responsabilidad de cuidar la vida animal','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Trata con respeto a los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los principios de la veterinaria y la zootecnia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Describe el manejo de animales de la región.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'MICROBIOLOGÍA GENERAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Observamos al microscopio muestras de yogur, agua estancada o pan con moho para iniciar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: microorganismos, taxonomía y microscopía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un informe con dibujos de los microorganismos observados según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la higiene en el trabajo con animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Practica normas de higiene y bioseguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los tipos de microorganismos y el uso del microscopio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Observa y registra microorganismos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'BIOQUÍMICA VETERINARIA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Identificamos carbohidratos, lípidos y proteínas en alimentos para animales con pruebas sencillas, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: carbohidratos, lípidos, proteínas, enzimas y vitaminas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un cuadro de nutrientes de los alimentos para animales con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la alimentación adecuada de los animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Cuida la alimentación de los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica las biomoléculas y su función.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Identifica nutrientes en alimentos para animales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ANATOMÍA Y FISIOLOGÍA VETERINARIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Ubicamos huesos, músculos y órganos en láminas, modelos o piezas de animales, estudiando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: sistemas óseo, muscular, circulatorio, respiratorio y digestivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos láminas o maquetas de un sistema del cuerpo animal aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el trato digno a los animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Trata con respeto a los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los sistemas del cuerpo animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Representa un sistema del cuerpo animal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'INTRODUCCIÓN A SANIDAD ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Entrevistamos a criadores de la zona sobre las enfermedades más comunes de sus animales, mirando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: principales enfermedades de animales mayores y menores y programas de salud','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos una cartilla de prevención de enfermedades para criadores con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la prevención como mejor cuidado','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Asume la prevención en el cuidado animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica las principales enfermedades animales de la región.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora material de prevención sanitaria.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'BIOQUÍMICA VETERINARIA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Analizamos casos de animales con problemas de alimentación y su relación con el metabolismo, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: metabolismo de carbohidratos, lípidos y proteínas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos esquemas de las rutas metabólicas básicas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la alimentación equilibrada de los animales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Cuida el bienestar nutricional animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el metabolismo celular.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Representa rutas metabólicas básicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'MICROBIOLOGÍA VETERINARIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Observamos muestras preparadas de parásitos y hongos frecuentes en animales, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: virología, bacteriología, micología y parasitología','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un catálogo de agentes patógenos y sus enfermedades con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la bioseguridad para proteger a animales y personas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Practica normas de bioseguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los agentes patógenos de los animales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora un catálogo de patógenos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'SANIDAD ANIMAL, FARMACOLOGÍA Y BIENESTAR ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Practicamos con instrumentos veterinarios la dosificación en casos simulados, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: instrumentos, enfermedades, fármacos y bienestar animal','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un protocolo de tratamiento y bienestar para un caso simulado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el uso responsable de los medicamentos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Usa los fármacos con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el uso de fármacos y el bienestar animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora protocolos de tratamiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'CRIANZA, MANEJO Y CIRUGÍA ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Observamos el comportamiento de animales de granja y registramos su conducta, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: semiología, etología y principios de la cirugía animal','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos una ficha clínica de examen de un animal con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el respeto al animal durante el manejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Maneja a los animales con respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica la semiología y la etología animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Realiza el examen clínico básico de un animal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'GENÉTICA Y MEJORAMIENTO ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Comparamos características de animales de distintas razas de la zona, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: Leyes de Mendel, genotipo, fenotipo y mejoramiento','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Resolvemos cruces genéticos y proponemos un plan de mejoramiento según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la conservación de razas nativas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Valora las razas nativas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica las Leyes de Mendel y el mejoramiento animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Resuelve cruces genéticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'HERRAMIENTAS, EQUIPOS Y MÁQUINAS EN VETERINARIA Y ZOOTECNIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Revisamos y limpiamos los equipos veterinarios del taller, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: mantenimiento preventivo y correctivo del instrumental veterinario','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos fichas de uso y mantenimiento de cada equipo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el cuidado del instrumental común','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Cuida el instrumental de trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el uso y mantenimiento de los equipos veterinarios.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Realiza el mantenimiento de equipos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'ZOOTECNIA DE ANIMALES MENORES E INFRAESTRUCTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Visitamos una crianza de cuyes, conejos o aves y medimos sus instalaciones, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: cunicultura, avicultura, piscicultura e infraestructura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Diseñamos en maqueta la infraestructura para una crianza de animales menores con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la crianza familiar como fuente de alimento e ingresos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Valora la crianza familiar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el manejo de animales menores.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Diseña infraestructura para animales menores.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'COSTOS DE PRODUCCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Registramos los gastos de una crianza escolar o familiar durante la semana para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: costos directos e indirectos, mano de obra y costos de inversión','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Calculamos el costo de producción y el precio de venta de un producto pecuario con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la importancia de llevar cuentas claras','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Actúa con honestidad en las cuentas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los costos de producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Calcula costos y precios de venta.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'REGISTRO Y APERTURA DE UNIDADES PRODUCTIVAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Averiguamos los requisitos para registrar una granja en el municipio, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: normativas nacionales y municipales para unidades productivas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos la carpeta de registro de una granja con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre las ventajas de formalizar la producción','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Valora la formalidad productiva.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica los requisitos para registrar una granja.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora la carpeta de registro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'ANATOMÍA Y FISIOLOGÍA DE LA REPRODUCCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Observamos con láminas o modelos el aparato reproductor de distintas especies, estudiando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: aparatos reproductores, gestación, parto y patologías','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un calendario reproductivo de una especie de la zona con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el cuidado de la hembra gestante','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Cuida el bienestar reproductivo animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica la reproducción animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora un calendario reproductivo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'CONSTRUCCIONES RURALES Y DISEÑO DE INFRAESTRUCTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Medimos un terreno y lo ubicamos en un croquis topográfico sencillo, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: topografía, ubicación, diseño y materiales para construcciones rurales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Diseñamos el plano de una construcción rural para animales con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre el uso de materiales locales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Valora los materiales locales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el diseño de construcciones rurales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Diseña el plano de una construcción rural.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'ZOOTECNIA DE ANIMALES MAYORES E INFRAESTRUCTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Visitamos establos, cobertizos o apriscos de la zona y evaluamos su estado, según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: manejo de bovinos, camélidos, caprinos, porcinos y ovinos y su infraestructura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos un plan de manejo de una especie mayor con su infraestructura aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre la ganadería sostenible','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Valora la ganadería sostenible.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica el manejo de animales mayores.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Elabora un plan de manejo ganadero.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Veterinaria y Zootecnia' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'ECOLOGÍA Y MEDIOAMBIENTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'Práctica','Identificamos los impactos de la crianza de animales en el ambiente local, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Teoría','Estudiamos {tema}: características medioambientales, producción animal regional y cambio climático','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Producción','Elaboramos propuestas de crianza amigable con el ambiente con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'Valoración','Reflexionamos sobre producir cuidando la Madre Tierra','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Veterinaria y Zootecnia',c,'SER','Asume prácticas pecuarias sostenibles.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'SABER','Explica la relación entre producción animal y ambiente.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Veterinaria y Zootecnia',c,'HACER','Propone prácticas de crianza sostenible.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'CALIDAD, SEGURIDAD LABORAL Y MEDIOAMBIENTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Recorremos el viñedo o la bodega identificando riesgos y residuos, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: seguridad y salud ocupacional, ISO 45001 y cuidado ambiental en la vitivinicultura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un mapa de riesgos y de manejo de residuos del viñedo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre trabajar seguros y cuidando el ambiente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Cumple las normas de seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica las normas de seguridad y calidad en vitivinicultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Elabora un mapa de riesgos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'BOTÁNICA Y FISIOLOGÍA VITÍCOLA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Observamos hojas, sarmientos y raíces de la vid y sus células con lupa, estudiando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: célula vegetal, mitosis, meiosis y anatomía de la vid','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos láminas de la anatomía de la vid aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre la vid como patrimonio productivo de nuestra región','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Valora el patrimonio vitícola.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica la botánica y la fisiología de la vid.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Representa la anatomía de la vid.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'HISTORIA DE LA VITICULTURA Y LA ENOLOGÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Entrevistamos a productores antiguos de la zona sobre la historia de sus viñedos, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: origen histórico de la vitivinicultura en Bolivia y en el mundo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos una línea de tiempo de la vitivinicultura boliviana con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el valor de la tradición vitivinícola familiar','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Valora la tradición productiva local.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica la historia de la vitivinicultura en Bolivia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Elabora una línea de tiempo histórica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'MICROBIOLOGÍA VITIVINÍCOLA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Observamos levaduras en un mosto o en masa fermentada para iniciar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: historia, morfología y estructura de los microorganismos del vino','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un informe de la observación de levaduras con dibujos según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre la higiene en la elaboración del vino','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Practica normas de higiene.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica los microorganismos de la vitivinicultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Observa y registra levaduras.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'EDAFOLOGÍA VITÍCOLA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Tomamos muestras de suelo del viñedo y describimos su perfil, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: suelo agrícola, perfil y características del suelo vitícola','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un informe del suelo del viñedo con recomendaciones de manejo según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el cuidado del suelo del viñedo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Cuida el suelo productivo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica las características del suelo vitícola.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Describe y analiza el suelo del viñedo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'VITICULTURA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Identificamos en la planta las zonas radicular y aérea y sus órganos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: organografía de la vid y sus zonas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un esquema rotulado de la vid y su ciclo según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el cuidado paciente del viñedo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Muestra constancia en el trabajo del viñedo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica la organografía de la vid.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Representa los órganos de la vid.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'TALLER DE MODALIDAD DE GRADUACIÓN Y DESARROLLO DE LA CREATIVIDAD' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Identificamos ideas de emprendimiento vitivinícola de la zona para el trabajo de grado, con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: creatividad, innovación, emprendimiento y modalidades de graduación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos el perfil de un emprendimiento vitivinícola aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el aporte de la vitivinicultura a la economía local','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Valora la producción local.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica las etapas del emprendimiento y la modalidad de graduación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Elabora el perfil de su emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'LABORES VITÍCOLAS Y MAQUINARIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Producimos plantines francos e injertados de vid en el vivero, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: producción de plantines, labores culturales y maquinaria vitícola','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un calendario de labores del viñedo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el trabajo cuidadoso en el viñedo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Muestra responsabilidad en las labores.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica las labores vitícolas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Produce plantines de vid.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'ENOLOGÍA BÁSICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Analizamos la calidad de uvas y mostos con pruebas sencillas de azúcar y acidez, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: desarrollo de la enología, control de calidad y tipos de vino','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos un esquema del proceso de elaboración del vino con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el consumo responsable y la calidad del producto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Promueve el consumo responsable.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica el proceso enológico básico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Analiza la calidad de uvas y mostos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'ENOLOGÍA BÁSICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Controlamos un mosto en fermentación y registramos su temperatura y densidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: fenómenos prefermentativos, corrección de vendimias y transformaciones enzimáticas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos la ficha de seguimiento de la fermentación con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre el rigor y la higiene en la bodega','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Trabaja con rigor e higiene.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica los fenómenos prefermentativos y fermentativos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Registra el seguimiento de una fermentación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'TÉCNICAS ENOLÓGICAS Y MAQUINARIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Visitamos una bodega y reconocemos sus locales y equipos, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: ubicación, locales y maquinaria de la bodega','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Diseñamos el plano de una bodega pequeña con su equipamiento según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre la organización del espacio de trabajo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Cuida el orden en la bodega.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica la organización y los equipos de una bodega.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Diseña el plano de una bodega.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Viticultura y Enología' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'QUÍMICA APLICADA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'Práctica','Medimos acidez y pH de vinos y mostos en el laboratorio, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Teoría','Estudiamos {tema}: conceptos químicos fundamentales en viticultura y enología','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Producción','Elaboramos el informe de análisis químico de las muestras con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'Valoración','Reflexionamos sobre la importancia de la química para la calidad del vino','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Viticultura y Enología',c,'SER','Trabaja con precisión en el laboratorio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'SABER','Explica los conceptos químicos aplicados a la enología.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Viticultura y Enología',c,'HACER','Realiza análisis químicos básicos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
