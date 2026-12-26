@@ -50,9 +50,21 @@ export function diasQueFaltan(aqui = {}, nube = {}) {
   return n
 }
 
+/**
+ * Dos cuadernos de gestiones distintas no se juntan (lib/nuevaGestion.js): al
+ * empezar 2027, el celular que todavía tenía 2026 devolvía sus días al cuaderno
+ * nuevo, y con los mismos cursos la asistencia del año pasado reaparecía.
+ */
+const otraGestion = (aqui, nube) => {
+  const a = String(aqui?.config?.gestion ?? '').trim()
+  const b = String(nube?.config?.gestion ?? '').trim()
+  return Boolean(a && b && a !== b)
+}
+
 function juntarEstado(aqui = {}, nube = {}) {
   const salida = { ...aqui }
   let traidos = 0
+  if (otraGestion(aqui, nube)) return { estado: salida, traidos }
   for (const campo of CAMPOS_POR_DIA) {
     if (!nube?.[campo]) continue
     traidos += diasQueFaltan(aqui?.[campo], nube[campo])

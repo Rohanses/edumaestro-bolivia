@@ -76,11 +76,18 @@ export function resumenDelCuaderno(estado = {}) {
   }
 }
 
+/**
+ * Un cuaderno de gestión recién empezada (lib/nuevaGestion.js) se sube aunque
+ * no tenga lista todavía: si no, la cuenta seguía con el de la gestión pasada y
+ * al abrir otro equipo (o recargar) volvía el año viejo.
+ */
+export const empezoGestion = (estado) => Boolean(estado?.config?.gestionEmpezadaEl)
+
 /** Lo que se sube. `null` si no hay lista: un respaldo vacío sólo estorba. */
 export function empaquetarCuaderno(estado = {}) {
   // Sin lista en la unidad activa sólo se sube si otra unidad tiene la suya:
   // recién creada una unidad nueva, el paquete no puede dejar de llevar las demás.
-  if (!estado.data?.groups?.length && !hayOtrasConLista(estado.unidades)) return null
+  if (!estado.data?.groups?.length && !hayOtrasConLista(estado.unidades) && !empezoGestion(estado)) return null
   const paquete = { version: VERSION_PAQUETE, resumen: resumenDelCuaderno(estado) }
   for (const campo of CAMPOS) if (estado[campo] !== undefined) paquete[campo] = estado[campo]
   return paquete
@@ -94,7 +101,7 @@ export function empaquetarCuaderno(estado = {}) {
 export function desempaquetarCuaderno(paquete) {
   if (!paquete || typeof paquete !== 'object') return null
   if (Number(paquete.version) > VERSION_PAQUETE) return null
-  if (!paquete.data?.groups?.length && !hayOtrasConLista(paquete.unidades)) return null
+  if (!paquete.data?.groups?.length && !hayOtrasConLista(paquete.unidades) && !empezoGestion(paquete)) return null
   const estado = {}
   for (const campo of CAMPOS) if (paquete[campo] !== undefined) estado[campo] = paquete[campo]
   return estado

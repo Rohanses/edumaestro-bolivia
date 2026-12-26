@@ -44,7 +44,12 @@ import {
   puedeElegirOrientacion,
 } from '../constants/formatosPDC.js'
 import { formatoParaGuardar } from '../lib/formatoGuardado.js'
-import { admiteSiguiente, borradorSiguiente, periodoSiguiente, rutaDelBorrador } from '../lib/siguientePDC.js'
+import {
+  admiteSiguiente,
+  borradorSiguiente,
+  periodoSiguiente,
+  rutaDelBorrador,
+} from '../lib/siguientePDC.js'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
@@ -54,7 +59,16 @@ import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { proximoPDC, areasDePDC, nombreTrimestre } from '../lib/misPDC.js'
 import { esPdcOtro } from '../lib/pdcEsOtro.js'
 import { useToast } from '../components/ui/Toast.jsx'
-import { areaAFormato } from '../lib/pdcFormato.js'
+import { areaAFormato, periodosDelArea } from '../lib/pdcFormato.js'
+import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
+import {
+  adaptarSinInternet,
+  agregarProductoIntegrador,
+  arregloDe,
+  arreglarTodo,
+  puedeLlevarIntegrador,
+  recursosEnLinea,
+} from '../lib/arreglosPDC.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -327,6 +341,36 @@ export default function NuevoPDC() {
   // Tras descargar se ofrece el PDC que sigue.
   const [yaDescargado, setYaDescargado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
+  // «Revisa antes de descargar»: lo que la revisión de coherencia marca y se
+  // puede arreglar sin preguntar se arregla con un toque desde la vista previa.
+  // Se aplica sobre el área DEL EDITOR, así que el arreglo queda en el borrador
+  // y en el PDC guardado, no sólo en el documento de esta descarga.
+  const opcionesArreglo = (a) => ({
+    periodosSemana: periodosDelArea(a, {
+      nivel: datos.nivel,
+      grado: datos.grado,
+      periodosSemana: datos.periodos_semana,
+    }),
+  })
+  const etiquetaArreglo = (idx, obs) => {
+    const a = pdc.areas[idx]
+    return a ? (arregloDe(obs, a, opcionesArreglo(a))?.etiqueta ?? null) : null
+  }
+  const onArreglar = (idx, obs) =>
+    setPdc((prev) => ({
+      ...prev,
+      areas: prev.areas.map((a, i) => {
+        if (obs) return i === idx ? (arregloDe(obs, a, opcionesArreglo(a))?.aplicar(a) ?? a) : a
+        const ctx = {
+          nivel: datos.nivel,
+          grado: datos.grado,
+          periodosSemana: datos.periodos_semana,
+        }
+        const opciones = opcionesArreglo(a)
+        const observaciones = validarCoherenciaArea(areaAFormato(a, ctx), opciones)
+        return arreglarTodo(a, observaciones, opciones)
+      }),
+    }))
   const [evaluacionAbierta, setEvaluacionAbierta] = useState(false)
   // Id del PDC ya guardado para este borrador. Evita re-contar el cupo free al
   // guardar/descargar el MISMO PDC más de una vez (se cuenta una sola vez).
@@ -410,7 +454,9 @@ export default function NuevoPDC() {
   // abierto por fuera, lo que se guarde es un PDC nuevo y el del cuaderno no
   // se toca. Ver lib/pdcsDelCuaderno.js.
   const delCuadernoProtegido =
-    !!mismoQueElGuardado && !desdeCuaderno && idsDelCuaderno(cuadernoGuardado).has(String(mismoQueElGuardado))
+    !!mismoQueElGuardado &&
+    !desdeCuaderno &&
+    idsDelCuaderno(cuadernoGuardado).has(String(mismoQueElGuardado))
   const pdcGuardadoId = delCuadernoProtegido ? null : mismoQueElGuardado
   // Ya se descargó uno, pero lo que hay en pantalla es otro PDC.
   const esOtroPdc = !!idGuardado && !mismoQueElGuardado
@@ -796,8 +842,8 @@ export default function NuevoPDC() {
         // compat: evaluación y revisión de coherencia
         areas: pdc.areas.map((a) => areaAFormato(a, contextoArea)),
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
-      // Las actividades de fortalecimiento van en su propio apartado del documento.
-      fortalecimiento: pdc.fortalecimiento ?? [],
+        // Las actividades de fortalecimiento van en su propio apartado del documento.
+        fortalecimiento: pdc.fortalecimiento ?? [],
       }
     }
     // Camino comun (Primaria, Secundaria e Inicial en formato A o B).
@@ -1323,12 +1369,14 @@ export default function NuevoPDC() {
   const materiasEnPlan = pdc.areas?.length || (datos.areas_iniciales ?? []).length || 1
   const costoCreditos = costoCreditosPDC(materiasEnPlan)
   const generarOk = puedeGenerar(profile, costoCreditos)
-  const conPreguntas = modoPreguntas && !guiaEnVivo?.activo && !siguienteDe && !idGuardado && paso === 1
+  const conPreguntas =
+    modoPreguntas && !guiaEnVivo?.activo && !siguienteDe && !idGuardado && paso === 1
   const pasosPreguntas = pasosDelAsistente({
     conCuaderno: conCuaderno && !idGuardado,
     primeraVez: !pdcs.length,
     variosFormatos: formatosDeNivel(datos.nivel).length > 1,
-    faltanDatos: !String(datos.unidad_educativa ?? '').trim() || !String(datos.maestro ?? '').trim(),
+    faltanDatos:
+      !String(datos.unidad_educativa ?? '').trim() || !String(datos.maestro ?? '').trim(),
   })
   // «Sigue donde quedaste» ya trae todo respondido: con preguntas basta un botón.
   const [verTodoSiguiente, setVerTodoSiguiente] = useState(false)
@@ -1354,7 +1402,12 @@ export default function NuevoPDC() {
     irAPaso2()
   }
   const soloArmarSiguiente =
-    modoPreguntas && !guiaEnVivo?.activo && !!siguienteDe && !idGuardado && paso === 1 && !verTodoSiguiente
+    modoPreguntas &&
+    !guiaEnVivo?.activo &&
+    !!siguienteDe &&
+    !idGuardado &&
+    paso === 1 &&
+    !verTodoSiguiente
   const usarFormulario = (si) => {
     recordarFormulario(si)
     setModoPreguntas(!si)
@@ -1391,8 +1444,8 @@ export default function NuevoPDC() {
           conPreguntas
             ? 'Te pregunto una cosa a la vez.'
             : paso === 1
-            ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
-            : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+              ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
+              : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
         }
         accion={
           // En el editor (paso 2) queda un acceso discreto para descartar; en el
@@ -1425,28 +1478,38 @@ export default function NuevoPDC() {
           {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
               siempre en Primaria y con todo en blanco, aunque la maestra hiciera
               siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
-          {!siguienteDe && !numPdcTocado && !idGuardado && toca && (!conPreguntas || preguntaActual === 0) && (
-            <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">Sigue donde quedaste</p>
-              <div className="mt-2 flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
-                  {toca.siguiente.datos.num_pdc}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold text-slate-900">
-                    PDC {toca.siguiente.datos.num_pdc} · {areasDePDC(toca.fila.pdcs[0]).join(', ')}
+          {!siguienteDe &&
+            !numPdcTocado &&
+            !idGuardado &&
+            toca &&
+            (!conPreguntas || preguntaActual === 0) && (
+              <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Sigue donde quedaste
+                </p>
+                <div className="mt-2 flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+                    {toca.siguiente.datos.num_pdc}
                   </span>
-                  <span className="block text-xs text-slate-500">
-                    {toca.fila.nivel} · {toca.fila.grado} · {nombreTrimestre(toca.siguiente.datos.trimestre)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-slate-900">
+                      PDC {toca.siguiente.datos.num_pdc} ·{' '}
+                      {areasDePDC(toca.fila.pdcs[0]).join(', ')}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {toca.fila.nivel} · {toca.fila.grado} ·{' '}
+                      {nombreTrimestre(toca.siguiente.datos.trimestre)}
+                    </span>
                   </span>
-                </span>
+                </div>
+                <Button className="mt-3 w-full" onClick={() => usarSiguiente(toca)}>
+                  Armar el PDC {toca.siguiente.datos.num_pdc} →
+                </Button>
+                <p className="mt-2 text-center text-xs text-slate-500">
+                  Mismo curso, áreas y formato. O elige otro abajo.
+                </p>
               </div>
-              <Button className="mt-3 w-full" onClick={() => usarSiguiente(toca)}>
-                Armar el PDC {toca.siguiente.datos.num_pdc} →
-              </Button>
-              <p className="mt-2 text-center text-xs text-slate-500">Mismo curso, áreas y formato. O elige otro abajo.</p>
-            </div>
-          )}
+            )}
           {siguienteDe && (
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <p className="text-sm font-semibold text-slate-900">
@@ -1541,586 +1604,605 @@ export default function NuevoPDC() {
               </button>
             </div>
           ) : (
-          <>
-          {modoPreguntas || paso !== 1 ? null : (
-            <button
-              type="button"
-              onClick={() => usarFormulario(false)}
-              className="block w-full rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-center text-sm font-semibold text-primary"
-            >
-              ¿Más fácil? Hazlo con preguntas, una a la vez ›
-            </button>
-          )}
-          {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
-              se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
-              pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
-          {conCuaderno && !idGuardado && (
-            <Card className="p-4">
-              <p className="text-sm font-semibold text-slate-800">¿Para quién es este PDC?</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2" role="group" aria-label="¿Para quién es este PDC?">
-                {[
-                  {
-                    valor: 'mios',
-                    titulo: '🏫 Para mis cursos',
-                    detalle: 'Puedes traer las adaptaciones de tu lista y tu cuaderno lo usa.',
-                  },
-                  {
-                    valor: DESTINO_OTRO,
-                    titulo: '👥 Para otra persona u otro colegio',
-                    detalle: 'No trae nada de tu cuaderno y no cambia tus planes.',
-                  },
-                ].map((o) => (
-                  <button
-                    key={o.valor}
-                    type="button"
-                    aria-pressed={datos.destino === o.valor}
-                    onClick={() => {
-                      setError('')
-                      setDatos((prev) => ({ ...prev, destino: o.valor }))
-                    }}
-                    className={`rounded-xl border-2 p-3 text-left transition-colors ${
-                      datos.destino === o.valor
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border bg-card hover:border-primary/50'
-                    }`}
-                  >
-                    <span className="block text-sm font-semibold text-slate-900">{o.titulo}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{o.detalle}</span>
-                  </button>
-                ))}
-              </div>
-            </Card>
-          )}
-
-          <Card className="p-5 space-y-4">
-            <div data-tour="nivel">
-              <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
-              <Pills
-                opciones={
-                  verOtrasModalidades || !NIVELES.includes(datos.nivel)
-                    ? [...NIVELES, ...OTRAS_MODALIDADES]
-                    : NIVELES
-                }
-                valor={datos.nivel}
-                onChange={cambiarNivel}
-              />
-              {verOtrasModalidades || !NIVELES.includes(datos.nivel) ? (
-                <p className="mt-1 text-xs text-slate-500">
-                  «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus áreas
-                  humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación
-                  Alternativa · «Multigrado» = varios años de Primaria en la misma aula · «Modular»
-                  = Modalidad de Atención Modular Multigrado (Secundaria, por campo) · «Especial» =
-                  Centros de Educación Especial.
-                </p>
-              ) : (
+            <>
+              {modoPreguntas || paso !== 1 ? null : (
                 <button
                   type="button"
-                  onClick={() => setVerOtrasModalidades(true)}
-                  className="mt-2 text-xs font-medium text-primary hover:underline"
+                  onClick={() => usarFormulario(false)}
+                  className="block w-full rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3 text-center text-sm font-semibold text-primary"
                 >
-                  Otras modalidades: BTH, CEA, multigrado, modular o especial
+                  ¿Más fácil? Hazlo con preguntas, una a la vez ›
                 </button>
               )}
-            </div>
-
-            <div data-tour="areas">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-sm font-medium text-slate-700">
-                  {esMultiarea ? `${nombreSingular}s del PDC` : nombreSingular}
-                </p>
-                {esMultiarea && (
-                  <span className="text-xs text-slate-500">
-                    {datos.areas_iniciales.length} seleccionada
-                    {datos.areas_iniciales.length === 1 ? '' : 's'}
-                  </span>
-                )}
-              </div>
-
-              {esMultiarea ? (
-                hayEspecialidades ? (
-                  <div className="space-y-4">
-                    <div>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Campos troncales{' '}
-                        <span className="font-normal normal-case text-slate-400">
-                          · los lleva el maestro de aula
-                        </span>
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {troncales.map(botonArea)}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Áreas de especialidad{' '}
-                        <span className="font-normal normal-case text-slate-400">
-                          · súmalas si también las dictas
-                        </span>
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {especialidades.map(botonArea)}
-                      </div>
-                      <p className="mt-2 text-xs text-slate-500">
-                        Elige todas las que dictes: van juntas en un mismo documento.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {areasDelNivel.map(botonArea)}
-                  </div>
-                )
-              ) : (
-                <Select
-                  name="area"
-                  value={datos.areas_iniciales[0] ?? ''}
-                  onChange={(e) => {
-                    const area = e.target.value
-                    // En CEA las etapas dependen del área —técnica o
-                    // humanística—, así que un grado de la otra rama dejaría el
-                    // formulario en un estado imposible.
-                    const posibles = gradosDe(datos.nivel, area)
-                    setDatos({
-                      ...datos,
-                      areas_iniciales: area ? [area] : [],
-                      grado: posibles.includes(datos.grado) ? datos.grado : (posibles[0] ?? ''),
-                    })
-                  }}
-                  required
-                >
-                  <option value="">Selecciona un área…</option>
-                  {areasDelNivel.map((a) => (
-                    <option key={a} value={a}>
-                      {a}
-                    </option>
-                  ))}
-                  {areasSinContenidos.length > 0 && (
-                    <optgroup label="Casi sin contenidos">
-                      {areasSinContenidos.map((a) => (
-                        <option key={a} value={a}>
-                          {a} (los temas los escribes tú)
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                </Select>
-              )}
-              {esMultiarea ? (
-                <AreasSinCatalogo
-                  disponibles={todasLasAreas}
-                  elegidas={datos.areas_iniciales}
-                  onToggle={toggleAreaInicial}
-                />
-              ) : (
-                sinCatalogo(datos.areas_iniciales[0]) && (
-                  <p className="mt-1 text-xs text-amber-700">
-                    ⚠ {avisoSinCatalogo(datos.areas_iniciales[0])}
-                  </p>
-                )
-              )}
-            </div>
-
-            <div className="grid grid-cols-[1fr_auto] gap-3 items-start" data-tour="grado">
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Grado</p>
-                <Pills
-                  opciones={gradosDe(datos.nivel, datos.areas_iniciales[0] ?? '')}
-                  valor={datos.grado}
-                  onChange={(g) => setDatos({ ...datos, grado: g })}
-                />
-              </div>
-              {paraTodos ? null : (
-                <div>
-                  <Input
-                    label="Paralelo"
-                    name="paralelo"
-                    placeholder="A"
-                    value={datos.paralelo}
-                    onChange={setDato('paralelo')}
-                    className="w-28"
-                  />
-                  {/* Un plan para todos los paralelos del grado (05-10-2026). */}
-                  <p className="mt-1 max-w-[9rem] text-[11px] leading-tight text-slate-500">
-                    ¿Para varios? Escribe «A, B y C».
-                  </p>
-                </div>
-              )}
-            </div>
-            {paraTodos ? (
-              // El cuaderno tiene varios paralelos de este grado: un PDC para
-              // todos (lo de siempre) o uno por paralelo, como antes.
-              <div
-                role="group"
-                aria-label="Paralelos"
-                className="rounded-xl border border-border p-3"
-              >
-                <p className="text-sm font-medium text-slate-700">Paralelos</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={!unoPorParalelo}
-                    onClick={() => setDatos({ ...datos, paralelo: paraTodos })}
-                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${!unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+              {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
+              se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
+              pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
+              {conCuaderno && !idGuardado && (
+                <Card className="p-4">
+                  <p className="text-sm font-semibold text-slate-800">¿Para quién es este PDC?</p>
+                  <div
+                    className="mt-2 grid gap-2 sm:grid-cols-2"
+                    role="group"
+                    aria-label="¿Para quién es este PDC?"
                   >
-                    Uno para {paraTodos}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={unoPorParalelo}
-                    onClick={() =>
-                      unoPorParalelo || setDatos({ ...datos, paralelo: paralelosCuaderno[0] })
-                    }
-                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
-                  >
-                    Por paralelo
-                  </button>
-                </div>
-                {unoPorParalelo ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-slate-600">¿Cuál?</span>
-                    {paralelosCuaderno.map((l) => (
+                    {[
+                      {
+                        valor: 'mios',
+                        titulo: '🏫 Para mis cursos',
+                        detalle: 'Puedes traer las adaptaciones de tu lista y tu cuaderno lo usa.',
+                      },
+                      {
+                        valor: DESTINO_OTRO,
+                        titulo: '👥 Para otra persona u otro colegio',
+                        detalle: 'No trae nada de tu cuaderno y no cambia tus planes.',
+                      },
+                    ].map((o) => (
                       <button
-                        key={l}
+                        key={o.valor}
                         type="button"
-                        aria-pressed={datos.paralelo.trim().toUpperCase() === l}
-                        onClick={() => setDatos({ ...datos, paralelo: l })}
-                        className={`h-8 w-8 rounded-md text-sm font-semibold ${datos.paralelo.trim().toUpperCase() === l ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                        aria-pressed={datos.destino === o.valor}
+                        onClick={() => {
+                          setError('')
+                          setDatos((prev) => ({ ...prev, destino: o.valor }))
+                        }}
+                        className={`rounded-xl border-2 p-3 text-left transition-colors ${
+                          datos.destino === o.valor
+                            ? 'border-primary bg-primary/5'
+                            : 'border-border bg-card hover:border-primary/50'
+                        }`}
                       >
-                        {l}
+                        <span className="block text-sm font-semibold text-slate-900">
+                          {o.titulo}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{o.detalle}</span>
                       </button>
                     ))}
                   </div>
-                ) : (
-                  <p className="mt-2 text-xs text-slate-600">
-                    Un solo PDC: el cuaderno lo usa en los {paralelosCuaderno.length} paralelos. Las
-                    notas y la asistencia siguen siendo de cada uno.
-                  </p>
-                )}
-              </div>
-            ) : null}
+                </Card>
+              )}
 
-            {ceaPorModulo ? (
-              <div className="space-y-4">
-                <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
-                  <p className="text-sm font-medium text-slate-800">¿Qué vas a planificar?</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <span className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
-                      {ceaTecnica
-                        ? 'Un módulo (≈ 1 mes)'
-                        : esPrimariaEpja(datos.grado)
-                          ? 'Un módulo integrado'
-                          : 'Un módulo (≈ 2 meses y medio)'}
-                    </span>
+              <Card className="p-5 space-y-4">
+                <div data-tour="nivel">
+                  <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
+                  <Pills
+                    opciones={
+                      verOtrasModalidades || !NIVELES.includes(datos.nivel)
+                        ? [...NIVELES, ...OTRAS_MODALIDADES]
+                        : NIVELES
+                    }
+                    valor={datos.nivel}
+                    onChange={cambiarNivel}
+                  />
+                  {verOtrasModalidades || !NIVELES.includes(datos.nivel) ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      «BTH» = Bachillerato Técnico Humanístico: la carrera técnica de 4° a 6° (tus
+                      áreas humanísticas se planifican en Secundaria) · «CEA» = Centro de Educación
+                      Alternativa · «Multigrado» = varios años de Primaria en la misma aula ·
+                      «Modular» = Modalidad de Atención Modular Multigrado (Secundaria, por campo) ·
+                      «Especial» = Centros de Educación Especial.
+                    </p>
+                  ) : (
                     <button
                       type="button"
-                      onClick={irAlPlanSemestral}
-                      className="rounded-lg border border-primary/50 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                      onClick={() => setVerOtrasModalidades(true)}
+                      className="mt-2 text-xs font-medium text-primary hover:underline"
                     >
-                      {ceaTecnica
-                        ? 'El semestre completo (5 módulos) →'
-                        : esPrimariaEpja(datos.grado)
-                          ? 'El semestre completo (los módulos integrados) →'
-                          : 'El semestre completo (las dos áreas) →'}
+                      Otras modalidades: BTH, CEA, multigrado, modular o especial
                     </button>
-                  </div>
-                </div>
-                <div>
-                  <p className="mb-2 text-sm font-medium text-slate-700">Semestre de la gestión</p>
-                  <Pills
-                    opciones={SEMESTRES_GESTION.map((x) => x.n)}
-                    valor={Number(datos.trimestre) === 2 ? 2 : 1}
-                    onChange={(n) =>
-                      setDatos({ ...datos, trimestre: n, semestre: textoSemestre(n) })
-                    }
-                    render={(n) => SEMESTRES_GESTION.find((x) => x.n === n)?.corto}
-                  />
-                </div>
-                <div>
-                  <p className="mb-2 text-sm font-medium text-slate-700">Módulo</p>
-                  {ceaHumanistica ? (
-                    carreraCEA ? (
-                      <div className="flex flex-col gap-1.5">
-                        {modulosHum.map((m) => {
-                          const sel = Number(datos.num_pdc) === m.num
-                          return (
-                            <button
-                              key={m.num}
-                              type="button"
-                              aria-pressed={sel}
-                              onClick={() => {
-                                setNumPdcTocado(true)
-                                // En primaria el MIF dice en qué semestre va: el 4
-                                // es del segundo. Si no, se queda el elegido.
-                                const t =
-                                  m.tipo === 'integrado' ? semestreDelMif(m.num) : datos.trimestre
-                                setDatos({
-                                  ...datos,
-                                  num_pdc: m.num,
-                                  trimestre: t,
-                                  semestre: textoSemestre(t),
-                                  modulo_numero: rotuloDocumento(m),
-                                })
-                              }}
-                              className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
-                            >
-                              <strong>{m.rotulo}</strong>
-                              {m.titulo ? ` · ${m.titulo}` : ' · lo define el centro'}
-                              {m.tipo === 'integrado' && (
-                                <span className="block text-xs text-slate-500">
-                                  {m.horas} h · {m.semestreEtapa}.º semestre de la etapa ·{' '}
-                                  {m.temas.length} contenidos de {carreraCEA}
-                                </span>
-                              )}
-                              {m.tipo === 'regular' && (
-                                <span className="block text-xs text-slate-500">
-                                  100 períodos · {m.temas.length} unidades temáticas
-                                </span>
-                              )}
-                            </button>
-                          )
-                        })}
-                        {!esPrimariaEpja(datos.grado) && parDeArea(carreraCEA) && (
-                          <p className="text-xs text-slate-500">
-                            Los dos módulos de {carreraCEA} van en el mismo semestre, junto con{' '}
-                            {parDeArea(carreraCEA).areas.find((a) => a !== carreraCEA)}; el otro par
-                            de áreas va en el otro semestre (RM 0001/2026 Alternativa, art. 45).
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-slate-500">Elige tu área para ver sus módulos.</p>
-                    )
-                  ) : cargandoModulos ? (
-                    <p className="text-xs text-slate-500">Trayendo los módulos de la carrera…</p>
-                  ) : modulosCEA?.length ? (
-                    <div className="flex flex-col gap-1.5">
-                      {modulosCEA.map((m) => {
-                        const romano = romanoDelModulo(datos.grado, m.pos)
-                        const sel = Number(datos.num_pdc) === m.pos
-                        return (
-                          <button
-                            key={m.pos}
-                            type="button"
-                            aria-pressed={sel}
-                            onClick={() => {
-                              setNumPdcTocado(true)
-                              setDatos({
-                                ...datos,
-                                num_pdc: m.pos,
-                                modulo_numero: `MÓDULO ${romano}`,
-                              })
-                            }}
-                            className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
-                          >
-                            <strong>Módulo {romano}</strong> · {m.contenido.titulo}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-slate-500">Elige tu carrera para ver sus módulos.</p>
                   )}
                 </div>
-              </div>
-            ) : (
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
-                <Pills
-                  opciones={TRIMESTRES}
-                  valor={datos.trimestre}
-                  onChange={(t) => setDatos({ ...datos, trimestre: t })}
-                  render={(t) => `${t}°`}
-                />
-              </div>
-            )}
 
-            {!ceaPorModulo && (
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">N° de PDC</p>
-                <Pills
-                  opciones={NUMEROS_PDC}
-                  valor={datos.num_pdc}
-                  onChange={(n) => {
-                    setNumPdcTocado(true)
-                    setDatos({ ...datos, num_pdc: n })
-                  }}
-                  render={(n) => `PDC ${n}`}
-                />
-                {!numPdcTocado && !borradorRestaurado && pdcsDelContexto.length > 0 && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Ya guardaste {pdcsDelContexto.length} PDC de {datos.grado} en este trimestre: te
-                    sugerimos el siguiente número.
-                  </p>
+                <div data-tour="areas">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-slate-700">
+                      {esMultiarea ? `${nombreSingular}s del PDC` : nombreSingular}
+                    </p>
+                    {esMultiarea && (
+                      <span className="text-xs text-slate-500">
+                        {datos.areas_iniciales.length} seleccionada
+                        {datos.areas_iniciales.length === 1 ? '' : 's'}
+                      </span>
+                    )}
+                  </div>
+
+                  {esMultiarea ? (
+                    hayEspecialidades ? (
+                      <div className="space-y-4">
+                        <div>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Campos troncales{' '}
+                            <span className="font-normal normal-case text-slate-400">
+                              · los lleva el maestro de aula
+                            </span>
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {troncales.map(botonArea)}
+                          </div>
+                        </div>
+                        <div>
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Áreas de especialidad{' '}
+                            <span className="font-normal normal-case text-slate-400">
+                              · súmalas si también las dictas
+                            </span>
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {especialidades.map(botonArea)}
+                          </div>
+                          <p className="mt-2 text-xs text-slate-500">
+                            Elige todas las que dictes: van juntas en un mismo documento.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {areasDelNivel.map(botonArea)}
+                      </div>
+                    )
+                  ) : (
+                    <Select
+                      name="area"
+                      value={datos.areas_iniciales[0] ?? ''}
+                      onChange={(e) => {
+                        const area = e.target.value
+                        // En CEA las etapas dependen del área —técnica o
+                        // humanística—, así que un grado de la otra rama dejaría el
+                        // formulario en un estado imposible.
+                        const posibles = gradosDe(datos.nivel, area)
+                        setDatos({
+                          ...datos,
+                          areas_iniciales: area ? [area] : [],
+                          grado: posibles.includes(datos.grado) ? datos.grado : (posibles[0] ?? ''),
+                        })
+                      }}
+                      required
+                    >
+                      <option value="">Selecciona un área…</option>
+                      {areasDelNivel.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                      {areasSinContenidos.length > 0 && (
+                        <optgroup label="Casi sin contenidos">
+                          {areasSinContenidos.map((a) => (
+                            <option key={a} value={a}>
+                              {a} (los temas los escribes tú)
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </Select>
+                  )}
+                  {esMultiarea ? (
+                    <AreasSinCatalogo
+                      disponibles={todasLasAreas}
+                      elegidas={datos.areas_iniciales}
+                      onToggle={toggleAreaInicial}
+                    />
+                  ) : (
+                    sinCatalogo(datos.areas_iniciales[0]) && (
+                      <p className="mt-1 text-xs text-amber-700">
+                        ⚠ {avisoSinCatalogo(datos.areas_iniciales[0])}
+                      </p>
+                    )
+                  )}
+                </div>
+
+                <div className="grid grid-cols-[1fr_auto] gap-3 items-start" data-tour="grado">
+                  <div>
+                    <p className="text-sm font-medium text-slate-700 mb-2">Grado</p>
+                    <Pills
+                      opciones={gradosDe(datos.nivel, datos.areas_iniciales[0] ?? '')}
+                      valor={datos.grado}
+                      onChange={(g) => setDatos({ ...datos, grado: g })}
+                    />
+                  </div>
+                  {paraTodos ? null : (
+                    <div>
+                      <Input
+                        label="Paralelo"
+                        name="paralelo"
+                        placeholder="A"
+                        value={datos.paralelo}
+                        onChange={setDato('paralelo')}
+                        className="w-28"
+                      />
+                      {/* Un plan para todos los paralelos del grado (05-10-2026). */}
+                      <p className="mt-1 max-w-[9rem] text-[11px] leading-tight text-slate-500">
+                        ¿Para varios? Escribe «A, B y C».
+                      </p>
+                    </div>
+                  )}
+                </div>
+                {paraTodos ? (
+                  // El cuaderno tiene varios paralelos de este grado: un PDC para
+                  // todos (lo de siempre) o uno por paralelo, como antes.
+                  <div
+                    role="group"
+                    aria-label="Paralelos"
+                    className="rounded-xl border border-border p-3"
+                  >
+                    <p className="text-sm font-medium text-slate-700">Paralelos</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={!unoPorParalelo}
+                        onClick={() => setDatos({ ...datos, paralelo: paraTodos })}
+                        className={`rounded-lg px-3 py-2 text-sm font-semibold ${!unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                      >
+                        Uno para {paraTodos}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={unoPorParalelo}
+                        onClick={() =>
+                          unoPorParalelo || setDatos({ ...datos, paralelo: paralelosCuaderno[0] })
+                        }
+                        className={`rounded-lg px-3 py-2 text-sm font-semibold ${unoPorParalelo ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                      >
+                        Por paralelo
+                      </button>
+                    </div>
+                    {unoPorParalelo ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs text-slate-600">¿Cuál?</span>
+                        {paralelosCuaderno.map((l) => (
+                          <button
+                            key={l}
+                            type="button"
+                            aria-pressed={datos.paralelo.trim().toUpperCase() === l}
+                            onClick={() => setDatos({ ...datos, paralelo: l })}
+                            className={`h-8 w-8 rounded-md text-sm font-semibold ${datos.paralelo.trim().toUpperCase() === l ? 'bg-primary text-white' : 'border border-border text-slate-700'}`}
+                          >
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-slate-600">
+                        Un solo PDC: el cuaderno lo usa en los {paralelosCuaderno.length} paralelos.
+                        Las notas y la asistencia siguen siendo de cada uno.
+                      </p>
+                    )}
+                  </div>
+                ) : null}
+
+                {ceaPorModulo ? (
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+                      <p className="text-sm font-medium text-slate-800">¿Qué vas a planificar?</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <span className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
+                          {ceaTecnica
+                            ? 'Un módulo (≈ 1 mes)'
+                            : esPrimariaEpja(datos.grado)
+                              ? 'Un módulo integrado'
+                              : 'Un módulo (≈ 2 meses y medio)'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={irAlPlanSemestral}
+                          className="rounded-lg border border-primary/50 bg-card px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                        >
+                          {ceaTecnica
+                            ? 'El semestre completo (5 módulos) →'
+                            : esPrimariaEpja(datos.grado)
+                              ? 'El semestre completo (los módulos integrados) →'
+                              : 'El semestre completo (las dos áreas) →'}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm font-medium text-slate-700">
+                        Semestre de la gestión
+                      </p>
+                      <Pills
+                        opciones={SEMESTRES_GESTION.map((x) => x.n)}
+                        valor={Number(datos.trimestre) === 2 ? 2 : 1}
+                        onChange={(n) =>
+                          setDatos({ ...datos, trimestre: n, semestre: textoSemestre(n) })
+                        }
+                        render={(n) => SEMESTRES_GESTION.find((x) => x.n === n)?.corto}
+                      />
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm font-medium text-slate-700">Módulo</p>
+                      {ceaHumanistica ? (
+                        carreraCEA ? (
+                          <div className="flex flex-col gap-1.5">
+                            {modulosHum.map((m) => {
+                              const sel = Number(datos.num_pdc) === m.num
+                              return (
+                                <button
+                                  key={m.num}
+                                  type="button"
+                                  aria-pressed={sel}
+                                  onClick={() => {
+                                    setNumPdcTocado(true)
+                                    // En primaria el MIF dice en qué semestre va: el 4
+                                    // es del segundo. Si no, se queda el elegido.
+                                    const t =
+                                      m.tipo === 'integrado'
+                                        ? semestreDelMif(m.num)
+                                        : datos.trimestre
+                                    setDatos({
+                                      ...datos,
+                                      num_pdc: m.num,
+                                      trimestre: t,
+                                      semestre: textoSemestre(t),
+                                      modulo_numero: rotuloDocumento(m),
+                                    })
+                                  }}
+                                  className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+                                >
+                                  <strong>{m.rotulo}</strong>
+                                  {m.titulo ? ` · ${m.titulo}` : ' · lo define el centro'}
+                                  {m.tipo === 'integrado' && (
+                                    <span className="block text-xs text-slate-500">
+                                      {m.horas} h · {m.semestreEtapa}.º semestre de la etapa ·{' '}
+                                      {m.temas.length} contenidos de {carreraCEA}
+                                    </span>
+                                  )}
+                                  {m.tipo === 'regular' && (
+                                    <span className="block text-xs text-slate-500">
+                                      100 períodos · {m.temas.length} unidades temáticas
+                                    </span>
+                                  )}
+                                </button>
+                              )
+                            })}
+                            {!esPrimariaEpja(datos.grado) && parDeArea(carreraCEA) && (
+                              <p className="text-xs text-slate-500">
+                                Los dos módulos de {carreraCEA} van en el mismo semestre, junto con{' '}
+                                {parDeArea(carreraCEA).areas.find((a) => a !== carreraCEA)}; el otro
+                                par de áreas va en el otro semestre (RM 0001/2026 Alternativa, art.
+                                45).
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-slate-500">
+                            Elige tu área para ver sus módulos.
+                          </p>
+                        )
+                      ) : cargandoModulos ? (
+                        <p className="text-xs text-slate-500">
+                          Trayendo los módulos de la carrera…
+                        </p>
+                      ) : modulosCEA?.length ? (
+                        <div className="flex flex-col gap-1.5">
+                          {modulosCEA.map((m) => {
+                            const romano = romanoDelModulo(datos.grado, m.pos)
+                            const sel = Number(datos.num_pdc) === m.pos
+                            return (
+                              <button
+                                key={m.pos}
+                                type="button"
+                                aria-pressed={sel}
+                                onClick={() => {
+                                  setNumPdcTocado(true)
+                                  setDatos({
+                                    ...datos,
+                                    num_pdc: m.pos,
+                                    modulo_numero: `MÓDULO ${romano}`,
+                                  })
+                                }}
+                                className={`rounded-xl border-2 p-2.5 text-left text-sm ${sel ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-slate-700 hover:border-primary/50'}`}
+                              >
+                                <strong>Módulo {romano}</strong> · {m.contenido.titulo}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-500">
+                          Elige tu carrera para ver sus módulos.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-sm font-medium text-slate-700 mb-2">Trimestre</p>
+                    <Pills
+                      opciones={TRIMESTRES}
+                      valor={datos.trimestre}
+                      onChange={(t) => setDatos({ ...datos, trimestre: t })}
+                      render={(t) => `${t}°`}
+                    />
+                  </div>
                 )}
-              </div>
-            )}
 
-            {datos.nivel === 'Inicial' && (
-              <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">
-                <p>
-                  <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
-                  integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026 (Art.
-                  7.a), igual en área urbana y rural.
-                </p>
-                <p>
-                  <strong>PDC integrado:</strong> tu documento sale en el formato oficial de Inicial
-                  (una tabla, campos integrados). Si eliges <strong>un solo campo</strong>, tendrás
-                  4 semanas con sus temas; si eliges <strong>varios campos</strong>, cada campo
-                  ocupa una semana.
-                </p>
-              </div>
-            )}
-          </Card>
+                {!ceaPorModulo && (
+                  <div>
+                    <p className="text-sm font-medium text-slate-700 mb-2">N° de PDC</p>
+                    <Pills
+                      opciones={NUMEROS_PDC}
+                      valor={datos.num_pdc}
+                      onChange={(n) => {
+                        setNumPdcTocado(true)
+                        setDatos({ ...datos, num_pdc: n })
+                      }}
+                      render={(n) => `PDC ${n}`}
+                    />
+                    {!numPdcTocado && !borradorRestaurado && pdcsDelContexto.length > 0 && (
+                      <p className="mt-1 text-xs text-slate-500">
+                        Ya guardaste {pdcsDelContexto.length} PDC de {datos.grado} en este
+                        trimestre: te sugerimos el siguiente número.
+                      </p>
+                    )}
+                  </div>
+                )}
 
-          {/* Formato del documento. Va AQUÍ y no en la vista previa: el formato
+                {datos.nivel === 'Inicial' && (
+                  <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">
+                    <p>
+                      <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
+                      integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
+                      (Art. 7.a), igual en área urbana y rural.
+                    </p>
+                    <p>
+                      <strong>PDC integrado:</strong> tu documento sale en el formato oficial de
+                      Inicial (una tabla, campos integrados). Si eliges{' '}
+                      <strong>un solo campo</strong>, tendrás 4 semanas con sus temas; si eliges{' '}
+                      <strong>varios campos</strong>, cada campo ocupa una semana.
+                    </p>
+                  </div>
+                )}
+              </Card>
+
+              {/* Formato del documento. Va AQUÍ y no en la vista previa: el formato
               decide qué columnas se llenan, así que preguntarlo antes de armar
               la propuesta evita que el maestro descubra al final que su
               dirección distrital pedía la otra tabla. */}
-          {formatosDeNivel(datos.nivel).length > 1 && (
-            <Card className="p-5" data-tour="formato">
-              <SelectorFormatoPDC
-                nivel={datos.nivel}
-                valor={formatoActual}
-                onCambiar={setFormatoSalida}
-              />
-            </Card>
-          )}
+              {formatosDeNivel(datos.nivel).length > 1 && (
+                <Card className="p-5" data-tour="formato">
+                  <SelectorFormatoPDC
+                    nivel={datos.nivel}
+                    valor={formatoActual}
+                    onCambiar={setFormatoSalida}
+                  />
+                </Card>
+              )}
 
-          <Acordeon
-            titulo="Datos del documento: fechas, unidad educativa y director (opcional)"
-            abierto={acordeonEst}
-            onToggle={() => setAcordeonEst(!acordeonEst)}
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label="Fecha inicio"
-                name="fecha_inicio"
-                type="date"
-                value={datos.fecha_inicio}
-                onChange={setDato('fecha_inicio')}
-              />
-              <Input
-                label="Fecha fin"
-                name="fecha_fin"
-                type="date"
-                value={datos.fecha_fin}
-                onChange={setDato('fecha_fin')}
-              />
-            </div>
-            <Input label="Distrito" value={datos.distrito} onChange={setDato('distrito')} />
-            <Input
-              label="Unidad educativa"
-              value={datos.unidad_educativa}
-              onChange={setDato('unidad_educativa')}
-            />
-            <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
-            <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
-            {datos.nivel === 'CEA' && (
-              <div className="space-y-3">
+              <Acordeon
+                titulo="Datos del documento: fechas, unidad educativa y director (opcional)"
+                abierto={acordeonEst}
+                onToggle={() => setAcordeonEst(!acordeonEst)}
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <Input
-                    label="Semestre"
-                    value={datos.semestre}
-                    onChange={setDato('semestre')}
-                    placeholder="Primer Semestre"
+                    label="Fecha inicio"
+                    name="fecha_inicio"
+                    type="date"
+                    value={datos.fecha_inicio}
+                    onChange={setDato('fecha_inicio')}
                   />
                   <Input
-                    label="Módulo"
-                    value={datos.modulo_numero}
-                    onChange={setDato('modulo_numero')}
-                    placeholder="MÓDULO I"
+                    label="Fecha fin"
+                    name="fecha_fin"
+                    type="date"
+                    value={datos.fecha_fin}
+                    onChange={setDato('fecha_fin')}
                   />
                 </div>
-                {/* Antes se pedía aquí el «PSP del centro», que no se imprimía y que
+                <Input label="Distrito" value={datos.distrito} onChange={setDato('distrito')} />
+                <Input
+                  label="Unidad educativa"
+                  value={datos.unidad_educativa}
+                  onChange={setDato('unidad_educativa')}
+                />
+                <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
+                <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
+                {datos.nivel === 'CEA' && (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <Input
+                        label="Semestre"
+                        value={datos.semestre}
+                        onChange={setDato('semestre')}
+                        placeholder="Primer Semestre"
+                      />
+                      <Input
+                        label="Módulo"
+                        value={datos.modulo_numero}
+                        onChange={setDato('modulo_numero')}
+                        placeholder="MÓDULO I"
+                      />
+                    </div>
+                    {/* Antes se pedía aquí el «PSP del centro», que no se imprimía y que
                     en 2026 ya no se maneja (RM 0001/2026 Art. 5). Lo que sí lleva
                     la planificación modular es esta columna, que salía en blanco. */}
-                <div>
-                  <p className="mb-1 text-sm font-medium text-slate-700">
-                    Actividades articuladas al POA
-                  </p>
-                  <textarea
-                    rows={3}
-                    value={datos.actividades_psp}
-                    onChange={setDato('actividades_psp')}
-                    placeholder={'Feria productiva del centro\nVisita a la asociación de productores'}
-                    className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
-                  />
-                  <p className="mt-1 text-xs text-slate-500">
-                    Una por línea: las actividades del POA de tu centro con las que se articula
-                    este módulo.
-                  </p>
-                </div>
-                <Input
-                  label="Tema generador"
-                  value={datos.tema_generador}
-                  onChange={setDato('tema_generador')}
-                  helper="La problemática o potencialidad del contexto que organiza el módulo."
-                />
-                <Input
-                  label="Tiempo"
-                  value={datos.tiempo_modulo}
-                  onChange={setDato('tiempo_modulo')}
-                  placeholder="FEBRERO"
-                  helper="El mes en que se desarrolla el módulo, o su duración."
-                />
-                <Input
-                  label="Producto del módulo"
-                  value={datos.producto_modulo}
-                  onChange={setDato('producto_modulo')}
-                  helper="El resultado tangible o intangible con que cierra el módulo."
-                />
-                <div>
-                  <p className="mb-1 text-sm font-medium text-slate-700">
-                    Objetivo holístico anual
-                  </p>
-                  <textarea
-                    rows={2}
-                    value={datos.objetivo_holistico_anual}
-                    onChange={setDato('objetivo_holistico_anual')}
-                    className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
-                  />
-                </div>
-                <p className="mb-1 text-sm font-medium text-slate-700">Objetivo General POA</p>
-                <textarea
-                  rows={3}
-                  value={datos.objetivo_poa}
-                  onChange={setDato('objetivo_poa')}
-                  placeholder="El objetivo general del POA de tu centro…"
-                  className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
-                />
-                <p className="mt-1 text-xs text-slate-500">
-                  Es el objetivo de tu centro, no del módulo: va en la planificación junto al
-                  objetivo holístico y suele ser el mismo toda la gestión.
-                </p>
-              </div>
-            )}
+                    <div>
+                      <p className="mb-1 text-sm font-medium text-slate-700">
+                        Actividades articuladas al POA
+                      </p>
+                      <textarea
+                        rows={3}
+                        value={datos.actividades_psp}
+                        onChange={setDato('actividades_psp')}
+                        placeholder={
+                          'Feria productiva del centro\nVisita a la asociación de productores'
+                        }
+                        className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                      />
+                      <p className="mt-1 text-xs text-slate-500">
+                        Una por línea: las actividades del POA de tu centro con las que se articula
+                        este módulo.
+                      </p>
+                    </div>
+                    <Input
+                      label="Tema generador"
+                      value={datos.tema_generador}
+                      onChange={setDato('tema_generador')}
+                      helper="La problemática o potencialidad del contexto que organiza el módulo."
+                    />
+                    <Input
+                      label="Tiempo"
+                      value={datos.tiempo_modulo}
+                      onChange={setDato('tiempo_modulo')}
+                      placeholder="FEBRERO"
+                      helper="El mes en que se desarrolla el módulo, o su duración."
+                    />
+                    <Input
+                      label="Producto del módulo"
+                      value={datos.producto_modulo}
+                      onChange={setDato('producto_modulo')}
+                      helper="El resultado tangible o intangible con que cierra el módulo."
+                    />
+                    <div>
+                      <p className="mb-1 text-sm font-medium text-slate-700">
+                        Objetivo holístico anual
+                      </p>
+                      <textarea
+                        rows={2}
+                        value={datos.objetivo_holistico_anual}
+                        onChange={setDato('objetivo_holistico_anual')}
+                        className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                      />
+                    </div>
+                    <p className="mb-1 text-sm font-medium text-slate-700">Objetivo General POA</p>
+                    <textarea
+                      rows={3}
+                      value={datos.objetivo_poa}
+                      onChange={setDato('objetivo_poa')}
+                      placeholder="El objetivo general del POA de tu centro…"
+                      className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">
+                      Es el objetivo de tu centro, no del módulo: va en la planificación junto al
+                      objetivo holístico y suele ser el mismo toda la gestión.
+                    </p>
+                  </div>
+                )}
 
-            <Select
-              label="Carga horaria (global)"
-              name="periodos_semana"
-              helper="Respaldo: en Primaria/Secundaria cada área toma su carga oficial automáticamente."
-              value={datos.periodos_semana}
-              onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
-            >
-              {CARGAS_HORARIAS.map((c) => (
-                <option key={c} value={c}>
-                  {c} períodos/semana
-                </option>
-              ))}
-            </Select>
-          </Acordeon>
+                <Select
+                  label="Carga horaria (global)"
+                  name="periodos_semana"
+                  helper="Respaldo: en Primaria/Secundaria cada área toma su carga oficial automáticamente."
+                  value={datos.periodos_semana}
+                  onChange={(e) => setDatos({ ...datos, periodos_semana: Number(e.target.value) })}
+                >
+                  {CARGAS_HORARIAS.map((c) => (
+                    <option key={c} value={c}>
+                      {c} períodos/semana
+                    </option>
+                  ))}
+                </Select>
+              </Acordeon>
 
-          {error && <p className="text-sm text-danger">{error}</p>}
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={irAPaso2}
-            loading={entrandoEditor}
-            data-tour="continuar"
-          >
-            Armar mi plan →
-          </Button>
-          </>
+              {error && <p className="text-sm text-danger">{error}</p>}
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={irAPaso2}
+                loading={entrandoEditor}
+                data-tour="continuar"
+              >
+                Armar mi plan →
+              </Button>
+            </>
           )}
         </div>
       )}
@@ -2196,133 +2278,139 @@ export default function NuevoPDC() {
               </Button>
             </div>
           ) : (
-          /* Lo que el maestro vino a buscar es el Word, y el botón principal era
+            /* Lo que el maestro vino a buscar es el Word, y el botón principal era
               «Guardar en historial»: la descarga vivía dentro de «Vista previa».
               Descargar ya guarda y cobra lo mismo, así que es el botón principal;
               guardar sin descargar queda como enlace. */
-          <div
-            data-tour="acciones"
-            className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-2.5 space-y-2 md:p-3"
-          >
-            {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
+            <div
+              data-tour="acciones"
+              className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-2.5 space-y-2 md:p-3"
+            >
+              {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
                 eran dos renglones más el selector de hoja, y en el celular el panel
                 se comía media pantalla. */}
-            {profile && (
-              <p className="text-center text-[11px] leading-snug text-slate-500">
-                {pdcGuardadoId
-                  ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
-                  : [
-                      guardandoBorrador
-                        ? 'Guardando…'
-                        : borradorId
-                          ? 'Guardado en tu cuenta'
-                          : 'Se guarda solo',
-                      !ilimitado &&
-                        `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
-                          materiasEnPlan === 1 ? 'materia' : 'materias'
-                        }) · tienes ${creditosDe(profile)}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-              </p>
-            )}
-            {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
+              {profile && (
+                <p className="text-center text-[11px] leading-snug text-slate-500">
+                  {pdcGuardadoId
+                    ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
+                    : [
+                        guardandoBorrador
+                          ? 'Guardando…'
+                          : borradorId
+                            ? 'Guardado en tu cuenta'
+                            : 'Se guarda solo',
+                        !ilimitado &&
+                          `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
+                            materiasEnPlan === 1 ? 'materia' : 'materias'
+                          }) · tienes ${creditosDe(profile)}`,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </p>
+              )}
+              {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-            {yaDescargado && (
-              <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
-                  {numSiguiente && (
-                    <Button size="sm" onClick={irAlSiguiente}>
-                      {ceaPorModulo
-                        ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
-                        : `Crear el PDC N° ${numSiguiente.num_pdc}`}
-                      {numSiguiente.trimestre !== Number(datos.trimestre)
-                        ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
-                        : ''}{' '}
-                      →
-                    </Button>
-                  )}
-                </div>
-                {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
+              {yaDescargado && (
+                <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
+                    {numSiguiente && (
+                      <Button size="sm" onClick={irAlSiguiente}>
+                        {ceaPorModulo
+                          ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+                          : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+                        {numSiguiente.trimestre !== Number(datos.trimestre)
+                          ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+                          : ''}{' '}
+                        →
+                      </Button>
+                    )}
+                  </div>
+                  {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
                     abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
                     les decía que el paso siguiente era ése. */}
+                  <button
+                    type="button"
+                    onClick={irAlCuaderno}
+                    className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+                  >
+                    <span className="text-xl" aria-hidden="true">
+                      📒
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-slate-800">
+                        Sigue en tu Cuaderno
+                      </span>
+                      <span className="block text-xs text-slate-500">
+                        Pega la lista de tu curso y pasa lista con este PDC.
+                      </span>
+                    </span>
+                    <span className="text-slate-400" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
+                </div>
+              )}
+              {/* En el celular la hoja se elige dentro de la vista previa (también
+                tiene el selector): aquí era otro renglón tapando el plan. */}
+              {puedeElegirOrientacion(datos.nivel) && (
+                <div className="hidden justify-center md:flex">
+                  <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
+                </div>
+              )}
+              <div className="flex gap-2">
+                <Button
+                  className="flex-1"
+                  loading={descargando}
+                  onClick={onDescargarDesdePrevia}
+                  data-tour="descargar"
+                >
+                  <Icono nombre="descargar" /> Descargar mi PDC
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="shrink-0"
+                  onClick={onAbrirVistaPrevia}
+                  data-tour="vista-previa"
+                  aria-label="Vista previa"
+                >
+                  <Icono nombre="ojo" /> <span className="sm:hidden">Ver</span>
+                  <span className="hidden sm:inline">Vista previa</span>
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="shrink-0"
+                  onClick={onAbrirEvaluacion}
+                  aria-label="Evaluación"
+                >
+                  <Icono nombre="portapapeles" /> <span className="sm:hidden">Evaluar</span>
+                  <span className="hidden sm:inline">Evaluación</span>
+                </Button>
+              </div>
+              <MembreteDelPDC
+                sinMembrete={sinMembrete}
+                onCambiar={setSinMembrete}
+                documentos={colorPdc}
+                onDocumentos={setColorPdc}
+              />
+              <div className="flex items-center justify-between px-1 text-xs">
                 <button
                   type="button"
-                  onClick={irAlCuaderno}
-                  className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+                  onClick={() => setPaso(1)}
+                  className="text-slate-500 hover:text-primary"
                 >
-                  <span className="text-xl" aria-hidden="true">📒</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-slate-800">Sigue en tu Cuaderno</span>
-                    <span className="block text-xs text-slate-500">
-                      Pega la lista de tu curso y pasa lista con este PDC.
-                    </span>
-                  </span>
-                  <span className="text-slate-400" aria-hidden="true">›</span>
+                  ← Datos básicos
+                </button>
+                <button
+                  type="button"
+                  onClick={onGuardar}
+                  disabled={guardando}
+                  className="text-slate-500 hover:text-primary disabled:opacity-50"
+                >
+                  {guardando ? 'Guardando…' : 'Guardar y seguir después'}
                 </button>
               </div>
-            )}
-            {/* En el celular la hoja se elige dentro de la vista previa (también
-                tiene el selector): aquí era otro renglón tapando el plan. */}
-            {puedeElegirOrientacion(datos.nivel) && (
-              <div className="hidden justify-center md:flex">
-                <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
-              </div>
-            )}
-            <div className="flex gap-2">
-              <Button
-                className="flex-1"
-                loading={descargando}
-                onClick={onDescargarDesdePrevia}
-                data-tour="descargar"
-              >
-                <Icono nombre="descargar" /> Descargar mi PDC
-              </Button>
-              <Button
-                variant="secondary"
-                className="shrink-0"
-                onClick={onAbrirVistaPrevia}
-                data-tour="vista-previa"
-                aria-label="Vista previa"
-              >
-                <Icono nombre="ojo" /> <span className="sm:hidden">Ver</span>
-                <span className="hidden sm:inline">Vista previa</span>
-              </Button>
-              <Button
-                variant="secondary"
-                className="shrink-0"
-                onClick={onAbrirEvaluacion}
-                aria-label="Evaluación"
-              >
-                <Icono nombre="portapapeles" /> <span className="sm:hidden">Evaluar</span>
-                <span className="hidden sm:inline">Evaluación</span>
-              </Button>
             </div>
-            <MembreteDelPDC
-              sinMembrete={sinMembrete}
-              onCambiar={setSinMembrete}
-              documentos={colorPdc}
-              onDocumentos={setColorPdc}
-            />
-            <div className="flex items-center justify-between px-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setPaso(1)}
-                className="text-slate-500 hover:text-primary"
-              >
-                ← Datos básicos
-              </button>
-              <button
-                type="button"
-                onClick={onGuardar}
-                disabled={guardando}
-                className="text-slate-500 hover:text-primary disabled:opacity-50"
-              >
-                {guardando ? 'Guardando…' : 'Guardar y seguir después'}
-              </button>
-            </div>
-          </div>
           )}
         </div>
       )}
@@ -2343,6 +2431,16 @@ export default function NuevoPDC() {
         formato={formatoActual}
         orientacion={orientacionActual}
         onCambiarOrientacion={puedeElegirOrientacion(datos.nivel) ? cambiarOrientacion : null}
+        etiquetaArreglo={etiquetaArreglo}
+        onArreglar={onArreglar}
+        enLinea={vistaPreviaAbierta ? pdc.areas.reduce((n, a) => n + recursosEnLinea(a), 0) : 0}
+        onSinInternet={() =>
+          setPdc((prev) => ({ ...prev, areas: prev.areas.map(adaptarSinInternet) }))
+        }
+        conIntegrador={vistaPreviaAbierta ? pdc.areas.filter(puedeLlevarIntegrador).length : 0}
+        onIntegrador={() =>
+          setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
+        }
       />
       <EvaluacionModal
         open={evaluacionAbierta}
