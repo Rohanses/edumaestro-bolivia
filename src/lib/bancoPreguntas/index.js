@@ -3,9 +3,9 @@
  * el PDC del maestro (ver lib/preguntasSugeridas.js).
  *
  * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
- * 4.° y Educación Física 4.°, 5.° y 6.° de Primaria (08-11-2026), y Matemática
- * 1.° y 2.° de Secundaria (25-12-2026); las demás
- * áreas se agregan por tandas. Cada banco
+ * 4.°, 5.° y 6.° de Primaria (5.° y 6.° desde el 26-12-2026), Educación Física
+ * 4.°, 5.° y 6.° de Primaria (08-11-2026) y Matemática 1.° y 2.° de Secundaria
+ * (25-12-2026); las demás áreas se agregan por tandas. Cada banco
  * se baja recién cuando el maestro pide las preguntas: son cientos de textos
  * que no tienen por qué pesar en el cuaderno de quien no los usa.
  */
@@ -22,8 +22,13 @@ const BANCOS = [
   {
     area: /matematica/,
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
-    grados: [4],
-    cargar: () => import('./matematica4.js').then((m) => m.MATEMATICA_4),
+    grados: [4, 5, 6],
+    cargar: (g) =>
+      ({
+        4: () => import('./matematica4.js').then((m) => m.MATEMATICA_4),
+        5: () => import('./matematica5.js').then((m) => m.MATEMATICA_5),
+        6: () => import('./matematica6.js').then((m) => m.MATEMATICA_6),
+      })[g](),
   },
   {
     area: /matematica/,
