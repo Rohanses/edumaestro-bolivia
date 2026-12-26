@@ -51,7 +51,9 @@ const BANCOS = [
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
     grados: [1, 2, 3, 4, 5, 6],
     cargar: (g) =>
-      import(g < 4 ? './cienciasNaturales1a3.js' : './cienciasNaturales4a6.js').then(
+      // Cada import con su ruta escrita: Vite sólo empaqueta los que puede leer
+      // tal cual, y una ruta elegida con «?:» llegó a producción sin su archivo.
+      (g < 4 ? import('./cienciasNaturales1a3.js') : import('./cienciasNaturales4a6.js')).then(
         (m) => m[`CIENCIAS_NATURALES_${g}`],
       ),
   },
@@ -60,7 +62,9 @@ const BANCOS = [
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
     grados: [1, 2, 3, 4, 5, 6],
     cargar: (g) =>
-      import(g < 4 ? './comunicacion1a3.js' : './comunicacion4a6.js').then(
+      // Cada import con su ruta escrita: Vite sólo empaqueta los que puede leer
+      // tal cual, y una ruta elegida con «?:» llegó a producción sin su archivo.
+      (g < 4 ? import('./comunicacion1a3.js') : import('./comunicacion4a6.js')).then(
         (m) => m[`COMUNICACION_${g}`],
       ),
   },
@@ -69,7 +73,9 @@ const BANCOS = [
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
     grados: [1, 2, 3, 4, 5, 6],
     cargar: (g) =>
-      import(g < 4 ? './cienciasSociales1a3.js' : './cienciasSociales4a6.js').then(
+      // Cada import con su ruta escrita: Vite sólo empaqueta los que puede leer
+      // tal cual, y una ruta elegida con «?:» llegó a producción sin su archivo.
+      (g < 4 ? import('./cienciasSociales1a3.js') : import('./cienciasSociales4a6.js')).then(
         (m) => m[`CIENCIAS_SOCIALES_${g}`],
       ),
   },

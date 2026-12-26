@@ -137,3 +137,13 @@ describe('las preguntas sugeridas para una prueba', () => {
     ).toBeNull()
   })
 })
+
+describe('cómo se bajan los bancos', () => {
+  it('cada import() lleva su ruta escrita, para que Vite la empaquete', async () => {
+    const { readFileSync } = await import('node:fs')
+    const fuente = readFileSync(new URL('./index.js', import.meta.url), 'utf8')
+    const imports = [...fuente.matchAll(/import\(([^)]*)\)/g)].map((m) => m[1].trim())
+    expect(imports.length).toBeGreaterThan(0)
+    for (const ruta of imports) expect(ruta).toMatch(/^'\.\/[A-Za-z0-9]+\.js'$/)
+  })
+})
