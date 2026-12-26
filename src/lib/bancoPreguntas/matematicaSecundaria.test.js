@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { bancoDe, sugerirPreguntas, temasDelContenido } from './index.js'
 import { MATEMATICA_SEC_1 } from './matematicaSec1.js'
 import { MATEMATICA_SEC_2 } from './matematicaSec2.js'
+import { MATEMATICA_SEC_3 } from './matematicaSec3.js'
+import { MATEMATICA_SEC_4 } from './matematicaSec4.js'
+import { MATEMATICA_SEC_5 } from './matematicaSec5.js'
+import { MATEMATICA_SEC_6 } from './matematicaSec6.js'
 import { MAX_OPCIONES, MIN_OPCIONES } from '../hojaRespuestas.js'
 
 const primero = { level: 'Secundaria Comunitaria Productiva', grade: '1' }
@@ -10,6 +14,10 @@ const ids = (titulo) => temasDelContenido(MATEMATICA_SEC_1, { titulo }).map((t) 
 const BANCOS = [
   ['1.°', MATEMATICA_SEC_1],
   ['2.°', MATEMATICA_SEC_2],
+  ['3.°', MATEMATICA_SEC_3],
+  ['4.°', MATEMATICA_SEC_4],
+  ['5.°', MATEMATICA_SEC_5],
+  ['6.°', MATEMATICA_SEC_6],
 ]
 
 describe.each(BANCOS)('el banco de Matemática %s de Secundaria', (_, BANCO) => {
@@ -43,7 +51,7 @@ describe('qué banco le toca a cada curso', () => {
     expect(
       await bancoDe({ area: 'Matemática', curso: { level: 'Secundaria', grade: '2°' } }).cargar(),
     ).toBe(MATEMATICA_SEC_2)
-    expect(bancoDe({ area: 'Matemática', curso: { level: 'Secundaria', grade: '3' } })).toBeNull()
+    expect(bancoDe({ area: 'Matemática', curso: { level: 'Secundaria', grade: '7' } })).toBeNull()
     expect(
       await bancoDe({ area: 'Matemática', curso: { level: 'Primaria', grade: '4' } }).cargar(),
     ).not.toBe(MATEMATICA_SEC_1)
@@ -104,5 +112,67 @@ describe('qué temas trae cada contenido oficial de 2.° de Secundaria', () => {
     ['Clasificación de los cuerpos geométricos', ['cuerpos']],
   ])('«%s»', (titulo, esperado) => {
     expect(ids2(titulo)).toEqual(esperado)
+  })
+})
+
+describe('qué temas trae cada contenido oficial de 3.° de Secundaria', () => {
+  const ids3 = (titulo) => temasDelContenido(MATEMATICA_SEC_3, { titulo }).map((t) => t.id)
+  it.each([
+    ['Productos notables (identidades algebraicas)', ['productos-notables']],
+    ['Triángulo de Pascal', ['cocientes-binomio']],
+    ['Factorización de Polinomios (Ruffini)', ['factorizacion']],
+    ['Mínimo Común Múltiplo (M.C.M)', ['fracciones-algebraicas']],
+    ['Transformación de un radical doble en radicales', ['radicales']],
+    ['Racionalización', ['racionalizacion']],
+    ['Ecuaciones literales', ['ecuaciones-fraccionarias']],
+    ['Ecuaciones de 2do grado con soluciones reales', ['segundo-grado']],
+    ['Teoría de exponentes y sus propiedades', ['exponentes']],
+  ])('«%s»', (titulo, esperado) => {
+    expect(ids3(titulo)).toEqual(esperado)
+  })
+})
+
+describe('qué temas trae cada contenido oficial de 4.° de Secundaria', () => {
+  const ids4 = (titulo) => temasDelContenido(MATEMATICA_SEC_4, { titulo }).map((t) => t.id)
+  it.each([
+    ['Sistemas de ecuaciones de primer grado con dos incógnitas', ['sistemas']],
+    ['Potencias de la unidad imaginaria', ['complejos']],
+    ['Análisis de la discriminante', ['cuadratica']],
+    ['Inecuaciones cuadráticas y de grado superior', ['inecuaciones']],
+    ['Propiedades de logaritmos', ['logaritmos']],
+    ['Ecuaciones exponenciales', ['exponencial']],
+    ['Progresiones geométricas', ['sucesiones']],
+    ['Interés compuesto en actividades financieras', ['financiera']],
+    ['Tablas de valor de verdad', ['logica']],
+  ])('«%s»', (titulo, esperado) => {
+    expect(ids4(titulo)).toEqual(esperado)
+  })
+})
+
+describe('qué temas trae cada contenido oficial de 5.° y 6.° de Secundaria', () => {
+  const ids = (banco, titulo) => temasDelContenido(banco, { titulo }).map((t) => t.id)
+  it.each([
+    [MATEMATICA_SEC_5, 'Factorial de un número natural y sus propiedades', ['conteo']],
+    [MATEMATICA_SEC_5, 'Combinaciones simples', ['combinatoria']],
+    [MATEMATICA_SEC_5, 'Medidas de tendencia central', ['estadistica']],
+    [MATEMATICA_SEC_5, 'Conversión de un sistema a otro', ['medida-angulos']],
+    [MATEMATICA_SEC_5, 'Ángulos notables', ['razones-trigonometricas']],
+    [MATEMATICA_SEC_5, 'Teorema de Coseno', ['seno-coseno']],
+    [MATEMATICA_SEC_5, 'Identidades de ángulos dobles', ['identidades']],
+    [
+      MATEMATICA_SEC_5,
+      'Resolución de ecuaciones trigonométricas (lineales)',
+      ['ecuaciones-trigonometricas'],
+    ],
+    [MATEMATICA_SEC_5, 'Pendiente de una recta', ['geometria-analitica']],
+    [MATEMATICA_SEC_6, 'Distancia de un punto a una recta', ['recta']],
+    [MATEMATICA_SEC_6, 'Ecuaciones de la circunferencia', ['circunferencia']],
+    [MATEMATICA_SEC_6, 'Tangente a una parábola', ['parabola']],
+    [MATEMATICA_SEC_6, 'Hipérbola', ['elipse-hiperbola']],
+    [MATEMATICA_SEC_6, 'Diagramas de Venn', ['conjuntos']],
+    [MATEMATICA_SEC_6, 'Derivadas', ['derivadas']],
+    [MATEMATICA_SEC_6, 'Integrales', ['integrales']],
+  ])('%#: «%s»', (banco, titulo, esperado) => {
+    expect(ids(banco, titulo)).toEqual(esperado)
   })
 })
