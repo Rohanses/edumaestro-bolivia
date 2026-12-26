@@ -48,8 +48,7 @@ describe('los bancos de Educación Física 4.° a 6.° de Primaria', () => {
     })
   }
 
-  it('no hay banco de EF para otros grados ni para Secundaria', () => {
-    expect(bancoDe({ area: 'Educación Física', curso: curso('3') })).toBeNull()
+  it('no hay banco de EF para Secundaria', () => {
     expect(bancoDe({ area: 'Educación Física', curso: curso('5', 'Secundaria') })).toBeNull()
   })
 
