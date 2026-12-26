@@ -10974,3 +10974,2131 @@ BEGIN
       ('BTH','Robótica',c,'HACER','Automatiza procesos sencillos.','Ampliación 2026-12: actividades propias del módulo de BTH');
   END IF;
 END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA COMPUTACIÓN GRÁFICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Usamos procesador de texto y un editor de imágenes para una pieza sencilla, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: procesador de texto y software de edición gráfica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un afiche digital sobre un tema del colegio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el uso del software gráfico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora piezas gráficas digitales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'TEORÍA DE LA COMUNICACIÓN II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos un programa de radio, uno de televisión y una publicación en redes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: radio, televisión, prensa, cine y medios sociales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un cuadro comparativo de los medios aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica las características de los medios.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Compara medios de comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'SEMIÓTICA DE LA IMAGEN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Leemos los signos de afiches y anuncios de la ciudad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: sistemas de signos en la imagen','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Analizamos por escrito una imagen publicitaria aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica los sistemas de signos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Analiza imágenes con la semiótica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'ESCENOGRAFÍA CÁMARA E ILUMINACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Iluminamos un set con luz general, puntual y ambiental, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: tipos de iluminación y escenografía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Grabamos una toma con iluminación planificada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica los tipos de iluminación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Ilumina un set de grabación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'TEORÍAS DE LA COMUNICACIÓN I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Comparamos ejemplos de las teorías norteamericana, europea y latinoamericana, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: teorías de la comunicación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un mapa conceptual de las teorías aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica las teorías de la comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora mapas conceptuales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'PROCESOS DE LA COMUNICACIÓN EN BOLIVIA.' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Revisamos periódicos y radios históricas de Bolivia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la comunicación prerrepublicana y republicana en Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos una línea de tiempo de la comunicación boliviana aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la historia de la comunicación en Bolivia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora una línea de tiempo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'TALLER DE EXPRESIÓN Y COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Combinamos imagen y palabra en mensajes breves, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la imagen y la palabra como dimensiones expresivas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Creamos un mensaje visual y verbal para el colegio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la expresión con imagen y palabra.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Crea mensajes expresivos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'TALLER DE ESCRITURA CREATIVA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Escribimos una nota periodística a partir de un hecho del colegio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: periodismo y estructura de la nota','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Publicamos una nota en el periódico mural aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la estructura periodística.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Escribe notas periodísticas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'TALLER DE SONIDO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Grabamos y editamos un audio corto, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: edición de audio con software','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos una cuña o efecto sonoro aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la edición de audio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Edita audio digital.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'LENGUAJE DE LA IMAGEN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos encuadres y planos en fotografías, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: comunicación visual, percepción y retórica de la imagen','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Creamos una serie fotográfica con intención aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el lenguaje de la imagen.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Crea imágenes con intención.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'MULTIMEDIA Y REDACCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Redactamos una noticia, una columna y un editorial breves, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la noticia, la columna y el editorial','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Publicamos los textos en un medio escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Diferencia los géneros periodísticos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Redacta textos periodísticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'TALLER DE RADIO I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Escuchamos y clasificamos programas de radio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: géneros y formatos radiofónicos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Grabamos un programa radial corto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica los géneros radiofónicos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce programas de radio.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'FOTOGRAFÍA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Fotografiamos retratos, deporte, producto y paisaje, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: tipos de fotografía y su técnica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Montamos una exposición fotográfica aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica los tipos de fotografía.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Toma fotografías con técnica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'DISEÑO Y DIAGRAMACIÓN I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Diagramamos una página con texto e imágenes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: maquetación y claves de la diagramación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Diagramamos el periódico escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la diagramación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diagrama publicaciones.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'DISEÑO Y DIAGRAMACIÓN II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Aplicamos color y tipografía a una publicación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: percepción y especificaciones del color y tipografía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Diagramamos una revista escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el color y la tipografía.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diagrama con color y tipografía.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'COMUNICACIÓN PARA EL DESARROLLO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Identificamos un problema comunitario que la comunicación pueda apoyar, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: comunicación y educación para el desarrollo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Diseñamos una campaña comunitaria sencilla aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la comunicación para el desarrollo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diseña campañas comunitarias.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'TALLER DE RADIO II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Escribimos un guion y practicamos locución, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: guion, libreto y locución radiofónica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Grabamos un programa con guion propio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el guion radiofónico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Locuta con guion.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'TALLER DE PERIODISMO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Grabamos y editamos una crónica en video, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: crónica, documental y edición de video','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos una crónica audiovisual aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la crónica y el documental.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce crónicas en video.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'PSICOLOGÍA DE LA COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos cómo un anuncio busca persuadir, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: percepción, aprendizaje, memoria y persuasión','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un análisis de un mensaje persuasivo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la psicología de la comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Analiza mensajes persuasivos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'TALLER DE PRODUCCIÓN AUDIOVISUAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Desarrollamos una idea hasta el storyboard, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: idea, sinopsis, guion literario y técnico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Grabamos un cortometraje con su guion aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la producción audiovisual.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce un cortometraje.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'REALIDAD NACIONAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos noticias sobre educación y cultura en Bolivia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la educación y la cultura en la realidad nacional','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un reportaje sobre un tema nacional aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la realidad nacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora reportajes.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PERIODISMO RADIOFÓNICO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Producimos una noticia y un reportaje para radio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la noticia, el reportaje y el noticiero radial','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Grabamos un noticiero radial escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el periodismo radiofónico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce noticieros radiales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PERIODISMO TELEVISIVO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Grabamos una nota televisiva con entrevista, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: la noticia, el reportaje y el noticiero televisivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos un noticiero en video aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el periodismo televisivo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce noticieros en video.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'PERIODISMO Y ESCRITURA DIGITAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Escribimos noticias para redes sociales, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: escritura para medios sociales y noticia digital','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Publicamos una noticia digital verificada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la escritura digital.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Escribe noticias digitales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ESTUDIOS DE AUDIENCIA Y POLÍTICAS PÚBLICAS DE COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Encuestamos al curso sobre sus medios preferidos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: CPE, Ley de Imprenta y políticas de comunicación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un informe de audiencia aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica las políticas de comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Realiza estudios de audiencia.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'SOCIAL MEDIA Y SOCIAL NETWORKS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos perfiles de instituciones en redes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: redes sociales, blogs y páginas web','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Creamos un blog del curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el uso de redes sociales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Gestiona un blog.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'TALLER DE PERIODISMO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Producimos un documental breve sobre la comunidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: crónica, documental y edición de video','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Presentamos el documental al colegio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el género documental.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce un documental.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'TECNOLOGÍAS DE LA INFORMACIÓN Y COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos el uso de las TIC en la comunidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: las TIC en la sociedad y la tecnología digital','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos una guía de uso responsable de las TIC aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el impacto de las TIC.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora guías de uso de TIC.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'FOTOGRAFÍA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Fotografiamos paisajes y lugares de la región, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: fotografía de paisaje y viajes','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un catálogo fotográfico de la región aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la fotografía de paisaje.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Toma fotografías de paisaje.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PLANIFICACIÓN Y GESTIÓN EN LA COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Identificamos las necesidades de comunicación del colegio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: proceso de planificar las comunicaciones','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un plan de comunicación institucional aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la planificación comunicacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora planes de comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PSICOLOGÍA DE LA COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Diseñamos un mensaje aplicando principios de persuasión ética, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: percepción, aprendizaje, memoria, persuasión e influencia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Presentamos el mensaje y su fundamento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la persuasión ética.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diseña mensajes persuasivos éticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'COMUNICACIÓN Y EDUCACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos cómo los medios educan o deseducan, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: comunicación y educación en la era de la información','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos un material educativo para Primaria aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la relación comunicación y educación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce materiales educativos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'DISEÑO Y DIAGRAMACIÓN II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Diagramamos un folleto con color y tipografía, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: color y tipografía en la diagramación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Diagramamos un folleto institucional aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la diagramación con color.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diagrama folletos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'MERCADOTECNIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos el mercado de un producto local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: introducción a la mercadotecnia e investigación de mercado','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un estudio de mercado sencillo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la mercadotecnia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Realiza estudios de mercado.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'REALIDAD NACIONAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Debatimos un tema de la realidad nacional con fuentes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: educación, cultura y realidad nacional','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos un programa de debate aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la realidad nacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce programas de debate.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA IMAGEN CORPORATIVA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos la imagen de instituciones conocidas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: imagen y cultura corporativa','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Proponemos la imagen corporativa de un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la imagen corporativa.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Propone imágenes corporativas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'PERIODISMO RADIOFÓNICO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Producimos un reportaje radial de investigación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: reportaje y noticiero radiofónico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Emitimos un noticiero radial completo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el reportaje radial.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce reportajes radiales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'PERIODISMO TELEVISIVO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Producimos un reportaje televisivo de investigación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: reportaje y noticiero televisivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Presentamos un noticiero televisivo completo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el reportaje televisivo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce reportajes televisivos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'MARKETING Y PUBLICIDAD' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Elegimos medios y soportes para un mensaje publicitario, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: medios, soportes y atención al cliente','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos una pieza publicitaria aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el marketing y la publicidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce piezas publicitarias.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'DISEÑO DE CAMPAÑAS COMUNICACIONALES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Definimos el objetivo y el público de una campaña, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: estrategia, objetivo y público de una campaña','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Diseñamos una campaña completa para el colegio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica el diseño de campañas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Diseña campañas comunicacionales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'SOCIAL MEDIA Y SOCIAL NETWORKS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Planificamos publicaciones para una red institucional, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: gestión de redes, blogs y páginas web','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Gestionamos una red social institucional por una semana aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la gestión de redes.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Gestiona redes institucionales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'ÉTICA Y RESPONSABILIDAD SOCIAL DESDE LA COMUNICACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Analizamos casos de desinformación y su daño, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: teorías de la ética y estándares periodísticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Elaboramos un código de ética del medio escolar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica la ética comunicacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Elabora códigos de ética.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Comunicación' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'PROYECTOS EDUCATIVOS EN RADIO Y TELEVISIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Comunicación',c,'Práctica','Planificamos un programa educativo para la comunidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Teoría','Estudiamos {tema}: planificación y finalidad de proyectos educativos en medios','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Producción','Producimos el primer programa educativo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Comunicación',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'SABER','Explica los proyectos educativos en medios.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Comunicación',c,'HACER','Produce programas educativos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'PSICOLOGÍA DEL COLOR' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos qué emociones transmiten colores en marcas conocidas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: percepción del color y experiencia individual','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Elaboramos una paleta de colores para un mensaje aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la psicología del color.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Elige colores con intención.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN AL DISEÑO GRÁFICO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Observamos piezas gráficas del entorno y sus funciones, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: historia, fundamentos y ramas del diseño gráfico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Elaboramos un mural de piezas gráficas analizadas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los fundamentos del diseño.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Analiza piezas gráficas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'COLOR PARA EL MEDIO IMPRESO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Comparamos colores en pantalla e impresos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: modelos CMYK y RGB','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Preparamos un archivo para impresión en CMYK aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los modelos de color.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Prepara archivos para impresión.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'ADOBE PHOTOSHOP' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Exploramos herramientas y capas de Photoshop, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: funciones del programa y su entorno','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Editamos una imagen con capas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica las herramientas de Photoshop.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Edita imágenes en Photoshop.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'EDICIÓN FOTOGRÁFICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Ajustamos resolución, brillo y color de fotografías, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: importación, resolución y ajustes de imagen','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Retocamos una serie de fotografías del colegio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la edición fotográfica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Retoca fotografías.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'COMBINACIONES CROMÁTICAS EN DISEÑO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Creamos combinaciones análogas y complementarias, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: círculo cromático y combinaciones','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos un afiche con una combinación cromática aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica las combinaciones cromáticas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Aplica combinaciones de color.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'DISEÑO DE LOGOTIPOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos logotipos de empresas bolivianas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: análisis y creación de logotipos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos el logotipo de un emprendimiento local aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los tipos de logotipo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Diseña logotipos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'CLASIFICACIÓN TIPOGRÁFICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Clasificamos fuentes de letras en textos reales, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: fuentes de letras y trabajo con textos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos una pieza combinando fuentes aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Clasifica las tipografías.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Combina fuentes en diseños.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'APLICACIONES GRÁFICAS E IDENTIDAD CORPORATIVA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Revisamos la papelería de una institución, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: identidad y diseño corporativo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos tarjeta, membrete y banner de una marca aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la identidad corporativa.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Diseña aplicaciones corporativas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ELEMENTOS TIPOGRÁFICOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos la anatomía de la letra y el espaciado, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: anatomía de la letra, grosor y espaciado','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Componemos un titular cuidando el espaciado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los elementos tipográficos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Compone textos tipográficos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'TIPOGRAFÍA DIGITAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Probamos tipos de letra para web y pantalla, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: tipografía para web y tipos informáticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos una pantalla legible para web aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la tipografía digital.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Aplica tipografía digital.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PSICOLOGÍA DE LA TIPOGRAFÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos qué emociones transmite cada tipo de letra, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: colores y emociones de las tipografías','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos dos versiones de un mensaje con distinta tipografía aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la psicología tipográfica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Elige tipografías con intención.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ADOBE ILUSTRATOR' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Exploramos herramientas vectoriales de Illustrator, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: funciones del programa y su entorno','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Dibujamos una ilustración vectorial aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica las herramientas de Illustrator.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Ilustra en vector.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'EDICIÓN DE GRÁFICOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Vectorizamos una imagen y la exportamos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: importación, exportación y vectorización','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Vectorizamos un dibujo a mano aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la vectorización.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Vectoriza imágenes.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'DISEÑO CREATIVO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Bocetamos logotipos y tarjetas de presentación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: diseño de logotipos y tarjetas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Entregamos un kit de identidad para un cliente aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica el proceso creativo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Diseña kits de identidad.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'ADOBE INDESIGN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Exploramos páginas maestras y estilos en InDesign, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: funciones del programa y su entorno','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Maquetamos un folleto en InDesign aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica las herramientas de InDesign.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Maqueta en InDesign.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PROCESO Y PRODUCCIÓN DE TEXTOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Preparamos un documento con imágenes en CMYK, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: documento de trabajo, imágenes y herramienta libro','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Producimos un cuadernillo listo para imprenta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la producción editorial.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Produce cuadernillos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'SISTEMAS OPERATIVOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Organizamos escritorio, carpetas y archivos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: escritorio, explorador y carpetas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Organizamos el archivo digital de un proyecto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la organización de archivos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Organiza archivos digitales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'HOJA DE CÁLCULO Y PRESENTACIONES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Calculamos un presupuesto en Excel y lo presentamos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: datos, fórmulas, gráficos y presentaciones','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Presentamos el presupuesto de un diseño aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica fórmulas y gráficos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Elabora presupuestos y presentaciones.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'SOFTWARE LIBRE Y MERCADEO INTERFAZ GRAFICA DRAMWEAVER, HTML' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Escribimos una página sencilla en HTML5, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: HTML5, formato, etiquetas y editores','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Publicamos una página de presentación aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica las etiquetas HTML.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Escribe páginas en HTML.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ENTORNO DE DREAMWEAVER' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Exploramos la pantalla y el inspector de Dreamweaver, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: entorno y herramientas de Dreamweaver','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Diseñamos una página con Dreamweaver aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica el entorno de Dreamweaver.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Diseña páginas web.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'DESARROLLO DE SITIOS WEB' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Planificamos el mapa de un sitio web, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: diseño y desarrollo web, internet e intranet','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Desarrollamos un sitio web de un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica el desarrollo web.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Desarrolla sitios web.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'DISEÑO AUDIOVISUAL ADOBE PREMIERE, FILMORA 9, CAMSTASIA STUDIO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Exploramos un editor de video y su línea de tiempo, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: funciones de los editores audiovisuales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Editamos un video corto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los editores audiovisuales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Edita videos con buena técnica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'EDICIÓN DE VIDEOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Editamos imagen y sonido de un video, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: importación, edición de imagen y sonido','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Producimos un video institucional aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la edición de video.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Produce videos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'VIDEOS PUBLICITARIOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos spots publicitarios y su estructura, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: diseño de spots publicitarios','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Producimos un spot para un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la estructura del spot.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Produce spots publicitarios.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'EL USO RESPONSABLE DE REDES SOCIALES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Analizamos riesgos y buenas prácticas en redes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: blogs, páginas web y cuentas en redes','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Elaboramos una guía de uso responsable de redes aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica el uso responsable de redes.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Elabora guías de buenas prácticas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'MANTENIMIENTO PREVENTIVO Y CORRECTIVO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Configuramos el sistema y eliminamos virus de un equipo, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: configuración de sistemas y virus informáticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Realizamos el mantenimiento de las computadoras del aula aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica el mantenimiento de equipos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Mantiene equipos informáticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'ADOBE CHARÁCTER ANIMATOR (ANIMACIÓN INTERACTIVA INTERFAZ)' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Animamos un personaje con la cámara web, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: herramientas de animación interactiva','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Producimos una animación breve con personaje aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la animación interactiva.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Anima personajes.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'ANIMACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Diseñamos un personaje y su movimiento, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: imagen y personajes en la animación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Producimos una animación corta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica los principios de animación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Produce animaciones.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Diseño Gráfico' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'APLICACIÓN EN CAMPAÑAS PUBLICITARIAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'Práctica','Planificamos una campaña con web, video y puestos de información, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Teoría','Estudiamos {tema}: páginas web, videos y puestos de información','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Producción','Presentamos una campaña publicitaria completa aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Diseño Gráfico',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'SABER','Explica la planificación de campañas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Diseño Gráfico',c,'HACER','Diseña campañas publicitarias.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HISTORIA Y ENFOQUES DE LA ADMINISTRACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Comparamos cómo se organiza una tienda familiar y una empresa grande, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: enfoques clásico, humanista y otros de la administración','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos una línea de tiempo de la administración aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica los enfoques de la administración.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora una línea de tiempo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'CONCEPTOS BÁSICOS DE RECURSOS HUMANOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Analizamos la visión y misión de una institución local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: talento humano, visión, misión y filosofía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Redactamos la visión y misión de un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica los conceptos de recursos humanos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Redacta visión y misión.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'RETENCIÓN DEL PERSONAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Resolvemos en grupo un caso de conflicto laboral, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: motivación, capacitación y solución de conflictos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un plan de motivación del personal aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la retención del personal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Propone planes de motivación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA ADMINISTRACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Identificamos tareas administrativas en el colegio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: definición y objeto de estudio de la administración','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un mapa conceptual de la administración aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica qué es la administración.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora mapas conceptuales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'CONCEPTOS ADMINISTRATIVOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Comparamos casos de eficiencia y eficacia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: eficiencia, eficacia y habilidades del administrador','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Resolvemos casos administrativos aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Diferencia eficiencia y eficacia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Resuelve casos administrativos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PROYECTO FINAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Revisamos el avance de nuestro proyecto con parámetros de evaluación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: parámetros de evaluación y resumen ejecutivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Presentamos el proyecto final con su resumen ejecutivo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la estructura del proyecto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Presenta su proyecto.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ELABORACIÓN Y GESTIÓN DE PROYECTO. PLANEACIÓN Y ORGANIZACIÓN PLANEACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Elaboramos un árbol de problemas y un FODA, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: árbol de problemas, FODA y planificación estratégica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Planificamos un emprendimiento del curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la planificación estratégica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora FODA y planificación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ORGANIZACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Organizamos materiales y responsables de un emprendimiento, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: materiales, localización, beneficiarios y proceso productivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos el organigrama del emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la organización.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Organiza un emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'DIRECCIÓN Y CONTROL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Practicamos liderazgo en una actividad grupal, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: herramientas de dirección y liderazgo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un diagrama de dirección del emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la dirección y el liderazgo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Dirige actividades grupales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'CONTROL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Evaluamos los resultados de una venta del curso, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: evaluación de resultados','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un informe de control con indicadores aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica el control administrativo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Evalúa resultados.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'FUNDAMENTOS DE MERCADOTECNIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Segmentamos el mercado de un producto local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: mercadotecnia, entorno, mercado y segmentación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos el perfil del cliente de un producto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica los fundamentos de la mercadotecnia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Segmenta mercados.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'COMPORTAMIENTO DEL CONSUMIDOR' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Observamos en una feria cómo deciden los compradores, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: comportamiento y necesidades del consumidor','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un informe de comportamiento del consumidor aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica el comportamiento del consumidor.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Analiza al consumidor.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ADMINISTRACIÓN DE LA MERCADOTECNIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Analizamos el plan de mercadeo de una empresa local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: administración de la mercadotecnia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un plan de mercadeo sencillo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la administración de la mercadotecnia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora planes de mercadeo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'SERVICIO Y ATENCIÓN AL CLIENTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Simulamos la atención a un cliente en sus etapas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: servicio y etapas de atención al cliente','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un protocolo de atención al cliente aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica las etapas de atención.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Atiende clientes con calidad.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'COMUNICACIÓN CORPORATIVA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Analizamos la identidad e imagen de una empresa, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: comunicación, identidad e imagen en la empresa','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Proponemos la comunicación corporativa de un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la comunicación corporativa.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Propone comunicación corporativa.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'COMUNICACIÓN INTERNA Y EXTERNA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Mapeamos cómo se comunica el colegio hacia dentro y hacia fuera, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: elementos e instrumentos de comunicación interna y externa','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un plan de comunicación interna y externa aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la comunicación interna y externa.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora planes de comunicación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'HERRAMIENTAS DE COMUNICACIÓN INTERNA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Diseñamos una cartelera y un buzón de sugerencias, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: cartelera, boletín y buzón de sugerencias','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Producimos un boletín interno aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica las herramientas internas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Produce herramientas internas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'HERRAMIENTAS DE COMUNICACIÓN EXTERNA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Redactamos una nota de prensa, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: relaciones públicas, notas de prensa y publicidad','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Producimos una nota de prensa y una publicación web aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica las herramientas externas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Produce comunicación externa.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'MERCADOTECNIA PÚBLICA DE SERVICIO SOCIAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Identificamos un servicio social que necesita difusión, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: sistema de servicio y mercadotecnia social','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Diseñamos una campaña de mercadotecnia social aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la mercadotecnia social.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Diseña campañas sociales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PRODUCTO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Analizamos el ciclo de vida de un producto local, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: mercadotecnia de servicios y de productos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos la ficha de producto de un emprendimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica el producto y su ciclo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora fichas de producto.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'DETERMINACIÓN DE COSTOS Y PRECIOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Calculamos el costo de un producto del curso, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: elementos y costos de producción','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Fijamos el precio de venta de un producto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la determinación de precios.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Calcula costos y precios.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'CANALES DE DISTRIBUCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Seguimos el recorrido de un producto hasta el consumidor, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: importancia y diseño de canales de distribución','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Diseñamos el canal de distribución de un producto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica los canales de distribución.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Diseña canales de distribución.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'ADMINISTRACIÓN DE VENTAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Simulamos una venta personal, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: tipos de venta y venta personal','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un plan de ventas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la administración de ventas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Elabora planes de ventas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'INVESTIGACIÓN DE MERCADOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Aplicamos una encuesta a posibles clientes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: segmentación y sistema de información de mercados','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Elaboramos un informe de investigación de mercado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la investigación de mercados.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Investiga mercados.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'COMUNICACIÓN DE MARKETING INTEGRADA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Combinamos publicidad, promoción y redes en un mensaje, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: mezcla de comunicaciones de marketing','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Diseñamos una campaña integrada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica la comunicación integrada.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Diseña campañas integradas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'PUBLICIDAD' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Analizamos mensajes publicitarios y su historia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: historia y mensaje publicitario','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Producimos un anuncio publicitario aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica el mensaje publicitario.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Produce anuncios.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Mercadotecnia' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'MERCADOTECNIA DIRECTA Y RELACIONES PÚBLICAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'Práctica','Organizamos un evento de relaciones públicas sencillo, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Teoría','Estudiamos {tema}: mercadotecnia directa y medios de difusión','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Producción','Realizamos una acción de mercadotecnia directa aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Mercadotecnia',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'SABER','Explica las relaciones públicas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Mercadotecnia',c,'HACER','Realiza acciones de mercadeo directo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'SEGURIDAD TURÍSTICA Y PRIMEROS AUXILIOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Simulamos una emergencia con turistas y aplicamos primeros auxilios, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: seguridad en turismo y primeros auxilios','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos un protocolo de seguridad para una ruta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica la seguridad turística.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Aplica primeros auxilios básicos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'NORMATIVA Y LEGISLACIÓN TURÍSTICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Leemos artículos de la Ley General del Turismo N.° 292, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: Ley N.° 292 y su ámbito de aplicación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos una guía de derechos del turista aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica la Ley N.° 292.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Elabora guías normativas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'TECNOLOGÍA DE LA INFORMACIÓN APLICADA AL TURISMO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Analizamos la promoción digital de un destino boliviano, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: marketing digital y sus herramientas en turismo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Creamos la promoción digital de un atractivo local aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica el marketing digital turístico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Promociona destinos en línea.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'PRINCIPIOS BÁSICOS DEL TURISMO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Identificamos atractivos turísticos de nuestro municipio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: origen y evolución del turismo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos un inventario de atractivos locales aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica la evolución del turismo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Inventaría atractivos turísticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'GEOGRAFÍA TURÍSTICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Ubicamos en el mapa los destinos de Bolivia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: geografía turística de Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos un mapa turístico regional aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre el uso seguro de herramientas y equipos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Cumple las normas de seguridad del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica la geografía turística.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Elabora mapas turísticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'TURISMO SUSTENTABLE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Analizamos el impacto del turismo en una comunidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: turismo sustentable y sostenible','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Proponemos una ruta de turismo sustentable aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica el turismo sustentable.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Propone rutas sustentables.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ADMINISTRACIÓN HOTELERA Y RELACIONES PÚBLICAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Simulamos la recepción de huéspedes en un hotel, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: relaciones públicas y administración hotelera','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos el protocolo de recepción de un hotel aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica la administración hotelera.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Atiende huéspedes.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'DESARROLLO DE LA CREATIVIDAD Y MIRADA EMPRESARIAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Identificamos oportunidades de emprendimiento turístico, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: creatividad, innovación y emprendimiento','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos el perfil de un emprendimiento turístico aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica las etapas del emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Elabora perfiles de emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PATRIMONIO CULTURAL Y NATURAL DE BOLIVIA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Visitamos o investigamos un sitio patrimonial cercano, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: historia y patrimonio cultural y natural de Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Elaboramos una ficha de patrimonio para turistas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica el patrimonio boliviano.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Elabora fichas de patrimonio.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'DISEÑO DE PRODUCTOS TURÍSTICOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Diseñamos un paquete turístico de un día, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: sistema turístico y turismo comunitario','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Presentamos un producto turístico con su costo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Evaluamos nuestro trabajo con una lista de cotejo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Trabaja con orden y responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica el diseño de productos turísticos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Diseña paquetes turísticos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'TÉCNICAS DE MANEJO DE GRUPO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Practicamos dinámicas de animación con el curso, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: técnicas de animación de grupos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Guiamos un recorrido con un grupo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre cómo este saber sirve a nuestra comunidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Valora el aporte de su trabajo a la comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica las técnicas de manejo de grupos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Guía grupos de turistas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Turismo y Hotelería' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'INGLÉS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'Práctica','Practicamos diálogos para recibir y orientar turistas en inglés, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Teoría','Estudiamos {tema}: presentaciones, verbo to be y verbos modales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Producción','Grabamos un guion de guiado turístico en inglés aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Turismo y Hotelería',c,'SER','Cuida los equipos y materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'SABER','Explica expresiones de atención al turista.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Turismo y Hotelería',c,'HACER','Atiende turistas en inglés.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
