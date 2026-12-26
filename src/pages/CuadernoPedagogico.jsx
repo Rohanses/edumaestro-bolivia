@@ -46,6 +46,7 @@ const pdfCredenciales = () => import("../lib/credencialesPdf.js");
 const pdfRegistroDetallado = () => import("../lib/registroDetalladoPdf.js");
 const pdfFichasAutoevaluacion = () => import("../lib/fichasAutoevaluacionPdf.js");
 const pdfNee = () => import("../lib/neePdf.js");
+const pdfFicha = () => import("../lib/fichaEstudiantePdf.js");
 const pdfInformeNee = () => import("../lib/informeNeePdf.js");
 import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import {
@@ -69,6 +70,8 @@ const EditorLista = diferido(() => import("../components/EditorLista.jsx"));
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import NuevaGestion, { AvisoNuevaGestion } from "../components/NuevaGestion.jsx";
 import { abrirCopiaComoUnidad, copiaDeGestion, cuadernoDeNuevaGestion, hayGestionMasNueva, leerCopia, mostrarAvisoNuevaGestion, nombreCopia, siguienteGestion } from "../lib/nuevaGestion.js";
+const FichaEstudiante = diferido(() => import("../components/FichaEstudiante.jsx"));
+import { fichaDelEstudiante } from "../lib/fichaEstudiante.js";
 import EstadoGuardado from "../components/EstadoGuardado.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
 import { agregarEstudiante, dudasDelCurso, editarEstudiante, moverEstudiante, ordenarAlfabetico, quitarEstudiante, reclavar, reordenarSiToca, sumarCurso } from "../lib/editarLista.js";
@@ -180,6 +183,7 @@ const VENTANAS_DIFERIDAS = [
   PruebaBurbujas,
   EvaluacionesCuaderno,
   NotasTrimestre,
+  FichaEstudiante,
 ];
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
@@ -1545,6 +1549,7 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  const [fichaAbierta, setFichaAbierta] = useState(false);
   const [nuevaGestionAbierta, setNuevaGestionAbierta] = useState(false);
   // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
   const [sinClasesDe, setSinClasesDe] = useState(null);
@@ -3629,6 +3634,44 @@ function CuadernoEditor({ userId }) {
 
   const listaNee = listaConNee({ grupos: data?.groups ?? [], nee, claveDe: claveEstudiante });
   const totalNee = listaNee.reduce((t, x) => t + x.estudiantes.length, 0);
+  // La ficha de un estudiante (lib/fichaEstudiante.js, 25-12-2026): lo mismo que
+  // ya calculan Pasar lista, Tareas y Notas, junto y de toda la gestión.
+  function fichaDe(curso, estudiante) {
+    const clave = claveEstudiante(estudiante, curso);
+    const cualitativa = evaluacionCualitativa(curso);
+    const necesidad = nee?.[curso.id]?.[clave];
+    return fichaDelEstudiante({
+      curso,
+      estudiante,
+      clave,
+      hoy: aISO(new Date()),
+      periodos: periods.map((p) => ({ id: p.id, label: p.label, fechas: calendarMap[curso.id]?.[p.id] ?? [] })),
+      marcasCurso: marcas?.[curso.id],
+      diasSinClases: config.diasSinClases,
+      trabajosCurso: trabajos?.[curso.id] ?? [],
+      notasCurso: notas?.[curso.id],
+      filaDe: (periodoId) => {
+        if (cualitativa) return null;
+        const periodo = periods.find((p) => p.id === periodoId);
+        return periodo ? (calcularNotas(curso, periodo).filas.find((f) => f.clave === clave) ?? null) : null;
+      },
+      observaciones: unirObservaciones(config.observacionesSer, observacionesDeClasesExtra(config.clasesExtra))?.[curso.id]?.[clave] ?? [],
+      necesidad: necesidad?.tipo ? nombreNecesidad(necesidad) : "",
+    });
+  }
+  async function descargarFicha(ficha) {
+    try {
+      const { crearFichaEstudiantePdf } = await pdfFicha();
+      const doc = crearFichaEstudiantePdf({ ficha, config: { ...configParaExportar, identidad: await obtenerIdentidad().catch(() => null) } });
+      const nombre = ficha.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      descargarPdf(doc, `ficha-${nombre || "estudiante"}.pdf`);
+      track("cuaderno_ficha_pdf", {});
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
+      toast(`No se pudo crear la ficha: ${traducirError(e)}`, "error");
+    }
+  }
+
   async function descargarListaNee() {
     try {
       const { crearListaNeePdf } = await pdfNee();
@@ -4582,6 +4625,7 @@ function CuadernoEditor({ userId }) {
     // 08-11-2026: «quise modificar el nombre de algunos estudiantes y corregir
     // listas pero no pude»: sólo se llegaba desde el paso 1 de Preparar).
     { id: "estudiantes", corto: "Corregir nombres y la lista", grupo: "estudiantes", icono: "👥", tono: "primary", destacada: nombresPorRevisar > 0, titulo: "Mis estudiantes", que: nombresPorRevisar ? `${nombresPorRevisar} nombre(s) parecen mal leídos: corrígelos, agrega o quita estudiantes.` : "Corregir un nombre o el RUDE, agregar a quien falta o quitar a quien se fue.", claves: "estudiantes lista nombres nombre corregir editar cambiar agregar quitar rude nomina", contador: nombresPorRevisar, contadorAlerta: nombresPorRevisar > 0, onClick: () => setEditandoLista(selectedGroups[0]?.id ?? data?.groups?.[0]?.id ?? null) },
+    { id: "ficha", corto: "Todo de un estudiante", grupo: "estudiantes", icono: "🧑‍🎓", tono: "primary", nuevoHasta: "2027-03-15", titulo: "Ficha del estudiante", que: "Su asistencia, sus tareas, sus notas por trimestre y lo del Ser, juntos: para la reunión con su familia, por WhatsApp o en PDF.", claves: "ficha estudiante alumno reunion padres familia libreta informe asistencia notas", onClick: () => setFichaAbierta(true) },
     { id: "nee", corto: "Adaptaciones del PDC", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
     { id: "ausencias", corto: "Licencia y tarea por WhatsApp", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Estudiantes que faltan", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
     { id: "importar-nee", corto: "La lista de la dirección", grupo: "estudiantes", icono: "📥", tono: "slate", titulo: "Importar lista de NEE", que: "Pega o sube la lista de la dirección: se marcan todos de una vez.", claves: "nee importar direccion", onClick: () => setImportarNeeAbierto(true) },
@@ -6537,6 +6581,17 @@ function CuadernoEditor({ userId }) {
           area={config.area}
           inicial={claseExtraAbierta}
           toast={toast}
+        />
+      ) : null}
+      {fichaAbierta ? (
+        <FichaEstudiante
+          abierto
+          cursos={selectedGroups}
+          fichaDe={fichaDe}
+          maestro={config.maestro}
+          area={config.area}
+          onPdf={descargarFicha}
+          onCerrar={() => setFichaAbierta(false)}
         />
       ) : null}
       {nuevaGestionAbierta ? (

@@ -46,7 +46,7 @@ export const esNueva = (h, hoy = hoyISO()) => Boolean(h.nuevoHasta && hoy <= h.n
  * demasiadas opciones se atrofian o no pueden decidir». Lo que tiene algo
  * urgente (contador en rojo) o es propio de su curso (destacada) pasa primero.
  */
-export const DIARIAS = ['ayuda', 'notas', 'evaluaciones', 'estudiantes', 'ausencias', 'cuaderno']
+export const DIARIAS = ['ayuda', 'notas', 'evaluaciones', 'estudiantes', 'ficha', 'ausencias', 'cuaderno']
 export const A_LA_VISTA = 6
 
 /** Las tarjetas que se ven sin tocar «Más herramientas». */
