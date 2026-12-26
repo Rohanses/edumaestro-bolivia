@@ -34,7 +34,7 @@ describe('el banco de Matemática 4.°', () => {
       bancoDe({ area: 'MATEMATICA', curso: { level: 'Primaria', grade: '4°' } }),
     ).not.toBeNull()
     expect(bancoDe({ area: 'Matemática', curso: { level: 'Secundaria', grade: '4' } })).toBeNull()
-    expect(bancoDe({ area: 'Ciencias Sociales', curso: cuarto })).toBeNull()
+    expect(bancoDe({ area: 'Educación Musical', curso: cuarto })).toBeNull()
   })
 })
 
