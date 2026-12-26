@@ -435,7 +435,8 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
       .eq('area', ctx.area),
     supabase
       .from('cat_criterios_evaluacion')
-      .select('dimension, texto')
+      // `*` por lo mismo que los momentos: se lee `contenido_id` si existe.
+      .select('*')
       .eq('nivel', ctx.nivel)
       .eq('area', ctx.area),
   ])
@@ -478,8 +479,24 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     }
   }
 
-  const tomar = (dim, max) => criteriosRaw.filter((c) => c.dimension === dim).slice(0, max)
-  const criterios = [...tomar('SER', 2), ...tomar('SABER', 3), ...tomar('HACER', 3)]
+  /**
+   * Los criterios del CONTENIDO mandan, igual que sus momentos.
+   *
+   * Los del área no tienen grado y cada uno nombra un tema concreto: tomar los
+   * primeros 2·3·3 ponía en el PDC de «Los animales de mi comunidad» el criterio
+   * de «Mi nombre y mi familia». Un criterio atado a un contenido tampoco puede
+   * entrar al reparto del área, o saldría en el PDC de otro tema.
+   */
+  const delArea = criteriosRaw.filter((c) => !c.contenido_id)
+  const tomar = (dim, max) => delArea.filter((c) => c.dimension === dim).slice(0, max)
+  const criteriosArea = [...tomar('SER', 2), ...tomar('SABER', 3), ...tomar('HACER', 3)]
+  const soloTexto = (c) => ({ dimension: c.dimension, texto: c.texto })
+  const tienePropiosCriterios = (contenidoId) =>
+    Boolean(contenidoId) && criteriosRaw.some((c) => c.contenido_id === contenidoId)
+  const criteriosDe = (contenidoId) => {
+    const propios = contenidoId ? criteriosRaw.filter((c) => c.contenido_id === contenidoId) : []
+    return (propios.length > 0 ? propios : criteriosArea).map(soloTexto)
+  }
   const conRecursos = (m) =>
     m && {
       texto: m.texto,
@@ -538,12 +555,15 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
         teoria: momento(pools, 'Teoría', idx, tema, tienePropios('Teoría')),
         produccion: momento(pools, 'Producción', idx, tema, tienePropios('Producción')),
         valoracion: momento(pools, 'Valoración', idx, tema, tienePropios('Valoración')),
-        // En Primaria y Secundaria los criterios del área son de OTROS temas y de
-        // cualquier grado (la tabla no tiene grado): se imprimían en el PDC. Ahí,
-        // los que nombran el tema de la semana (momentosPorTema.js).
-        criterios: NIVELES_CON_HERMANO.includes(ctx.nivel)
-          ? criteriosNeutros(tema, { area: ctx.area, variante: idx })
-          : criterios,
+        // Los criterios propios del contenido (Inicial los trae) mandan. Sin
+        // propios, en Primaria y Secundaria los del área son de OTROS temas y de
+        // cualquier grado (la tabla no tiene grado): ahí, los que nombran el tema
+        // de la semana (momentosPorTema.js). En los demás niveles, los del área.
+        criterios: tienePropiosCriterios(idTema)
+          ? criteriosDe(idTema)
+          : NIVELES_CON_HERMANO.includes(ctx.nivel)
+            ? criteriosNeutros(tema, { area: ctx.area, variante: idx })
+            : criteriosDe(idTema),
         recursos: [],
         duracion_periodos: null,
       })
