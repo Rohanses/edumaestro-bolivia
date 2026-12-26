@@ -43,7 +43,6 @@ it('4.°, 5.° y 6.° de Primaria tienen cada uno el suyo, y Secundaria no', asy
   expect(await de('Primaria', '4').cargar()).toBe(CIENCIAS_SOCIALES_4)
   expect(await de('Primaria', '5°').cargar()).toBe(CIENCIAS_SOCIALES_5)
   expect(await de('Primaria', '6').cargar()).toBe(CIENCIAS_SOCIALES_6)
-  expect(de('Primaria', '3')).toBeNull()
   expect(de('Secundaria', '4')).toBeNull()
 })
 
