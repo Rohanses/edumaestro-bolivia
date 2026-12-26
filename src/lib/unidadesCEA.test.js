@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { temaDeUnidad, unidadesDelPlan } from './unidadesCEA.js'
+import { familiaDeUnidad, temaDeUnidad, unidadesDelPlan } from './unidadesCEA.js'
 
 /**
  * El desglose de un módulo de CEA llega en DOS formatos y el documento tiene que
@@ -124,5 +124,88 @@ describe('vocabulario de la carrera', () => {
   it('una carrera sin vocabulario propio no rompe nada', () => {
     const [fila] = unidadesDelPlan(plan(MODULO_OFICIAL, 'Carrera que no existe'))
     expect(fila.momentos.practica).toContain('el aula taller')
+  })
+})
+
+/**
+ * Con una sola plantilla, una ley, un cálculo y una prenda salían con la MISMA
+ * metodología cambiando sólo el nombre. La familia de la unidad decide qué tipo
+ * de actividad le toca; los contenidos mínimos, de qué trata.
+ */
+describe('cada unidad se trabaja según lo que es', () => {
+  it('reconoce la familia por el título', () => {
+    expect(familiaDeUnidad('LEY 2492 CÓDIGO TRIBUTARIO BOLIVIANO')).toBe('normativa')
+    expect(familiaDeUnidad('NORMAS DE DIBUJO TÉCNICO')).toBe('dibujo')
+    expect(familiaDeUnidad('SEGURIDAD EN LA INDUSTRIA VITIVINICOLA')).toBe('seguridad')
+    expect(familiaDeUnidad('PROTECCIÓN DE DATOS')).not.toBe('seguridad')
+    expect(familiaDeUnidad('REGLA DE TRES')).toBe('calculo')
+    expect(familiaDeUnidad('PROGRAMACIÓN ORIENTADA A OBJETOS')).toBe('digital')
+    expect(familiaDeUnidad('DIAGNÓSTICO Y PROCESOS DE REPARACIÓN DEL MOTOR')).toBe('mantenimiento')
+    expect(familiaDeUnidad('COSTOS POR PROCESOS')).toBe('gestion')
+    expect(familiaDeUnidad('AT THE AIRPORT')).toBe('idioma')
+    expect(familiaDeUnidad('ELABORACIÓN DE SALSAS MADRES Y DERIVADAS')).toBe('oficio')
+  })
+
+  it('una ley se trabaja con casos y artículos, no «presentando el trabajo»', () => {
+    const [fila] = unidadesDelPlan(
+      plan(
+        'MÓDULO\n• 1. LEY 1606. Y SUS DECRETOS\n• 1.1. Alcance.\n• 1.2. Sanciones.',
+        'Contaduría General',
+      ),
+    )
+    expect(fila.momentos.produccion).toMatch(/artículos/)
+    expect(fila.criterios).toMatch(/HACER: .*citando el artículo/)
+    // Sin el punto del PDF en mitad de la frase y con su artículo.
+    expect(fila.momentos.teoria).toContain('Estudiamos la Ley 1606 y sus decretos')
+  })
+
+  it('la Teoría y el SABER nombran los contenidos mínimos de la unidad', () => {
+    const [fila] = unidadesDelPlan(plan(MODULO_OFICIAL))
+    expect(fila.momentos.teoria).toContain(
+      'la fecundación, etapas del embarazo, etapa embrionaria y etapa fetal',
+    )
+    expect(fila.criterios).toContain(
+      'SABER: Explica los contenidos de desarrollo prenatal: la fecundación',
+    )
+  })
+
+  it('sin contenidos mínimos, la Teoría no deja una lista vacía', () => {
+    const [fila] = unidadesDelPlan(plan('Ecosistemas', 'Ciencias Naturales'))
+    expect(fila.momentos.teoria).not.toMatch(/——|— —/)
+    expect(fila.criterios).toContain(
+      'SABER: Explica los conceptos y procedimientos de ecosistemas.',
+    )
+  })
+
+  it('separa el desglose que el PDF pegó en la línea de la unidad', () => {
+    const [fila] = unidadesDelPlan(
+      plan(
+        'MÓDULO\n• 3. BOBINADOS DE MOTORES MONOFÁSICOS 3.1 Definición de un devanado - Tipos de devanados',
+        'Electricidad Industrial',
+      ),
+    )
+    expect(fila.titulo).toBe('BOBINADOS DE MOTORES MONOFÁSICOS')
+    expect(fila.contenidosMinimos).toBe('Definición de un devanado\nTipos de devanados')
+  })
+
+  it('contrae «de el» y «a el» con el lugar de la carrera', () => {
+    for (const t of ['LEY 1606', 'MARCO NORMATIVO', 'TARTAS', 'CÁLCULO DE COSTOS']) {
+      const [fila] = unidadesDelPlan(plan(`M\n• 1. ${t}`, 'Electricidad Industrial'))
+      expect(Object.values(fila.momentos).join(' ')).not.toMatch(/\bde el\b|\ba el\b/)
+    }
+  })
+
+  it('todas las familias conservan la Valoración metacognitiva', () => {
+    for (const t of [
+      'LEY 1606',
+      'NORMAS DE DIBUJO',
+      'REGLA DE TRES',
+      'EXCEL',
+      'SEGURIDAD',
+      'TARTAS',
+    ]) {
+      const [fila] = unidadesDelPlan(plan(`M\n• 1. ${t}`, 'Gastronomía'))
+      expect(fila.momentos.valoracion).toMatch(/qué aprendimos/)
+    }
   })
 })

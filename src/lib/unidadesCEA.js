@@ -32,6 +32,21 @@ export function temaDeUnidad(titulo) {
     .replace(/^\s*\d+(?:\.\d+)*\.?\s+/, '')
     .trim()
   if (!limpio) return ''
+  return enFrase(limpio)
+}
+
+// El título va en mitad de una oración: sin el punto con que lo cierra el PDF
+// («LABRANZA SECUNDARIA.») ni el que sigue a un número («LEY 1606. Y SUS…»), y
+// con «Ley» en mayúscula cuando nombra una ley concreta.
+function enFrase(texto) {
+  const limpio = texto.replace(/[.;:,\s]+$/, '').replace(/(\d)\.\s+(?=\D)/g, '$1 ')
+  const bajado = bajar(limpio)
+  return bajado
+    .replace(/^ley(?= (?:n[°º.]|\d))/, 'la Ley')
+    .replace(/ ley(?= (?:n[°º.]|\d))/g, ' Ley')
+}
+
+function bajar(limpio) {
   const soloMayusculas = limpio === limpio.toLocaleUpperCase('es') && /[A-ZÁÉÍÓÚÑ]/.test(limpio)
   if (soloMayusculas) return limpio.toLocaleLowerCase('es')
   return limpio.charAt(0).toLowerCase() + limpio.slice(1)
@@ -67,7 +82,8 @@ const PERFIL_CARRERA = {
     lugar: 'el centro infantil',
     verbo: 'aplicamos',
     evidencia: 'el material didáctico elaborado',
-    recursos: 'Material didáctico, cuentos y juegos, rincones de aprendizaje, fichas de observación',
+    recursos:
+      'Material didáctico, cuentos y juegos, rincones de aprendizaje, fichas de observación',
   },
   'Medicina Tradicional': {
     lugar: 'el huerto de plantas medicinales',
@@ -200,22 +216,307 @@ const POR_DEFECTO = {
 }
 
 /**
+ * QUÉ CLASE DE UNIDAD ES, por las palabras de su título.
+ *
+ * POR QUÉ: con una sola plantilla, «Ley 2492 Código Tributario», «Cálculo de un
+ * devanado» y «Confección del bléiser» salían con la MISMA metodología —contar
+ * lo que sabemos, estudiar el texto, presentar el trabajo— cambiando sólo el
+ * nombre. Un facilitador lo nota en la segunda fila. Una ley se trabaja con
+ * casos y artículos; un cálculo, con un problema del oficio y su verificación;
+ * un patrón, trazándolo. La familia decide el tipo de actividad; el título y los
+ * contenidos mínimos, de qué trata.
+ *
+ * El orden importa: «Seguridad en la industria vitivinícola» es seguridad antes
+ * que industria, y «Normas de dibujo técnico» es dibujo, no normativa.
+ */
+const FAMILIAS = [
+  [
+    'idioma',
+    /^(?:AT THE|TRAVEL|MATERIALS|MEASUREMENT|INDUSTRIAL SECURITY|THE |GREETINGS|VOCABULARY)|\b(?:AND|THE|OF|UNITS|TYPES)\b/i,
+  ],
+  [
+    'seguridad',
+    /SEGURIDAD|PROTECCI[ÓO]N(?! DE DATOS)|HIGIENE|INOCUIDAD|RIESGO|PRIMEROS AUXILIOS|BIOSEGURIDAD|SALUD OCUPACIONAL/i,
+  ],
+  [
+    'dibujo',
+    /DIBUJO|PROYECCI[ÓO]N|VISTAS|ESCALAS|AXONOM|TRAZ(?:O|ADO)|PATRON|CROQUIS|PLANOS?\b|ACOTADO|PERSPECTIVA|MAQUETER/i,
+  ],
+  [
+    'normativa',
+    /\bLEY\b|LEYES SOCIALES|NORMATIV|REGLAMENT|LEGISLACI|C[ÓO]DIGO|DECRETO|MARCO LEGAL|OBLIGACIONES|DERECHOS/i,
+  ],
+  [
+    'calculo',
+    /C[ÁA]LCULO|TEOREMA|AN[ÁA]LISIS EN|[ÁA]LGEBRA|VECTOR|ESTEQUIOMETR|CINEM[ÁA]TICA|DIN[ÁA]MICA|REGLA DE TRES|POTENCIA|TRANSFORMADA|CORRIENTES|TENSIONES|ECUACI|RELACIONES Y FUNCIONES|FUNCI[ÓO]N(?:ES)? (?:LINEAL|CUADR|EXPONENC|TRIGONOM)|LOGARITM|TRIGONOMETR|GEOMETR|ESTAD[ÍI]STICA|DIMENSIONAMIENTO|MEDICI[ÓO]N|AFORAMIENTO|GASES IDEALES|FLUIDOS/i,
+  ],
+  [
+    'digital',
+    /PROGRAMACI|JAVASCRIPT|PYTHON|EXCEL|\bWORD\b|POWER ?POINT|WINDOWS|LINUX|SISTEMAS? OPERATIVOS?|BARRA DE|FILTROS|CAPAS|EDICI[ÓO]N DE (?:VIDEO|IM[ÁA]GENES)|BASE DE DATOS|SOFTWARE|APLICACI[ÓO]N|INTERNET|REDES|DIRECCIONAMIENTO|VECTORIAL|PROCESADOR DE TEXTO|HOJA (?:DE )?C[ÁA]LCULO|CADENAS/i,
+  ],
+  [
+    'mantenimiento',
+    /MANTENIMIENTO|DIAGN[ÓO]STICO|REPARACI|CONTROL DE CALIDAD|FALLAS|AVER[ÍI]AS|ENSAYOS?/i,
+  ],
+  [
+    'gestion',
+    /COSTOS?|EMPRENDIMIENTO|PYME|MERCADO|GESTI[ÓO]N DE NEGOCIOS|ECON[ÓO]MIC|OFERTA|DEMANDA|INVENTARIO|PRESUPUESTO|COMERCIALIZACI|MARKETING|IMPUESTOS|TRIBUT|SUELDOS|SALARIOS|CR[ÉE]DITO|ESTADOS FINANCIEROS|BALANCE|CUENTAS|ACTIVOS|PRECIOS/i,
+  ],
+  [
+    'relaciones',
+    /RELACIONES|COMUNICACI[ÓO]N|LIDERAZGO|IMAGEN PERSONAL|TALENTO HUMANO|EMPLEABILIDAD|PRIMER TRABAJO|[ÉE]TICA|ATENCI[ÓO]N AL CLIENTE|TRABAJO EN EQUIPO|PROTOCOLO/i,
+  ],
+  [
+    'historia',
+    /HISTORIA|INTRODUCCI[ÓO]N|EVOLUCI[ÓO]N|GENERALIDADES|DEFINICI[ÓO]N|FUNDAMENTOS|CONCEPTOS|ORIGEN|ANTECEDENTES|REPRESENTANTES|SABERES ANCESTRALES/i,
+  ],
+]
+
+/** La familia de una unidad; `'oficio'` —hacer el trabajo del taller— si ninguna calza. */
+export function familiaDeUnidad(tituloUnidad) {
+  const t = String(tituloUnidad || '')
+  for (const [familia, re] of FAMILIAS) if (re.test(t)) return familia
+  return 'oficio'
+}
+
+// Una variante por unidad, fija para el mismo título: dos unidades seguidas de
+// la misma familia no salen con la misma frase, y el documento no cambia cada
+// vez que se abre.
+function variante(texto, n) {
+  let h = 0
+  for (const ch of String(texto)) h = (h * 31 + ch.codePointAt(0)) >>> 0
+  return h % n
+}
+
+const mayus = (x) => x.charAt(0).toUpperCase() + x.slice(1)
+
+/**
+ * «La fecundación, etapas del embarazo.» → «la fecundación, etapas del
+ * embarazo». Los contenidos mínimos van dentro de una frase: sin punto final y,
+ * si llegan en mayúsculas, en minúscula, igual que el título (`temaDeUnidad`).
+ */
+function minimoEnFrase(m) {
+  return temaDeUnidad(String(m))
+}
+
+/** Hasta `n` contenidos mínimos, unidos como se dicen: «a, b y c». */
+function enumerar(minimos, n = 3) {
+  const lista = String(minimos || '')
+    .split('\n')
+    .map(minimoEnFrase)
+    .filter((x) => x && x.length <= 90)
+    .slice(0, n)
+  if (lista.length === 0) return ''
+  if (lista.length === 1) return lista[0]
+  return `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`
+}
+
+/**
+ * Práctica y Producción por familia. Cada una recibe el tema (`t`) y el perfil
+ * de la carrera (`c`); Teoría y Valoración son comunes porque ahí lo que cambia
+ * es el contenido (los mínimos), no el tipo de trabajo.
+ */
+const PLANTILLAS = {
+  normativa: {
+    practica: [
+      (t, c) =>
+        `Analizamos un caso real de ${c.lugar} en el que se aplica ${t}: qué pasó, quién tenía la obligación y qué dice la norma.`,
+      (t) =>
+        `Recogemos situaciones de nuestro trabajo o de la comunidad donde se cumple —o no— ${t}, y las comentamos en grupo.`,
+    ],
+    produccion: [
+      (t) =>
+        `Elaboramos un cuadro con los artículos de ${t} que más se aplican en nuestro oficio, con un ejemplo de cada uno.`,
+      (t) =>
+        `Resolvemos, en equipos, un caso práctico aplicando ${t} y explicamos qué artículo sostiene nuestra respuesta.`,
+    ],
+    hacer: (t) => `Aplica ${t} a un caso de su oficio, citando el artículo que corresponde.`,
+  },
+  seguridad: {
+    practica: [
+      (t, c) =>
+        `Recorremos ${c.lugar} identificando los riesgos y lo que exige ${t}; anotamos lo que está bien y lo que hay que corregir.`,
+      (t) =>
+        `Partimos de un accidente o incidente conocido en el trabajo y analizamos qué medidas de ${t} lo habrían evitado.`,
+    ],
+    produccion: [
+      (t, c) =>
+        `Elaboramos el mapa de riesgos de ${c.lugar} y la señalética que pide ${t}, y lo dejamos a la vista.`,
+      (t) =>
+        `Preparamos una lista de verificación de ${t} y la usamos para revisar el área de trabajo antes de empezar.`,
+    ],
+    hacer: (t) =>
+      `Trabaja aplicando las medidas de ${t} y usando el equipo de protección que corresponde.`,
+  },
+  dibujo: {
+    practica: [
+      (t) =>
+        `Observamos planos, patrones o dibujos reales del oficio e identificamos en ellos ${t}.`,
+      (t) =>
+        `Medimos una pieza, prenda u objeto del taller y hacemos a mano alzada un primer croquis de ${t}.`,
+    ],
+    produccion: [
+      (t) =>
+        `Trazamos ${t} con los instrumentos y las normas de representación, y revisamos medidas y escalas entre pares.`,
+      (t) =>
+        `Elaboramos una lámina de ${t} con su rotulado completo, lista para usarse en el taller.`,
+    ],
+    hacer: (t) => `Representa ${t} con precisión, respetando medidas, escalas y normas de dibujo.`,
+  },
+  digital: {
+    practica: [
+      (t) =>
+        `En la computadora, seguimos paso a paso una demostración de ${t} y la repetimos con un ejemplo propio.`,
+      (t, c) =>
+        `Partimos de una tarea real de ${c.lugar} y vemos cómo ${t} la resuelve más rápido y con menos errores.`,
+    ],
+    produccion: [
+      (t) =>
+        `Realizamos un ejercicio práctico de ${t} en la computadora y guardamos el archivo como evidencia.`,
+      (t) =>
+        `Elaboramos un pequeño trabajo aplicado con ${t} —un documento, una hoja, un programa o una imagen— y lo presentamos.`,
+    ],
+    hacer: (t) =>
+      `Utiliza ${t} en la computadora para resolver una tarea concreta, con orden en sus archivos.`,
+  },
+  calculo: {
+    practica: [
+      (t, c) =>
+        `Planteamos un problema real de ${c.lugar} que se resuelve con ${t} y medimos los datos que necesitamos.`,
+      (t) =>
+        `Partimos de una situación de trabajo donde un error de cálculo cuesta caro y vemos qué parte de ${t} lo evita.`,
+    ],
+    produccion: [
+      (t) =>
+        `Resolvemos ejercicios de ${t} con datos del oficio y verificamos el resultado midiendo o comprobando en la práctica.`,
+      (t) =>
+        `Elaboramos una hoja de cálculo o una tabla con el procedimiento de ${t}, para usarla en el taller.`,
+    ],
+    hacer: (t) =>
+      `Resuelve problemas de ${t} con datos reales y comprueba que su resultado tiene sentido.`,
+  },
+  mantenimiento: {
+    practica: [
+      (t, c) =>
+        `Revisamos en ${c.lugar} un equipo o trabajo con fallas y describimos lo que observamos antes de intervenir.`,
+      (t) => `Comparamos un trabajo bien hecho con uno defectuoso e identificamos qué revisa ${t}.`,
+    ],
+    produccion: [
+      (t) =>
+        `Aplicamos ${t} siguiendo una secuencia de pasos y llenamos una ficha con lo revisado, lo corregido y lo pendiente.`,
+      (t) =>
+        `Elaboramos un registro de ${t} para el taller, con frecuencia, responsable y observaciones.`,
+    ],
+    hacer: (t) => `Realiza ${t} siguiendo el procedimiento y registrando lo que encuentra.`,
+  },
+  gestion: {
+    practica: [
+      (t) =>
+        `Partimos de un emprendimiento o negocio de nuestra zona y averiguamos cómo maneja ${t}.`,
+      (t, c) =>
+        `Reunimos precios, documentos o datos reales de ${c.lugar} para trabajar ${t} con números verdaderos.`,
+    ],
+    produccion: [
+      (t) =>
+        `Elaboramos, con datos reales, un ejercicio completo de ${t} y lo presentamos con sus cálculos.`,
+      (t) =>
+        `Aplicamos ${t} a un emprendimiento propio o del grupo y discutimos qué decisiones nos ayuda a tomar.`,
+    ],
+    hacer: (t) => `Aplica ${t} a un caso real con datos y cálculos ordenados.`,
+  },
+  relaciones: {
+    practica: [
+      (t) =>
+        `Representamos en parejas una situación de trabajo donde se pone en juego ${t}, y la comentamos entre todos.`,
+      (t) =>
+        `Contamos experiencias propias en el trabajo o la familia relacionadas con ${t}: qué funcionó y qué no.`,
+    ],
+    produccion: [
+      (t) =>
+        `Preparamos y presentamos un juego de roles que muestre ${t} bien aplicado en el trabajo.`,
+      (t) =>
+        `Elaboramos, en grupo, una guía breve de ${t} con consejos prácticos para el trabajo diario.`,
+    ],
+    hacer: (t) => `Pone en práctica ${t} en situaciones simuladas de trabajo.`,
+  },
+  historia: {
+    practica: [
+      (t) =>
+        `Conversamos con una persona de experiencia en el oficio sobre ${t} y anotamos lo que nos cuenta.`,
+      (t) =>
+        `Partimos de lo que ya sabemos sobre ${t}: cada participante cuenta lo que conoce por su trabajo o su familia.`,
+    ],
+    produccion: [
+      (t) =>
+        `Elaboramos una línea de tiempo o un organizador gráfico de ${t} y lo explicamos al grupo.`,
+      (t) => `Preparamos un glosario ilustrado de ${t} para consultarlo durante el módulo.`,
+    ],
+    hacer: (t) => `Organiza en un esquema propio lo esencial de ${t}.`,
+  },
+  idioma: {
+    practica: [
+      (t) =>
+        `Escuchamos y repetimos frases y vocabulario de ${t} en situaciones reales del oficio.`,
+      (t) => `Representamos en parejas un diálogo corto de ${t}, como el que se da en el trabajo.`,
+    ],
+    produccion: [
+      (t) => `Preparamos y presentamos un diálogo o una ficha bilingüe de ${t} útil en el trabajo.`,
+      (t) => `Elaboramos tarjetas de vocabulario de ${t} con su uso en una frase del oficio.`,
+    ],
+    hacer: (t) => `Usa el vocabulario y las expresiones de ${t} en un diálogo de trabajo.`,
+  },
+  oficio: {
+    practica: [
+      (t, c) =>
+        `Partimos de lo que ya sabemos sobre ${t}: cada participante cuenta cómo lo resuelve en su trabajo o en su casa, y lo comparamos en ${c.lugar}.`,
+      (t, c) =>
+        `Observamos en ${c.lugar} una demostración de ${t} y anotamos los pasos, las herramientas y los cuidados.`,
+    ],
+    produccion: [
+      (t, c) =>
+        `${mayus(c.verbo)} lo trabajado en ${t} y presentamos ${c.evidencia}, registrando el procedimiento seguido.`,
+      (t, c) =>
+        `${mayus(c.verbo)} ${t} en ${c.lugar} paso a paso y evaluamos ${c.evidencia} con una lista de cotejo.`,
+    ],
+    hacer: (t) => `Aplica ${t} en la práctica, con la técnica y el cuidado que exige.`,
+  },
+}
+
+/**
  * Los cuatro momentos de UNA unidad temática, en el orden del documento del
  * centro: Práctica · Teoría · Valoración · Producción.
+ *
+ * La Teoría nombra los contenidos mínimos de la unidad cuando los hay: son lo
+ * que el Plan y Programa manda estudiar, y decir «los conceptos que exige» con
+ * la lista al lado era dejar la columna hablando sola.
  *
  * La Valoración pregunta siempre qué se aprendió: `validarCoherenciaArea` lo
  * exige como criterio metacognitivo y lo marca en rojo si falta.
  */
-export function momentosDeUnidad(tituloUnidad, carrera) {
+export function momentosDeUnidad(tituloUnidad, carrera, minimos = '') {
   const t = temaDeUnidad(tituloUnidad)
   const c = PERFIL_CARRERA[carrera] ?? POR_DEFECTO
   if (!t) return { practica: '', teoria: '', valoracion: '', produccion: '' }
-  return {
-    practica: `Partimos de lo que ya sabemos sobre ${t}: cada participante cuenta cómo lo resuelve en su trabajo o en su casa, y lo comparamos en ${c.lugar}.`,
-    teoria: `Estudiamos ${t} con el texto de apoyo y las orientaciones del facilitador, precisando los conceptos y los procedimientos que exige.`,
+  const p = PLANTILLAS[familiaDeUnidad(tituloUnidad)]
+  const v = variante(tituloUnidad, 2)
+  const lista = enumerar(minimos)
+  return contraer({
+    practica: p.practica[v](t, c),
+    teoria: lista
+      ? `Estudiamos ${t} —${lista}— con el texto de apoyo y las orientaciones del facilitador, precisando conceptos y procedimientos.`
+      : `Estudiamos ${t} con el texto de apoyo y las orientaciones del facilitador, precisando los conceptos y los procedimientos que exige.`,
     valoracion: `Reflexionamos sobre la utilidad de ${t} en nuestro trabajo y en la comunidad, y nos preguntamos qué aprendimos en esta unidad y cómo lo aprendimos.`,
-    produccion: `${c.verbo.charAt(0).toUpperCase() + c.verbo.slice(1)} lo trabajado en ${t} y presentamos ${c.evidencia}, registrando el procedimiento seguido.`,
-  }
+    produccion: p.produccion[v](t, c),
+  })
+}
+
+// El lugar de la carrera llega con su artículo («el taller eléctrico») y cae
+// detrás de «de» o «a»: «un caso real de el taller» no se escribe.
+function contraer(momentos) {
+  const out = {}
+  for (const [k, v] of Object.entries(momentos))
+    out[k] = v.replace(/\bde el\b/g, 'del').replace(/\ba el\b/g, 'al')
+  return out
 }
 
 /** Los materiales que pide una unidad: los del taller de su carrera. */
@@ -227,14 +528,22 @@ export function recursosDeUnidad(carrera) {
  * Los criterios de UNA unidad, por dimensión. En EPJA son cuatro: DECIDIR tiene
  * sus propios 10 puntos (RM 0183/2024, art. 13), a diferencia del PDC de
  * Educación Regular.
+ *
+ * SABER nombra los contenidos mínimos y HACER sale de la familia de la unidad:
+ * «Aplica la Ley 2492 en la práctica, con la técnica que exige» no se puede
+ * evaluar; «Aplica la Ley 2492 a un caso de su oficio, citando el artículo», sí.
  */
-export function criteriosDeUnidad(tituloUnidad) {
+export function criteriosDeUnidad(tituloUnidad, minimos = '') {
   const t = temaDeUnidad(tituloUnidad)
   if (!t) return ''
+  const lista = enumerar(minimos)
+  const hacer = PLANTILLAS[familiaDeUnidad(tituloUnidad)].hacer(t)
   return [
     `SER: Participa con responsabilidad y respeto en el trabajo sobre ${t}.`,
-    `SABER: Explica los conceptos y procedimientos de ${t}.`,
-    `HACER: Aplica ${t} en la práctica, con la técnica y el cuidado que exige.`,
+    lista
+      ? `SABER: Explica los contenidos de ${t}: ${lista}.`
+      : `SABER: Explica los conceptos y procedimientos de ${t}.`,
+    `HACER: ${hacer}`,
     `DECIDIR: Decide cómo emplear ${t} en su trabajo o emprendimiento, asumiendo las consecuencias de su decisión.`,
   ].join('\n')
 }
@@ -253,7 +562,9 @@ export function criteriosDeUnidad(tituloUnidad) {
  * contenido de cada semana.
  */
 function analizarLinea(linea) {
-  const sinVineta = String(linea).replace(/^[•·*•-]\s*/, '').trim()
+  const sinVineta = String(linea)
+    .replace(/^[•·*•-]\s*/, '')
+    .trim()
   const m = sinVineta.match(/^(\d+(?:\.\d+)*)\.?\s+(.+)$/)
   if (!m) return { nivel: 0, texto: sinVineta }
   return { nivel: m[1].split('.').length, texto: m[2].trim() }
@@ -285,9 +596,9 @@ export function unidadesDelPlan(area) {
     filas.push({
       titulo: titulo.trim(),
       contenidosMinimos,
-      momentos: momentosDeUnidad(titulo, carrera),
+      momentos: momentosDeUnidad(titulo, carrera, contenidosMinimos),
       recursos: recursosDeUnidad(carrera),
-      criterios: criteriosDeUnidad(titulo),
+      criterios: criteriosDeUnidad(titulo, contenidosMinimos),
     })
 
   for (const s of area?.semanas ?? []) {
@@ -321,8 +632,19 @@ export function unidadesDelPlan(area) {
     const analizadas = lineas.map(analizarLinea)
     const unidades = []
     for (const l of analizadas) {
-      if (l.nivel === 1) unidades.push({ titulo: l.texto, minimos: [] })
-      else if (l.nivel >= 2 && unidades.length > 0) unidades[unidades.length - 1].minimos.push(l.texto)
+      if (l.nivel === 1) {
+        // Algunas unidades llegaron del PDF con su desglose pegado en la misma
+        // línea («BOBINADOS… 3.1 Definición - Tipos de devanados - Cálculo…»):
+        // sin separarlo, el título ocupaba tres renglones y los mínimos, ninguno.
+        const [titulo, ...resto] = l.texto.split(/\s+(?=\d+\.\d+\.?\s)/)
+        const minimos = resto
+          .map((x) => x.replace(/^\d+\.\d+\.?\s+/, ''))
+          .flatMap((x) => x.split(/\s+-\s+/))
+          .map((x) => x.trim())
+          .filter(Boolean)
+        unidades.push({ titulo, minimos })
+      } else if (l.nivel >= 2 && unidades.length > 0)
+        unidades[unidades.length - 1].minimos.push(l.texto)
     }
     if (unidades.length > 0) {
       for (const u of unidades) agregar(u.titulo, u.minimos.join('\n'))
