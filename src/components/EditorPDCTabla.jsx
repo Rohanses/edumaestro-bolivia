@@ -10,6 +10,7 @@ import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
+import { arregloDe } from '../lib/arreglosPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
 import {
   AREAS_POR_NIVEL,
@@ -642,7 +643,29 @@ export default function EditorPDCTabla({
                               className={`flex items-start gap-2 ${o.tipo === 'error' ? 'text-danger' : 'text-amber-600'}`}
                             >
                               <span aria-hidden="true">{o.tipo === 'error' ? '⚠' : 'ℹ'}</span>
-                              <span>{o.mensaje}</span>
+                              <span className="flex-1">{o.mensaje}</span>
+                              {(() => {
+                                // El mismo arreglo de un toque que en la vista previa.
+                                const arr = arregloDe(o, areaActual, {
+                                  periodosSemana: periodosArea,
+                                })
+                                return arr ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onChange({
+                                        ...pdc,
+                                        areas: pdc.areas.map((a, i) =>
+                                          i === areaActiva ? arr.aplicar(a) : a,
+                                        ),
+                                      })
+                                    }
+                                    className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+                                  >
+                                    {arr.etiqueta}
+                                  </button>
+                                ) : null
+                              })()}
                             </li>
                           ))}
                         </ul>

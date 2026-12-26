@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { elegirMomento, indexar, momentoNeutro, subtemasDe } from './momentosPorTema.js'
+import {
+  criteriosNeutros,
+  elegirMomento,
+  familiaDelArea,
+  indexar,
+  momentoNeutro,
+  subtemasDe,
+} from './momentosPorTema.js'
+import { criteriosDeArea } from './pdcFormato.js'
 
 // Momentos genéricos reales del área (cat_momentos_formativos, EF Primaria).
 const PRACTICA = [
@@ -69,9 +77,84 @@ describe('los momentos de una semana sin secuencia hablan de SU tema', () => {
       'articulaciones según su función',
     ])
     expect(momentoNeutro('Teoría', t, { area: 'Biología-Geografía' }).texto).toBe(
-      'Aprendemos los conceptos centrales de «Tipos de articulaciones»: articulaciones según su estructura y articulaciones según su función y los registramos en el cuaderno. (Teoría)',
+      'Explicamos «Tipos de articulaciones»: articulaciones según su estructura y articulaciones según su función a partir de lo observado, con esquemas y textos de consulta. (Teoría)',
     )
     // Si la descripción sólo repite el título, no inventa subtemas.
     expect(subtemasDe(tema('Miología', 'Miología'))).toEqual([])
+  })
+})
+
+describe('la semana de relleno propone lo que se hace en SU área', () => {
+  const t = tema('Ecuaciones de primer grado')
+  const AREAS = [
+    'Matemática',
+    'Comunicación y Lenguajes',
+    'Lengua Extranjera',
+    'Química',
+    'Ciencias Sociales',
+    'Educación Musical',
+    'Técnica Tecnológica General',
+    'Valores, Espiritualidades y Religiones',
+    'Educación Física y Deportes',
+  ]
+
+  it('Física de Secundaria no es Educación Física', () => {
+    expect(familiaDelArea('Física')).toBe('cie')
+    expect(familiaDelArea('Educación Física y Deportes')).toBe('ef')
+    expect(familiaDelArea('Lengua Extranjera')).toBe('ext')
+    expect(familiaDelArea('Comunicación y Lenguajes')).toBe('len')
+  })
+
+  it('áreas distintas reciben prácticas distintas, y todas nombran el tema', () => {
+    const practicas = AREAS.map((area) => momentoNeutro('Práctica', t, { area }).texto)
+    expect(new Set(practicas).size).toBe(AREAS.length)
+    for (const p of practicas) {
+      expect(p).toContain('«Ecuaciones de primer grado»')
+      expect(p).toMatch(/\(Práctica\)$/)
+    }
+  })
+
+  it('dos semanas de relleno del mismo PDC no repiten la frase', () => {
+    for (const tipo of ['Práctica', 'Teoría', 'Producción', 'Valoración']) {
+      const a = momentoNeutro(tipo, t, { area: 'Matemática', variante: 0 }).texto
+      const b = momentoNeutro(tipo, t, { area: 'Matemática', variante: 1 }).texto
+      expect(a).not.toBe(b)
+    }
+  })
+
+  it('la valoración es metacognitiva: qué aprendí y cómo lo aprendí', () => {
+    for (const area of AREAS) {
+      for (const variante of [0, 1]) {
+        const v = momentoNeutro('Valoración', t, { area, variante }).texto
+        expect(v).toMatch(/qu[eé] aprend[ií]/i)
+        expect(v).toMatch(/\(Valoraci[oó]n\)$/)
+      }
+    }
+  })
+})
+
+describe('los criterios de una semana de relleno son de SU tema', () => {
+  const t = tema('El texto argumentativo', 'El texto argumentativo: tesis; argumentos; conclusión')
+
+  it('uno por dimensión, sin DECIDIR, y nombran el tema', () => {
+    const c = criteriosNeutros(t, { area: 'Comunicación y Lenguajes' })
+    expect(c.map((x) => x.dimension)).toEqual(['SER', 'SABER', 'HACER'])
+    expect(c[0].texto).toContain('«El texto argumentativo»')
+    expect(c[2].texto).toContain('«El texto argumentativo»')
+  })
+
+  it('el SABER aprovecha los subtemas del enunciado oficial', () => {
+    const c = criteriosNeutros(t, { area: 'Comunicación y Lenguajes', variante: 1 })
+    expect(c[1].texto).toBe('Identifica y describe tesis, argumentos y conclusión.')
+  })
+
+  it('cuatro semanas de relleno llenan el cupo de 4 h/sem (SER 2 · SABER 3 · HACER 3)', () => {
+    const semanas = [0, 1, 2, 3].map((i) => ({
+      secuencia: { criterios: criteriosNeutros(t, { area: 'Matemática', variante: i }) },
+    }))
+    const r = criteriosDeArea({ semanas }, 4)
+    expect(r.ser).toHaveLength(2)
+    expect(r.saber).toHaveLength(3)
+    expect(r.hacer).toHaveLength(3)
   })
 })

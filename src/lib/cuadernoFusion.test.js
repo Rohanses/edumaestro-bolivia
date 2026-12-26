@@ -56,3 +56,18 @@ describe('fusionarPaquetes', () => {
     expect(fusionarPaquetes(aqui, null)).toEqual({ paquete: aqui, traidos: 0 })
   })
 })
+
+describe('gestiones distintas', () => {
+  it('el cuaderno de 2027 no recibe los días de 2026 de otro equipo', () => {
+    const aqui = { config: { gestion: '2027' }, marcas: {} }
+    const nube = { config: { gestion: '2026' }, marcas: { c4a: { '2026-10-01': { x: 'F' } } } }
+    const r = fusionarPaquetes(aqui, nube)
+    expect(r.traidos).toBe(0)
+    expect(r.paquete.marcas).toEqual({})
+  })
+  it('con la misma gestión se juntan como siempre', () => {
+    const aqui = { config: { gestion: '2027' }, marcas: {} }
+    const nube = { config: { gestion: '2027' }, marcas: { c4a: { '2027-02-03': { x: 'F' } } } }
+    expect(fusionarPaquetes(aqui, nube).traidos).toBe(1)
+  })
+})

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { GRUPOS, esNueva, filtrarHerramientas } from '../lib/panelCuaderno.js'
+import { GRUPOS, esNueva, filtrarHerramientas, tarjetasALaVista } from '../lib/panelCuaderno.js'
 
 /**
  * El tablero del «Día a día» del Cuaderno: todas las herramientas en un solo
@@ -90,22 +90,16 @@ function Tarjeta({ h, onExplicar }) {
   )
 }
 
-/** Las herramientas de todos los días: siempre a la vista en el panel. */
-const DIARIAS = new Set(['ficha', 'estudiantes', 'ayuda', 'trabajo', 'evaluaciones', 'ausencias', 'sin-clases', 'notas', 'porcentajes', 'cuaderno'])
-
 export default function PanelCuaderno({ resumen = [], herramientas = [], detalles = {} }) {
   const [explicando, setExplicando] = useState(null)
-  // A la vista sólo las de todos los días (y las destacadas de su curso); el
-  // resto detrás de «Ver todas». POR QUÉ (31-10-2026): 15 tarjetas con sólo el
-  // nombre obligaban a adivinar o a «mantener apretada» para saber qué hacían.
   const [todas, setTodas] = useState(false)
   const visibles = filtrarHerramientas(herramientas).filter((h) => !h.principal)
-  const ocultas = visibles.filter((h) => !DIARIAS.has(h.id) && !h.destacada).length
+  const aLaVista = tarjetasALaVista(herramientas)
+  const ocultas = visibles.length - aLaVista.length
   const principales = filtrarHerramientas(herramientas).filter((h) => h.principal)
   const grupos = GRUPOS.filter((g) => g.id !== 'todo')
-    .map((g) => ({ ...g, items: filtrarHerramientas(herramientas, { grupo: g.id }).filter((h) => !h.principal).filter((h) => todas || DIARIAS.has(h.id) || h.destacada) }))
+    .map((g) => ({ ...g, items: filtrarHerramientas(herramientas, { grupo: g.id }).filter((h) => !h.principal) }))
     .filter((g) => g.items.length)
-
   // Mantener apretada una tarjeta sigue explicándola, ahora con la línea corta a la vista.
   const explicacion = explicando ? (
               <div role="status" className="mt-2 flex items-start gap-2 rounded-xl bg-primary/5 px-3 py-2 text-xs text-slate-700">
@@ -137,7 +131,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
       </h2>
 
       {principales.length ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${principales.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {principales.map((h) => (
             <button
               key={h.id}
@@ -148,7 +142,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
               <span className="text-2xl" aria-hidden="true">
                 {h.icono}
               </span>
-              <span className="text-sm font-bold">{h.titulo}</span>
+              <span className="text-sm font-bold leading-tight">{h.grande ?? h.titulo}</span>
             </button>
           ))}
         </div>
@@ -178,7 +172,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
       <div className="space-y-4 rounded-2xl border border-border bg-card p-3 sm:p-4">
         {!todas && (
           <ul className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-4">
-            {grupos.flatMap((g) => g.items).map((h) => (
+            {aLaVista.map((h) => (
               <li key={h.id}>
                 <Tarjeta h={h} onExplicar={setExplicando} />
               </li>
@@ -202,7 +196,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
         ))}
         {ocultas > 0 && (
           <button type="button" onClick={() => setTodas((v) => !v)} className="w-full rounded-xl border border-dashed border-border py-2.5 text-sm font-semibold text-primary">
-            {todas ? 'Ver menos' : `Ver todas las herramientas (${ocultas} más)`}
+            {todas ? 'Ver menos' : `Más herramientas (${ocultas})`}
           </button>
         )}
       </div>

@@ -61,14 +61,16 @@ import {
   claveEstudiante,
   fechasPasadas,
 } from "../lib/asistenciaCuaderno.js";
-import PasarLista from "../components/PasarLista.jsx";
+const PasarLista = diferido(() => import("../components/PasarLista.jsx"));
 import HoyEnClase from "../components/HoyEnClase.jsx";
-import DiaSinClases from "../components/DiaSinClases.jsx";
+const DiaSinClases = diferido(() => import("../components/DiaSinClases.jsx"));
 import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
 import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
-import EditorLista from "../components/EditorLista.jsx";
+const EditorLista = diferido(() => import("../components/EditorLista.jsx"));
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
-import FichaEstudiante from "../components/FichaEstudiante.jsx";
+import NuevaGestion, { AvisoNuevaGestion } from "../components/NuevaGestion.jsx";
+import { abrirCopiaComoUnidad, copiaDeGestion, cuadernoDeNuevaGestion, hayGestionMasNueva, leerCopia, mostrarAvisoNuevaGestion, nombreCopia, siguienteGestion } from "../lib/nuevaGestion.js";
+const FichaEstudiante = diferido(() => import("../components/FichaEstudiante.jsx"));
 import { fichaDelEstudiante } from "../lib/fichaEstudiante.js";
 import EstadoGuardado from "../components/EstadoGuardado.jsx";
 import { agregarUnidad, cambiarDeUnidad, firmaLista, hayOtrasConLista, nombreUnidad, quitarUnidadActiva, SIN_UNIDADES } from "../lib/unidadesCuaderno.js";
@@ -84,22 +86,22 @@ import PasoCuaderno from "../components/PasoCuaderno.jsx";
 const pdfCuadernillo = () => import("../lib/cuadernilloPdf.js");
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
-import RegistroEnPapel from "../components/RegistroEnPapel.jsx";
-import EstudiantesNee from "../components/EstudiantesNee.jsx";
-import ImportarNee from "../components/ImportarNee.jsx";
-import AusenciasCuaderno from "../components/AusenciasCuaderno.jsx";
-import ProyectoDemostracion from "../components/ProyectoDemostracion.jsx";
+const RegistroEnPapel = diferido(() => import("../components/RegistroEnPapel.jsx"));
+const EstudiantesNee = diferido(() => import("../components/EstudiantesNee.jsx"));
+const ImportarNee = diferido(() => import("../components/ImportarNee.jsx"));
+const AusenciasCuaderno = diferido(() => import("../components/AusenciasCuaderno.jsx"));
+const ProyectoDemostracion = diferido(() => import("../components/ProyectoDemostracion.jsx"));
 import ArmarTrimestre from "../components/ArmarTrimestre.jsx";
 import ArmadoEnCurso from "../components/ArmadoEnCurso.jsx";
 import { PanelAdaptaciones, RevisarAdaptaciones } from "../components/AdaptacionesCuaderno.jsx";
 import { cursoDelPdcGuardado, propuestaParaPdc, unirAdaptaciones } from "../lib/adaptacionesEnCuaderno.js";
 import { deportesDelGrado, describirPdc, filaDelPdc, gradoDelDocumento, mesesUsados, temasDelMes } from "../lib/armarTrimestre.js";
 import { conNotasDeOtroPdc, etiquetaDeGrupo, gruposDeParalelos, unirPlanesDeParalelos } from "../lib/paralelos.js";
-import EvaluacionLogros from "../components/EvaluacionLogros.jsx";
+const EvaluacionLogros = diferido(() => import("../components/EvaluacionLogros.jsx"));
 // Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
 const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
 const EstrategiaSecundariaCuaderno = lazy(() => import("../components/EstrategiaSecundariaCuaderno.jsx"));
-import ImprimirAutoevaluacion from "../components/ImprimirAutoevaluacion.jsx";
+const ImprimirAutoevaluacion = diferido(() => import("../components/ImprimirAutoevaluacion.jsx"));
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
 import { fechaSugerida, itemsDeLogros } from "../lib/evaluacionLogros.js";
@@ -111,19 +113,19 @@ import { casillasParaExcel } from "../lib/casillasExport.js";
 import { avisosDelCuaderno } from "../lib/avisosCuaderno.js";
 import PanelCuaderno from "../components/PanelCuaderno.jsx";
 import AvisosCuaderno from "../components/AvisosCuaderno.jsx";
-import TrabajosCuaderno from "../components/TrabajosCuaderno.jsx";
-import PermisosCuaderno from "../components/PermisosCuaderno.jsx";
-import PorcentajesCuaderno from "../components/PorcentajesCuaderno.jsx";
-import AyudaCuaderno from "../components/AyudaCuaderno.jsx";
+const TrabajosCuaderno = diferido(() => import("../components/TrabajosCuaderno.jsx"));
+const PermisosCuaderno = diferido(() => import("../components/PermisosCuaderno.jsx"));
+const PorcentajesCuaderno = diferido(() => import("../components/PorcentajesCuaderno.jsx"));
+const AyudaCuaderno = diferido(() => import("../components/AyudaCuaderno.jsx"));
 import { quienNecesitaAyuda, urgentesSinAtender } from "../lib/quienNecesitaAyuda.js";
-import ObservacionesSer from "../components/ObservacionesSer.jsx";
+const ObservacionesSer = diferido(() => import("../components/ObservacionesSer.jsx"));
 import { ponerParticipacionSugerida, resumenObservaciones } from "../lib/observacionesSer.js";
 import { contarFotosDeTrabajos, permisosConFoto } from "../lib/fotosCuaderno.js";
 import { subirPermisosPendientes } from "../lib/permisosNube.js";
-import PruebaBurbujas from "../components/PruebaBurbujas.jsx";
-import EvaluacionesCuaderno from "../components/EvaluacionesCuaderno.jsx";
+const PruebaBurbujas = diferido(() => import("../components/PruebaBurbujas.jsx"));
+const EvaluacionesCuaderno = diferido(() => import("../components/EvaluacionesCuaderno.jsx"));
 import { temaDeLaPrueba } from "../lib/preguntasSugeridas.js";
-import NotasTrimestre from "../components/NotasTrimestre.jsx";
+const NotasTrimestre = diferido(() => import("../components/NotasTrimestre.jsx"));
 import { notasDelTrimestre } from "../lib/notasDelTrimestre.js";
 import { LEYENDA_ADAPTADA, adaptacionDelDia, adaptacionesQueFaltan, listaConNee, marcaAdaptada, nombreNecesidad, necesidadesParaPdc, pdcCubre } from "../lib/neeCuaderno.js";
 import { ausenciaEn } from "../lib/ausenciasCuaderno.js";
@@ -157,7 +159,32 @@ import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
+import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
 import { traducirError } from "../lib/traducirError.js";
+
+// Las ventanas que se bajan aparte (ver lib/cargaDiferida.js). Pasar lista va
+// primero: es la que se abre todos los días.
+const VENTANAS_DIFERIDAS = [
+  PasarLista,
+  DiaSinClases,
+  EditorLista,
+  RegistroEnPapel,
+  EstudiantesNee,
+  ImportarNee,
+  AusenciasCuaderno,
+  ProyectoDemostracion,
+  EvaluacionLogros,
+  ImprimirAutoevaluacion,
+  TrabajosCuaderno,
+  PermisosCuaderno,
+  PorcentajesCuaderno,
+  AyudaCuaderno,
+  ObservacionesSer,
+  PruebaBurbujas,
+  EvaluacionesCuaderno,
+  NotasTrimestre,
+  FichaEstudiante,
+];
 
 // Exportar el cuaderno cuesta créditos. Los créditos desbloquean la LISTA
 // cargada actual e incluyen ambos formatos (Excel y PDF) y las re-descargas;
@@ -198,7 +225,9 @@ const WEEKDAYS = [
 ];
 
 const INITIAL_CONFIG = {
-  gestion: "2026",
+  // La del año en curso: con «2026» fijo, quien empezaba en 2027 arrancaba con
+  // las fechas del año pasado (lib/nuevaGestion.js).
+  gestion: String(new Date().getFullYear()),
   sistema: "regular",
   distrito: "",
   institucion: "",
@@ -1348,6 +1377,7 @@ function escribirGuardado(key, payload) {
 export default function CuadernoPedagogico() {
   const { profile } = useAuth();
   const userId = profile?.id ?? null;
+  useEffect(() => precargarCuandoQuieto(VENTANAS_DIFERIDAS), []);
   return <CuadernoEditor key={userId ?? "anon"} userId={userId} />;
 }
 
@@ -1437,7 +1467,9 @@ function CuadernoEditor({ userId }) {
   const [modoLista, setModoLista] = useState(desdePdc && !guardado?.data ? "pegar" : "pdf");
   const [pegado, setPegado] = useState(() => {
     const curso = desdePdc ? cursoDelPdc(desdePdc) : {};
-    return { nivel: curso.nivel || "Secundaria", grado: curso.grado ?? "", paralelo: curso.paralelo ?? "", turno: "Mañana", texto: "" };
+    // Sin PDC de origen, el nivel del perfil: casi siempre es el de su lista.
+    const delPerfil = ["Inicial", "Primaria", "Secundaria"].includes(profile?.nivel) ? profile.nivel : "";
+    return { nivel: curso.nivel || delPerfil || "Secundaria", grado: curso.grado ?? "", paralelo: curso.paralelo ?? "", turno: "Mañana", texto: "" };
   });
   // Conectar los PDC: encendido de entrada. `eleccionesPDC` guarda sólo lo que el
   // maestro cambió a mano: "curso|periodo|N°" → id del PDC, o "" para ninguno.
@@ -1518,6 +1550,7 @@ function CuadernoEditor({ userId }) {
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
   const [fichaAbierta, setFichaAbierta] = useState(false);
+  const [nuevaGestionAbierta, setNuevaGestionAbierta] = useState(false);
   // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
   const [sinClasesDe, setSinClasesDe] = useState(null);
   // «⭐ Clase extra» abierta: null o { vista, id, cursoId } (components/ClasesExtra.jsx).
@@ -1616,7 +1649,9 @@ function CuadernoEditor({ userId }) {
   const [localFallo, setLocalFallo] = useState(false);
   useEffect(() => {
     if (!storageKey) return undefined;
-    if (guardarEnEquipo && (data || hayOtrasConLista(unidades))) {
+    // Una gestión recién empezada se guarda aunque todavía no tenga lista: si
+    // no, al recargar volvía el cuaderno del año pasado (lib/nuevaGestion.js).
+    if (guardarEnEquipo && (data || hayOtrasConLista(unidades) || config.gestionEmpezadaEl)) {
       const payload = {
         data,
         config,
@@ -2704,19 +2739,6 @@ function CuadernoEditor({ userId }) {
     });
   }
 
-  // El atajo al pegado: en el celular el cuadro está más abajo y mantener
-  // apretado para pegar es lo que más cuesta. Se abre el paso 1 en «pegar».
-  function irAPegarLista() {
-    if (esEjemplo) dejarEjemplo();
-    setModoLista("pegar");
-    setPasoAbierto(1);
-    track("cuaderno_ir_a_pegar", { desde_pdc: Boolean(desdePdc) });
-    setTimeout(() => {
-      document.getElementById("paso-cuaderno-1")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById("lista-pegada")?.focus({ preventScroll: true });
-    }, 60);
-  }
-
   // El navegador pregunta antes de leer lo copiado; si no deja (o no sabe),
   // queda el pegado de siempre en el cuadro.
   const puedeLeerPortapapeles = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.readText);
@@ -2734,7 +2756,9 @@ function CuadernoEditor({ userId }) {
     }
   }
 
-  function agregarListaPegada() {
+  // `siguiente`: desde la tarjeta de bienvenida se sigue de una vez a «Mis clases»
+  // (marcar los días y pasar la lista de hoy); el PDC y los datos van después.
+  function agregarListaPegada({ siguiente = false } = {}) {
     const { grupo, descartadas } = cursoDesdeTexto(pegado.texto, pegado);
     if (!grupo.students.length) {
       setError("No encontramos nombres en lo que pegaste. Pon un estudiante por línea.");
@@ -2760,7 +2784,8 @@ function CuadernoEditor({ userId }) {
         " Si tienes otro curso, pégalo también.",
     );
     // Con la lista lista, el paso que toca es el siguiente que falte, no éste.
-    setPasoAbierto(null);
+    if (siguiente) irAPreparar(2);
+    else setPasoAbierto(null);
     track("cuaderno_lista_cargada", {
       origen: "pegada",
       cursos: nuevo.groups.length,
@@ -3011,6 +3036,56 @@ function CuadernoEditor({ userId }) {
       peligro: true,
     });
     if (ok) aplicarCambioDeUnidad(quitarUnidadActiva({ unidades }), "quitar");
+  }
+
+  // Empezar la gestión siguiente (lib/nuevaGestion.js, 25-12-2026): primero la
+  // copia de la que terminó, en el equipo; después el cuaderno nuevo reemplaza
+  // al viejo aquí y en la cuenta.
+  function guardarCopiaDeGestion() {
+    const actual = estadoActual();
+    const copia = copiaDeGestion(actual);
+    if (!copia) {
+      toast("No hay lista para guardar.", "error");
+      return false;
+    }
+    descargarArchivo(new Blob([JSON.stringify(copia)], { type: "application/json" }), nombreCopia(actual));
+    track("cuaderno_gestion_copia", { gestion: config.gestion });
+    return true;
+  }
+  async function empezarNuevaGestion({ conservarListas }) {
+    const siguiente = siguienteGestion(config.gestion);
+    const ok = await confirmar({
+      titulo: `¿Empezamos la gestión ${siguiente}?`,
+      mensaje: conservarListas
+        ? `Tu cuaderno ${config.gestion} se reemplaza aquí y en tu cuenta. Se quedan tus listas; la asistencia, las notas y las tareas empiezan en cero. Tu copia está en Descargas.`
+        : `Tu cuaderno ${config.gestion} se reemplaza aquí y en tu cuenta. Después pegas tus listas nuevas. Tu copia está en Descargas.`,
+      textoConfirmar: `Empezar ${siguiente}`,
+    });
+    if (!ok) return;
+    cargarUnidad(cuadernoDeNuevaGestion(estadoActual(), { gestion: siguiente, conservarListas, hoy: aISO(new Date()) }));
+    setNuevaGestionAbierta(false);
+    track("cuaderno_gestion_nueva", { gestion: siguiente, conservarListas });
+    toast(`¡Listo! Tu cuaderno ya es de la gestión ${siguiente}.`, "exito");
+    if (!conservarListas) {
+      setZona("preparar");
+      irAlPaso(1);
+    }
+  }
+  function posponerNuevaGestion() {
+    setConfig((c) => ({ ...c, nuevaGestionPospuesta: aISO(new Date()) }));
+  }
+  // Abrir una copia guardada como otra unidad: para verla o volver a descargar
+  // sus documentos sin tocar el cuaderno de ahora.
+  async function abrirCopia(archivo) {
+    if (!archivo) return;
+    const r = leerCopia(await archivo.text());
+    if (r.error) {
+      toast(r.error, "error");
+      return;
+    }
+    aplicarCambioDeUnidad(abrirCopiaComoUnidad({ actual: estadoActual(), unidades }, r.estado), "copia");
+    setZona("dia");
+    toast(`Abrimos tu copia de la gestión ${r.gestion || "anterior"}. Vuelve a tu cuaderno con el selector de arriba.`, "exito");
   }
 
   // Borra la lista de la app (memoria) y del guardado local si lo hubiera. Los
@@ -4524,17 +4599,20 @@ function CuadernoEditor({ userId }) {
   const clasesExtraParaHoy = Object.values(config.clasesExtra ?? {})
     .filter((c) => c.fecha === hoyISO || (c.fecha >= haceUnaSemana && c.fecha < hoyISO && faltaComoFue(c, hoyISO)))
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.desde).localeCompare(String(b.desde)));
+  // Arriba, tres botones grandes: lo de cada clase (Pasar lista · Tareas y
+  // fotos · Evaluar). Debajo hasta seis tarjetas y «Más herramientas»
+  // (components/PanelCuaderno.jsx, 25-12-2026).
   const herramientasDelPanel = [
     { id: "lista", grupo: "clase", icono: "📋", tono: "primary", principal: true, titulo: "Pasar lista", que: "Asistencia de un día: A · F · L · R, y «Los demás asistieron».", claves: "asistencia faltas atrasos licencia", onClick: () => alCargarAMano("asistencia") },
-    { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
-    { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", nuevoHasta: "2026-11-14", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
-    { id: "evaluaciones", corto: "Pruebas por trimestre", grupo: "notas", icono: "📝", tono: "primary", nuevoHasta: "2026-11-29", titulo: "Evaluaciones", que: "Todas tus pruebas por trimestre y curso, una prueba para varios paralelos, e imprimir por curso, por grado o todo junto.", claves: "evaluacion evaluaciones prueba pruebas examen examenes burbujas imprimir trimestre paralelo", contador: pruebasCargadas, onClick: () => setEvaluacionesAbierto(true) },
+    { id: "trabajo", corto: "Quién entregó y su foto", grupo: "clase", icono: "📷", tono: "accent", principal: true, grande: "Tareas y fotos", titulo: "Tareas y fotos", que: "Tarea con fecha, exposición o maqueta: quién entregó y la foto de cada trabajo, en la misma lista.", claves: "exposicion maqueta tarea tareas trabajo presentacion foto fotos entrega", contador: trabajosCargados, onClick: () => setTrabajosAbierto(true) },
+    { id: "evaluar", grupo: "clase", icono: "✍️", tono: "primary", principal: true, grande: "Evaluar", titulo: "Evaluar la clase", que: "Lo que evaluaste ese día: «Todos cumplieron» y después sólo los que no.", claves: "notas calificar evaluacion", onClick: () => alCargarAMano("notas") },
+    { id: "evaluaciones", corto: "Pruebas por trimestre", grupo: "notas", icono: "📝", tono: "primary", titulo: "Evaluaciones", que: "Todas tus pruebas por trimestre y curso, una prueba para varios paralelos, e imprimir por curso, por grado o todo junto.", claves: "evaluacion evaluaciones prueba pruebas examen examenes burbujas imprimir trimestre paralelo", contador: pruebasCargadas, onClick: () => setEvaluacionesAbierto(true) },
     { id: "sin-clases", corto: "Reunión o paro: queda «SC»", grupo: "clase", icono: "📅", tono: "slate", titulo: "Día sin clases", que: "Reunión, paro, asueto: hoy o un día que ya pasó, con su motivo. Queda «SC» y no es falta.", claves: "reunion paro feriado asueto suspension sin clases sc", contador: Object.keys(config.diasSinClases ?? {}).length, onClick: () => setSinClasesDe(aISO(new Date())) },
-    { id: "clase-extra", corto: "Sábado, reunión, limpieza…", grupo: "clase", icono: "⭐", tono: "accent", nuevoHasta: "2026-11-29", titulo: "Clase o actividad extra", que: "Fuera de tu horario (sábado, demostración final, reunión, limpieza, trabajo comunal): su lista, que sólo suma y nunca es falta, y cómo fue.", claves: "clase extra sabado fuera de horario demostracion final ensayo reforzamiento recuperacion convocatoria reunion limpieza trabajo comunal minga actividad", contador: Object.keys(config.clasesExtra ?? {}).length, onClick: () => setClaseExtraAbierta({}) },
+    { id: "clase-extra", corto: "Sábado, reunión, limpieza…", grupo: "clase", icono: "⭐", tono: "accent", titulo: "Clase o actividad extra", que: "Fuera de tu horario (sábado, demostración final, reunión, limpieza, trabajo comunal): su lista, que sólo suma y nunca es falta, y cómo fue.", claves: "clase extra sabado fuera de horario demostracion final ensayo reforzamiento recuperacion convocatoria reunion limpieza trabajo comunal minga actividad", contador: Object.keys(config.clasesExtra ?? {}).length, onClick: () => setClaseExtraAbierta({}) },
     { id: "permisos", corto: "Foto de cada licencia", grupo: "estudiantes", icono: "📎", tono: "slate", titulo: "Permisos (licencias)", que: "La foto del permiso de cada licencia, la copia de todas tus fotos y borrarlas al cerrar la gestión.", claves: "permiso permisos licencia justificativo foto fotos copia", contador: Object.keys(permisosFoto).length, onClick: () => setPermisosAbierto(true) },
-    { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, nuevoHasta: "2026-11-27", titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
-    { id: "observaciones", corto: "Respaldo de la Participación", grupo: "notas", icono: "👁", tono: "success", nuevoHasta: "2026-11-27", destacada: totalObservaciones > 0, titulo: "Observaciones del Ser", que: "Lo que anotaste con 👁 en Pasar lista (ayudó, participó…) y la Participación que sugiere, para ponerla con un toque.", claves: "observacion observaciones ser participacion conducta actitud anecdotico registro", contador: totalObservaciones, onClick: () => setObservacionesAbierto(true) },
-    { id: "porcentajes", corto: "Asistencia y entregas", grupo: "notas", icono: "📈", tono: "success", nuevoHasta: "2026-11-14", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
+    { id: "ayuda", corto: "Faltas, tareas NP y notas bajas", grupo: "estudiantes", icono: "🆘", tono: "danger", destacada: urgentesAyuda > 0, titulo: "Necesitan ayuda", que: "Faltas seguidas, tareas sin presentar y PDC bajo 51, en una lista con aviso a la familia.", claves: "ayuda apoyo riesgo faltas tareas np notas bajas reprobado familia whatsapp", contador: urgentesAyuda, contadorAlerta: urgentesAyuda > 0, onClick: () => setAyudaAbierta(true) },
+    { id: "observaciones", corto: "Respaldo de la Participación", grupo: "notas", icono: "👁", tono: "success", destacada: totalObservaciones > 0, titulo: "Observaciones del Ser", que: "Lo que anotaste con 👁 en Pasar lista (ayudó, participó…) y la Participación que sugiere, para ponerla con un toque.", claves: "observacion observaciones ser participacion conducta actitud anecdotico registro", contador: totalObservaciones, onClick: () => setObservacionesAbierto(true) },
+    { id: "porcentajes", corto: "Asistencia y entregas", grupo: "notas", icono: "📈", tono: "success", titulo: "Panel de porcentajes", que: "Asistencia, tareas entregadas y quién necesita apoyo, por curso y por mes o trimestre.", claves: "porcentaje porcentajes estadistica asistencia entregas tareas apoyo panel", onClick: () => setPorcentajesAbierto(true) },
     { id: "papel", corto: "Varias clases de golpe", grupo: "clase", icono: "📄", tono: "slate", titulo: "Mi registro de papel", que: "Asistencia de varias clases y notas por casilla, de golpe.", claves: "papel cuaderno manual casillas", onClick: () => alCargarAMano("papel") },
     { id: "proyecto", corto: "Ensayos y evaluación", grupo: "clase", icono: "🎭", tono: "accent", oculta: !esEdFisica, titulo: "Proyecto de demostración", que: hayProyecto ? Object.values(proyectos).map((p) => `${p.nombre} · ${p.fecha.split("-").reverse().slice(0, 2).join("/")}`).join(" · ") : "La demostración de fin de trimestre: ensayos, coreografía y su evaluación.", claves: "demostracion coreografia", onClick: () => setProyectoAbierto(true) },
     { id: "notas", corto: "Ser, Saber, Hacer y Auto", grupo: "notas", icono: "📊", tono: "success", destacada: conPuntaje, oculta: !conPuntaje, titulo: "Notas del trimestre", que: "Ser 10 · Saber 45 · Hacer 40 · Autoevaluación 5, con la misma cuenta del registro.", claves: "nota final promedio trimestre", onClick: () => setNotasAbierto(true) },
@@ -4546,7 +4624,7 @@ function CuadernoEditor({ userId }) {
     // Corregir nombres, RUDE y la lista sin volver a «Preparar» (dueño,
     // 08-11-2026: «quise modificar el nombre de algunos estudiantes y corregir
     // listas pero no pude»: sólo se llegaba desde el paso 1 de Preparar).
-    { id: "estudiantes", corto: "Corregir nombres y la lista", grupo: "estudiantes", icono: "👥", tono: "primary", nuevoHasta: "2026-11-22", destacada: nombresPorRevisar > 0, titulo: "Mis estudiantes", que: nombresPorRevisar ? `${nombresPorRevisar} nombre(s) parecen mal leídos: corrígelos, agrega o quita estudiantes.` : "Corregir un nombre o el RUDE, agregar a quien falta o quitar a quien se fue.", claves: "estudiantes lista nombres nombre corregir editar cambiar agregar quitar rude nomina", contador: nombresPorRevisar, contadorAlerta: nombresPorRevisar > 0, onClick: () => setEditandoLista(selectedGroups[0]?.id ?? data?.groups?.[0]?.id ?? null) },
+    { id: "estudiantes", corto: "Corregir nombres y la lista", grupo: "estudiantes", icono: "👥", tono: "primary", destacada: nombresPorRevisar > 0, titulo: "Mis estudiantes", que: nombresPorRevisar ? `${nombresPorRevisar} nombre(s) parecen mal leídos: corrígelos, agrega o quita estudiantes.` : "Corregir un nombre o el RUDE, agregar a quien falta o quitar a quien se fue.", claves: "estudiantes lista nombres nombre corregir editar cambiar agregar quitar rude nomina", contador: nombresPorRevisar, contadorAlerta: nombresPorRevisar > 0, onClick: () => setEditandoLista(selectedGroups[0]?.id ?? data?.groups?.[0]?.id ?? null) },
     { id: "ficha", corto: "Todo de un estudiante", grupo: "estudiantes", icono: "🧑‍🎓", tono: "primary", nuevoHasta: "2027-03-15", titulo: "Ficha del estudiante", que: "Su asistencia, sus tareas, sus notas por trimestre y lo del Ser, juntos: para la reunión con su familia, por WhatsApp o en PDF.", claves: "ficha estudiante alumno reunion padres familia libreta informe asistencia notas", onClick: () => setFichaAbierta(true) },
     { id: "nee", corto: "Adaptaciones del PDC", grupo: "estudiantes", icono: "🧩", tono: "primary", titulo: "Necesidades educativas", que: totalNee ? "Ver y editar a quienes tienen adaptaciones: su PDC las sugiere solo." : "Marca a quienes necesitan adaptaciones: el PDC las sugiere solo.", claves: "nee adaptaciones discapacidad inclusion", contador: totalNee, onClick: () => setNeeAbierto(data?.groups?.[0]?.id ?? "") },
     { id: "ausencias", corto: "Licencia y tarea por WhatsApp", grupo: "clase", icono: "✈️", tono: "danger", titulo: "Estudiantes que faltan", que: totalAusentes ? "Registra lo que te devuelven: va a su nota del trimestre." : "¿Alguien de viaje o enfermo? Licencia y tarea por WhatsApp.", claves: "ausente viaje hospital licencia tarea whatsapp", contador: totalAusentes, contadorAlerta: totalAusentes > 0, onClick: () => setAusenciasAbierto(selectedGroups[0]?.id ?? "") },
@@ -4643,6 +4721,71 @@ function CuadernoEditor({ userId }) {
     [configSinMarcas, data, nee, metas, trabajos, proyectos, pdcs, planes, calendarMap, selectedGroups, periodosCuaderno, usarPDC, hayPDC],
   );
 
+  // El mismo cuadro sirve en la tarjeta de bienvenida (sin lista) y en el paso 1:
+  // con la lista vacía el paso 1 no se muestra, para no pedir la lista dos veces.
+  const formularioPegar = (textoBoton, { siguiente = false } = {}) => (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Nivel</span>
+                <select
+                  value={pegado.nivel}
+                  onChange={(event) => setPegado((p) => ({ ...p, nivel: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Inicial", "Primaria", "Secundaria", "Educación Alternativa", "Educación Especial"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <Field label="Año / grado" value={pegado.grado} onChange={(value) => setPegado((p) => ({ ...p, grado: value }))} placeholder="Ej. 3" />
+              <Field label="Paralelo" value={pegado.paralelo} onChange={(value) => setPegado((p) => ({ ...p, paralelo: value }))} placeholder="Ej. A" />
+              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
+                <span className="font-medium">Turno</span>
+                <select
+                  value={pegado.turno}
+                  onChange={(event) => setPegado((p) => ({ ...p, turno: event.target.value }))}
+                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
+                >
+                  {["Mañana", "Tarde", "Noche"].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="flex flex-col gap-1.5 text-sm text-slate-700">
+              <span className="flex items-center justify-between gap-2">
+                <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
+                {puedeLeerPortapapeles ? (
+                  <button
+                    type="button"
+                    onClick={pegarDelPortapapeles}
+                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
+                  >
+                    📋 Pegar lo que copié
+                  </button>
+                ) : null}
+              </span>
+              <textarea
+                id="lista-pegada"
+                rows={8}
+                value={pegado.texto}
+                onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
+                placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
+                className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => agregarListaPegada({ siguiente })}
+              disabled={!pegado.texto.trim()}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
+            >
+              {textoBoton}
+            </button>
+          </div>
+  );
+
   return (
     <div className="flex w-full flex-col gap-5 text-slate-900">
       <CabeceraAzul
@@ -4661,11 +4804,14 @@ function CuadernoEditor({ userId }) {
         </details>
       </CabeceraAzul>
 
-      {/* Sin lista todavía: probar con nombres inventados antes de buscar el
-          archivo. Flota sobre la cabecera porque es lo primero que se ve en el
-          celular: de 24 que abrieron el cuaderno, 20 se fueron sin cargar una lista. */}
+      {/* Sin lista todavía: un solo camino, pegar la lista aquí mismo. Flota sobre
+          la cabecera porque es lo primero que se ve en el celular: de 24 que
+          abrieron el cuaderno, 20 se fueron sin cargar una lista. Antes esta
+          tarjeta mandaba al paso 1, que volvía a preguntar cómo cargarla (y abría
+          en «Subir archivo»): la lista se pedía dos veces. El archivo del SIE y el
+          ejemplo quedan como enlaces chicos debajo. */}
       {!data?.groups?.length && (
-        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)]">
           <p className="text-sm text-slate-600">
             {desdePdc ? (
               <>
@@ -4674,24 +4820,33 @@ function CuadernoEditor({ userId }) {
               </>
             ) : (
               <>
-                <strong>Empieza con tu lista.</strong> Cópiala de WhatsApp, Excel o Word y pégala aquí, o
-                pruébalo antes con un curso de ejemplo.
+                <strong>Empieza con tu lista.</strong> Cópiala de WhatsApp, Excel o Word y pégala aquí.
+                Después marcas tus días y pasas lista; el PDC puede esperar.
               </>
             )}
           </p>
-          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-            <button
-              type="button"
-              onClick={irAPegarLista}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
-            >
-              📋 Pegar mi lista
-            </button>
-            <button
-              type="button"
-              onClick={probarEjemplo}
-              className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary hover:border-primary"
-            >
+          {formularioPegar("Agregar y seguir →", { siguiente: true })}
+          {error ? (
+            <div role="alert" className="rounded-lg border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger">
+              {error}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-sm">
+            <label className="cursor-pointer font-semibold text-primary underline-offset-2 hover:underline">
+              {busy ? "Procesando archivo..." : "📄 Tengo el archivo del SIE o Excel"}
+              <input
+                type="file"
+                accept=".pdf,.md,.markdown,.xlsx,.xls,.csv,.ods,application/pdf,text/markdown,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                disabled={busy}
+                onChange={(event) => {
+                  // Con la lista leída, el paso 1 muestra lo detectado y los avisos.
+                  setModoLista("pdf");
+                  handleFile(event.target.files?.[0]);
+                }}
+                className="sr-only"
+              />
+            </label>
+            <button type="button" onClick={probarEjemplo} className="font-semibold text-slate-600 underline-offset-2 hover:text-primary hover:underline">
               Ver un ejemplo
             </button>
           </div>
@@ -4722,10 +4877,13 @@ function CuadernoEditor({ userId }) {
         <EstadoGuardado estado={estadoGuardado} onReintentar={() => setReintento((n) => n + 1)} />
       ) : null}
 
-      {data || Object.keys(unidades.otras).length ? (
+      {/* Recién empezada una gestión, sin lista todavía, también: ahí está «📂 Abrir una copia». */}
+      {data || Object.keys(unidades.otras).length || config.gestionEmpezadaEl ? (
         <SelectorUnidad
           nombre={nombreUnidad({ config, data })}
-          otras={Object.entries(unidades.otras).map(([id, u]) => ({ id, nombre: u.nombre }))}
+          otras={Object.entries(unidades.otras).map(([id, u]) => ({ id, nombre: u.nombre, gestion: u.estado?.config?.gestion ?? "" }))}
+          gestion={config.gestion}
+          onAbrirCopia={abrirCopia}
           onCambiar={cambiarUnidad}
           onAgregar={nuevaUnidad}
           onQuitar={quitarUnidad}
@@ -4748,6 +4906,22 @@ function CuadernoEditor({ userId }) {
       {data && zona === "dia" ? (
         selectedGroups.length ? (
           <>
+            {!esEjemplo &&
+            !hayGestionMasNueva(config.gestion, unidades) &&
+            mostrarAvisoNuevaGestion({
+              gestion: config.gestion,
+              rangos,
+              hoy: aISO(ahora),
+              conLista: Boolean(data?.groups?.length),
+              pospuestoEl: config.nuevaGestionPospuesta,
+            }) ? (
+              <AvisoNuevaGestion
+                gestion={config.gestion}
+                siguiente={siguienteGestion(config.gestion)}
+                onAbrir={() => setNuevaGestionAbierta(true)}
+                onPosponer={posponerNuevaGestion}
+              />
+            ) : null}
             <DocumentosPorActualizar
               documentos={documentosViejos}
               onDescargar={volverADescargar}
@@ -4823,6 +4997,7 @@ function CuadernoEditor({ userId }) {
       {!data || zona === "preparar" ? (
         <>
 
+      {data?.groups?.length ? (
       <PasoCuaderno
         {...pasos[0]}
         abierto={pasoActivo === 1}
@@ -4865,68 +5040,7 @@ function CuadernoEditor({ userId }) {
             />
           </label>
         ) : null}
-        {modoLista === "pdf" ? null : (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-                <span className="font-medium">Nivel</span>
-                <select
-                  value={pegado.nivel}
-                  onChange={(event) => setPegado((p) => ({ ...p, nivel: event.target.value }))}
-                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
-                >
-                  {["Inicial", "Primaria", "Secundaria", "Educación Alternativa", "Educación Especial"].map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <Field label="Año / grado" value={pegado.grado} onChange={(value) => setPegado((p) => ({ ...p, grado: value }))} placeholder="Ej. 3" />
-              <Field label="Paralelo" value={pegado.paralelo} onChange={(value) => setPegado((p) => ({ ...p, paralelo: value }))} placeholder="Ej. A" />
-              <label className="flex flex-col gap-1.5 text-sm text-slate-700">
-                <span className="font-medium">Turno</span>
-                <select
-                  value={pegado.turno}
-                  onChange={(event) => setPegado((p) => ({ ...p, turno: event.target.value }))}
-                  className="rounded-lg border border-slate-300 bg-card px-3 py-2"
-                >
-                  {["Mañana", "Tarde", "Noche"].map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="flex flex-col gap-1.5 text-sm text-slate-700">
-              <span className="flex items-center justify-between gap-2">
-                <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
-                {puedeLeerPortapapeles ? (
-                  <button
-                    type="button"
-                    onClick={pegarDelPortapapeles}
-                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
-                  >
-                    📋 Pegar lo que copié
-                  </button>
-                ) : null}
-              </span>
-              <textarea
-                id="lista-pegada"
-                rows={8}
-                value={pegado.texto}
-                onChange={(event) => setPegado((p) => ({ ...p, texto: event.target.value }))}
-                placeholder={"Mamani Quispe Juan Carlos\nChoque Flores Ana María\n…\n\nPuedes pegar las columnas de un Excel: el N°, el RUDE y el carnet se reconocen solos."}
-                className="resize-y rounded-lg border border-slate-300 bg-card px-3 py-2 text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={agregarListaPegada}
-              disabled={!pegado.texto.trim()}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50"
-            >
-              Agregar este curso
-            </button>
-          </div>
-        )}
+        {modoLista === "pdf" ? null : formularioPegar("Agregar este curso")}
 
         {message ? (
           <div className="mt-4 rounded-lg border border-success/40 bg-success/5 px-3 py-2 text-sm text-slate-800">
@@ -5083,8 +5197,9 @@ function CuadernoEditor({ userId }) {
           Continuar: mis clases →
         </button>
       </PasoCuaderno>
+      ) : null}
 
-      {!data && respaldoNube ? (
+      {!data && respaldoNube?.resumen?.cursos ? (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
           <p className="text-sm font-semibold text-slate-800">Tienes un cuaderno guardado en tu cuenta</p>
           <p className="mt-1 text-xs text-slate-600">{descripcionRespaldo(respaldoNube.resumen, respaldoNube.actualizado_en)}</p>
@@ -6083,6 +6198,7 @@ function CuadernoEditor({ userId }) {
           onCerrar={() => setNotasAbierto(false)}
           cursos={selectedGroups.filter((g) => !evaluacionCualitativa(g))}
           periodos={periodosCuaderno}
+          todosLosPeriodos={config.sistema === "regular" ? periods : []}
           periodoInicial={periodoDeNotas}
           calcular={calcularNotas}
           onAutoevaluacion={() => {
@@ -6476,6 +6592,22 @@ function CuadernoEditor({ userId }) {
           area={config.area}
           onPdf={descargarFicha}
           onCerrar={() => setFichaAbierta(false)}
+        />
+      ) : null}
+      {nuevaGestionAbierta ? (
+        <NuevaGestion
+          abierto
+          gestion={config.gestion}
+          siguiente={siguienteGestion(config.gestion)}
+          nombreArchivo={nombreCopia(estadoActual())}
+          onGuardarCopia={guardarCopiaDeGestion}
+          onDescargarDocumentos={() => {
+            setNuevaGestionAbierta(false);
+            setZona("preparar");
+            irAlPaso(4);
+          }}
+          onEmpezar={empezarNuevaGestion}
+          onCerrar={() => setNuevaGestionAbierta(false)}
         />
       ) : null}
       {sinClasesDe ? (
