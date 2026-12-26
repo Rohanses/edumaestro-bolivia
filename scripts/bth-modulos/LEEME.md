@@ -15,7 +15,7 @@ Producción, Valoración) y un criterio por dimensión (SER, SABER, HACER).
   `supabase/migrations/2026-12-26-actividades-modulos-bth.sql`. Los bloques de
   cada carrera van antes que los comunes, así el texto propio gana.
 
-Cobertura (2026-12-26, contra la base): 1141 de 1150 módulos sin momentos propios.
-Se dejan fuera a propósito los 7 de Lengua Originaria (regla del proyecto: no se
+Cobertura (2026-12-26, contra la base): 1143 de 1150 módulos sin momentos propios.
+Se dejan fuera a propósito los 6 de Lengua Originaria (regla del proyecto: no se
 llena) y una fila basura de Danza Folklórica 6.° («DOCUMENTOS CURRICULARES DEL
 SISTEMA EDUCATIVO PLURINACIONAL 2023», pie de página del PDF).
