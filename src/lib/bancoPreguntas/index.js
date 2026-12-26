@@ -5,8 +5,8 @@
  * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
  * 1.° a 6.° de Primaria (1.° a 3.°, 5.° y 6.° desde el 26-12-2026), Educación
  * Física 1.° a 6.° de Primaria (1.° a 3.° desde el 26-12-2026), Ciencias Naturales,
- * Comunicación y Lenguajes, Ciencias Sociales y Educación Musical 1.° a 6.° de
- * Primaria
+ * Comunicación y Lenguajes, Ciencias Sociales, Educación Musical y Artes Plásticas
+ * 1.° a 6.° de Primaria
  * (26-12-2026) y Matemática 1.° a 6.° de Secundaria (25-12-2026); las demás
  * áreas se agregan por tandas. Cada banco se baja recién cuando el maestro
  * pide las preguntas: son cientos de textos
@@ -79,6 +79,12 @@ const BANCOS = [
       (g < 4 ? import('./cienciasSociales1a3.js') : import('./cienciasSociales4a6.js')).then(
         (m) => m[`CIENCIAS_SOCIALES_${g}`],
       ),
+  },
+  {
+    area: /artes plasticas/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) => import('./artesPlasticas.js').then((m) => m[`ARTES_PLASTICAS_${g}`]),
   },
   {
     area: /educacion musical|musica/,
