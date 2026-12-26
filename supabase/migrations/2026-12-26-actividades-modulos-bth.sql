@@ -7,6 +7,606 @@ DO $do$
 DECLARE r record; c uuid;
 BEGIN
   FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INICIAL I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Salimos a escuchar el paisaje sonoro del colegio y del barrio y registramos sus sonidos, para iniciar {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: el entorno natural, urbano y social como paisaje sonoro','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Creamos una pieza breve con sonidos del entorno aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre el silencio y el ruido en nuestra vida diaria','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Escucha con atención y respeto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica el paisaje sonoro y sus elementos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Crea piezas breves con sonidos del entorno.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos la postura correcta con el instrumento y ejercicios de pulso y ritmo, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: postura instrumental, pulsación y ritmo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos un ejercicio rítmico sencillo con el instrumento aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la disciplina diaria que exige el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con disciplina.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la postura y la pulsación en su instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Ejecuta ejercicios rítmicos con buena postura.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INICIAL II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Exploramos objetos sonoros e instrumentos con distintos modos de acción, para trabajar {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: exploración de instrumentos y objetos sonoros','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos un instrumento con material reciclado y lo presentamos aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la creatividad para hacer música con lo que tenemos','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Expresa su creatividad musical.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los modos de producir sonido.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Construye y toca un objeto sonoro.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTOS DE ESPECIALIDAD II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos recursos técnicos básicos del instrumento con ejercicios graduados, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos técnicos propios de cada instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos un estudio corto con el instrumento aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestro avance técnico con una grabación','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con constancia.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los recursos técnicos de su instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta estudios técnicos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA CORAL'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Realizamos vocalizaciones y cantamos a dos voces una canción boliviana, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: vocalización, nociones de canto y trabajo musical en grupo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos una canción coral al curso aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre escuchar a los demás para sonar juntos','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Trabaja en armonía con el grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica las nociones básicas del canto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Canta en coro con afinación.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INICIAL III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Identificamos melodía, textura y forma en canciones conocidas, aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: melodía, textura, forma, voz, articulación y dinámica','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos un mapa auditivo de una canción con {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre lo que sentimos al escuchar música','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Escucha con atención.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los elementos del lenguaje musical.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Analiza canciones por sus elementos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos escalas y ejercicios técnicos de mayor dificultad en el instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos técnicos del instrumento y su estudio diario','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos una pieza breve del repertorio aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestra interpretación con ayuda de los compañeros','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Acepta las sugerencias con respeto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la técnica de su instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta piezas breves.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA COLECTIVA I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Ensayamos en pequeños grupos una pieza sencilla, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: capacidades para tocar en ensamble','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos la pieza ensayada en grupo aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la responsabilidad de cada integrante del ensamble','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Cumple su parte en el grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica cómo se toca en ensamble.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Toca en ensamble.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL BÁSICO I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Reconocemos altura, intensidad, duración y timbre con ejercicios de audición, para {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: cualidades del sonido y de la música','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos un cuadro de las cualidades del sonido con ejemplos tocados aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la escucha atenta','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Escucha con atención.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica las cualidades del sonido.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Reconoce auditivamente las cualidades del sonido.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD IV'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos recursos técnicos y analíticos con estudios del instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos técnicos y analíticos según el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Analizamos e interpretamos un estudio aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestro progreso con una grabación','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con disciplina.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los recursos analíticos de su instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Analiza e interpreta estudios.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA COLECTIVA II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Ensayamos en orquesta siguiendo los gestos del director, aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: capacidades orquestales y lectura de los gestos del director','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos una obra orquestal sencilla según {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la atención al director y al grupo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Respeta la dirección del grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los gestos de dirección.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Toca en orquesta siguiendo al director.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL BÁSICO II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Leemos y entonamos intervalos, escalas y matices de expresión, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: intervalos, alteraciones, escalas, forma y matices','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Escribimos y tocamos una melodía corta con matices aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la expresión como parte de la música','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Expresa emociones con respeto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica intervalos, escalas y matices.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Escribe y toca melodías con matices.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD V'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Estudiamos piezas de distintos estilos y épocas en el instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: repertorio de diferentes estilos y épocas','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos dos piezas de épocas distintas aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la diversidad de estilos musicales','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Valora la diversidad musical.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Diferencia estilos y épocas del repertorio.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta repertorio de distintas épocas.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA COLECTIVA III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Ensayamos repertorio universal y nacional en conjunto, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: repertorio universal y nacional y cultura orquestal','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos un repertorio mixto en un acto del colegio aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre el valor de la música boliviana','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Valora la música boliviana.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la cultura orquestal.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta repertorio en conjunto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL BÁSICO III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Leemos y tocamos ritmos con signos de prolongación, expresión y repetición, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: figuras rítmicas y signos de prolongación, expresión y repetición','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Escribimos una partitura corta con esos signos aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la precisión en la lectura musical','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Trabaja con precisión.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica figuras y signos musicales.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Escribe y lee partituras con signos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD VI'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos diferentes articulaciones en el instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: articulaciones e interpretación según el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos una pieza con articulaciones variadas aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos la claridad de nuestra interpretación','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con constancia.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica las articulaciones de su instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta con articulaciones variadas.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA COLECTIVA IV'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Preparamos en conjunto el repertorio para una presentación, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: preparación y montaje del repertorio de conjunto','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos el repertorio en público aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre el trabajo colectivo en la presentación','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Asume su responsabilidad en el grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica el montaje de un repertorio.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Presenta repertorio en público.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INTERMEDIO I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Construimos escalas e intervalos, enarmonías e inversiones, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: escalas, intervalos, enarmonía e inversión','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Resolvemos una ficha de construcción de intervalos y la tocamos con {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la teoría como apoyo de la práctica','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Trabaja con orden.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica escalas, intervalos e inversiones.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Construye y toca intervalos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD VII'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos recursos técnicos avanzados del instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos técnicos avanzados según el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos un estudio de mayor dificultad aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestro avance técnico','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con disciplina.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los recursos técnicos avanzados.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta estudios avanzados.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA DE CONJUNTOS I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Ensayamos en conjunto atendiendo afinación y balance, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: capacidades orquestales en conjunto','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos una obra de conjunto aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre el respeto al grupo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Respeta al grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica las capacidades orquestales.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Toca en conjunto con afinación y balance.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'HISTORIA DE LA MÚSICA I'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Escuchamos ejemplos de música antigua y canto gregoriano, para {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: la música en la antigüedad y el canto gregoriano','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos una línea de tiempo con audiciones de cada época aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre cómo la música refleja a cada sociedad','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Valora la historia de la música.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la música antigua y medieval.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Elabora una línea de tiempo musical.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO COMPLEMENTARIO'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Reconocemos las partes de un instrumento complementario y tocamos notas básicas, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: nomenclatura del instrumento y notas en el pentagrama','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Tocamos una melodía sencilla en el instrumento complementario aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre aprender un nuevo instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Muestra disposición para aprender.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la nomenclatura del instrumento.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Toca melodías sencillas.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INTERMEDIO II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Construimos acordes y leemos barras y signos de repetición, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: acordes, construcción y signos de repetición','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Escribimos y tocamos una progresión de acordes con {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la armonía como trabajo conjunto','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Trabaja con orden.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la construcción de acordes.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Construye y toca acordes.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD VIII'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Analizamos una obra del repertorio y su estructura antes de tocarla, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos analíticos según el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos la obra analizada aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestra interpretación con la partitura','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con disciplina.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica el análisis de obras.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta obras analizadas.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA DE CONJUNTOS II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Ensayamos repertorio nacional y universal siguiendo al director, aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: gestos del director y repertorio universal y nacional','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos un concierto de conjunto según {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la escucha mutua en el conjunto','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Escucha y respeta al grupo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica el repertorio de conjunto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Toca en conjunto siguiendo al director.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'HISTORIA DE LA MÚSICA II'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Escuchamos obras del renacimiento, barroco y clasicismo, para {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: la música del renacimiento, el barroco y el clasicismo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos fichas de audición de obras de cada período con {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la permanencia de la música en el tiempo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Valora la historia de la música.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Diferencia los períodos musicales.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Elabora fichas de audición.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'LENGUAJE MUSICAL INTERMEDIO III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Practicamos entonación, audición y lectura coordinada, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: entonación, audición y lectura coordinada','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Realizamos una lectura a primera vista evaluada aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestro avance en la lectura musical','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Practica con constancia.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la lectura coordinada.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Lee y entona a primera vista.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'INSTRUMENTO DE ESPECIALIDAD IX'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Preparamos la obra de cierre con recursos técnico mecánicos del instrumento, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: recursos técnico mecánicos y estudio de obras','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Interpretamos la obra de cierre ante el curso aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Evaluamos nuestro proceso formativo en el instrumento','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Asume su formación con responsabilidad.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica los recursos técnico mecánicos.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Interpreta su obra de cierre.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'PRÁCTICA DE CONJUNTOS III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Preparamos el concierto final del conjunto, siguiendo {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: cultura orquestal y repertorio de conjunto','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Presentamos el concierto final aplicando {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre lo aprendido tocando en grupo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Valora el trabajo colectivo.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica la cultura orquestal.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Presenta un concierto de conjunto.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
+            WHERE nivel = 'BTH' AND titulo = 'HISTORIA DE LA MÚSICA III'
+              AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
+  LOOP
+    c := r.id;
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH',r.area,c,'Práctica',replace('Escuchamos música del siglo XX y vanguardias, para {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Teoría',replace('Estudiamos {tema}: la «Nueva Música», las vanguardias y la sociología de la música del siglo XX','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Producción',replace('Elaboramos una exposición sobre un compositor del siglo XX con {tema}','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'Valoración',replace('Reflexionamos sobre la música como reflejo de su tiempo','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH',r.area,c,'SER',replace('Respeta las distintas expresiones musicales.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'SABER',replace('Explica las vanguardias musicales del siglo XX.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH',r.area,c,'HACER',replace('Expone sobre la música del siglo XX.','{carrera}',r.area),'Ampliación 2026-12: actividades propias del módulo de BTH');
+  END LOOP;
+END $do$;
+
+DO $do$
+DECLARE r record; c uuid;
+BEGIN
+  FOR r IN SELECT id, area FROM public.cat_contenidos
             WHERE nivel = 'BTH' AND titulo = 'MODALIDADES DE GRADUACIÓN EN EL BACHILLERATO TÉCNICO HUMANÍSTICO'
               AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos m WHERE m.contenido_id = cat_contenidos.id)
   LOOP
@@ -2468,5 +3068,2228 @@ BEGIN
       ('BTH','Viticultura y Enología',c,'SER','Trabaja con precisión en el laboratorio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
       ('BTH','Viticultura y Enología',c,'SABER','Explica los conceptos químicos aplicados a la enología.','Ampliación 2026-12: actividades propias del módulo de BTH'),
       ('BTH','Viticultura y Enología',c,'HACER','Realiza análisis químicos básicos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A ARTE Y ARTESANÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Observamos piezas de arte y de artesanía de la comunidad y comparamos su origen y uso, para iniciar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: concepto de arte, de artesanía y leyes de la composición','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos una composición sencilla aplicando las leyes estudiadas en {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el valor del trabajo artesanal de nuestras familias','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora el trabajo artesanal de su comunidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Diferencia arte y artesanía y explica las leyes de composición.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora una composición aplicando leyes del arte.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HISTORIA DEL ARTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Observamos imágenes de arte rupestre, griego, romano y de culturas bolivianas para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: el arte desde la prehistoria hasta las culturas de Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos una línea de tiempo ilustrada del arte aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la herencia artística de nuestros pueblos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora la herencia artística de los pueblos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las etapas de la historia del arte.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora una línea de tiempo del arte.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HISTORIA DE LA PINTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Analizamos obras de pintores bolivianos y sus técnicas sobre tela, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: historia de la pintura en Bolivia y características de la pintura sobre tela','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos una ficha de análisis de una obra pictórica boliviana con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el aporte de los pintores bolivianos a nuestra identidad','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora el arte pictórico boliviano.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica la historia y las características de la pintura en tela.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Analiza obras pictóricas bolivianas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'OFIMÁTICA Y TARJETERÍA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Diseñamos en la computadora una tarjeta de invitación con texto e imágenes, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: herramientas de Word, Excel y PowerPoint para el diseño de tarjetas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos e imprimimos un juego de tarjetas para un evento escolar según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el uso creativo y responsable de la tecnología','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Usa la tecnología con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las herramientas ofimáticas para tarjetería.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Diseña tarjetas con herramientas ofimáticas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'COSTOS DE PRODUCCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Registramos los materiales y el tiempo usados para elaborar una artesanía, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: materiales, mano de obra, costos directos e indirectos e inversión','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Calculamos el costo y el precio de venta de una artesanía con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el precio justo del trabajo artesanal','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora el precio justo del trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica los costos de producción artesanal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Calcula costos y precios de una artesanía.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ELABORACIÓN Y GESTIÓN DE PROYECTOS SOCIOPRODUCTIVOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Identificamos con la comunidad una necesidad que el arte y la artesanía puedan atender, a partir de {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: organización comunitaria y estructura de un proyecto productivo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos el perfil de un proyecto artesanal para la comunidad con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el trabajo comunitario y la responsabilidad compartida','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Trabaja en comunidad con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica la estructura de un proyecto productivo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora el perfil de un proyecto artesanal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ARTE DEL TEJIDO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Reconocemos fibras de origen animal y vegetal y tejidos de pueblos indígenas, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: tejidos de los pueblos indígenas y tipos de fibras','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Tejemos una muestra sencilla con fibras del lugar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el significado de los tejidos en nuestras culturas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora los tejidos de los pueblos indígenas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica los tipos de fibras y tejidos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Teje una muestra con fibras locales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'PINTURA DE TELA 1' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Seleccionamos telas y pinturas y probamos combinaciones de color, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: materiales y combinación de colores para pintar sobre tela','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Pintamos un diseño sencillo sobre tela aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la paciencia y el cuidado del detalle','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Muestra paciencia y cuidado en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica la selección de materiales y colores para tela.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Pinta diseños sobre tela.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'TÉCNICAS DE PINTADO EN TELA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Probamos estampado, estarcido, cinta adhesiva y batik en retazos de tela, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: técnicas de estampado, estarcido, reserva y batik','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos un muestrario de técnicas de pintado en tela con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre cuál técnica se adapta mejor a cada producto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Cuida los materiales del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Diferencia las técnicas de pintado en tela.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora un muestrario de técnicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ARTE MANUAL SOBRE PAPEL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Elaboramos manualidades con papel y material reciclado del colegio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: historia de las manualidades y técnicas con papel','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos un objeto decorativo de papel reciclado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el reciclaje como cuidado de la Madre Tierra','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Asume el reciclaje en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de manualidades en papel.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Produce objetos con papel reciclado.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ARTE DEL BORDADO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Practicamos puntos básicos de bordado en un bastidor, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: arte decorativo y técnicas artísticas del bordado','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Bordamos un motivo de nuestra cultura en tela aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el bordado como saber transmitido en la familia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora los saberes artesanales familiares.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas del bordado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Borda motivos culturales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'OFIMÁTICA Y TARJETERÍA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Diseñamos tarjetas y etiquetas para nuestros productos artesanales en la computadora, con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: programas de ofimática y diseño para tarjetería','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos etiquetas y tarjetas de presentación para un emprendimiento según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la buena presentación de nuestros productos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Cuida la presentación de su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica el uso de programas para tarjetería.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Diseña etiquetas y tarjetas de presentación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'MUÑEQUERÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Cortamos y cosemos piezas de tela para una muñeca, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: muñequería en tela, artesanal y soft','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Confeccionamos una muñeca con vestimenta de nuestra región aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la identidad cultural expresada en la muñequería','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora la identidad cultural.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de muñequería.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Confecciona una muñeca artesanal.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'TÉCNICAS DE FALSO ACABADO Y TEXTURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Probamos resina, craquelado y alto relieve sobre piezas de prueba, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: técnicas de resina, craquelado y alto relieve','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Decoramos un objeto con una técnica de falso acabado según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el uso seguro de resinas y pinturas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Usa los materiales con seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de falso acabado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Aplica falsos acabados en objetos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'SERIGRAFÍA (VARIEDADES)' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Preparamos un marco y estampamos un diseño sencillo en tela o papel, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: historia, tipos e instrumentos de la serigrafía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Estampamos un lote de poleras o bolsas con un diseño propio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la serigrafía como oportunidad de emprendimiento','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Trabaja con orden y limpieza.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica los tipos e instrumentos de la serigrafía.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Estampa diseños con serigrafía.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'TÉCNICAS EN GOMA EVA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Practicamos difuminado, termoformado y pirograbado en goma eva, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: técnicas de difuminado, aguada, termoformado y estampado en goma eva','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos un objeto decorativo de goma eva aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el uso seguro del calor y las herramientas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Trabaja con cuidado y seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas en goma eva.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora objetos en goma eva.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'PINTURA EN TELA 2' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Pintamos un cuadro decorativo en tela usando auxiliares de pintura, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: pintura en tela para cuadros y auxiliares de la pintura decorativa','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Terminamos un cuadro en tela listo para exponer según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre nuestro avance en la técnica pictórica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Muestra perseverancia en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de pintura decorativa en tela.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Pinta un cuadro decorativo en tela.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'COSTOS Y PRESUPUESTO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Registramos ingresos y egresos de una venta de artesanías del curso, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: control de ingresos y egresos, estadística y compra de material','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos el presupuesto de una producción artesanal con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la honestidad en el manejo del dinero','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Actúa con honestidad en las cuentas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica el control de ingresos y egresos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora un presupuesto de producción.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'TÉCNICAS EN CINTA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Elaboramos flores de cinta raso con distintas técnicas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: flores de cinta, rosa de cinta raso y sus variedades','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos un arreglo decorativo con flores de cinta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la precisión y el gusto estético en el trabajo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Cuida el acabado de su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de flores en cinta.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Produce arreglos con flores de cinta.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'TÉCNICAS EN BISUTERÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Practicamos insertado, engarzado y tejido de bisutería con mostacillas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: técnicas de insertado, engarzado, tejido, cadena y mixto','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Elaboramos un juego de bisutería con diseño propio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre la bisutería como fuente de ingresos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Valora el trabajo creativo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de bisutería.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Elabora piezas de bisutería.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'TALLER DE ARTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Modelamos y tallamos piezas pequeñas en cera, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: arte manual en cera, tallado y modelado','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos una pieza tallada o modelada para exponer aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre nuestra creatividad y estilo propio','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Expresa su creatividad con respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de tallado y modelado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Produce piezas talladas o modeladas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'DECORACIÓN DE EVENTOS SOCIALES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Diseñamos la decoración de un evento escolar con globos, telas y luces, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: decoración con globos, telas, luces, piñatería y cotillón','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Decoramos un espacio del colegio para un acto según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el trabajo en equipo en la organización de eventos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Trabaja en equipo con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de decoración de eventos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Decora espacios para eventos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'PINTURAS ARTÍSTICAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Observamos obras realistas, expresionistas, abstractas y pop y elegimos un estilo, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: realismo, fotorrealismo, expresionismo, abstracto, arte pop y óleo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Pintamos una obra en el estilo elegido aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre cómo cada estilo expresa una forma de ver el mundo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Respeta las distintas expresiones artísticas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Diferencia los estilos pictóricos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Pinta una obra en un estilo artístico.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Arte y Artesanía' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'TÉCNICAS EN VIDRIO MIXTA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'Práctica','Decoramos vasos y platos de vidrio con pintura y relieve, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Teoría','Estudiamos {tema}: técnicas mixtas de decoración sobre vidrio','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Producción','Producimos un juego de vasos o platos decorados aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'Valoración','Reflexionamos sobre el manejo seguro del vidrio','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Arte y Artesanía',c,'SER','Trabaja con cuidado y seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'SABER','Explica las técnicas de decoración en vidrio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Arte y Artesanía',c,'HACER','Decora objetos de vidrio.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA BELLEZA INTEGRAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Conversamos sobre el cuidado personal y visitamos un salón de belleza de la zona, para iniciar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: fundamentos de la belleza integral y ámbitos de trabajo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos un cuadro de servicios de belleza y sus cuidados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la belleza como salud y respeto por uno mismo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Valora el cuidado personal y el respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica los fundamentos de la belleza integral.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Describe los servicios de belleza.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'PELUQUERÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Observamos con lupa distintos tipos de cabello y cuero cabelludo entre compañeros, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: anatomía, estructura y características del cabello y cuero cabelludo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos una ficha de diagnóstico capilar aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre el trato respetuoso al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Trata con respeto al cliente.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la anatomía del cabello.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza un diagnóstico capilar.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'CUIDADO CAPILAR' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos el lavado técnico y el masaje capilar con un compañero, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: sistema técnico de lavado y nutrición capilar','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos el protocolo de lavado y nutrición capilar con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la higiene en el trabajo de belleza','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Practica normas de higiene.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica el lavado y la nutrición capilar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Aplica el lavado técnico y el masaje capilar.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'COSMETOLOGÍA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Identificamos tipos de piel y leemos etiquetas de cosméticos, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: fundamentos de la cosmetología, estructura de la piel y tipos de cosméticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos una ficha de cuidado de la piel según su tipo con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre el uso responsable de los cosméticos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Usa los cosméticos con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la estructura de la piel y los cosméticos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Elabora fichas de cuidado de la piel.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PEINADOS BÁSICOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos trenzas y sus transformaciones en maniquí, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: herramientas, trenzas, armados y embotellados','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Realizamos un peinado básico completo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la paciencia y la precisión en el peinado','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Muestra paciencia en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica las técnicas de peinados básicos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza peinados básicos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'PEINADOS DE SALÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Analizamos rostros con visagismo y elegimos el peinado que favorece, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: visagismo, imagen personal y técnicas del peinado de salón','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Realizamos un peinado de salón para un evento simulado según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la imagen personal y la autoestima','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Valora la imagen personal con respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica el visagismo y las técnicas de peinado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza peinados de salón.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'CORTES DE CABELLO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos secciones y ángulos de corte en maniquí, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: herramientas, métodos, técnicas y ángulos de corte','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Realizamos un corte de cabello completo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre el cuidado de las herramientas de corte','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Cuida las herramientas de trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica las técnicas y ángulos de corte.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza cortes de cabello.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'COSMETOLOGÍA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Preparamos la estación de depilación con asepsia y practicamos la técnica, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: técnicas de depilación, materiales y asepsia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos el protocolo de depilación con sus cuidados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la bioseguridad en el trabajo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Practica normas de bioseguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica las técnicas de depilación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Aplica técnicas de depilación con asepsia.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA MANICURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Reconocemos y desinfectamos los instrumentos de manicura, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: instrumentos, asepsia y patologías de las uñas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos un cuadro de patologías de las uñas y cuándo derivar con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la higiene para cuidar la salud del cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Practica normas de higiene.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica los instrumentos y las patologías de las uñas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Desinfecta instrumentos de manicura.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'MANICURA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos una manicura básica tradicional con un compañero, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: manicura básica, materiales, asepsia e instrumental','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Realizamos una manicura completa aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la atención amable al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Atiende con amabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la manicura básica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza manicuras básicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PEDICURA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos una pedicura básica con asepsia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: pedicura básica y enfermedades de pies y uñas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos el protocolo de pedicura con sus cuidados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre el cuidado de los pies como salud','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Practica normas de higiene.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la pedicura y las enfermedades de los pies.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza pedicuras básicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ALISADO Y PERMAMENTACIÓN DEL CABELLO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Observamos una demostración de alisado y permanente y su química, para trabajar {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: química aplicada a la peluquería y técnicas de alisado y permanente','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos la ficha técnica del procedimiento con precauciones según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre el manejo seguro de productos químicos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Usa productos químicos con seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la química del alisado y la permanente.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Elabora fichas técnicas de procedimientos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'COSMETOLOGÍA CIENTÍFICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Realizamos un diagnóstico de piel y una limpieza de cutis entre compañeros, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: diagnóstico de la piel, limpieza profunda y asepsia','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos una ficha de diagnóstico y tratamiento facial con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la ética en el trato al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Actúa con ética profesional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica el diagnóstico y la limpieza de cutis.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza limpiezas de cutis.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'TÉCNICAS DE EMBELLECIMIENTO FACIAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Practicamos un maquillaje de día con colorimetría de rostro, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: maquillaje, colorimetría y tipos de cosméticos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Realizamos un maquillaje social completo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la belleza natural y la autoestima','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Valora la belleza natural.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la colorimetría aplicada al maquillaje.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Realiza maquillajes sociales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'MANICURA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Diseñamos y decoramos uñas cortas y largas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: diseño, decoración y aplicación de uñas postizas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos un muestrario de diseños de uñas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la creatividad en nuestro servicio','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Expresa creatividad en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica las técnicas de diseño de uñas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Diseña y decora uñas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A LA COLORIMETRÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Trabajamos con la rueda cromática y mezclamos colores en papel, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: teoría del color y manejo de la rueda cromática','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos una carta de colores para el cabello con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la importancia de asesorar bien al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Asesora con honestidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la teoría del color.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Elabora cartas de colores.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Belleza Integral' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'COLORIMETRÍA Y TINTES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'Práctica','Aplicamos un tinte en mechón de prueba y registramos el resultado, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Teoría','Estudiamos {tema}: química de la colorimetría y técnicas de coloración y decoloración','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Producción','Elaboramos la ficha técnica de coloración con la prueba de alergia según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'Valoración','Reflexionamos sobre la seguridad del cliente en los procesos químicos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Belleza Integral',c,'SER','Cuida la seguridad del cliente.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'SABER','Explica la química de la coloración.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Belleza Integral',c,'HACER','Aplica técnicas de coloración.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HISTORIA DE LA CERÁMICA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Observamos piezas cerámicas de la comunidad y preguntamos a alfareros sobre su historia, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: concepto de cerámica y alfarería, historia y materiales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos una línea de tiempo de la cerámica local con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la alfarería como herencia de nuestros abuelos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Valora la herencia alfarera.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la historia de la cerámica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora una línea de tiempo de la cerámica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'BARRO GRANDE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Preparamos barro y levantamos una pieza grande con rollos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: características y aplicación del barro en objetos grandes','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos una vasija grande aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la constancia que exige el trabajo con barro','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Muestra constancia en su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las características del barro grande.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora objetos grandes en barro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HERRAMIENTAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Construimos herramientas de alfarería con madera, alambre y caña, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: características, construcción y manipulación de herramientas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un juego de herramientas propias aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el cuidado de las herramientas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cuida sus herramientas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las herramientas de alfarería.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Construye herramientas de alfarería.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'BARRO CHICO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Modelamos piezas pequeñas con barro fino, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: características y aplicación del barro en objetos pequeños','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un juego de piezas pequeñas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la precisión en el modelado','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Muestra paciencia en el detalle.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las características del barro chico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora objetos pequeños en barro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'MÁQUINAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Reconocemos el torno, el horno y la amasadora del taller y sus riesgos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: características, manejo, cuidado y precauciones de las máquinas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos fichas de uso seguro de cada máquina con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la seguridad en el taller','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cumple normas de seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica el manejo de las máquinas del taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora fichas de uso seguro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'TIPOS DE ARCILLA Y EXTRACCIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Recolectamos y comparamos arcillas roja, blanca y negra de la zona, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: tipos de arcilla, sus propiedades y su extracción','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un muestrario de arcillas con sus propiedades según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la extracción responsable de la arcilla','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cuida el entorno al extraer materiales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Diferencia los tipos de arcilla.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora un muestrario de arcillas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'MANIPULACIÓN DE BARRO CHICO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Elaboramos semillitas, dedales y sartas de barro, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: técnicas de semillitas, dedales, sartas y medias sartas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Producimos un collar o adorno de barro aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el valor de los objetos hechos a mano','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Valora el trabajo manual.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las técnicas de manipulación del barro chico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Produce adornos de barro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'PASTAS COLOREADAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Preparamos pastas de colores y hacemos diseños con iniciales, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: preparación de pastas coloreadas y diseño','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos una pieza decorada con pastas coloreadas aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la creatividad en la cerámica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Expresa su creatividad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la preparación de pastas coloreadas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora piezas con pastas coloreadas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'FUNDICIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Preparamos piezas para cocción de bizcocho y esmalte con control de temperatura, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: cocción regular, bizcocho y esmalte y sus temperaturas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un registro de cocción con los resultados de las piezas según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la seguridad junto al horno','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cumple normas de seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las etapas y temperaturas de cocción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Registra un proceso de cocción.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'MATRICERÍA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Diseñamos un modelo y construimos un molde de yeso, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: diseño de modelos y construcción de moldes','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un molde de alcancía u objeto utilitario aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la precisión que exige un buen molde','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Trabaja con precisión.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la construcción de moldes.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Construye moldes de yeso.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ELABORACIÓN DE OBJETOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Producimos alcancías, platos y tazas con los moldes del taller, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: uso y manejo de moldes en la elaboración de objetos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Producimos un lote de objetos utilitarios aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la calidad de nuestros productos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cuida la calidad de su producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica el uso de moldes en la producción.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Produce objetos cerámicos con moldes.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'LA CERÁMICA COMO ARTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Observamos cerámica artística y sus elementos de forma y color, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: elementos del arte y tipos de cerámica artística','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Creamos una pieza cerámica artística con diseño propio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la cerámica como expresión cultural','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Valora la cerámica como arte.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica los tipos de cerámica artística.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Crea piezas cerámicas artísticas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PREPARACIÓN DE LA BARBOTINA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Preparamos barbotina y medimos su densidad, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: concepto, características y aplicación de la barbotina','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Vaciamos una pieza con barbotina en molde aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el orden y la limpieza en el taller','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Mantiene el orden en el taller.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la preparación de la barbotina.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Prepara y aplica barbotina.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PRÁCTICA DE LA PLANCHA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Extendemos planchas de barro y las usamos en molde, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: plancha en molde y plancha artística','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos una pieza con la técnica de plancha aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la constancia en la práctica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Muestra constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la técnica de plancha.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora piezas con plancha.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'MODELADO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Modelamos al vacío y en bulto una figura humana o animal, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: modelado al vacío, en bulto, busto y en movimiento','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos una escultura modelada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la observación como base del arte','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Expresa su creatividad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las técnicas de modelado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Modela esculturas en barro.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'MARKETING DIGITAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Fotografiamos nuestras piezas cerámicas y preparamos publicaciones, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: herramientas de marketing digital para emprendimientos productivos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Creamos el perfil digital de un emprendimiento cerámico con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el uso responsable de las redes sociales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Usa las redes con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica las herramientas de marketing digital.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Crea publicaciones para un emprendimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'PRÁCTICA DEL TORNO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Centramos el barro y levantamos piezas en torno de patada o eléctrico, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: torno a patada y torno eléctrico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos un cuenco o vaso en torno aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la paciencia ante los errores','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Muestra perseverancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica el uso del torno.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora piezas en torno.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'INCISOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Diseñamos y aplicamos incisos decorativos sobre piezas en estado de cuero, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: concepto, diseño y aplicación de incisos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Decoramos una pieza con incisos de motivos culturales aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre los símbolos de nuestra cultura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Valora los símbolos culturales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la técnica de incisos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Decora piezas con incisos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'SELLOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Diseñamos y elaboramos un sello propio para marcar nuestras piezas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: diseño industrial, sellos y la marca «Hecho en Bolivia»','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Elaboramos el sello de nuestra marca y lo aplicamos en piezas con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el orgullo de producir en Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Valora la producción nacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica el uso de sellos y marcas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Elabora y aplica sellos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PRODUCCIÓN DE OBJETOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Planificamos una producción combinando torno, plancha y barbotina, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: técnicas de torno, plancha y barbotina en la producción','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Producimos un lote de piezas para la venta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la organización del trabajo productivo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Organiza su trabajo con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la combinación de técnicas productivas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Produce lotes de piezas cerámicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'PRÁCTICA DEL ESMALTE' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Preparamos y aplicamos esmalte blanco y cristal en piezas bizcochadas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: concepto y tipos de esmalte','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Esmaltamos un juego de piezas y registramos los resultados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre el uso seguro de los esmaltes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Usa los esmaltes con seguridad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica los tipos de esmalte.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Aplica esmaltes en piezas cerámicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Cerámica y Alfarería' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'ESMALTE BAJO CUBIERTA' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'Práctica','Aplicamos óxidos en crudo y esmalte transparente, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Teoría','Estudiamos {tema}: óxidos, cocción de bizcocho y esmalte bajo cubierta','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Producción','Producimos piezas decoradas bajo cubierta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'Valoración','Reflexionamos sobre la calidad del acabado final','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Cerámica y Alfarería',c,'SER','Cuida la calidad del acabado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'SABER','Explica la técnica bajo cubierta.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Cerámica y Alfarería',c,'HACER','Decora piezas bajo cubierta.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'HISTORIA DE LOS TEJIDOS EN TELARES EN LA REGIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Entrevistamos a tejedoras y tejedores de la comunidad sobre la historia de sus tejidos, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: historia, procedencia y características de los tejidos de la región','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un álbum de tejidos de la región con su significado según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el tejido como memoria de nuestros pueblos','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora los tejidos de su región.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica la historia de los tejidos regionales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un álbum de tejidos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'PRODUCTOS TEXTILES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Clasificamos prendas y telas de la casa por su materia prima, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: características, clasificación y materia prima de los productos textiles','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un cuadro de productos textiles del contexto con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el consumo de textiles producidos en Bolivia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora la producción textil nacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Clasifica los productos textiles.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un cuadro de productos textiles.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'MOTRICIDAD FINA EN TEJIDOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Practicamos puntos de tejido a mano y de bordado en un muestrario, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: técnicas y puntos de tejido y bordado a mano','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un muestrario base de puntos aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la paciencia que exige el tejido','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Muestra paciencia y constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica los puntos de tejido y bordado.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un muestrario de puntos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'ELABORACIÓN DE PRENDAS TEJIDAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Tejemos a palillo o crochet un gorro o unos guantes, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: elaboración de gorros, guantes, chalinas, chompas, ponchos y bolsos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Terminamos una prenda tejida con buen acabado aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el valor de la prenda hecha a mano','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora el trabajo manual.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica la elaboración de prendas tejidas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Teje prendas con buen acabado.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'CLASIFICACIÓN DE LOS TEJIDOS EN TELAR' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Comparamos telares de pedales y de maquinilla de la zona, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: tipos de telar convencional y sus usos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un cuadro comparativo de telares y sus tejidos con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la tecnología tradicional del telar','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora la tecnología tradicional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Clasifica los tipos de telar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Compara telares y sus tejidos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'TEJIDOS EN FIBRA DE ORIGEN ANIMAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Comparamos fibras de llama, oveja y alpaca al tacto y al fuego, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: fibras de llama, oveja, alpaca, angora, seda y cachemira','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un muestrario de fibras animales con sus propiedades según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el valor de los camélidos en nuestra economía','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora los recursos de su región.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica las fibras de origen animal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un muestrario de fibras.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'INTRODUCCIÓN TEXTIL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Hilamos con rueca o pushka y observamos cada etapa de la hilatura, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: terminología textil y proceso de la hilatura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un diagrama del proceso de hilatura con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el trabajo que hay detrás de cada hilo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora el trabajo textil.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el proceso de la hilatura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Representa el proceso de la hilatura.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'TEJIDO EN TELARES I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Urdimos el telar y tejemos con una combinación de colores, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: fibras, diseño del tejido, combinación de colores y urdido','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Tejemos una pieza en telar con diseño propio aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la constancia en el telar','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Muestra constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el urdido y el diseño en telar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Teje piezas en telar.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'PRODUCTOS TEXTILES' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Analizamos productos textiles del mercado y su calidad, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: características, clasificación y materia prima textil del contexto','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos una ficha de control de calidad de productos textiles con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la calidad como respeto al cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Cuida la calidad de su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica las características de los productos textiles.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Evalúa la calidad de productos textiles.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'CESTERÍA Y TEJIDOS DE FIBRA DE ORIGEN VEGETAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Tejemos una cesta pequeña con caña, totora u otra fibra vegetal, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: fibras vegetales como algodón, lino, yute y caña','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un producto de cestería aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el uso sostenible de las fibras vegetales','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Cuida los recursos naturales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica las fibras de origen vegetal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora productos de cestería.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ELABORACIÓN DE PRENDAS TEJIDAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Tejemos una chalina o un bolso con diseño de nuestra cultura, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: técnicas de elaboración de prendas tejidas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Terminamos una prenda tejida para la venta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el valor comercial de nuestras prendas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora su trabajo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica las técnicas de elaboración de prendas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Teje prendas para la venta.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'TÉCNICAS DE LABORATORIO Y ANÁLISIS DE FIBRAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Medimos y analizamos fibras en el laboratorio con el material adecuado, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: técnicas y material de laboratorio y medición de volúmenes','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un informe de análisis de fibras aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la precisión en el laboratorio','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Trabaja con precisión.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica las técnicas de análisis de fibras.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Analiza fibras en laboratorio.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'PRE TRATAMIENTO TEXTIL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Lavamos y preparamos lana y algodón antes del teñido, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: pretratamiento del algodón y de la lana','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos el protocolo de pretratamiento de fibras con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el cuidado del agua en el proceso textil','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Usa el agua con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el pretratamiento textil.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Aplica pretratamientos a fibras.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'CONFECCIÓN DE PRENDAS DE ACUERDO AL CONTEXTO' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Tomamos medidas, aplicamos patrones y cortamos piezas de una prenda, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: toma de medidas, tallas, patrones, corte y unión de piezas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Confeccionamos una prenda según las necesidades del contexto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la vestimenta adecuada a nuestro clima y cultura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora la vestimenta de su contexto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el proceso de confección.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Confecciona prendas con patrones.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'INTRODUCCIÓN A INDUSTRIAL TEXTIL Y TEJIDOS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Comparamos tejido plano, de punto y no tejidos en muestras, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: tejido plano, de punto, no tejidos y acabados','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un muestrario de tejidos y acabados con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre la industria textil y el empleo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora la industria nacional.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Diferencia los tipos de tejido industrial.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un muestrario de tejidos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'OPERATIVIDAD Y MANTENIMIENTO DE EQUIPOS Y MÁQUINAS' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Calibramos y limpiamos las máquinas de tejido y confección del taller, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: nomenclatura, calibración y mantenimiento de máquinas textiles','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos fichas de mantenimiento de cada máquina con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el cuidado de los equipos comunes','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Cuida los equipos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el mantenimiento de máquinas textiles.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Realiza mantenimiento de máquinas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'TEJIDO EN TELARES II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Diseñamos y tejemos una prenda por pedido de un cliente, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: diseño de prendas, tejido por pedido y acabados creativos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Entregamos una prenda tejida en telar con acabado creativo aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el cumplimiento de los compromisos con el cliente','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Cumple sus compromisos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el diseño de prendas en telar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Teje prendas por pedido.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'MERCADO Y COMERCIALIZACIÓN' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Averiguamos precios y ferias donde vender tejidos, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: mercadeo, comercialización y ferias regionales y nacionales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Elaboramos un plan de venta para nuestros tejidos con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el comercio justo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Practica el comercio justo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica el mercadeo de productos textiles.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Elabora un plan de comercialización.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Tejidos y Telares' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'PROMOCIÓN CULTURAL' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'Práctica','Preparamos una feria o exposición de tejidos en el colegio, aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Teoría','Estudiamos {tema}: comunicación intercultural en el trabajo cultural y artístico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Producción','Organizamos una exposición de tejidos con su explicación cultural según {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'Valoración','Reflexionamos sobre el orgullo por nuestra cultura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Tejidos y Telares',c,'SER','Valora su cultura.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'SABER','Explica la comunicación intercultural.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Tejidos y Telares',c,'HACER','Organiza una exposición cultural.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'CORO ESPECIALIDAD I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Ensayamos una canción a voces aplicando una técnica de ensayo por secciones, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: técnica de ensayo coral','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos la canción ensayada al curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la escucha mutua en el coro','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja en armonía con el grupo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la técnica de ensayo coral.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta en coro siguiendo la técnica de ensayo.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'LENGUAJE MUSICAL I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Identificamos melodía, textura y forma en canciones que cantamos, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: melodía, textura, forma, voz, articulación y dinámica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos un mapa auditivo de una canción aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre lo que expresa cada canción','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Escucha con atención.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica los elementos del lenguaje musical.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Analiza canciones por sus elementos.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 1
+     AND titulo = 'APRECIACIÓN MUSICAL I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Escuchamos música de la antigüedad, la edad media y el barroco, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: la música en la antigüedad, la edad media y el barroco','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos fichas de audición de cada época con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre cómo cambia la música con la historia','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Valora la historia de la música.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Diferencia la música de cada época.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Elabora fichas de audición.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'LENGUAJE MUSICAL II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Reconocemos altura, intensidad, duración y timbre de la voz en ejercicios, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: cualidades del sonido y de la música','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos un cuadro de cualidades del sonido con ejemplos cantados aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el cuidado de nuestra voz','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cuida su voz al cantar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las cualidades del sonido.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Reconoce las cualidades del sonido al cantar.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'APRECIACIÓN MUSICAL II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Escuchamos obras del renacimiento, clasicismo y romanticismo, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: la música en el renacimiento, el clasicismo y el romanticismo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos una línea de tiempo con audiciones aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la permanencia de la música','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Valora la historia de la música.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica los períodos musicales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Elabora una línea de tiempo musical.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 2
+     AND titulo = 'CORO ESPECIALIDAD II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Ensayamos en grupo ejercicios de afinación y empaste, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: competencias musicales de grupo','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos una obra coral a dos voces aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la responsabilidad de cada voz','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cumple su parte en el coro.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las competencias del canto en grupo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta a dos voces con afinación.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'LENGUAJE MUSICAL III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Entonamos intervalos y escalas con matices de expresión, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: intervalos, alteraciones, escalas, forma y matices','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Escribimos y cantamos una melodía corta aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la precisión en la entonación','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica intervalos, escalas y matices.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Entona melodías con matices.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'APRECIACIÓN MUSICAL III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Escuchamos música autóctona, folklórica y popular boliviana, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: historia de la música boliviana, autóctona y folklórica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos un cancionero comentado de música boliviana con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el valor de nuestra música','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Valora la música boliviana.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la historia de la música boliviana.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Elabora un cancionero comentado.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'INSTRUMENTO COMPLEMENTARIO I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Reconocemos un instrumento de acompañamiento y tocamos notas básicas, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: nociones básicas del instrumento complementario','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Acompañamos una canción sencilla aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre aprender un instrumento para cantar mejor','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Muestra disposición para aprender.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las nociones del instrumento complementario.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Acompaña canciones sencillas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '4°' AND trimestre = 3
+     AND titulo = 'CORO ESPECIALIDAD III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Analizamos y ensayamos el repertorio coral del trimestre, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: análisis del repertorio coral','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos el repertorio en un acto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestra presentación como coro','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja en equipo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica el análisis de repertorio coral.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Presenta repertorio coral.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'CANTO LÍRICO I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos respiración y apoyo con ejercicios de técnica lírica, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: técnica lírica y anatomía del aparato fonador','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos una lámina del aparato fonador y una rutina de calentamiento con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el cuidado de la salud vocal','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cuida su salud vocal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la anatomía del aparato fonador.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Aplica la técnica de respiración lírica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'LENGUAJE MUSICAL IV' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos entonación con lectura de melodías, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: entonación y práctica de lectura','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Realizamos una lectura entonada evaluada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestro avance en la entonación','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la entonación correcta.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Entona melodías leídas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'APRECIACIÓN MUSICAL IV' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Analizamos parámetros musicales y acústicos en grabaciones, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: conceptos de música y parámetros musicales y acústicos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos un análisis escrito de una obra aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la escucha crítica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Escucha con respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica los parámetros musicales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Analiza obras musicales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'CORO ESPECIALIZADO IV' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Ensayamos con técnica vocal grupal una obra a tres voces, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: técnica coral especializada','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos la obra coral aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la disciplina en el ensayo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con disciplina.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la técnica coral.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta a tres voces.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'IDIOMA Y FONÉTICA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos la pronunciación de vocales y consonantes al cantar, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: fonética general aplicada al canto','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Cantamos un fragmento cuidando la dicción aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la claridad del texto en el canto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cuida su dicción al cantar.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la fonética aplicada al canto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta con buena dicción.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'INSTRUMENTO COMPLEMENTARIO II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos técnica básica y lectura a primera vista en el instrumento, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: técnica básica y lectura a primera vista','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Tocamos un ejercicio leído a primera vista aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestro avance en el instrumento','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la lectura a primera vista.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Lee y toca a primera vista.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 1
+     AND titulo = 'ARMONÍA I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Cantamos y escribimos enlaces de acordes sencillos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: enlaces, sintaxis y movimientos armónicos','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Escribimos una progresión armónica y la cantamos a voces con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la armonía como trabajo conjunto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja con orden.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica los enlaces armónicos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Escribe progresiones armónicas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'CANTO LÍRICO II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos vocalizaciones de agilidad y extensión, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: vocalización en el canto lírico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos una vocalización completa ante el curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el progreso de nuestra voz','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cuida su salud vocal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la vocalización lírica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Vocaliza con técnica lírica.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'LENGUAJE MUSICAL V' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Realizamos dictados melódicos y rítmicos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: audición y dictado musical','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Resolvemos una ficha de dictado musical aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestra capacidad auditiva','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Escucha con atención.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la audición musical.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Transcribe dictados musicales.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'CORO ESPECIALIZADO V' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Ensayamos repertorio coral desarrollando competencias de grupo, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: desarrollo de competencias corales','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos el repertorio en un acto aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el compromiso con el coro','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cumple sus compromisos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las competencias corales.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta repertorio coral.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'APRECIACIÓN MUSICAL V' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Escuchamos y clasificamos géneros y familias de instrumentos, para {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: géneros musicales, familias de instrumentos y discurso musical','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos una guía de audición de géneros con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la diversidad musical','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Valora la diversidad musical.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Diferencia géneros e instrumentos.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Elabora guías de audición.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'INSTRUMENTO COMPLEMENTARIO III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Preparamos repertorio en el instrumento para una presentación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: repertorio y presentaciones con el instrumento','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos una pieza en el instrumento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestra presentación','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con disciplina.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica el repertorio del instrumento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Presenta piezas en el instrumento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'IDIOMA Y FONÉTICA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos la pronunciación de textos en italiano e inglés, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: fonética del italiano y del inglés para el canto','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Cantamos un fragmento en italiano o inglés aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el respeto a otros idiomas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Respeta otras lenguas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la fonética del italiano y el inglés.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta en italiano o inglés.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 2
+     AND titulo = 'ARMONÍA II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Escribimos y cantamos progresiones con más movimientos armónicos, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: enlaces, sintaxis y movimientos armónicos II','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Armonizamos una melodía sencilla aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la teoría como apoyo del canto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja con orden.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la sintaxis armónica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Armoniza melodías sencillas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'CANTO LÍRICO III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Preparamos e interpretamos un aria o canción de repertorio, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: interpretación y repertorio lírico','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos la obra interpretada ante el curso aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestra interpretación con una rúbrica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Acepta las sugerencias.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la interpretación lírica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Interpreta repertorio lírico.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'LENGUAJE MUSICAL VI' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Practicamos lectura coordinada de ritmo y entonación, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: lectura coordinada','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Realizamos una lectura coordinada evaluada aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestro avance en la lectura','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Practica con constancia.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la lectura coordinada.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Lee de forma coordinada.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'CORO ESPECIALIZADO VI' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Analizamos y practicamos el repertorio coral de cierre, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: análisis y práctica del repertorio coral','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos el repertorio de cierre aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre lo aprendido en el coro','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Valora el trabajo colectivo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica el análisis de repertorio.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Presenta repertorio coral.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'IDIOMA Y FONÉTICA III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Leemos y cantamos textos en alemán y francés, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: fonética del alemán y del francés y reglas idiomáticas','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Cantamos un fragmento en alemán o francés aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre el respeto a otras culturas','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Respeta otras culturas.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la fonética del alemán y el francés.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Canta en alemán o francés.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '5°' AND trimestre = 3
+     AND titulo = 'ARMONÍA III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Cantamos ejemplos de modulación y acordes alterados, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: armonía alterada y modulación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Escribimos una modulación sencilla y la cantamos con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la riqueza de la armonía','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja con orden.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la armonía alterada y la modulación.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Escribe modulaciones sencillas.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'CANTO LÍRICO IV' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Perfeccionamos la técnica lírica con ejercicios de apoyo y resonancia, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: técnica lírica avanzada y fisiología del aparato fonador','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Elaboramos una rutina personal de técnica vocal con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la salud vocal a largo plazo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Cuida su salud vocal.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la fisiología vocal avanzada.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Aplica técnica lírica avanzada.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 1
+     AND titulo = 'EXPRESIÓN CORPORAL I' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Exploramos el cuerpo y el espacio con ejercicios de movimiento, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: dimensión corporal y dimensión espacial','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Creamos una secuencia de movimiento para acompañar una canción aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la expresión del cuerpo en escena','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Respeta el cuerpo propio y ajeno.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las dimensiones corporal y espacial.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Crea secuencias de movimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'CANTO LÍRICO V' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Vocalizamos e interpretamos como intérpretes ante el público, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: vocalización y el rol del intérprete','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos una obra en un recital aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestra presencia escénica','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Muestra seguridad y respeto.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica el rol del intérprete.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Interpreta en recital.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 2
+     AND titulo = 'EXPRESIÓN CORPORAL II' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Trabajamos el tiempo y la energía del movimiento, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: dimensión temporal y trabajo de energía','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Montamos una escena cantada con movimiento aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la energía en la interpretación','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Trabaja en equipo.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica la dimensión temporal del movimiento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Monta escenas con canto y movimiento.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'CANTO LÍRICO VI' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Preparamos el repertorio final del recital de grado, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: repertorio y práctica lírica','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Presentamos el recital final aplicando {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Evaluamos nuestro proceso formativo en el canto','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Asume su formación con responsabilidad.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica su repertorio lírico.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Presenta su recital final.','Ampliación 2026-12: actividades propias del módulo de BTH');
+  END IF;
+END $do$;
+
+DO $do$
+DECLARE c uuid;
+BEGIN
+  SELECT id INTO c FROM public.cat_contenidos
+   WHERE nivel = 'BTH' AND area = 'Canto' AND grado = '6°' AND trimestre = 3
+     AND titulo = 'EXPRESIÓN CORPORAL III' LIMIT 1;
+  IF c IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.cat_momentos_formativos WHERE contenido_id = c) THEN
+    INSERT INTO public.cat_momentos_formativos (nivel, area, contenido_id, momento, texto, notas) VALUES
+      ('BTH','Canto',c,'Práctica','Aplicamos las cualidades del movimiento a la puesta en escena del recital, siguiendo {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Teoría','Estudiamos {tema}: cualidades del movimiento y su aplicación','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Producción','Integramos movimiento y canto en la presentación final con {tema}','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'Valoración','Reflexionamos sobre la unidad entre voz y cuerpo','Ampliación 2026-12: actividades propias del módulo de BTH');
+    INSERT INTO public.cat_criterios_evaluacion (nivel, area, contenido_id, dimension, texto, notas) VALUES
+      ('BTH','Canto',c,'SER','Muestra seguridad escénica.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'SABER','Explica las cualidades del movimiento.','Ampliación 2026-12: actividades propias del módulo de BTH'),
+      ('BTH','Canto',c,'HACER','Integra movimiento y canto.','Ampliación 2026-12: actividades propias del módulo de BTH');
   END IF;
 END $do$;
