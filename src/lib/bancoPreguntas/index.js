@@ -4,9 +4,10 @@
  *
  * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
  * 1.° a 6.° de Primaria (1.° a 3.°, 5.° y 6.° desde el 26-12-2026), Educación
- * Física 4.°, 5.° y 6.° de Primaria (08-11-2026), Ciencias Naturales 4.°, 5.° y
- * 6.° de Primaria (26-12-2026) y Matemática 1.° y 2.° de
- * Secundaria (25-12-2026); las demás áreas se agregan por tandas. Cada banco
+ * Física 4.°, 5.° y 6.° de Primaria (08-11-2026), Ciencias Naturales y
+ * Comunicación y Lenguajes 4.°, 5.° y 6.° de Primaria (26-12-2026) y
+ * Matemática 1.° y 2.° de Secundaria (25-12-2026); las demás áreas se agregan
+ * por tandas. Cada banco
  * se baja recién cuando el maestro pide las preguntas: son cientos de textos
  * que no tienen por qué pesar en el cuaderno de quien no los usa.
  */
@@ -46,6 +47,12 @@ const BANCOS = [
     nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
     grados: [4, 5, 6],
     cargar: (g) => import('./cienciasNaturales4a6.js').then((m) => m[`CIENCIAS_NATURALES_${g}`]),
+  },
+  {
+    area: /comunicacion/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [4, 5, 6],
+    cargar: (g) => import('./comunicacion4a6.js').then((m) => m[`COMUNICACION_${g}`]),
   },
   {
     area: /educacion fisica/,
