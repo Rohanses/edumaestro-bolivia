@@ -497,6 +497,13 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     const propios = contenidoId ? criteriosRaw.filter((c) => c.contenido_id === contenidoId) : []
     return (propios.length > 0 ? propios : criteriosArea).map(soloTexto)
   }
+  /**
+   * Un módulo de BTH dura varias semanas y cada semana es uno de sus temas
+   * (`contenidosModulares.js`). Sus momentos propios se escriben UNA vez por
+   * módulo con «{tema}» donde va el de la semana: así cada semana nombra lo que
+   * se ve en ella en vez de repetir el mismo texto cuatro veces.
+   */
+  const conTema = (m, tema) => m && { ...m, texto: ponerTema(m.texto, tema) }
   const conRecursos = (m) =>
     m && {
       texto: m.texto,
@@ -518,7 +525,7 @@ async function secuenciasSinteticasSinCatalogo(ctx, counts, temas = []) {
     // Los momentos propios del tema ya hablan de él: se usan como siempre.
     if (propio) {
       const arr = pools[tipo]
-      if (arr.length) return conRecursos(arr[i % arr.length])
+      if (arr.length) return conTema(conRecursos(arr[i % arr.length]), tema)
     }
     // En Primaria y Secundaria los «genéricos» son momentos de OTROS temas, de
     // cualquier grado: elegidos uno por uno salía una semana con la práctica de
@@ -844,4 +851,15 @@ export async function autoCompletarArea({ nivel, area, grado, trimestre }) {
     objetivoHolistico: holistico?.texto ?? null,
     semanas,
   }
+}
+
+/**
+ * Pone el tema de la semana donde el momento dice «{tema}». Sin tema (un PDC
+ * viejo, un test) queda «el tema de la semana», que se lee bien en la frase.
+ */
+export function ponerTema(texto, tema) {
+  const t = String(texto ?? '')
+  if (!t.includes('{tema}')) return t
+  const titulo = String(tema?.titulo ?? '').split('\n')[0].trim()
+  return t.replaceAll('{tema}', titulo ? `«${titulo}»` : 'el tema de la semana')
 }
