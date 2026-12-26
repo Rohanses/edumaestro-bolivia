@@ -53,7 +53,9 @@ def valores(area_sql, pares, col):
     return ',\n      '.join(
         f"('BTH',{area_sql},c,{q(k)},{x},{q(NOTA)})" for k, x in pares)
 
-for area, grado, trim, titulo, p, t, pr, v, ser, sab, hac in filas:
+# Los de cada carrera van primero: si un módulo común también tiene texto propio
+# en una carrera, gana el propio (los bloques saltan módulos que ya tienen momentos).
+for area, grado, trim, titulo, p, t, pr, v, ser, sab, hac in sorted(filas, key=lambda f: f[0] == '*'):
     mom = (('Práctica', p), ('Teoría', t), ('Producción', pr), ('Valoración', v))
     cri = (('SER', ser), ('SABER', sab), ('HACER', hac))
     if area == '*':
