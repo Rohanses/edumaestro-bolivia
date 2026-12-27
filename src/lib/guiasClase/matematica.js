@@ -13,7 +13,7 @@ import { MOLDES } from './moldes.js'
  * Desde el 27-12-2026 también el 2.º y el 3.er trimestre (pedido del dueño:
  * «iguala todo», que Matemática tenga lo que ya tiene Educación Física):
  * multiplicación y división, medidas y romanos, fracciones, decimales y
- * gráficos, 8 guías por trimestre.
+ * gráficos, 8 guías por trimestre. Y 5.° de Primaria completo (18 guías).
  *
  * QUÉ TEMA RECIBE GUÍA. La familia ya no tiene su propio regex: un tema entra si
  * casa con alguna guía de SU grado. Antes había que mantener dos listas (la de
@@ -32,7 +32,7 @@ export const FAMILIA_MATEMATICA = {
   id: 'matematica',
   nombre: 'Matemática',
   area: /matem[aá]tica/i,
-  grados: [4],
+  grados: [4, 5],
   // `grado` lo pasa familiaDeTema (index.js); sin él, vale cualquier grado.
   temas: {
     test: (tema, grado) =>
@@ -1188,7 +1188,829 @@ const G4_T3 = [
   },
 ]
 
+// ── Matemática 5.° de Primaria (27-12-2026) ──────────────────────────────────
+// Contenidos de Planes y Programas 2023 y de la Ampliación 2026 del catálogo.
+const MULTIPLOS = /m[uú]ltiplos y divisores|m[ií]nimo com[uú]n|m[aá]ximo com[uú]n/i
+const FRACCIONES_5 = /fracci/i
+const PARALELISMO = /paralelismo|intersecci/i
+const PARALELOGRAMOS = /paralelogramo/i
+const PLANO = /plano cartesiano/i
+const RAZONES = /raz[oó]n|proporci/i
+const REGLA_DE_TRES = /reglas? de tres/i
+const MEDIDAS_5 = /medida|superficie|volumen/i
+const POTENCIA = /potencia/i
+const DATOS_5 = /tallo|pictograma/i
+
+const G5 = [
+  {
+    id: 'ma5-multiplos',
+    tema: MULTIPLOS,
+    titulo: 'Múltiplos, divisores y números primos',
+    reto: '¿De cuántas formas se pueden formar filas iguales con 24 estudiantes?',
+    calentamiento: 'Contar de 6 en 6 y de 8 en 8 en cadena, hasta 60.',
+    explicacion:
+      'Los múltiplos de un número salen de multiplicarlo por 1, 2, 3… Un divisor lo divide exacto, sin residuo. Un número primo sólo tiene dos divisores: el 1 y él mismo (2, 3, 5, 7, 11…). Criterios: termina en 0, 2, 4, 6, 8 (es divisible entre 2); en 0 o 5 (entre 5).',
+    ejercicios: [
+      'Escribir los 10 primeros múltiplos de 6 (5 min).',
+      'Buscar todos los divisores de 24 y de 36 con fichas en filas (8 min).',
+      'La criba: tachar en la tabla del 1 al 30 hasta que queden los primos (7 min).',
+    ],
+    juego: '«Fizz-buzz boliviano»: en ronda se cuenta y en cada múltiplo de 3 se dice «¡chuño!».',
+    evaluacion: {
+      hacer1: { que: 'Encuentra los divisores de un número', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Reconoce los números primos', medicion: 'niveles' },
+      ser: { que: 'Persevera hasta encontrar todos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Múltiplos y divisores',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Divisores de 24:', 'Divisores de 36:', 'Primos menores que 30:'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: ['42 es múltiplo de 6.', '9 es un número primo.', '5 es divisor de 35.'],
+        },
+      ],
+      bitacora: 'Un número primo que me gusta: ________',
+    },
+    clave: [
+      '24: 1, 2, 3, 4, 6, 8, 12, 24 · 36: 1, 2, 3, 4, 6, 9, 12, 18, 36',
+      'Primos: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29',
+      'a) V   b) F, 9 = 3 × 3   c) V',
+    ],
+  },
+  {
+    id: 'ma5-mcm-mcd',
+    tema: MULTIPLOS,
+    titulo: 'Mínimo común múltiplo y máximo común divisor',
+    reto: 'Un micro pasa cada 4 minutos y otro cada 6. Si pasan juntos ahora, ¿cuándo vuelven a coincidir?',
+    calentamiento: 'Múltiplos de 4 y de 6 en la pizarra: ¿cuáles se repiten?',
+    explicacion:
+      'El m.c.m. es el menor múltiplo que comparten dos números (sirve para saber cuándo coinciden cosas). El M.C.D. es el mayor divisor que comparten (sirve para repartir en grupos iguales lo más grandes posible). Se encuentran con listas o descomponiendo en factores primos.',
+    ejercicios: [
+      'm.c.m. con listas de múltiplos: 4 y 6, 6 y 8 (7 min).',
+      'M.C.D. con listas de divisores: 12 y 18, 24 y 36 (7 min).',
+      'Decidir en dos problemas si se usa m.c.m. o M.C.D. (6 min).',
+    ],
+    juego:
+      '«Los micros»: dos filas aplauden cada 4 y cada 6 tiempos; el curso grita cuando coinciden.',
+    evaluacion: {
+      hacer1: { que: 'Calcula el m.c.m. y el M.C.D.', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Elige m.c.m. o M.C.D. según el problema', medicion: 'niveles' },
+      ser: { que: 'Explica su razonamiento a su pareja', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cuándo coinciden',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula.'],
+          columnas: ['Números', 'm.c.m.', 'M.C.D.'],
+          filas: [
+            ['4 y 6', '', ''],
+            ['12 y 18', '', ''],
+            ['15 y 25', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'Un micro pasa cada 4 min y otro cada 6 min.',
+            '¿En cuántos minutos vuelven a pasar juntos?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'El m.c.m. me sirve para: ________',
+    },
+    clave: [
+      '4 y 6: m.c.m. 12, M.C.D. 2 · 12 y 18: 36 y 6 · 15 y 25: 75 y 5',
+      'm.c.m.(4, 6) = 12. Vuelven a coincidir en 12 minutos.',
+    ],
+  },
+  {
+    id: 'ma5-fracciones',
+    tema: FRACCIONES_5,
+    titulo: 'Fracciones propias, impropias y números mixtos',
+    reto: 'Si comí 7 cuartos de marraqueta, ¿cuántas marraquetas enteras comí?',
+    calentamiento: 'Leer fracciones de la pizarra y decir si son menores o mayores que un entero.',
+    explicacion:
+      'Propia: numerador menor que el denominador (menos de un entero). Impropia: numerador mayor (más de un entero). Número mixto: un entero y una fracción. Para pasar 7/4 a mixto se divide: 7 ÷ 4 = 1 y sobran 3, entonces 1 3/4.',
+    ejercicios: [
+      'Clasificar 8 fracciones en propias e impropias (5 min).',
+      'Pasar impropias a mixtos con círculos dibujados (8 min).',
+      'Pasar mixtos a impropias: 2 1/3 = 7/3 (7 min).',
+    ],
+    juego:
+      '«¿Más o menos de uno?»: el maestro dice una fracción y el curso se para si es más de un entero.',
+    evaluacion: {
+      hacer1: { que: 'Convierte fracciones impropias y mixtos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Clasifica fracciones', medicion: 'niveles' },
+      ser: { que: 'Respeta el turno al responder', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Enteros y partes',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe como número mixto.'],
+          columnas: ['Fracción', 'Número mixto'],
+          filas: [
+            ['7/4', ''],
+            ['11/5', ''],
+            ['9/2', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe como fracción impropia.'],
+          rotulos: ['2 1/3 =', '1 5/6 =', '3 1/4 ='],
+        },
+      ],
+      bitacora: 'Una fracción impropia es la que: ________',
+    },
+    clave: ['1 3/4 · 2 1/5 · 4 1/2', '7/3 · 11/6 · 13/4'],
+  },
+  {
+    id: 'ma5-fracciones-operaciones',
+    tema: FRACCIONES_5,
+    titulo: 'Sumo y resto fracciones de distinto denominador',
+    reto: 'Medio terreno es de papa y un tercio de haba. ¿Qué parte está sembrada?',
+    calentamiento: 'Fracciones equivalentes rápidas: 1/2 = ?/6, 1/3 = ?/6.',
+    explicacion:
+      'Fracciones heterogéneas: de distinto denominador. Para sumarlas o restarlas se buscan equivalentes con el mismo denominador (el m.c.m. de los denominadores): 1/2 + 1/3 = 3/6 + 2/6 = 5/6.',
+    ejercicios: [
+      'Sumar con tiras de papel y luego con equivalentes (7 min).',
+      'Restas en parejas buscando el m.c.m. (7 min).',
+      'Problema del terreno: ¿qué parte falta sembrar? (6 min).',
+    ],
+    juego:
+      '«Junta el entero»: con tarjetas de medios, tercios y sextos, cada grupo forma un entero.',
+    evaluacion: {
+      hacer1: { que: 'Suma y resta fracciones heterogéneas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Busca el denominador común', medicion: 'niveles' },
+      ser: { que: 'Ayuda a su pareja sin darle la respuesta', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El terreno de la familia',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['1/2 + 1/3', ''],
+            ['2/3 + 1/6', ''],
+            ['3/4 - 1/2', ''],
+            ['5/6 - 1/4', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['1/2 del terreno es papa y 1/3 es haba.', '¿Qué parte falta sembrar?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Para sumar fracciones distintas primero: ________',
+    },
+    clave: ['5/6 · 5/6 · 1/4 · 7/12', '1 - 5/6 = 1/6. Falta sembrar 1/6 del terreno.'],
+  },
+  {
+    id: 'ma5-paralelismo',
+    tema: PARALELISMO,
+    titulo: 'Rectas paralelas, perpendiculares y secantes',
+    reto: '¿Qué calles de tu barrio nunca se cruzan?',
+    calentamiento: 'Buscar en el aula líneas que no se cruzan y líneas que se cruzan.',
+    explicacion:
+      'Paralelas: nunca se cortan (los rieles del tren). Secantes: se cortan en un punto, la intersección. Perpendiculares: se cortan formando cuatro ángulos rectos. Se trazan con regla y escuadra.',
+    ejercicios: [
+      'Trazar paralelas con regla y escuadra (7 min).',
+      'Trazar perpendiculares y comprobar el ángulo recto (7 min).',
+      'Buscar en un plano del barrio calles paralelas y perpendiculares (6 min).',
+    ],
+    juego:
+      '«Cuerpo de rectas»: en parejas, con los brazos, forman paralelas, secantes o perpendiculares.',
+    evaluacion: {
+      hacer1: { que: 'Traza paralelas y perpendiculares', medicion: 'niveles' },
+      hacer2: { que: 'Reconoce rectas en el entorno', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Usa con cuidado la escuadra', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Rectas de mi barrio',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Traza con regla y escuadra.'],
+          cuadros: ['Paralelas', 'Perpendiculares', 'Secantes'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            'Las rectas paralelas se cortan en un punto.',
+            'Las perpendiculares forman ángulos rectos.',
+            'El punto donde se cortan dos rectas es la intersección.',
+          ],
+        },
+      ],
+      bitacora: 'Dos calles paralelas de mi barrio: ________',
+    },
+    clave: [
+      'Los trazos: paralelas sin cortarse, perpendiculares con ángulo recto.',
+      'a) F, nunca se cortan   b) V   c) V',
+    ],
+  },
+  {
+    id: 'ma5-paralelogramos',
+    tema: PARALELOGRAMOS,
+    titulo: 'Clasifico paralelogramos y conozco sus propiedades',
+    reto: '¿Un cuadrado es también un rectángulo?',
+    calentamiento:
+      'El maestro dibuja cuadriláteros y el curso dice cuántos pares de lados paralelos tienen.',
+    explicacion:
+      'Un paralelogramo tiene dos pares de lados paralelos. Sus lados y ángulos opuestos son iguales. Hay cuatro: cuadrado (4 lados iguales y 4 ángulos rectos), rectángulo (4 ángulos rectos), rombo (4 lados iguales) y romboide (ni lados ni ángulos todos iguales).',
+    ejercicios: [
+      'Recortar los cuatro paralelogramos y medir lados y ángulos (8 min).',
+      'Tabla de propiedades: lados, ángulos y diagonales (7 min).',
+      'Calcular el perímetro de un rectángulo de 8 cm por 5 cm (5 min).',
+    ],
+    juego: '«¿Quién soy?»: un estudiante da pistas de un paralelogramo y el curso adivina.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica los paralelogramos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica sus propiedades', medicion: 'niveles' },
+      ser: { que: 'Trabaja con orden y limpieza', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Los cuatro paralelogramos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe Sí o No.'],
+          columnas: ['Figura', '4 lados iguales', '4 ángulos rectos'],
+          filas: [
+            ['Cuadrado', '', ''],
+            ['Rectángulo', '', ''],
+            ['Rombo', '', ''],
+            ['Romboide', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'Un rectángulo mide 8 cm de largo y 5 cm de ancho.',
+            '¿Cuál es su perímetro?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'El paralelogramo que más veo en mi casa: ________',
+    },
+    clave: [
+      'Cuadrado: Sí, Sí · Rectángulo: No, Sí · Rombo: Sí, No · Romboide: No, No',
+      '8 + 5 + 8 + 5 = 26. El perímetro es 26 cm.',
+    ],
+  },
+  {
+    id: 'ma5-plano-cartesiano',
+    tema: PLANO,
+    titulo: 'Ubico puntos en el plano cartesiano',
+    reto: '¿Cómo le dices a alguien dónde está tu asiento en el aula sin señalarlo?',
+    calentamiento: 'Juego de la batalla naval en la pizarra: fila y columna.',
+    explicacion:
+      'El plano cartesiano tiene dos ejes: el horizontal (x) y el vertical (y), que se cruzan en el origen (0, 0). Un punto se escribe (x, y): primero se avanza a la derecha y después se sube. (3, 2) es 3 a la derecha y 2 arriba.',
+    ejercicios: [
+      'Ubicar 5 puntos dictados en papel cuadriculado (7 min).',
+      'Leer las coordenadas de puntos marcados en la pizarra (6 min).',
+      'Unir puntos y descubrir la figura (7 min).',
+    ],
+    juego: '«Batalla naval»: en parejas, cada uno esconde 3 barcos y dispara con coordenadas.',
+    evaluacion: {
+      hacer1: { que: 'Ubica puntos con sus coordenadas', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Lee las coordenadas de un punto', medicion: 'niveles' },
+      ser: { que: 'Juega limpio en la batalla naval', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi plano cartesiano',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: [
+            'Dibuja los ejes y ubica los puntos.',
+            'A(1, 1), B(5, 1), C(5, 4), D(1, 4).',
+          ],
+          cuadros: ['Mi plano'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: [
+            'Al unir A, B, C y D se forma un:',
+            'El punto (4, 0) está sobre el eje:',
+            'El origen es el punto:',
+          ],
+        },
+      ],
+      bitacora: 'Las coordenadas de mi asiento: ________',
+    },
+    clave: [
+      'A, B, C y D forman un rectángulo de 4 por 3.',
+      'Rectángulo · eje x (horizontal) · (0, 0)',
+    ],
+  },
+  {
+    id: 'ma5-figuras-plano',
+    tema: PLANO,
+    titulo: 'Dibujo figuras en el plano cartesiano',
+    reto: '¿Puedes dibujar la casa de tu familia sólo con coordenadas?',
+    calentamiento: 'Dictado de coordenadas: el curso marca los puntos en el aire con el dedo.',
+    explicacion:
+      'Una figura en el plano se describe con las coordenadas de sus vértices. Si se suma lo mismo a todas las x, la figura se traslada a la derecha sin cambiar su forma. Así se arman dibujos, mapas y planos.',
+    ejercicios: [
+      'Dibujar un triángulo y un cuadrado dados sus vértices (7 min).',
+      'Trasladar el cuadrado 3 lugares a la derecha (7 min).',
+      'Cada pareja dicta los vértices de una figura y la otra la dibuja (6 min).',
+    ],
+    juego: '«Dibujo dictado»: el maestro dicta puntos y el curso descubre el dibujo escondido.',
+    evaluacion: {
+      hacer1: { que: 'Dibuja figuras dadas sus coordenadas', medicion: 'niveles' },
+      hacer2: { que: 'Traslada una figura en el plano', medicion: 'cotejo' },
+      ser: { que: 'Dicta con claridad a su pareja', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Figuras con coordenadas',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: [
+            'Dibuja el triángulo A(1, 1), B(4, 1), C(1, 5).',
+            'Luego muévelo 3 lugares a la derecha.',
+          ],
+          cuadros: ['Antes', 'Después'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe los vértices del triángulo después de moverlo.'],
+          rotulos: ['A =', 'B =', 'C ='],
+        },
+      ],
+      bitacora: 'La figura que dicté a mi pareja: ________',
+    },
+    clave: [
+      'El triángulo rectángulo con el ángulo recto en A, igual antes y después.',
+      'A(4, 1) · B(7, 1) · C(4, 5)',
+    ],
+  },
+]
+
+const G5_T2 = [
+  {
+    id: 'ma5-razones',
+    tema: RAZONES,
+    titulo: 'La razón: comparo dos cantidades',
+    reto: 'En el curso hay 12 niñas y 18 niños. ¿Cómo comparamos esas cantidades?',
+    calentamiento: 'Contar en el curso: ¿cuántos tienen chamarra y cuántos no?',
+    explicacion:
+      'Una razón compara dos cantidades dividiéndolas: 12 niñas por cada 18 niños es 12/18, que simplificada es 2/3 (2 niñas por cada 3 niños). Se lee «2 es a 3». Sirve en recetas, mapas y precios.',
+    ejercicios: [
+      'Escribir razones con datos del curso (6 min).',
+      'Simplificar razones: 12/18, 10/25, 8/12 (7 min).',
+      'Receta de api: 2 tazas de maíz por cada 5 de agua; ¿y para el doble? (7 min).',
+    ],
+    juego: '«Por cada…»: el maestro dice «3 niños por cada 1 pelota» y los grupos se forman así.',
+    evaluacion: {
+      hacer1: { que: 'Escribe y simplifica razones', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Interpreta una razón en una frase', medicion: 'niveles' },
+      ser: { que: 'Participa en el conteo del curso', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Por cada…',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la razón y simplifícala.'],
+          columnas: ['Situación', 'Razón', 'Simplificada'],
+          filas: [
+            ['12 niñas y 18 niños', '', ''],
+            ['10 goles en 25 tiros', '', ''],
+            ['8 aprobados de 12', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con palabras qué significa la razón 2/3 de la primera fila.'],
+          rotulos: ['Significa:'],
+        },
+      ],
+      bitacora: 'Una razón de mi casa: ________',
+    },
+    clave: ['12/18 = 2/3 · 10/25 = 2/5 · 8/12 = 2/3', 'Hay 2 niñas por cada 3 niños.'],
+  },
+  {
+    id: 'ma5-proporciones',
+    tema: RAZONES,
+    titulo: 'Proporciones: dos razones iguales',
+    reto: 'Si 3 panes cuestan Bs 2, ¿cuánto cuestan 9 panes?',
+    calentamiento: 'Doble y triple de recetas: 2 tazas, 4 tazas, 6 tazas…',
+    explicacion:
+      'Una proporción es una igualdad de dos razones: 3/4 = 9/12. Propiedad fundamental: el producto de los extremos es igual al de los medios (3 × 12 = 4 × 9). Con ella se encuentra un término que falta.',
+    ejercicios: [
+      'Comprobar si dos razones forman proporción (6 min).',
+      'Encontrar el término que falta con la propiedad fundamental (8 min).',
+      'Problema de precios del mercado (6 min).',
+    ],
+    juego: '«Parejas proporcionales»: tarjetas con razones; se junta cada una con su igual.',
+    evaluacion: {
+      hacer1: { que: 'Encuentra el término que falta', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Comprueba si es proporción', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Razones iguales',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Encuentra el número que falta.'],
+          rotulos: ['3/4 = 9/___', '5/2 = ___/8', '6/9 = 2/___'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['¿Forman proporción? Marca V o F.'],
+          frases: ['2/5 y 4/10', '3/4 y 4/5', '1/3 y 5/15'],
+        },
+      ],
+      bitacora: 'La propiedad fundamental dice que: ________',
+    },
+    clave: ['12 · 20 · 3', 'a) V   b) F   c) V'],
+  },
+  {
+    id: 'ma5-regla-de-tres',
+    tema: REGLA_DE_TRES,
+    titulo: 'La regla de tres simple directa',
+    reto: 'Si 3 kg de papa cuestan Bs 24, ¿cuánto cuestan 7 kg?',
+    calentamiento: 'Precios por unidad: si 2 cuestan Bs 10, ¿cuánto cuesta 1?',
+    explicacion:
+      'Dos magnitudes son directamente proporcionales si al aumentar una aumenta la otra en la misma razón (más kilos, más bolivianos). La regla de tres ordena los datos en dos filas y se resuelve multiplicando en cruz y dividiendo: x = 7 × 24 ÷ 3 = 56.',
+    ejercicios: [
+      'Un problema guiado: ordenar los datos y resolver en cruz (7 min).',
+      'Dos problemas en parejas del mercado (8 min).',
+      'Comprobar el resultado con el precio por kilo (5 min).',
+    ],
+    juego:
+      '«El casero»: un estudiante vende y otro pregunta precios; el curso calcula con regla de tres.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve problemas con regla de tres', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Ordena bien los datos', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo y escucha', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Compras en el mercado',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['3 kg de papa cuestan Bs 24.', '¿Cuánto cuestan 7 kg?'],
+          rotulos: ['Datos:', 'Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['5 cuadernos cuestan Bs 35.', '¿Cuánto cuestan 8 cuadernos?'],
+          rotulos: ['Datos:', 'Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Uso la regla de tres cuando: ________',
+    },
+    clave: ['7 × 24 ÷ 3 = 56. Cuestan Bs 56.', '8 × 35 ÷ 5 = 56. Cuestan Bs 56.'],
+  },
+  {
+    id: 'ma5-problemas-proporcionalidad',
+    tema: REGLA_DE_TRES,
+    titulo: 'Problemas de proporcionalidad en la vida diaria',
+    reto: 'Una receta de buñuelos para 4 personas lleva 2 huevos. ¿Y para 10 personas?',
+    calentamiento: 'Mitades y dobles de cantidades de una receta.',
+    explicacion:
+      'Los cinco pasos con regla de tres: leo, identifico las dos magnitudes, compruebo que son directas (si una crece, la otra también), ordeno y resuelvo en cruz, respondo con una frase.',
+    ejercicios: [
+      'Receta de buñuelos para el curso (7 min).',
+      'Distancia y tiempo: un minibús recorre 30 km en 40 min (7 min).',
+      'Inventar un problema de proporcionalidad (6 min).',
+    ],
+    juego: '«Cocineros»: cada grupo ajusta una receta al número de integrantes de su familia.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve problemas de proporcionalidad', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Explica por qué son magnitudes directas', medicion: 'niveles' },
+      ser: { que: 'Comparte sus ideas con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Recetas y viajes',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Para 4 personas se usan 2 huevos.', '¿Cuántos huevos para 10 personas?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'Un minibús recorre 30 km en 40 minutos.',
+            '¿Cuántos km recorre en 60 minutos?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Una receta de mi casa que puedo ajustar: ________',
+    },
+    clave: ['10 × 2 ÷ 4 = 5. Se usan 5 huevos.', '60 × 30 ÷ 40 = 45. Recorre 45 km.'],
+  },
+  {
+    id: 'ma5-superficie',
+    tema: MEDIDAS_5,
+    titulo: 'Medidas de superficie: el metro cuadrado',
+    reto: '¿Cuántas baldosas de un metro cuadrado caben en el aula?',
+    calentamiento: 'Contar cuadraditos de una figura dibujada en papel cuadriculado.',
+    explicacion:
+      'La superficie se mide en unidades cuadradas: m², cm², km². 1 m² es un cuadrado de 1 m de lado y tiene 10.000 cm². El área del rectángulo es largo × ancho; la del cuadrado, lado × lado. Medidas del contexto: la hectárea (10.000 m²) y el tupu.',
+    ejercicios: [
+      'Armar un metro cuadrado con periódico y ver cuántos estudiantes caben (7 min).',
+      'Calcular el área del pupitre y del cuaderno (7 min).',
+      'Problemas: un terreno de 8 m por 5 m (6 min).',
+    ],
+    juego: '«Baldosas»: cada grupo cubre una figura con cuadrados de papel y cuenta su área.',
+    evaluacion: {
+      hacer1: { que: 'Calcula áreas de rectángulos y cuadrados', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Usa la unidad cuadrada correcta', medicion: 'niveles' },
+      ser: { que: 'Cuida el material del grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Áreas de mi entorno',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula el área.'],
+          columnas: ['Figura', 'Medidas', 'Área'],
+          filas: [
+            ['Terreno', '8 m × 5 m', ''],
+            ['Baldosa cuadrada', '6 cm de lado', ''],
+            ['Pizarra', '3 m × 1 m', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['1 m² = ___ cm²', '1 hectárea = ___ m²'],
+        },
+      ],
+      bitacora: 'El área de mi cuarto es más o menos: ________',
+    },
+    clave: ['40 m² · 36 cm² · 3 m²', '10.000 cm² · 10.000 m²'],
+  },
+  {
+    id: 'ma5-volumen',
+    tema: MEDIDAS_5,
+    titulo: 'Medidas de volumen y capacidad',
+    reto: '¿Cuántos cubitos de 1 cm caben en una caja de fósforos?',
+    calentamiento: 'Apilar cubos o cajitas: ¿cuántos hay en total?',
+    explicacion:
+      'El volumen es el espacio que ocupa un cuerpo; se mide en unidades cúbicas: cm³, dm³, m³. El de una caja es largo × ancho × alto. 1 dm³ = 1 litro, por eso una caja de 10 cm de lado cabe un litro de agua.',
+    ejercicios: [
+      'Armar cajas con cubitos y contar su volumen (7 min).',
+      'Calcular el volumen de cajas traídas de casa (7 min).',
+      'Comprobar con agua: ¿cuántos litros caben en una caja? (6 min).',
+    ],
+    juego:
+      '«La torre de cubos»: gana el grupo que arma la caja con el volumen que pide el maestro.',
+    evaluacion: {
+      hacer1: { que: 'Calcula el volumen de una caja', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Relaciona dm³ con litros', medicion: 'niveles' },
+      ser: { que: 'Trae y comparte su material', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cajas y litros',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula el volumen.'],
+          columnas: ['Caja', 'Medidas', 'Volumen'],
+          filas: [
+            ['Cajita', '4 cm × 3 cm × 2 cm', ''],
+            ['Cubo', '5 cm de lado', ''],
+            ['Caja de leche', '10 cm × 10 cm × 10 cm', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['¿Cuántos litros caben en la caja de leche?'],
+          rotulos: ['Respuesta:'],
+        },
+      ],
+      bitacora: 'Un objeto de mi casa que tiene volumen grande: ________',
+    },
+    clave: ['24 cm³ · 125 cm³ · 1.000 cm³', '1.000 cm³ = 1 dm³ = 1 litro.'],
+  },
+]
+
+const G5_T3 = [
+  {
+    id: 'ma5-potencia',
+    tema: POTENCIA,
+    titulo: 'La potencia: una multiplicación abreviada',
+    reto: 'Cada estudiante avisa a 2 compañeros, y cada uno a 2 más. ¿Cuántos saben en la 5.ª vuelta?',
+    calentamiento: 'Multiplicar el mismo número varias veces: 2 × 2 × 2, 3 × 3.',
+    explicacion:
+      'La potencia abrevia una multiplicación de factores iguales: 2 × 2 × 2 = 2³ = 8. La base es el número que se repite y el exponente cuántas veces. Se lee: 5² cinco al cuadrado, 4³ cuatro al cubo.',
+    ejercicios: [
+      'Escribir multiplicaciones como potencias y al revés (6 min).',
+      'Calcular cuadrados y cubos con cuadrados y cubos de papel (8 min).',
+      'El problema de los avisos con potencias de 2 (6 min).',
+    ],
+    juego: '«La cadena de avisos»: el curso representa el problema de las potencias de 2.',
+    evaluacion: {
+      hacer1: { que: 'Calcula potencias', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Identifica base y exponente', medicion: 'niveles' },
+      ser: { que: 'Participa en el juego con orden', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Potencias',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe como multiplicación y calcula.'],
+          columnas: ['Potencia', 'Multiplicación', 'Resultado'],
+          filas: [
+            ['2³', '', ''],
+            ['5²', '', ''],
+            ['4³', '', ''],
+            ['3 elevado a 4', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['En 6² escribe cuál es la base y cuál el exponente.'],
+          rotulos: ['Base:', 'Exponente:'],
+        },
+      ],
+      bitacora: 'Una potencia que calculé de memoria: ________',
+    },
+    clave: [
+      '2 × 2 × 2 = 8 · 5 × 5 = 25 · 4 × 4 × 4 = 64 · 3 × 3 × 3 × 3 = 81',
+      'Base 6, exponente 2 (6² = 36).',
+    ],
+  },
+  {
+    id: 'ma5-potencias-10',
+    tema: POTENCIA,
+    titulo: 'Potencias de base 10 y 100',
+    reto: '¿Cuántos ceros tiene un millón?',
+    calentamiento: 'Multiplicar por 10 en cadena: 10, 100, 1.000…',
+    explicacion:
+      'Las potencias de 10 tienen tantos ceros como dice el exponente: 10² = 100, 10³ = 1.000, 10 elevado a 6 = 1.000.000. 100² = 10.000. Sirven para escribir números grandes: 3.000 = 3 × 10³.',
+    ejercicios: [
+      'Tabla de potencias de 10 hasta el millón (6 min).',
+      'Escribir números grandes con potencias de 10 (8 min).',
+      'Calcular 100² y 100³ (6 min).',
+    ],
+    juego:
+      '«¿Cuántos ceros?»: el maestro dice una potencia de 10 y el curso levanta tantos dedos como ceros.',
+    evaluacion: {
+      hacer1: { que: 'Calcula potencias de 10 y 100', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Escribe números con potencias de 10', medicion: 'niveles' },
+      ser: { que: 'Espera su turno para responder', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Muchos ceros',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Calcula.'],
+          rotulos: ['10³ =', '10 elevado a 5 =', '100² =', '10 elevado a 6 ='],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con una potencia de 10.'],
+          rotulos: ['3.000 = 3 × 10 elevado a ___', '500 = 5 × 10 elevado a ___'],
+        },
+      ],
+      bitacora: 'Un número enorme que conozco: ________',
+    },
+    clave: ['1.000 · 100.000 · 10.000 · 1.000.000', '3 · 2'],
+  },
+  {
+    id: 'ma5-tallo-hojas',
+    tema: DATOS_5,
+    titulo: 'El diagrama de tallo y hojas',
+    reto: '¿Cuál fue la nota más repetida en la prueba del curso?',
+    calentamiento: 'Ordenar de menor a mayor 8 números de la pizarra.',
+    explicacion:
+      'El diagrama de tallo y hojas ordena datos: el tallo es la decena y las hojas son las unidades. 45, 52 y 58 se escriben 4 | 5 y 5 | 2 8. Así se ve rápido el menor, el mayor y dónde se juntan más datos.',
+    ejercicios: [
+      'Recoger las edades de los papás del curso (inventadas si alguien prefiere) (6 min).',
+      'Armar el tallo y hojas con esos datos (8 min).',
+      'Responder: el menor, el mayor y la decena con más datos (6 min).',
+    ],
+    juego: '«Ordénense por tallo»: cada estudiante con un número se para en su fila de decena.',
+    evaluacion: {
+      hacer1: { que: 'Arma un diagrama de tallo y hojas', medicion: 'niveles' },
+      hacer2: { que: 'Lee el menor, el mayor y la moda', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Respeta los datos de sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Tallos y hojas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: [
+            'Notas: 45, 52, 58, 61, 63, 67, 70, 74.',
+            'Escribe las hojas de cada tallo.',
+          ],
+          columnas: ['Tallo', 'Hojas'],
+          filas: [
+            ['4', ''],
+            ['5', ''],
+            ['6', ''],
+            ['7', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['La nota menor:', 'La nota mayor:', 'El tallo con más hojas:'],
+        },
+      ],
+      bitacora: 'El diagrama me sirve para: ________',
+    },
+    clave: ['4 | 5 · 5 | 2 8 · 6 | 1 3 7 · 7 | 0 4', '45 · 74 · el 6 (tres hojas)'],
+  },
+  {
+    id: 'ma5-pictogramas',
+    tema: DATOS_5,
+    titulo: 'Pictogramas con clave',
+    reto: '¿Cuántos litros de leche vende la lechería del pueblo cada día?',
+    calentamiento: 'Contar de 5 en 5 y de 10 en 10.',
+    explicacion:
+      'En un pictograma cada dibujo vale una cantidad que dice la clave (por ejemplo, un balde = 10 litros). Medio dibujo vale la mitad. Para leerlo se multiplica el número de dibujos por el valor de la clave.',
+    ejercicios: [
+      'Leer un pictograma de la venta de leche de la semana (6 min).',
+      'Armar un pictograma con clave de 10 a partir de una tabla (8 min).',
+      'Comparar días: ¿cuánto más se vendió el sábado? (6 min).',
+    ],
+    juego: '«¿Qué dice el gráfico?»: los grupos se hacen preguntas sobre su pictograma.',
+    evaluacion: {
+      hacer1: { que: 'Lee un pictograma con clave', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Construye un pictograma', medicion: 'niveles' },
+      ser: { que: 'Trabaja con orden y limpieza', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La lechería',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Cada balde son 10 litros.', '¿Cuántos baldes dibujas?'],
+          columnas: ['Día', 'Litros', 'Baldes'],
+          filas: [
+            ['Lunes', '40', ''],
+            ['Miércoles', '25', ''],
+            ['Sábado', '60', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: [
+            '¿Cuántos litros más el sábado que el lunes?',
+            '¿Cuántos litros en los tres días?',
+          ],
+        },
+      ],
+      bitacora: 'Un dato de mi comunidad para un pictograma: ________',
+    },
+    clave: ['4 baldes · 2 baldes y medio · 6 baldes', '20 litros más · 125 litros'],
+  },
+]
+
 // «Meses» de 4 en el orden del año (ver GUIAS_POR_MES en index.js): números y
 // suma; resta y geometría; multiplicación y división; medidas y romanos;
 // fracciones; decimales y gráficos.
-export const GUIAS_MATEMATICA = { 4: [...G4, ...G4_T2, ...G4_T3] }
+export const GUIAS_MATEMATICA = {
+  4: [...G4, ...G4_T2, ...G4_T3],
+  5: [...G5, ...G5_T2, ...G5_T3],
+}
