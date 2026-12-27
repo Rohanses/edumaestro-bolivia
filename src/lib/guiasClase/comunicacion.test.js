@@ -313,3 +313,87 @@ describe('Comunicación y Lenguajes: los PDF', () => {
     expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
   })
 })
+
+// Los títulos que completan los 12 temas por trimestre de 4.° a 6.° de
+// Primaria (27-12-2026): gramática, ortografía y técnicas de estudio.
+const COMPLETAR_12 = [
+  ['4', 'El sustantivo: género y número', 'cl4-sustantivo'],
+  [
+    '4',
+    'Clases de sustantivos: comunes, propios, individuales y colectivos',
+    'cl4-clases-sustantivo',
+  ],
+  ['4', 'El punto y las mayúsculas', 'cl4-punto-mayusculas'],
+  ['4', 'La noticia: estructura, características y producción', 'cl4-noticia'],
+  ['4', 'Sílabas tónicas y sílabas átonas', 'cl4-silabas'],
+  ['4', 'Prefijos y sufijos: formamos palabras nuevas', 'cl4-prefijos'],
+  ['4', 'La dramatización y la expresión corporal', 'cl4-dramatizacion'],
+  ['4', 'Palabras agudas, graves y esdrújulas', 'cl4-acentuacion'],
+  ['4', 'Los pronombres relativos', 'cl4-pronombres'],
+  ['4', 'Modos del verbo: indicativo, subjuntivo e imperativo', 'cl4-modos-verbo'],
+  ['4', 'Palabras parónimas, homónimas y homófonas', 'cl4-homonimas'],
+  ['4', 'Los conectores de tiempo', 'cl4-conectores-tiempo'],
+  ['4', 'La exposición: expresión oral ante el curso', 'cl4-exposicion'],
+  ['4', 'Técnicas de investigación: buscamos información en internet', 'cl4-internet'],
+  ['4', 'Las reglas del juego: comprensión y producción', 'cl4-reglas-juego'],
+  ['4', 'Las comas enumerativas, vocativas y explicativas', 'cl4-comas'],
+  ['4', 'Clases de oraciones según la intención', 'cl4-oraciones-intencion'],
+  ['4', 'Sujeto y predicado: núcleos y concordancia', 'cl4-sujeto-predicado'],
+  ['4', 'Verbos terminados en -ger y en -gir', 'cl4-ger-gir'],
+  ['4', 'Las palabras homógrafas', 'cl4-homonimas'],
+  ['4', 'Exposición con apoyo gráfico', 'cl4-exposicion-grafica'],
+  ['5', 'Analogías: relación de sinónimos y de función', 'cl5-analogias'],
+  ['5', 'Las abreviaturas del diccionario', 'cl5-diccionario'],
+  ['5', 'La tilde diacrítica en los monosílabos', 'cl5-tilde-diacritica'],
+  [
+    '5',
+    'Los determinantes: indefinidos, numerales, posesivos y demostrativos',
+    'cl5-determinantes',
+  ],
+  ['5', 'Palabras monosémicas y polisémicas', 'cl5-polisemia'],
+  ['5', 'La declamación', 'cl5-declamacion'],
+  ['5', 'El debate y el lenguaje formal', 'cl5-debate'],
+  ['5', 'La tilde en palabras interrogativas y exclamativas', 'cl5-tilde-interrogativa'],
+  ['5', 'El verbo: modos y conjugación', 'cl5-verbo'],
+  ['5', 'Uso de la G y la J', 'cl5-g-j'],
+  ['5', 'El sujeto: clases y estructura', 'cl5-sujeto'],
+  ['5', 'Analogías: relación de ubicación', 'cl5-analogias-ubicacion'],
+  ['5', 'Locución, música y efectos de sonido', 'cl5-locucion'],
+  ['5', 'Técnicas de estudio: el mapa conceptual', 'cl5-mapa-conceptual'],
+  ['5', 'Uso de la H', 'cl5-h'],
+  ['5', 'El predicado y su estructura', 'cl5-predicado'],
+  ['5', 'El adverbio', 'cl5-adverbio'],
+  ['5', 'El punto y coma', 'cl5-punto-coma'],
+  ['5', 'Los textos discontinuos', 'cl5-discontinuos'],
+  ['5', 'El cómic', 'cl5-comic'],
+  ['5', 'El orden en la redacción de textos', 'cl5-orden-redaccion'],
+  ['6', 'La canción: ritmo, rima y mensaje', 'cl6-cancion'],
+  ['6', 'Los mitos de nuestra comunidad', 'cl6-mito'],
+  ['6', 'El sociodrama: representamos la realidad', 'cl6-sociodrama'],
+  ['6', 'La tilde diacrítica y los casos especiales de acentuación', 'cl6-tilde-especial'],
+  ['6', 'Sinónimos, antónimos y campo semántico', 'cl6-campo-semantico'],
+  ['6', 'El resumen y el subrayado como técnicas de estudio', 'cl6-resumen'],
+  ['6', 'La descripción literaria de paisajes y personajes', 'cl6-descripcion'],
+  ['6', 'El afiche en nuestra comunidad', 'cl6-afiche'],
+  ['6', 'La tertulia literaria', 'cl6-tertulia'],
+  ['6', 'La novela corta: lectura y comprensión', 'cl6-novela'],
+  ['6', 'Los conectores textuales y la cohesión', 'cl6-conectores'],
+  ['6', 'El uso de la B y la V', 'cl6-b-v'],
+  ['6', 'Los complementos del predicado', 'cl6-complementos'],
+  ['6', 'La entrevista periodística', 'cl6-entrevista'],
+  ['6', 'El testimonio', 'cl6-testimonio'],
+  ['6', 'El texto dramático y el teatro', 'cl6-texto-dramatico'],
+  ['6', 'El paréntesis, el guion y las comillas', 'cl6-signos'],
+  ['6', 'El verbo: los modos verbales', 'cl6-modos-verbales'],
+  ['6', 'Interjecciones y onomatopeyas', 'cl6-interjecciones'],
+  ['6', 'El plan de redacción de textos', 'cl6-plan-redaccion'],
+  ['6', 'La síntesis argumental', 'cl6-sintesis'],
+]
+
+describe('Comunicación 4.° a 6.°: los temas que completan los 12 por trimestre', () => {
+  it.each(COMPLETAR_12)('%s°: %s → %s', (grado, tema, id) => {
+    expect(
+      guiasDelMes({ clases: [{ tema }], area: 'Comunicación y Lenguajes', grado })[0]?.id,
+    ).toBe(id)
+  })
+})
