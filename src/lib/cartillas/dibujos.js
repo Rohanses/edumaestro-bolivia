@@ -936,6 +936,52 @@ export function escena(doc, nombre, x, y, w, h) {
       persona(doc, 'festejar', cx, suelo, alto)
       break
     }
+    case 'ciencias-sociales': {
+      // En el aula: la pizarra con una línea de tiempo y un mapa sencillo.
+      const bw = w * 0.42
+      const bh = alto * 0.68
+      const bx = x + w * 0.54
+      const by = suelo - alto * 0.98
+      trazo(doc, 0.6)
+      doc.line(bx + bw * 0.15, by + bh, bx + bw * 0.1, suelo)
+      doc.line(bx + bw * 0.85, by + bh, bx + bw * 0.9, suelo)
+      doc.rect(bx, by, bw, bh, 'FD')
+      // Mapa: un contorno irregular con un punto.
+      const mx = bx + bw * 0.12
+      const my = by + bh * 0.12
+      const mw = bw * 0.36
+      const mh = bh * 0.42
+      doc.lines(
+        [
+          [mw * 0.4, -mh * 0.1],
+          [mw * 0.6, mh * 0.3],
+          [-mw * 0.1, mh * 0.5],
+          [-mw * 0.5, mh * 0.3],
+          [-mw * 0.4, -mh * 0.4],
+        ],
+        mx,
+        my + mh * 0.2,
+        [1, 1],
+        'S',
+        true,
+      )
+      doc.circle(mx + mw * 0.5, my + mh * 0.5, bh * 0.025, 'F')
+      // Línea de tiempo con tres marcas.
+      const ly = by + bh * 0.36
+      const lx0 = bx + bw * 0.56
+      const lx1 = bx + bw * 0.92
+      doc.line(lx0, ly, lx1, ly)
+      for (let k = 0; k < 3; k++) {
+        const tx = lx0 + ((lx1 - lx0) * (k + 0.5)) / 3
+        doc.line(tx, ly - bh * 0.06, tx, ly + bh * 0.06)
+      }
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(Math.min(24, Math.max(9, bh * 0.34)))
+      doc.setTextColor(...NEGRO)
+      doc.text('Pienso', bx + bw / 2, by + bh * 0.86, { align: 'center' })
+      persona(doc, 'festejar', cx, suelo, alto)
+      break
+    }
     case 'feria':
     default: {
       banderines(doc, x + 4, y + 4, w - 8)

@@ -16,6 +16,7 @@ import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from '
 import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
 import { FAMILIA_COMUNICACION, GUIAS_COMUNICACION } from './comunicacion.js'
 import { FAMILIA_CIENCIAS_NATURALES, GUIAS_CIENCIAS_NATURALES } from './cienciasNaturales.js'
+import { FAMILIA_CIENCIAS_SOCIALES, GUIAS_CIENCIAS_SOCIALES } from './cienciasSociales.js'
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -52,6 +53,7 @@ export const FAMILIAS = [
   { ...FAMILIA_MATEMATICA, guias: GUIAS_MATEMATICA },
   { ...FAMILIA_COMUNICACION, guias: GUIAS_COMUNICACION },
   { ...FAMILIA_CIENCIAS_NATURALES, guias: GUIAS_CIENCIAS_NATURALES },
+  { ...FAMILIA_CIENCIAS_SOCIALES, guias: GUIAS_CIENCIAS_SOCIALES },
 ]
 
 /**

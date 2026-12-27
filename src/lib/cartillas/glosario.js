@@ -274,6 +274,24 @@ export const GLOSARIOS = {
       p('AGUA', 'Líquido sin el que no hay vida.', 'Agua'),
     ],
   },
+  // Ciencias Sociales (27-12-2026): 4.° a 6.° de Primaria.
+  'ciencias-sociales': {
+    color: [176, 96, 40],
+    dibujo: 'ciencias-sociales',
+    puntos: 'estrella',
+    palabras: [
+      p('MAPA', 'Dibujo de un lugar visto desde arriba.', 'Mapa'),
+      p('HISTORIA', 'Lo que pasó antes y cómo lo sabemos.', 'Historia'),
+      p('DERECHO', 'Lo que toda persona puede exigir.', 'Derecho'),
+      p('DEBER', 'Lo que me toca cumplir.', 'Deber'),
+      p('CULTURA', 'Forma de vivir, hablar y celebrar de un pueblo.', 'Cultura'),
+      p('DEMOCRACIA', 'Gobierno en el que decide el pueblo.', 'Democracia'),
+      p('MUNICIPIO', 'Territorio con su propio gobierno local.', 'Municipio'),
+      p('LEY', 'Norma que todos deben cumplir.', 'Ley'),
+      p('AYLLU', 'Comunidad andina organizada.', 'Ayllu'),
+      p('PATRIMONIO', 'Lo que heredamos y debemos cuidar.', 'Patrimonio'),
+    ],
+  },
 }
 
 /** El glosario de una guía; el de juegos si su deporte no tiene uno. */

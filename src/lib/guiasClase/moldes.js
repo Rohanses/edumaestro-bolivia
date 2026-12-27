@@ -91,6 +91,22 @@ export const MOLDES = {
     { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
     { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
   ],
+  // Ciencias Sociales (27-12-2026): se parte de una pregunta y se trabaja con
+  // mapa, línea de tiempo o fuente antes del juego.
+  sociales: [
+    { min: 3, parte: 'Saludo, asistencia (QR) y reto del día', donde: 'aula' },
+    { min: 8, parte: 'Activación: pregunta disparadora', donde: 'aula', campo: 'calentamiento' },
+    { min: 15, parte: 'Explicación del tema', donde: 'aula', campo: 'explicacion' },
+    {
+      min: 20,
+      parte: 'Ejercicios guiados: mapa, línea de tiempo o fuente',
+      donde: 'aula',
+      campo: 'ejercicios',
+    },
+    { min: 12, parte: 'Juego de sociales', donde: 'aula', campo: 'juego' },
+    { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
+    { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
+  ],
 }
 
 /**
