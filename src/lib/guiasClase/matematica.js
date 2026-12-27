@@ -50,8 +50,10 @@ export const FAMILIA_MATEMATICA = {
 const PLAN_B =
   'El juego pasa al inicio de la clase siguiente. La explicación y los ejercicios guiados no se recortan.'
 
-const NUMEROS = /n[uú]meros naturales de 4 y 5|valor posicional/i
-const ADICION = /^adici[oó]n(?!.*decimal)|\bsumas?\b/i
+const NUMEROS =
+  /n[uú]meros naturales de 4 y 5|valor posicional|n[uú]meros (naturales )?de 5 d[ií]gitos/i
+const ADICION =
+  /^adici[oó]n(?!.*decimal)|\bsumas?\b|propiedades de la adici|problemas simples y complejos de adici/i
 const SUSTRACCION = /^sustracci[oó]n|\brestas?\b/i
 const FIGURAS = /pol[ií]gono|tri[aá]ngul|cuadril[aá]ter|paralelogram|figuras planas/i
 const CUERPOS = /cuerpos|prisma|pir[aá]mide/i
@@ -451,8 +453,8 @@ const G4 = [
 ]
 
 // ── 2.º trimestre: multiplicación, división y medidas ────────────────────────
-const MULTIPLICACION = /multiplic/i
-const DIVISION = /divisi/i
+const MULTIPLICACION = /^(?!.*fracci).*multiplic/i
+const DIVISION = /^(?!.*fracci).*divisi/i
 const MEDIDAS = /medida|equivalenc|conversi/i
 const ROMANOS = /romano/i
 // ── 3.er trimestre: fracciones, decimales y gráficos ─────────────────────────
@@ -1197,9 +1199,9 @@ const PARALELOGRAMOS = /paralelogramo/i
 const PLANO = /plano cartesiano/i
 const RAZONES = /raz[oó]n|proporci/i
 const REGLA_DE_TRES = /reglas? de tres/i
-const MEDIDAS_5 = /medida|superficie|volumen/i
+const MEDIDAS_5 = /^(?!.*tendencia).*(medida|superficie|volumen|per[ií]metro y [aá]rea)/i
 const POTENCIA = /potencia/i
-const DATOS_5 = /tallo|pictograma/i
+const DATOS_5 = /tallo|pictograma|barras simples/i
 
 const G5 = [
   {
@@ -2015,7 +2017,7 @@ const ENTEROS = /^(?!.*(multiplic|divisi|adici|sustracci)).*enteros/i
 const ENTEROS_SUMA = /(adici[oó]n|sustracci[oó]n).*(enteros|\bde z\b)/i
 const ENTEROS_PRODUCTO = /(multiplic|divisi).*enteros/i
 const ANGULOS = /^(?!.*construcci)(.*[^a-z])?[aá]ngulo/i
-const CONSTRUCCION_ANGULOS = /construcci[oó]n de [aá]ngulos|bisectriz/i
+const CONSTRUCCION_ANGULOS = /construcci[oó]n (y medici[oó]n )?de [aá]ngulos|bisectriz/i
 const POLIGONOS_6 = /pol[ií]gono/i
 const TRIANGULOS = /tri[aá]ngulo/i
 const VOLUMEN_6 = /volumen/i
@@ -2024,7 +2026,7 @@ const RAZONES_6 = /raz[oó]n|regla de tres|inversa/i
 const PORCENTAJE = /por ciento|porcentaje|inter[eé]s/i
 const MEDIDAS_6 = /medida/i
 const POTENCIACION = /potenciaci/i
-const RADICACION = /radicaci/i
+const RADICACION = /radicaci|ra[ií]z cuadrada/i
 const ESTIMACION = /estimaci/i
 const FRECUENCIAS = /frecuencia/i
 const GRAFICOS_6 = /histograma|tallo|barras dobles/i
@@ -2872,7 +2874,7 @@ const NATURALES = /^n[uú]meros naturales$/i
 const G1 = [
   {
     id: 'ma1-nociones',
-    tema: /nociones (fundamentales|de cantidad)/i,
+    tema: /nociones (fundamentales|de cantidad|de espacio)/i,
     titulo: 'Muchos, pocos, arriba, abajo, antes y después',
     reto: '¿En qué caja hay más semillas?',
     calentamiento: 'Canción con movimientos: arriba, abajo, adelante, atrás.',
@@ -3145,7 +3147,7 @@ const G1 = [
   },
   {
     id: 'ma1-numeros-50',
-    tema: /ampliando.*\b50\b/i,
+    tema: /ampliando.*\b50\b|decena y la unidad/i,
     titulo: 'Números hasta el 50: decenas y unidades',
     reto: '¿Cuántas decenas hay en 34?',
     calentamiento: 'Contar de 10 en 10 hasta 50.',
@@ -3266,7 +3268,7 @@ const G1 = [
   },
   {
     id: 'ma1-medidas',
-    tema: /medida/i,
+    tema: /medida|reloj/i,
     titulo: 'Mido con mi cuerpo, el metro, el kilo, el litro y la hora',
     reto: '¿Cuántas cuartas mide tu mesa?',
     calentamiento: 'Comparar: ¿quién es más alto? ¿qué pesa más?',
@@ -3305,7 +3307,7 @@ const G1 = [
   },
   {
     id: 'ma1-numeros-100',
-    tema: /ampliando.*\b100\b/i,
+    tema: /ampliando.*\b100\b|10 en 10|cantidades hasta 100/i,
     titulo: 'Números hasta el 100',
     reto: '¿Cuántos atados de 10 hacen 100?',
     calentamiento: 'Contar de 10 en 10 hasta 100 y de 5 en 5 hasta 50.',
@@ -3420,7 +3422,7 @@ const G1 = [
   },
   {
     id: 'ma1-combinadas',
-    tema: /combinad/i,
+    tema: /combinad|problemas sencillos de suma/i,
     titulo: 'Sumo y resto en el mismo problema',
     reto: 'En el bus iban 20, subieron 8 y bajaron 5. ¿Cuántos van?',
     calentamiento: 'Suma y resta rápida con los dedos.',
@@ -3462,7 +3464,7 @@ const G1 = [
   },
   {
     id: 'ma1-estadistica',
-    tema: /estad[ií]stica|conteo|gr[aá]fico/i,
+    tema: /estad[ií]stica|conteo|gr[aá]fico|pictograma/i,
     titulo: 'Cuento con palitos y armo un gráfico',
     reto: '¿Qué color le gusta más al curso?',
     calentamiento: 'Contar palitos de 5 en 5: cuatro paraditos y uno cruzado.',
@@ -3548,7 +3550,7 @@ const G1 = [
 const G2 = [
   {
     id: 'ma2-numeros-1000',
-    tema: NATURALES,
+    tema: /^n[uú]meros naturales($| del 101)|recta num[eé]rica|antecesor, sucesor|valor posicional/i,
     titulo: 'Números hasta el 1.000: centenas, decenas y unidades',
     reto: '¿Cuántos estudiantes tiene toda la escuela? ¿Cómo se escribe ese número?',
     calentamiento: 'Contar de 100 en 100 hasta 1.000.',
@@ -4045,7 +4047,7 @@ const G2 = [
   },
   {
     id: 'ma2-datos',
-    tema: /registro de datos|gr[aá]fico|pictograma/i,
+    tema: /registro de datos|gr[aá]fico|pictograma|tablas de frecuencia/i,
     titulo: 'Registro datos en pictogramas y barras',
     reto: '¿Qué mascota tienen más familias del curso?',
     calentamiento: 'Contar con palitos de 5 en 5.',
@@ -4092,7 +4094,7 @@ const G2 = [
 const G3 = [
   {
     id: 'ma3-numeros-10000',
-    tema: NATURALES,
+    tema: /^n[uú]meros naturales($| de cinco)|n[uú]meros de cinco d[ií]gitos/i,
     titulo: 'Números hasta el 10.000',
     reto: '¿Cuánto cuesta una bicicleta? ¿Cómo se lee ese número?',
     calentamiento: 'Contar de 1.000 en 1.000 hasta 10.000.',
@@ -4495,7 +4497,7 @@ const G3 = [
   },
   {
     id: 'ma3-combinadas',
-    tema: /combinad/i,
+    tema: /combinad|cuatro operaciones/i,
     titulo: 'Operaciones combinadas',
     reto: 'Compro 3 cuadernos de Bs 5 y un lápiz de Bs 2. ¿Cuánto pago?',
     calentamiento: 'Cálculo mental de las cuatro operaciones.',
@@ -4617,7 +4619,7 @@ const G3 = [
   },
   {
     id: 'ma3-graficos',
-    tema: /gr[aá]fico|doble entrada|organizaci/i,
+    tema: /gr[aá]fico|doble entrada|organizaci|encuestas/i,
     titulo: 'Tablas de doble entrada, barras y líneas',
     reto: '¿Cuántos niños y niñas del curso prefieren fútbol?',
     calentamiento: 'Leer una tabla de la pizarra.',
@@ -4666,11 +4668,649 @@ const G3 = [
 // «Meses» de 4 en el orden del año (ver GUIAS_POR_MES en index.js): números y
 // suma; resta y geometría; multiplicación y división; medidas y romanos;
 // fracciones; decimales y gráficos.
+// Temas que completan los 12 por trimestre (27-12-2026): los que ninguna guía
+// cubría. Los que ya tenían una guía que les calza sólo sumaron su título a la
+// expresión de esa guía.
+const X1 = [
+  {
+    id: 'ma1-clasificacion',
+    tema: /clasificaci[oó]n y seriaci/i,
+    titulo: 'Clasifico y ordeno objetos',
+    reto: '¿Cómo ordenarías estas tapitas?',
+    calentamiento: 'Vaciar una bolsa de tapitas, botones o semillas sobre la mesa.',
+    explicacion:
+      'Clasificar es juntar los objetos que se parecen en algo: color, forma o tamaño. Seriar es ordenarlos siguiendo una regla: del más pequeño al más grande, del más corto al más largo. Siempre decimos qué regla usamos.',
+    ejercicios: [
+      'Clasificar tapitas por color (6 min).',
+      'Clasificar las mismas tapitas por tamaño (7 min).',
+      'Ordenar 5 palitos del más corto al más largo (7 min).',
+    ],
+    juego:
+      '«¿Cuál es mi regla?»: un grupo forma un montón con una regla secreta y los demás adivinan.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica objetos con un criterio', medicion: 'cotejo' },
+      hacer2: { que: 'Ordena objetos por tamaño', medicion: 'conteo', meta: 5 },
+      ser: { que: 'Comparte los materiales', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Clasifico y ordeno',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tus objetos en dos grupos.'],
+          cuadros: ['Grupo 1', 'Grupo 2'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ordena del 1 al 4, del más pequeño al más grande.'],
+          rotulos: ['___ elefante', '___ hormiga', '___ perro', '___ gato'],
+        },
+      ],
+      bitacora: 'Cómo ordené mis juguetes en casa: ________',
+    },
+    clave: ['Grupos con un criterio claro.', '4 · 1 · 3 · 2'],
+  },
+  {
+    id: 'ma1-patrones',
+    tema: /patrones y secuencias/i,
+    titulo: 'Patrones y secuencias',
+    reto: '¿Qué sigue: rojo, azul, rojo, azul...?',
+    calentamiento: 'Hacer con palmas y pisotones un ritmo: palma, palma, pie.',
+    explicacion:
+      'Un patrón es algo que se repite siempre igual. Si descubrimos qué se repite, podemos decir qué sigue. Hay patrones de colores, de formas, de sonidos y de números (2, 4, 6...).',
+    ejercicios: [
+      'Continuar patrones de colores con tapitas (7 min).',
+      'Crear un patrón propio (6 min).',
+      'Completar patrones de números (7 min).',
+    ],
+    juego:
+      '«El tren de colores»: los niños forman una fila según el patrón de su polera y el curso dice quién sigue.',
+    evaluacion: {
+      hacer1: { que: 'Continúa un patrón', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Crea un patrón propio', medicion: 'cotejo' },
+      ser: { que: 'Espera su turno en el juego', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Patrones',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa el patrón.'],
+          rotulos: ['O X O X ___ ___', '1, 2, 1, 2, ___, ___', '2, 4, 6, ___, ___'],
+        },
+      ],
+      bitacora: 'Un patrón que vi en mi casa: ________',
+    },
+    clave: ['O X · 1, 2 · 8, 10'],
+  },
+  {
+    id: 'ma1-dinero',
+    tema: /problemas con dinero en situaciones/i,
+    titulo: 'El dinero en la vida diaria',
+    reto: '¿Cuántas monedas de un boliviano necesitas para comprar un pan de Bs 2?',
+    calentamiento: 'Mostrar monedas de 10 y 50 centavos, 1, 2 y 5 bolivianos.',
+    explicacion:
+      'En Bolivia usamos el boliviano (Bs). Hay monedas de 10, 20 y 50 centavos y de 1, 2 y 5 bolivianos, y billetes de 10, 20, 50, 100 y 200. Con el dinero compramos; si pagamos de más nos dan cambio.',
+    ejercicios: [
+      'Reconocer monedas y billetes (6 min).',
+      'Pagar exacto en la tiendita (8 min).',
+      'Calcular el cambio (6 min).',
+    ],
+    juego: '«La tiendita»: un niño vende y otro compra con monedas de papel; luego cambian de rol.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce monedas y billetes', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Resuelve compras sencillas', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Es honesto al dar el cambio', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La tiendita',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['¿Cuánto pagas?'],
+          columnas: ['Compro', 'Pago'],
+          filas: [
+            ['Un pan y un dulce (Bs 1 + Bs 1)', ''],
+            ['Dos jugos (Bs 2 + Bs 2)', ''],
+            ['Un cuaderno (Bs 5) con Bs 10, cambio', ''],
+          ],
+        },
+      ],
+      bitacora: 'Algo que compró mi familia y cuánto costó: ________',
+    },
+    clave: ['Bs 2 · Bs 4 · Bs 5'],
+  },
+]
+
+const X2 = [
+  {
+    id: 'ma2-pares',
+    tema: /pares e impares/i,
+    titulo: 'Números pares e impares',
+    reto: '¿Puedes repartir 7 caramelos entre 2 sin que sobre?',
+    calentamiento: 'Formar parejas en el curso: ¿sobra alguien?',
+    explicacion:
+      'Un número es par si se puede repartir en dos grupos iguales sin que sobre nada: 2, 4, 6, 8, 10. Es impar si sobra uno: 1, 3, 5, 7, 9. Los pares terminan en 0, 2, 4, 6 u 8.',
+    ejercicios: [
+      'Repartir fichas en parejas y anotar (7 min).',
+      'Pintar pares e impares en una tabla del 1 al 50 (7 min).',
+      'Decir si un número grande es par (6 min).',
+    ],
+    juego:
+      '«Parejas»: el maestro dice un número, los niños se agrupan en parejas y ven si sobra alguien.',
+    evaluacion: {
+      hacer1: { que: 'Distingue pares e impares', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Explica cómo lo sabe', medicion: 'niveles' },
+      ser: { que: 'Trabaja en pareja con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Pares e impares',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca con X.'],
+          columnas: ['Número', 'Par', 'Impar'],
+          filas: [
+            ['14', '', ''],
+            ['27', '', ''],
+            ['30', '', ''],
+            ['45', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cuántas personas hay en mi casa y si es par: ________',
+    },
+    clave: ['par · impar · par · impar'],
+  },
+  {
+    id: 'ma2-dinero',
+    tema: /sistema monetario/i,
+    titulo: 'El sistema monetario boliviano',
+    reto: '¿Cuántas monedas de Bs 1 hay en un billete de Bs 10?',
+    calentamiento: 'Mostrar monedas y billetes de papel y ordenarlos de menor a mayor.',
+    explicacion:
+      'El boliviano (Bs) se divide en 100 centavos. Hay monedas de 10, 20 y 50 centavos y de 1, 2 y 5 bolivianos; billetes de 10, 20, 50, 100 y 200 bolivianos. Podemos formar una misma cantidad de varias maneras: Bs 10 = 2 de Bs 5 = 5 de Bs 2.',
+    ejercicios: [
+      'Formar Bs 10 de tres maneras (7 min).',
+      'Sumar precios en la tiendita (7 min).',
+      'Calcular el cambio (6 min).',
+    ],
+    juego: '«Mercadito»: los grupos tienen Bs 20 de papel para comprar y anotan lo que gastan.',
+    evaluacion: {
+      hacer1: { que: 'Forma cantidades con monedas y billetes', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Calcula el cambio', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Cuida su dinero y es honesto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi dinero',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula.'],
+          columnas: ['Compro', 'Pago con', 'Cambio'],
+          filas: [
+            ['Bs 7', 'Bs 10', ''],
+            ['Bs 15', 'Bs 20', ''],
+            ['Bs 32', 'Bs 50', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cómo ahorro mi dinero: ________',
+    },
+    clave: ['Bs 3 · Bs 5 · Bs 18'],
+  },
+]
+
+const X3 = [
+  {
+    id: 'ma3-cuerpos',
+    tema: /cuerpos geom[eé]tricos/i,
+    titulo: 'Los cuerpos geométricos y sus elementos',
+    reto: '¿Qué forma tiene una lata de leche?',
+    calentamiento: 'Mostrar una caja, una lata, una pelota y un cono de helado.',
+    explicacion:
+      'Los cuerpos geométricos ocupan espacio: cubo, prisma, pirámide, cilindro, cono y esfera. Sus elementos son las caras (superficies planas), las aristas (donde se juntan dos caras) y los vértices (las puntas). Los cuerpos redondos, como la esfera, ruedan.',
+    ejercicios: [
+      'Clasificar objetos por su forma (6 min).',
+      'Contar caras, aristas y vértices de un cubo (8 min).',
+      'Armar un cubo con un desarrollo de papel (6 min).',
+    ],
+    juego: '«¿Rueda o no rueda?»: los grupos prueban objetos y los clasifican.',
+    evaluacion: {
+      hacer1: { que: 'Nombra cuerpos geométricos', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Cuenta caras, aristas y vértices', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja con orden en el grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cuerpos geométricos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Cuerpo', 'Caras', 'Aristas', 'Vértices'],
+          filas: [
+            ['Cubo', '', '', ''],
+            ['Prisma triangular', '', '', ''],
+            ['Pirámide cuadrada', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un objeto de mi casa con forma de cilindro: ________',
+    },
+    clave: ['6, 12, 8 · 5, 9, 6 · 5, 8, 5'],
+  },
+  {
+    id: 'ma3-dinero',
+    tema: /problemas con dinero y presupuesto/i,
+    titulo: 'El dinero y el presupuesto familiar',
+    reto: '¿Alcanza Bs 50 para la compra de la semana?',
+    calentamiento: 'Mostrar una lista de compras con precios.',
+    explicacion:
+      'Un presupuesto es planificar cuánto dinero tenemos (ingresos) y en qué lo gastamos (gastos). Sumamos los precios, restamos del dinero que tenemos y vemos si alcanza o si sobra para ahorrar.',
+    ejercicios: [
+      'Sumar una lista de compras (8 min).',
+      'Calcular lo que sobra o falta (6 min).',
+      'Armar un presupuesto con Bs 100 (6 min).',
+    ],
+    juego: '«Supermercado»: con Bs 100 de papel, los grupos compran lo necesario para un almuerzo.',
+    evaluacion: {
+      hacer1: { que: 'Suma y resta precios', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Arma un presupuesto sencillo', medicion: 'niveles' },
+      ser: { que: 'Usa el dinero con responsabilidad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi presupuesto',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Producto', 'Precio'],
+          filas: [
+            ['Arroz', 'Bs 12'],
+            ['Aceite', 'Bs 15'],
+            ['Pollo', 'Bs 28'],
+            ['Total', ''],
+            ['Sobra de Bs 100', ''],
+          ],
+        },
+      ],
+      bitacora: 'Algo que mi familia compra cada semana: ________',
+    },
+    clave: ['Bs 55 · Bs 45'],
+  },
+]
+
+const X4 = [
+  {
+    id: 'ma4-lineas',
+    tema: /l[ií]neas y puntos|semirrectas/i,
+    titulo: 'Rectas, semirrectas y segmentos',
+    reto: '¿Una recta tiene fin?',
+    calentamiento: 'Estirar una lana entre dos niños y preguntar dónde termina.',
+    explicacion:
+      'Un punto marca un lugar y se nombra con letra mayúscula. La recta no tiene principio ni fin. La semirrecta tiene principio pero no fin, como un rayo de sol. El segmento tiene principio y fin: se puede medir. Las rectas pueden ser paralelas, secantes o perpendiculares.',
+    ejercicios: [
+      'Dibujar y nombrar puntos, rectas y segmentos (7 min).',
+      'Medir segmentos con la regla (7 min).',
+      'Encontrar líneas en el aula (6 min).',
+    ],
+    juego:
+      '«Cazadores de líneas»: los grupos buscan en el aula segmentos, paralelas y perpendiculares.',
+    evaluacion: {
+      hacer1: { que: 'Distingue recta, semirrecta y segmento', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Mide segmentos', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Usa la regla con cuidado', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Líneas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe si tiene principio o fin.'],
+          columnas: ['Línea', 'Principio', 'Fin'],
+          filas: [
+            ['Recta', '', ''],
+            ['Semirrecta', '', ''],
+            ['Segmento', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una línea paralela que vi en mi casa: ________',
+    },
+    clave: ['no, no · sí, no · sí, sí'],
+  },
+]
+
+const X5 = [
+  {
+    id: 'ma5-divisibilidad',
+    tema: /criterios de divisibilidad/i,
+    titulo: 'Criterios de divisibilidad',
+    reto: '¿Cómo sabes si 135 se divide entre 5 sin hacer la división?',
+    calentamiento: 'Cálculo mental: ¿cuáles de estos números terminan en 0 o en 5?',
+    explicacion:
+      'Un número es divisible entre otro si la división es exacta. Criterios: entre 2, si termina en cifra par; entre 3, si la suma de sus cifras es múltiplo de 3; entre 5, si termina en 0 o 5; entre 10, si termina en 0; entre 9, si la suma de sus cifras es múltiplo de 9.',
+    ejercicios: [
+      'Aplicar criterios a una lista de números (8 min).',
+      'Comprobar con la división (6 min).',
+      'Inventar números que cumplan dos criterios (6 min).',
+    ],
+    juego:
+      '«El colador»: el maestro dice números y los grupos levantan tarjetas 2, 3, 5 o 10 si son divisibles.',
+    evaluacion: {
+      hacer1: { que: 'Aplica criterios de divisibilidad', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Comprueba con la división', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Divisibilidad',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca con X.'],
+          columnas: ['Número', '2', '3', '5', '10'],
+          filas: [
+            ['120', '', '', '', ''],
+            ['75', '', '', '', ''],
+            ['84', '', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un número de mi casa que es divisible entre 5: ________',
+    },
+    clave: ['2, 3, 5, 10 · 3, 5 · 2, 3'],
+  },
+  {
+    id: 'ma5-primos',
+    tema: /primos y compuestos/i,
+    titulo: 'Números primos y compuestos',
+    reto: '¿Por qué el 7 solo se puede dividir entre 1 y 7?',
+    calentamiento: 'Armar rectángulos con 12 fichas y luego con 7 fichas.',
+    explicacion:
+      'Un número primo tiene solo dos divisores: el 1 y él mismo (2, 3, 5, 7, 11, 13...). Un número compuesto tiene más de dos divisores (4, 6, 8, 9, 12...). El 1 no es primo ni compuesto. La criba de Eratóstenes ayuda a encontrar los primos hasta 100.',
+    ejercicios: [
+      'Buscar divisores de números del 1 al 20 (7 min).',
+      'Hacer la criba de Eratóstenes hasta 50 (8 min).',
+      'Descomponer números en factores primos (5 min).',
+    ],
+    juego:
+      '«Rectángulos»: con fichas, los grupos ven qué números se pueden armar como rectángulo de más de una fila.',
+    evaluacion: {
+      hacer1: { que: 'Distingue primos y compuestos', medicion: 'conteo', meta: 10 },
+      hacer2: { que: 'Descompone en factores primos', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja con paciencia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Primos y compuestos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe sus divisores.'],
+          columnas: ['Número', 'Divisores', 'Primo o compuesto'],
+          filas: [
+            ['11', '', ''],
+            ['15', '', ''],
+            ['17', '', ''],
+            ['18', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'El número primo más grande que encontré: ________',
+    },
+    clave: ['1, 11, primo · 1, 3, 5, 15, compuesto · 1, 17, primo · 1, 2, 3, 6, 9, 18, compuesto'],
+  },
+  {
+    id: 'ma5-probabilidad',
+    tema: /probabilidad/i,
+    titulo: 'La probabilidad: seguro, posible e imposible',
+    reto: '¿Mañana saldrá el sol?',
+    calentamiento: 'Sacar sin mirar una tapita de una bolsa con 3 rojas y 1 azul.',
+    explicacion:
+      'Un suceso es seguro si siempre ocurre (al lanzar un dado sale un número del 1 al 6), posible si puede ocurrir o no (sale 6) e imposible si nunca ocurre (sale 7). Un suceso es más probable cuantas más veces puede ocurrir: con 3 rojas y 1 azul, es más probable sacar roja.',
+    ejercicios: [
+      'Clasificar sucesos (6 min).',
+      'Hacer 20 extracciones y anotar (8 min).',
+      'Comparar qué es más probable (6 min).',
+    ],
+    juego:
+      '«Adivino»: antes de sacar una tapita, cada grupo predice el color; luego cuentan aciertos.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica sucesos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Registra resultados de un experimento', medicion: 'niveles' },
+      ser: { que: 'Juega limpio', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Seguro, posible, imposible',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Clasifica.'],
+          columnas: ['Suceso', 'Seguro, posible o imposible'],
+          filas: [
+            ['Sacar 7 en un dado', ''],
+            ['Sacar par en un dado', ''],
+            ['Que mañana sea un día', ''],
+          ],
+        },
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota tus extracciones.'],
+          columnas: ['Color', 'Veces'],
+          filas: [
+            ['Rojo', ''],
+            ['Azul', ''],
+          ],
+        },
+      ],
+      bitacora: 'Algo imposible que se me ocurre: ________',
+    },
+    clave: ['imposible · posible · seguro', 'Más veces rojo.'],
+  },
+  {
+    id: 'ma5-moda-promedio',
+    tema: /moda y el promedio/i,
+    titulo: 'La moda y el promedio',
+    reto: '¿Cuál es el número de hermanos más común en el curso?',
+    calentamiento: 'Preguntar cuántos hermanos tiene cada uno y anotarlo en la pizarra.',
+    explicacion:
+      'Las medidas de tendencia resumen un grupo de datos. La moda es el dato que más se repite. El promedio (media) se calcula sumando todos los datos y dividiendo entre cuántos datos hay. Por ejemplo, con 2, 4 y 6, el promedio es 12 ÷ 3 = 4.',
+    ejercicios: [
+      'Hallar la moda de los hermanos del curso (6 min).',
+      'Calcular el promedio de 5 notas (8 min).',
+      'Comparar moda y promedio (6 min).',
+    ],
+    juego:
+      '«El promedio de saltos»: cada grupo salta, cuenta y calcula el promedio de saltos del grupo.',
+    evaluacion: {
+      hacer1: { que: 'Halla la moda', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Calcula el promedio', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Respeta los datos de sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Moda y promedio',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Datos: 3, 5, 5, 7, 5.'],
+          rotulos: ['Moda:', 'Suma:', 'Promedio:'],
+        },
+      ],
+      bitacora: 'El dato que más se repite en mi familia: ________',
+    },
+    clave: ['5 · 25 · 5'],
+  },
+]
+
+const X6 = [
+  {
+    id: 'ma6-perimetro-area',
+    tema: /per[ií]metro y el [aá]rea/i,
+    titulo: 'El perímetro y el área de figuras planas',
+    reto: '¿Cuánta malla hace falta para cercar la huerta?',
+    calentamiento: 'Medir el largo y el ancho de la mesa con la regla.',
+    explicacion:
+      'El perímetro es la medida del borde: se suman los lados. El área es la medida de la superficie: rectángulo = base × altura; cuadrado = lado × lado; triángulo = base × altura ÷ 2. El perímetro se da en cm o m; el área, en cm² o m² (centímetros cuadrados).',
+    ejercicios: [
+      'Calcular perímetro y área de la mesa (7 min).',
+      'Resolver problemas de huerta y cancha (8 min).',
+      'Comparar dos figuras de igual perímetro (5 min).',
+    ],
+    juego:
+      '«La huerta del curso»: con cuerda y estacas, los grupos marcan una huerta en el patio y calculan.',
+    evaluacion: {
+      hacer1: { que: 'Calcula perímetros', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Calcula áreas', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja con precisión', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Perímetro y área',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula.'],
+          columnas: ['Figura', 'Perímetro', 'Área'],
+          filas: [
+            ['Rectángulo 8 × 5 m', '', ''],
+            ['Cuadrado de 6 m', '', ''],
+            ['Triángulo base 10 y altura 4', '-', ''],
+          ],
+        },
+      ],
+      bitacora: 'El área de mi cuarto aproximada: ________',
+    },
+    clave: ['26 m, 40 m² · 24 m, 36 m² · 20 m²'],
+  },
+  {
+    id: 'ma6-circulo',
+    tema: /circunferencia y el c[ií]rculo/i,
+    titulo: 'La circunferencia y el círculo',
+    reto: '¿Cuál es la diferencia entre un aro y una moneda?',
+    calentamiento: 'Dibujar una circunferencia con una cuerda y una tiza en el patio.',
+    explicacion:
+      'La circunferencia es la línea curva cerrada cuyos puntos están a la misma distancia del centro; el círculo es la superficie que encierra. Elementos: centro, radio, diámetro (2 radios) y cuerda. La longitud de la circunferencia es pi × diámetro (pi vale unos 3,14); el área del círculo es pi × radio × radio.',
+    ejercicios: [
+      'Trazar circunferencias con compás (6 min).',
+      'Medir radio y diámetro de objetos (7 min).',
+      'Calcular longitud y área (7 min).',
+    ],
+    juego:
+      '«Ronda geométrica»: el curso forma una circunferencia; un niño es el centro y otros miden el radio con pasos.',
+    evaluacion: {
+      hacer1: { que: 'Identifica elementos de la circunferencia', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Calcula longitud y área', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Usa el compás con cuidado', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Circunferencia y círculo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula (pi = 3,14).'],
+          columnas: ['Radio', 'Diámetro', 'Longitud', 'Área'],
+          filas: [
+            ['5 cm', '', '', ''],
+            ['10 cm', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un objeto circular de mi casa y su diámetro: ________',
+    },
+    clave: ['10, 31,4, 78,5 · 20, 62,8, 314'],
+  },
+  {
+    id: 'ma6-simetria',
+    tema: /simetr[ií]a y las transformaciones/i,
+    titulo: 'La simetría y las transformaciones en el plano',
+    reto: '¿Por qué una mariposa se ve igual de los dos lados?',
+    calentamiento: 'Doblar una hoja con una mancha de pintura y abrirla.',
+    explicacion:
+      'Una figura es simétrica si un eje la divide en dos partes iguales que coinciden al doblar. Las transformaciones mueven figuras sin cambiar su forma ni tamaño: traslación (deslizar), rotación (girar alrededor de un punto) y reflexión (como en un espejo). Se ven en los tejidos y aguayos.',
+    ejercicios: [
+      'Trazar ejes de simetría (6 min).',
+      'Trasladar y reflejar figuras en cuadrícula (8 min).',
+      'Encontrar transformaciones en un aguayo (6 min).',
+    ],
+    juego: '«Espejo humano»: en parejas, uno hace movimientos y el otro los refleja.',
+    evaluacion: {
+      hacer1: { que: 'Traza ejes de simetría', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Aplica traslación, rotación o reflexión', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Valora el arte de los tejidos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Simetría',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['¿Cuántos ejes de simetría tiene?'],
+          columnas: ['Figura', 'Ejes'],
+          filas: [
+            ['Cuadrado', ''],
+            ['Rectángulo', ''],
+            ['Triángulo equilátero', ''],
+            ['Círculo', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un objeto simétrico de mi casa: ________',
+    },
+    clave: ['4 · 2 · 3 · infinitos'],
+  },
+  {
+    id: 'ma6-media',
+    tema: /media, la mediana/i,
+    titulo: 'La media, la mediana y la moda',
+    reto: '¿Cuál es la nota típica del curso?',
+    calentamiento: 'Anotar en la pizarra la edad o la talla de 9 compañeros.',
+    explicacion:
+      'La media (promedio) se calcula sumando todos los datos y dividiendo entre la cantidad de datos. La mediana es el dato del medio cuando se ordenan. La moda es el dato que más se repite. Ayudan a resumir un conjunto de datos.',
+    ejercicios: [
+      'Calcular la media de 9 tallas (8 min).',
+      'Ordenar y hallar la mediana (6 min).',
+      'Encontrar la moda (6 min).',
+    ],
+    juego:
+      '«El curso en números»: los grupos recogen un dato del curso y calculan media, mediana y moda.',
+    evaluacion: {
+      hacer1: { que: 'Calcula media, mediana y moda', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Interpreta los resultados', medicion: 'niveles' },
+      ser: { que: 'Respeta los datos de sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Media, mediana y moda',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Datos: 4, 7, 5, 7, 6, 8, 7.'],
+          rotulos: ['Media:', 'Mediana:', 'Moda:'],
+        },
+      ],
+      bitacora: 'Un dato de mi familia que se repite: ________',
+    },
+    clave: ['6,29 aprox. (44 ÷ 7) · 7 · 7'],
+  },
+]
+
 export const GUIAS_MATEMATICA = {
-  1: G1,
-  2: G2,
-  3: G3,
-  4: [...G4, ...G4_T2, ...G4_T3],
-  5: [...G5, ...G5_T2, ...G5_T3],
-  6: [...G6, ...G6_T2, ...G6_T3],
+  1: [...G1, ...X1],
+  2: [...G2, ...X2],
+  3: [...G3, ...X3],
+  4: [...G4, ...G4_T2, ...G4_T3, ...X4],
+  5: [...G5, ...G5_T2, ...G5_T3, ...X5],
+  6: [...G6, ...G6_T2, ...G6_T3, ...X6],
 }
