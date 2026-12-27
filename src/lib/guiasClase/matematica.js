@@ -13,7 +13,7 @@ import { MOLDES } from './moldes.js'
  * Desde el 27-12-2026 también el 2.º y el 3.er trimestre (pedido del dueño:
  * «iguala todo», que Matemática tenga lo que ya tiene Educación Física):
  * multiplicación y división, medidas y romanos, fracciones, decimales y
- * gráficos, 8 guías por trimestre. Y 5.° de Primaria completo (18 guías).
+ * gráficos, 8 guías por trimestre. Y 5.° y 6.° de Primaria completos (18 y 19 guías).
  *
  * QUÉ TEMA RECIBE GUÍA. La familia ya no tiene su propio regex: un tema entra si
  * casa con alguna guía de SU grado. Antes había que mantener dos listas (la de
@@ -32,7 +32,7 @@ export const FAMILIA_MATEMATICA = {
   id: 'matematica',
   nombre: 'Matemática',
   area: /matem[aá]tica/i,
-  grados: [4, 5],
+  grados: [4, 5, 6],
   // `grado` lo pasa familiaDeTema (index.js); sin él, vale cualquier grado.
   temas: {
     test: (tema, grado) =>
@@ -2007,10 +2007,867 @@ const G5_T3 = [
   },
 ]
 
+// ── Matemática 6.° de Primaria (27-12-2026) ──────────────────────────────────
+// «Números enteros», «Adición de Z…» y «Multiplicación y división de números
+// enteros» nombran los enteros: cada una va a sus guías, no a las de las otras.
+// «Triángulos» lleva «ángulos» adentro: por eso ANGULOS mira la letra de antes.
+const ENTEROS = /^(?!.*(multiplic|divisi|adici|sustracci)).*enteros/i
+const ENTEROS_SUMA = /(adici[oó]n|sustracci[oó]n).*(enteros|\bde z\b)/i
+const ENTEROS_PRODUCTO = /(multiplic|divisi).*enteros/i
+const ANGULOS = /^(?!.*construcci)(.*[^a-z])?[aá]ngulo/i
+const CONSTRUCCION_ANGULOS = /construcci[oó]n de [aá]ngulos|bisectriz/i
+const POLIGONOS_6 = /pol[ií]gono/i
+const TRIANGULOS = /tri[aá]ngulo/i
+const VOLUMEN_6 = /volumen/i
+const COMBINADAS_6 = /combinad/i
+const RAZONES_6 = /raz[oó]n|regla de tres|inversa/i
+const PORCENTAJE = /por ciento|porcentaje|inter[eé]s/i
+const MEDIDAS_6 = /medida/i
+const POTENCIACION = /potenciaci/i
+const RADICACION = /radicaci/i
+const ESTIMACION = /estimaci/i
+const FRECUENCIAS = /frecuencia/i
+const GRAFICOS_6 = /histograma|tallo|barras dobles/i
+
+const G6 = [
+  {
+    id: 'ma6-enteros',
+    tema: ENTEROS,
+    titulo: 'Los números enteros: positivos, negativos y el cero',
+    reto: 'En Potosí amaneció a -5 °C y en Santa Cruz a 18 °C. ¿Qué significa el signo menos?',
+    calentamiento: 'Subir y bajar pisos en un edificio con sótano: piso 2, planta baja, sótano 1.',
+    explicacion:
+      'Los enteros (Z) son los positivos, los negativos y el cero. En la recta numérica los negativos van a la izquierda del 0. Un número es mayor cuanto más a la derecha está: -2 es mayor que -5. El opuesto de -8 es 8 y el valor absoluto es la distancia al cero.',
+    ejercicios: [
+      'Ubicar temperaturas de ciudades de Bolivia en una recta (7 min).',
+      'Ordenar enteros de menor a mayor (6 min).',
+      'Opuestos y valor absoluto (7 min).',
+    ],
+    juego:
+      '«La recta viva»: estudiantes con carteles de enteros se ordenan en una recta en el piso.',
+    evaluacion: {
+      hacer1: { que: 'Ubica y ordena enteros en la recta', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Interpreta enteros en situaciones reales', medicion: 'niveles' },
+      ser: { que: 'Participa con respeto en la recta viva', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Bajo cero',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ordena de menor a mayor: 5, -3, 0, -7, 2.'],
+          rotulos: ['Ordenados:'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            '-2 es mayor que -5.',
+            'El opuesto de -8 es 8.',
+            'El valor absoluto de -6 es -6.',
+          ],
+        },
+      ],
+      bitacora: 'Uso números negativos cuando: ________',
+    },
+    clave: ['-7, -3, 0, 2, 5', 'a) V   b) V   c) F, es 6'],
+  },
+  {
+    id: 'ma6-adicion-enteros',
+    tema: ENTEROS_SUMA,
+    titulo: 'Sumo números enteros',
+    reto: 'Tenía Bs 5 y debo Bs 8. ¿Cuál es mi saldo?',
+    calentamiento: 'Avanzar y retroceder en la recta: estoy en 3 y retrocedo 5.',
+    explicacion:
+      'Con el mismo signo se suman y se deja el signo: (-4) + (-6) = -10. Con distinto signo se restan y se deja el signo del de mayor valor absoluto: (+5) + (-8) = -3. Un número más su opuesto da 0.',
+    ejercicios: [
+      'Sumas en la recta numérica, con flechas (7 min).',
+      'Sumas con fichas de dos colores: una roja anula una azul (7 min).',
+      'Problemas de saldos y deudas (6 min).',
+    ],
+    juego: '«Ganancias y deudas»: con tarjetas +5 y -3, cada pareja calcula su saldo final.',
+    evaluacion: {
+      hacer1: { que: 'Suma enteros con distinto signo', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica la regla de los signos de la suma', medicion: 'niveles' },
+      ser: { que: 'Ayuda a su pareja sin darle la respuesta', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Saldos y deudas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['Suma', 'Resultado'],
+          filas: [
+            ['(+5) + (-8)', ''],
+            ['(-4) + (-6)', ''],
+            ['(-12) + (+20)', ''],
+            ['(+15) + (-15)', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'En la mañana hacía 4 °C y bajó 9 grados.',
+            '¿Qué temperatura hace ahora?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Cuando los signos son distintos yo: ________',
+    },
+    clave: ['-3 · -10 · 8 · 0', '(+4) + (-9) = -5. Hace -5 °C.'],
+  },
+  {
+    id: 'ma6-sustraccion-enteros',
+    tema: ENTEROS_SUMA,
+    titulo: 'Resto números enteros',
+    reto: '¿Cuántos grados hay de diferencia entre -5 °C y 18 °C?',
+    calentamiento: 'Opuestos rápidos: el maestro dice un entero y el curso su opuesto.',
+    explicacion:
+      'Restar un entero es sumar su opuesto: (+3) - (+7) = (+3) + (-7) = -4; (-5) - (-9) = (-5) + (+9) = 4. Así toda resta se vuelve una suma con la regla ya aprendida.',
+    ejercicios: [
+      'Convertir restas en sumas del opuesto (7 min).',
+      'Restas en parejas, comprobando en la recta (7 min).',
+      'Diferencias de temperatura entre ciudades (6 min).',
+    ],
+    juego:
+      '«El ascensor»: el maestro dice piso de salida y de llegada; el curso dice cuántos pisos.',
+    evaluacion: {
+      hacer1: { que: 'Resta enteros sumando el opuesto', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Resuelve diferencias de temperatura', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Diferencias',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve sumando el opuesto.'],
+          columnas: ['Resta', 'Resultado'],
+          filas: [
+            ['(+3) - (+7)', ''],
+            ['(-5) - (-9)', ''],
+            ['(+6) - (-4)', ''],
+            ['(-2) - (+8)', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'En Santa Cruz hay 18 °C y en Potosí -5 °C.',
+            '¿Cuántos grados de diferencia hay?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Restar un entero es lo mismo que: ________',
+    },
+    clave: ['-4 · 4 · 10 · -10', '18 - (-5) = 23. Hay 23 grados de diferencia.'],
+  },
+  {
+    id: 'ma6-angulos',
+    tema: ANGULOS,
+    titulo: 'Clasifico y mido ángulos',
+    reto: '¿Qué ángulo forman las agujas del reloj a las 3 en punto?',
+    calentamiento: 'Formar con los brazos ángulos agudos, rectos y obtusos.',
+    explicacion:
+      'Un ángulo tiene vértice y dos lados. Se mide en grados con el transportador. Agudo: menos de 90°. Recto: 90°. Obtuso: entre 90° y 180°. Llano: 180°. Complementarios suman 90° y suplementarios 180°.',
+    ejercicios: [
+      'Medir ángulos dibujados con el transportador (8 min).',
+      'Clasificar ángulos del aula: puerta, ventana, tijera (6 min).',
+      'Calcular complementarios y suplementarios (6 min).',
+    ],
+    juego:
+      '«El reloj humano»: un estudiante es el centro y dos son agujas; el curso dice el ángulo.',
+    evaluacion: {
+      hacer1: { que: 'Mide ángulos con el transportador', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Clasifica ángulos', medicion: 'niveles' },
+      ser: { que: 'Cuida y comparte el transportador', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Ángulos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe qué clase de ángulo es.'],
+          columnas: ['Medida', 'Clase'],
+          filas: [
+            ['35°', ''],
+            ['90°', ''],
+            ['120°', ''],
+            ['180°', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['El complementario de 30° es:', 'El suplementario de 70° es:'],
+        },
+      ],
+      bitacora: 'Un ángulo recto de mi casa: ________',
+    },
+    clave: ['Agudo · recto · obtuso · llano', '60° · 110°'],
+  },
+  {
+    id: 'ma6-construccion-angulos',
+    tema: CONSTRUCCION_ANGULOS,
+    titulo: 'Construyo ángulos y su bisectriz',
+    reto: '¿Cómo se parte un ángulo en dos iguales sin medirlo?',
+    calentamiento: 'Recordar las partes del transportador: centro, cero y escala.',
+    explicacion:
+      'Para trazar un ángulo: se dibuja un lado, se pone el centro del transportador en el vértice, el cero sobre el lado, se marca la medida y se une. La bisectriz divide un ángulo en dos iguales y se traza con compás.',
+    ejercicios: [
+      'Trazar ángulos de 45°, 60° y 135° (8 min).',
+      'Trazar la bisectriz de un ángulo con compás (7 min).',
+      'Comprobar midiendo las dos mitades (5 min).',
+    ],
+    juego:
+      '«Dictado de ángulos»: el maestro dicta, todos trazan, y la pareja revisa con transportador.',
+    evaluacion: {
+      hacer1: { que: 'Traza ángulos con el transportador', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Traza la bisectriz con compás', medicion: 'niveles' },
+      ser: { que: 'Trabaja con orden y precisión', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Trazo ángulos',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Traza cada ángulo con el transportador.'],
+          cuadros: ['45°', '60°', '135°'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Traza la bisectriz del ángulo de 60°.', '¿Cuánto mide cada mitad?'],
+          rotulos: ['Cada mitad mide:'],
+        },
+      ],
+      bitacora: 'El paso más difícil al usar el transportador: ________',
+    },
+    clave: ['Los ángulos trazados con su medida exacta.', 'Cada mitad mide 30°.'],
+  },
+  {
+    id: 'ma6-poligonos',
+    tema: POLIGONOS_6,
+    titulo: 'Polígonos regulares: lados, diagonales y perímetro',
+    reto: '¿Por qué las celdas de un panal de abejas son hexágonos?',
+    calentamiento: 'Nombrar polígonos por su número de lados: triángulo, cuadrilátero, pentágono…',
+    explicacion:
+      'Un polígono regular tiene todos sus lados y ángulos iguales. Su perímetro es el lado por el número de lados. Las diagonales unen vértices no vecinos: un polígono de n lados tiene n × (n - 3) ÷ 2. Sus ángulos interiores suman (n - 2) × 180°.',
+    ejercicios: [
+      'Trazar diagonales de un pentágono y un hexágono y contarlas (8 min).',
+      'Perímetros de polígonos regulares (6 min).',
+      'Suma de ángulos interiores partiendo en triángulos (6 min).',
+    ],
+    juego: '«Polígonos con lana»: cada grupo forma un polígono con una lana y lo nombra.',
+    evaluacion: {
+      hacer1: { que: 'Calcula perímetros y diagonales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Clasifica polígonos regulares', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo con la lana', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Polígonos regulares',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Polígono', 'Lados', 'Diagonales'],
+          filas: [
+            ['Pentágono', '', ''],
+            ['Hexágono', '', ''],
+            ['Octágono', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: [
+            'Perímetro de un hexágono regular de 4 cm de lado:',
+            'Suma de los ángulos de un pentágono:',
+          ],
+        },
+      ],
+      bitacora: 'Un polígono regular que vi en la calle: ________',
+    },
+    clave: ['Pentágono: 5 lados, 5 diagonales · Hexágono: 6, 9 · Octágono: 8, 20', '24 cm · 540°'],
+  },
+  {
+    id: 'ma6-triangulos',
+    tema: TRIANGULOS,
+    titulo: 'Los triángulos: clases y suma de sus ángulos',
+    reto: 'Si recortas las tres puntas de un triángulo y las juntas, ¿qué ángulo forman?',
+    calentamiento: 'Buscar triángulos en estructuras: techos, puentes, el teleférico.',
+    explicacion:
+      'Por sus lados: equilátero (3 iguales), isósceles (2 iguales) y escaleno (ninguno igual). Por sus ángulos: acutángulo, rectángulo y obtusángulo. Los tres ángulos de todo triángulo suman 180°.',
+    ejercicios: [
+      'Recortar las puntas de un triángulo y juntarlas en una recta (6 min).',
+      'Clasificar triángulos por lados y por ángulos (7 min).',
+      'Calcular el ángulo que falta (7 min).',
+    ],
+    juego:
+      '«Triángulos con el cuerpo»: grupos de tres forman con cuerdas el triángulo que se dicta.',
+    evaluacion: {
+      hacer1: { que: 'Calcula el ángulo que falta', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Clasifica triángulos por lados y ángulos', medicion: 'niveles' },
+      ser: { que: 'Comparte sus tijeras y materiales', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Las puntas del triángulo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula el ángulo que falta.'],
+          columnas: ['Ángulo 1', 'Ángulo 2', 'Ángulo 3'],
+          filas: [
+            ['50°', '60°', ''],
+            ['90°', '35°', ''],
+            ['60°', '60°', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['¿Qué triángulo tiene sus tres lados iguales?'],
+          rotulos: ['Respuesta:'],
+        },
+      ],
+      bitacora: 'Los ángulos de un triángulo siempre suman: ________',
+    },
+    clave: ['70° · 55° · 60° (equilátero)', 'El triángulo equilátero.'],
+  },
+  {
+    id: 'ma6-volumen',
+    tema: VOLUMEN_6,
+    titulo: 'Área y volumen del cubo y el paralelepípedo',
+    reto: '¿Cuántos litros de agua caben en el tanque de la escuela?',
+    calentamiento: 'Área de cuadrados y rectángulos de memoria: 3 × 3, 5 × 4.',
+    explicacion:
+      'El volumen de un paralelepípedo es largo × ancho × alto; el del cubo, arista × arista × arista. El área total es la suma de sus caras: en el cubo, 6 × arista × arista. 1 m³ = 1.000 litros.',
+    ejercicios: [
+      'Medir cajas y calcular su volumen (8 min).',
+      'Área total de un cubo con su desarrollo plano (6 min).',
+      'El tanque de agua: m³ y litros (6 min).',
+    ],
+    juego: '«La caja exacta»: cada grupo arma con cartulina una caja de 60 cm³.',
+    evaluacion: {
+      hacer1: { que: 'Calcula volúmenes y áreas totales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Convierte m³ a litros', medicion: 'niveles' },
+      ser: { que: 'Trae y comparte su material', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El tanque de agua',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula.'],
+          columnas: ['Cuerpo', 'Medidas', 'Volumen'],
+          filas: [
+            ['Cubo', '3 cm de arista', ''],
+            ['Caja', '5 cm × 4 cm × 3 cm', ''],
+            ['Tanque', '2 m × 1 m × 1 m', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['Área total del cubo de 3 cm:', 'Litros que caben en el tanque:'],
+        },
+      ],
+      bitacora: 'El volumen de mi mochila es más o menos: ________',
+    },
+    clave: ['27 cm³ · 60 cm³ · 2 m³', '6 × 3 × 3 = 54 cm² · 2.000 litros'],
+  },
+]
+
+const G6_T2 = [
+  {
+    id: 'ma6-producto-enteros',
+    tema: ENTEROS_PRODUCTO,
+    titulo: 'Multiplico y divido números enteros',
+    reto: 'Si pierdo Bs 3 cada día durante 4 días, ¿cómo cambia mi dinero?',
+    calentamiento: 'Tablas de multiplicar con aplausos.',
+    explicacion:
+      'Ley de los signos: signos iguales dan positivo, signos distintos dan negativo. (-5) × (-6) = 30; (-3) × (+4) = -12. En la división es igual: (-36) ÷ (-9) = 4; (+48) ÷ (-6) = -8.',
+    ejercicios: [
+      'Descubrir la ley de los signos con una tabla que se va completando (7 min).',
+      'Multiplicaciones y divisiones en parejas (7 min).',
+      'Problemas de pérdidas y ganancias (6 min).',
+    ],
+    juego: '«Signos al vuelo»: el maestro dice dos signos y el curso levanta + o -.',
+    evaluacion: {
+      hacer1: { que: 'Multiplica y divide enteros', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Aplica la ley de los signos', medicion: 'niveles' },
+      ser: { que: 'Respeta el turno al responder', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La ley de los signos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['(-3) × (+4)', ''],
+            ['(-5) × (-6)', ''],
+            ['(+7) × (-2)', ''],
+            ['(-20) ÷ (+4)', ''],
+            ['(-36) ÷ (-9)', ''],
+            ['(+48) ÷ (-6)', ''],
+          ],
+        },
+      ],
+      bitacora: 'Menos por menos da: ________',
+    },
+    clave: ['-12 · 30 · -14 · -5 · 4 · -8'],
+  },
+  {
+    id: 'ma6-combinadas',
+    tema: COMBINADAS_6,
+    titulo: 'Operaciones combinadas y su orden',
+    reto: '¿Cuánto es 5 + 3 × 4? ¿32 o 17?',
+    calentamiento: 'Cálculo mental de las cuatro operaciones.',
+    explicacion:
+      'El orden: primero lo que está entre paréntesis, después potencias, luego multiplicaciones y divisiones (de izquierda a derecha) y al final sumas y restas. 5 + 3 × 4 = 5 + 12 = 17; (5 + 3) × 4 = 32.',
+    ejercicios: [
+      'Resolver paso a paso en la pizarra, subrayando lo que va primero (8 min).',
+      'Cada pareja resuelve tres y compara (7 min).',
+      'Poner paréntesis para que dé un resultado dado (5 min).',
+    ],
+    juego:
+      '«El paréntesis mágico»: gana el grupo que pone los paréntesis para llegar al número pedido.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve operaciones combinadas en orden', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica qué operación va primero', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: '¿Qué va primero?',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en orden.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['5 + 3 × 4', ''],
+            ['(5 + 3) × 4', ''],
+            ['20 - 12 ÷ 4', ''],
+            ['2 × (10 - 4) + 6', ''],
+            ['36 ÷ (2 + 4) - 3', ''],
+          ],
+        },
+      ],
+      bitacora: 'Lo que hago primero en una operación combinada: ________',
+    },
+    clave: ['17 · 32 · 17 · 18 · 3'],
+  },
+  {
+    id: 'ma6-regla-de-tres',
+    tema: RAZONES_6,
+    titulo: 'Regla de tres directa e inversa',
+    reto: 'Si 4 albañiles hacen un muro en 12 días, ¿en cuántos días lo hacen 6?',
+    calentamiento: '¿Si aumenta uno, aumenta o disminuye el otro? Ejemplos rápidos.',
+    explicacion:
+      'Directa: si una magnitud aumenta, la otra también (más kilos, más precio); se multiplica en cruz. Inversa: si una aumenta, la otra disminuye (más albañiles, menos días); se multiplica en línea y se divide: 4 × 12 ÷ 6 = 8.',
+    ejercicios: [
+      'Decidir si cada situación es directa o inversa (6 min).',
+      'Un problema de cada tipo, guiado (8 min).',
+      'Problemas en parejas (6 min).',
+    ],
+    juego:
+      '«¿Directa o inversa?»: el maestro dice una situación y el curso se para (directa) o se agacha.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve regla de tres directa e inversa', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Distingue si es directa o inversa', medicion: 'niveles' },
+      ser: { que: 'Escucha el razonamiento de los demás', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Albañiles y grifos',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            '4 albañiles hacen un muro en 12 días.',
+            '¿En cuántos días lo hacen 6 albañiles?',
+          ],
+          rotulos: ['¿Directa o inversa?', 'Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            '3 grifos llenan un tanque en 10 horas.',
+            '¿En cuántas horas lo llenan 5 grifos?',
+          ],
+          rotulos: ['¿Directa o inversa?', 'Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Una situación inversa de mi vida: ________',
+    },
+    clave: [
+      'Inversa. 4 × 12 ÷ 6 = 8. Lo hacen en 8 días.',
+      'Inversa. 3 × 10 ÷ 5 = 6. Lo llenan en 6 horas.',
+    ],
+  },
+  {
+    id: 'ma6-porcentaje',
+    tema: PORCENTAJE,
+    titulo: 'El tanto por ciento',
+    reto: 'Una chamarra de Bs 150 tiene 20 % de descuento. ¿Cuánto pago?',
+    calentamiento: 'Mitad, cuarto y décima parte de cantidades redondas.',
+    explicacion:
+      'El tanto por ciento es una razón sobre 100: 25 % es 25 de cada 100. Para calcularlo se multiplica la cantidad por el porcentaje y se divide entre 100. Atajos: 50 % es la mitad, 25 % la cuarta parte, 10 % la décima parte.',
+    ejercicios: [
+      'Calcular porcentajes con los atajos (6 min).',
+      'Descuentos de una tienda (7 min).',
+      'Porcentaje del curso: ¿qué % son niñas? (7 min).',
+    ],
+    juego:
+      '«La rebaja»: cada grupo tiene un catálogo y un porcentaje de descuento; calcula el precio final.',
+    evaluacion: {
+      hacer1: { que: 'Calcula porcentajes de una cantidad', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Resuelve problemas de descuento', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo y respeta turnos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Rebajas',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Calcula.'],
+          rotulos: ['25 % de 80 =', '10 % de 350 =', '50 % de 46 ='],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Una chamarra cuesta Bs 150 y tiene 20 % de descuento.', '¿Cuánto pago?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Vi un descuento en: ________',
+    },
+    clave: ['20 · 35 · 23', '150 × 20 ÷ 100 = 30 de descuento; 150 - 30 = 120. Pago Bs 120.'],
+  },
+  {
+    id: 'ma6-interes-simple',
+    tema: PORCENTAJE,
+    titulo: 'El interés simple',
+    reto: 'Si ahorras Bs 1.000 en el banco al 5 % al año, ¿cuánto ganas en 2 años?',
+    calentamiento: 'Calcular el 5 % y el 10 % de cantidades redondas.',
+    explicacion:
+      'El interés es lo que paga el banco por guardar el dinero (o lo que cobra por prestarlo). Interés simple = capital × tasa × tiempo ÷ 100. Con Bs 1.000 al 5 % anual por 2 años: 1.000 × 5 × 2 ÷ 100 = Bs 100.',
+    ejercicios: [
+      'Calcular el interés de un ahorro guiado (7 min).',
+      'Comparar dos bancos con distinta tasa (7 min).',
+      'Discutir: ¿conviene un préstamo con interés alto? (6 min).',
+    ],
+    juego:
+      '«El banco del curso»: cada grupo es un banco y ofrece una tasa; los demás eligen el mejor.',
+    evaluacion: {
+      hacer1: { que: 'Calcula el interés simple', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Compara opciones de ahorro', medicion: 'niveles' },
+      ser: { que: 'Valora el ahorro en la familia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi ahorro',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ahorro Bs 1.000 al 5 % anual durante 2 años.', '¿Cuánto interés gano?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ahorro Bs 2.000 al 3 % anual durante 1 año.', '¿Cuánto tengo al final?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Ahorrar me sirve para: ________',
+    },
+    clave: ['1.000 × 5 × 2 ÷ 100 = 100. Gano Bs 100.', '2.000 × 3 × 1 ÷ 100 = 60; tengo Bs 2.060.'],
+  },
+  {
+    id: 'ma6-escalas',
+    tema: MEDIDAS_6,
+    titulo: 'Proporcionalidad y medida: las escalas',
+    reto: 'En el mapa, de La Paz a Oruro hay 3 cm. ¿Cuántos km son en la realidad?',
+    calentamiento: 'Conversiones rápidas: 1 km = ___ m = ___ cm.',
+    explicacion:
+      'Una escala dice cuántas veces se achicó lo real: 1 : 100 significa que 1 cm del plano son 100 cm (1 m) reales. Se resuelve como una proporción. En el mapa de Bolivia con escala 1 : 7.000.000, 1 cm son 70 km.',
+    ejercicios: [
+      'Medir el aula y dibujar su plano a escala 1 : 50 (8 min).',
+      'Distancias en un mapa de Bolivia con su escala (7 min).',
+      'Convertir las distancias a km (5 min).',
+    ],
+    juego: '«Viaje por Bolivia»: cada grupo mide en el mapa una ruta y calcula los km reales.',
+    evaluacion: {
+      hacer1: { que: 'Calcula distancias reales con la escala', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Dibuja un plano a escala', medicion: 'niveles' },
+      ser: { que: 'Trabaja con orden y precisión', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Planos y mapas',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escala 1 : 50. ¿Cuánto mide en la realidad?'],
+          rotulos: ['4 cm en el plano =', '10 cm en el plano ='],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'Escala 1 : 7.000.000 (1 cm = 70 km).',
+            '¿Cuántos km son 3 cm en el mapa?',
+          ],
+          rotulos: ['Respuesta:'],
+        },
+      ],
+      bitacora: 'La escala de un mapa sirve para: ________',
+    },
+    clave: ['200 cm = 2 m · 500 cm = 5 m', '3 × 70 = 210 km'],
+  },
+]
+
+const G6_T3 = [
+  {
+    id: 'ma6-potenciacion',
+    tema: POTENCIACION,
+    titulo: 'Potenciación y sus propiedades',
+    reto: '¿Por qué 2³ × 2² no es 2 elevado a 6?',
+    calentamiento: 'Cuadrados y cubos de memoria: 4², 3³, 10³.',
+    explicacion:
+      'Propiedades: producto de potencias de igual base, se suman los exponentes; cociente, se restan; potencia de una potencia, se multiplican; todo número elevado a 0 es 1. 2³ × 2² = 2 elevado a 5 = 32.',
+    ejercicios: [
+      'Comprobar cada propiedad desarrollando las multiplicaciones (8 min).',
+      'Aplicar las propiedades en parejas (7 min).',
+      'Encontrar el error en potencias mal resueltas (5 min).',
+    ],
+    juego: '«Dominó de potencias»: fichas con potencias y resultados que se juntan.',
+    evaluacion: {
+      hacer1: { que: 'Aplica las propiedades de la potenciación', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica por qué se suman los exponentes', medicion: 'niveles' },
+      ser: { que: 'Persevera ante el error', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Propiedades de las potencias',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe como una sola potencia y calcula.'],
+          columnas: ['Operación', 'Una potencia', 'Resultado'],
+          filas: [
+            ['2³ × 2²', '', ''],
+            ['5³ ÷ 5', '', ''],
+            ['(3²)²', '', ''],
+            ['7 elevado a 0', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'La propiedad que más me sirvió: ________',
+    },
+    clave: ['2 elevado a 5 = 32 · 5² = 25 · 3 elevado a 4 = 81 · 1'],
+  },
+  {
+    id: 'ma6-radicacion',
+    tema: RADICACION,
+    titulo: 'La radicación: raíz cuadrada y cúbica',
+    reto: 'Un terreno cuadrado tiene 49 m². ¿Cuánto mide cada lado?',
+    calentamiento: 'Cuadrados perfectos: 1, 4, 9, 16, 25… en cadena.',
+    explicacion:
+      'La radicación es la operación inversa de la potenciación: la raíz cuadrada de 49 es 7 porque 7² = 49. La raíz cúbica de 27 es 3 porque 3³ = 27. Partes: radicando, índice y raíz.',
+    ejercicios: [
+      'Raíces cuadradas con cuadrados de papel cuadriculado (7 min).',
+      'Raíces cúbicas con cubos (6 min).',
+      'Problemas de terrenos cuadrados (7 min).',
+    ],
+    juego:
+      '«¿Qué número al cuadrado?»: el maestro dice un cuadrado perfecto y el curso dice su raíz.',
+    evaluacion: {
+      hacer1: { que: 'Calcula raíces cuadradas y cúbicas exactas', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Relaciona raíz y potencia', medicion: 'niveles' },
+      ser: { que: 'Participa con orden', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Raíces exactas',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Calcula.'],
+          rotulos: [
+            'Raíz cuadrada de 49 =',
+            'Raíz cuadrada de 81 =',
+            'Raíz cuadrada de 144 =',
+            'Raíz cúbica de 27 =',
+            'Raíz cúbica de 64 =',
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Un terreno cuadrado tiene 49 m².', '¿Cuánto mide cada lado?'],
+          rotulos: ['Respuesta:'],
+        },
+      ],
+      bitacora: 'La raíz es lo contrario de: ________',
+    },
+    clave: ['7 · 9 · 12 · 3 · 4', 'Cada lado mide 7 m.'],
+  },
+  {
+    id: 'ma6-estimacion-radicales',
+    tema: ESTIMACION,
+    titulo: 'Estimo raíces que no son exactas',
+    reto: '¿Entre qué números está la raíz cuadrada de 50?',
+    calentamiento: 'Cuadrados perfectos hasta el 144.',
+    explicacion:
+      'Si un número no es cuadrado perfecto, su raíz está entre dos enteros: 50 está entre 49 (7²) y 64 (8²), así que su raíz está entre 7 y 8, más cerca de 7. Se puede afinar probando 7,1 × 7,1.',
+    ejercicios: [
+      'Ubicar raíces entre dos enteros (7 min).',
+      'Decidir a cuál entero está más cerca (6 min).',
+      'Afinar con un decimal probando multiplicaciones (7 min).',
+    ],
+    juego: '«Caliente o frío»: el curso estima una raíz y el maestro dice si está cerca o lejos.',
+    evaluacion: {
+      hacer1: { que: 'Ubica una raíz entre dos enteros', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Estima con un decimal', medicion: 'niveles' },
+      ser: { que: 'Acepta el error como parte del aprendizaje', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Raíces aproximadas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['¿Entre qué enteros está la raíz cuadrada?'],
+          columnas: ['Número', 'Entre', 'Más cerca de'],
+          filas: [
+            ['50', '', ''],
+            ['20', '', ''],
+            ['90', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Para estimar una raíz primero busco: ________',
+    },
+    clave: [
+      '50: entre 7 y 8, más cerca de 7 · 20: entre 4 y 5, más cerca de 4 · 90: entre 9 y 10, más cerca de 9',
+    ],
+  },
+  {
+    id: 'ma6-frecuencias',
+    tema: FRECUENCIAS,
+    titulo: 'Tablas de frecuencia con datos agrupados',
+    reto: '¿En qué rango de notas está la mayoría del curso?',
+    calentamiento: 'Ordenar 12 datos de menor a mayor.',
+    explicacion:
+      'Cuando hay muchos datos distintos se agrupan en intervalos del mismo ancho (40 a 49, 50 a 59…). La frecuencia es cuántos datos caen en cada intervalo; la suma de las frecuencias es el total de datos.',
+    ejercicios: [
+      'Agrupar 12 notas en intervalos de 10 (8 min).',
+      'Completar la columna de frecuencias y comprobar el total (6 min).',
+      'Responder: ¿qué intervalo tiene más datos? (6 min).',
+    ],
+    juego:
+      '«Fila por intervalo»: cada estudiante con una tarjeta se pone en la fila de su intervalo.',
+    evaluacion: {
+      hacer1: { que: 'Agrupa datos en intervalos', medicion: 'niveles' },
+      hacer2: { que: 'Completa la tabla de frecuencias', medicion: 'cotejo' },
+      ser: { que: 'Trabaja con orden y limpieza', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Notas agrupadas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: [
+            'Notas: 45, 48, 52, 55, 57, 61, 63, 64, 66, 72, 75, 88.',
+            'Cuenta cuántas hay en cada intervalo.',
+          ],
+          columnas: ['Intervalo', 'Frecuencia'],
+          filas: [
+            ['40 a 49', ''],
+            ['50 a 59', ''],
+            ['60 a 69', ''],
+            ['70 a 79', ''],
+            ['80 a 89', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['Total de datos:', 'Intervalo con más notas:'],
+        },
+      ],
+      bitacora: 'Agrupar datos sirve para: ________',
+    },
+    clave: ['2 · 3 · 4 · 2 · 1', '12 · de 60 a 69'],
+  },
+  {
+    id: 'ma6-histograma',
+    tema: GRAFICOS_6,
+    titulo: 'El histograma y las barras dobles',
+    reto: '¿Quiénes duermen más horas: las niñas o los niños del curso?',
+    calentamiento: 'Leer un gráfico de barras de la pizarra.',
+    explicacion:
+      'El histograma dibuja una tabla de datos agrupados: las barras van pegadas porque los intervalos son seguidos. El gráfico de barras dobles compara dos grupos en cada categoría con dos colores y una leyenda.',
+    ejercicios: [
+      'Dibujar el histograma de las notas agrupadas (8 min).',
+      'Encuesta de horas de sueño por niñas y niños (6 min).',
+      'Dibujar las barras dobles con su leyenda (6 min).',
+    ],
+    juego: '«¿Qué dice el gráfico?»: cada grupo hace dos preguntas sobre el gráfico de otro.',
+    evaluacion: {
+      hacer1: { que: 'Construye un histograma', medicion: 'niveles' },
+      hacer2: { que: 'Compara grupos con barras dobles', medicion: 'niveles' },
+      ser: { que: 'Respeta los datos de sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Gráficos que comparan',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: [
+            'Dibuja el histograma de las notas agrupadas.',
+            'Las barras van pegadas.',
+          ],
+          cuadros: ['Histograma'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            'En el histograma las barras van separadas.',
+            'Las barras dobles comparan dos grupos.',
+            'Un gráfico de barras dobles necesita una leyenda.',
+          ],
+        },
+      ],
+      bitacora: 'Lo que descubrí con las barras dobles: ________',
+    },
+    clave: [
+      'El histograma con alturas 2, 3, 4, 2 y 1, barras pegadas.',
+      'a) F, van pegadas   b) V   c) V',
+    ],
+  },
+]
+
 // «Meses» de 4 en el orden del año (ver GUIAS_POR_MES en index.js): números y
 // suma; resta y geometría; multiplicación y división; medidas y romanos;
 // fracciones; decimales y gráficos.
 export const GUIAS_MATEMATICA = {
   4: [...G4, ...G4_T2, ...G4_T3],
   5: [...G5, ...G5_T2, ...G5_T3],
+  6: [...G6, ...G6_T2, ...G6_T3],
 }
