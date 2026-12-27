@@ -3988,7 +3988,7 @@ const C4 = [
   },
   {
     id: 'cl4-reglas-juego',
-    tema: /reglas de juego/i,
+    tema: /reglas del? juego/i,
     titulo: 'Las reglas de juego',
     reto: '¿Cómo le explicarías a un niño de otro país cómo se juega a la rayuela?',
     calentamiento: 'Nombrar juegos tradicionales: rayuela, trompo, canicas, la soga.',
@@ -4898,7 +4898,7 @@ const C6 = [
   },
   {
     id: 'cl6-mito',
-    tema: /\bmito\b/i,
+    tema: /\bmitos?\b/i,
     titulo: 'El mito',
     reto: '¿Cómo explicaban los pueblos antiguos el nacimiento del sol y la luna?',
     calentamiento: 'Escuchar el inicio del mito de Manco Kapac y Mama Ocllo.',
@@ -5392,7 +5392,1701 @@ const C6 = [
   },
 ]
 
-export const GUIAS_COMUNICACION = { 1: C1, 2: C2, 3: C3, 4: C4, 5: C5, 6: C6 }
+// Temas que completan los 12 por trimestre en 4.° a 6.° (27-12-2026): gramática,
+// ortografía y técnicas de estudio que ninguna guía de tipo de texto cubría.
+const K4 = [
+  {
+    id: 'cl4-sustantivo',
+    tema: /el sustantivo: g[eé]nero/i,
+    titulo: 'El sustantivo: género y número',
+    reto: '¿Se dice «la mesa» o «el mesa»?',
+    calentamiento: 'Nombrar cosas del aula y decir «el» o «la» antes de cada una.',
+    explicacion:
+      'El sustantivo nombra personas, animales, cosas, lugares o ideas. Tiene género: masculino (el niño, el árbol) o femenino (la niña, la flor). Y número: singular, uno (el libro), o plural, varios (los libros). Para el plural se agrega -s o -es: lápiz, lápices.',
+    ejercicios: [
+      'Clasificar sustantivos por género (6 min).',
+      'Pasar sustantivos a plural (7 min).',
+      'Escribir oraciones cambiando género y número (7 min).',
+    ],
+    juego:
+      '«Cambia la tarjeta»: el maestro dice un sustantivo y los grupos lo dicen en femenino o plural.',
+    evaluacion: {
+      hacer1: { que: 'Identifica género y número', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Forma plurales correctamente', medicion: 'conteo', meta: 5 },
+      ser: { que: 'Corrige con respeto los errores de otros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Género y número',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Singular', 'Plural'],
+          filas: [
+            ['el pez', ''],
+            ['la canción', ''],
+            ['el árbol', ''],
+            ['la luz', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cinco sustantivos de mi casa: ________',
+    },
+    clave: ['los peces · las canciones · los árboles · las luces'],
+  },
+  {
+    id: 'cl4-clases-sustantivo',
+    tema: /clases de sustantivos/i,
+    titulo: 'Clases de sustantivos',
+    reto: '¿«Bolivia» y «país» se escriben igual?',
+    calentamiento: 'Escribir en la pizarra: perro, Firulais, jauría.',
+    explicacion:
+      'Sustantivos comunes nombran en general (río, ciudad) y van con minúscula. Propios nombran uno en particular (Pilcomayo, Sucre) y van con mayúscula. Individuales nombran uno (árbol, oveja). Colectivos nombran un grupo en singular (bosque, rebaño, enjambre).',
+    ejercicios: [
+      'Clasificar sustantivos en común o propio (6 min).',
+      'Unir individuales con su colectivo (7 min).',
+      'Escribir un párrafo con los cuatro tipos (7 min).',
+    ],
+    juego:
+      '«Colectivos»: el maestro dice «oveja» y el grupo que primero dice «rebaño» gana un punto.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica sustantivos', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Relaciona individuales y colectivos', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Participa con entusiasmo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Clases de sustantivos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el colectivo.'],
+          columnas: ['Individual', 'Colectivo'],
+          filas: [
+            ['árbol', ''],
+            ['oveja', ''],
+            ['abeja', ''],
+            ['pez', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un sustantivo propio de mi comunidad: ________',
+    },
+    clave: ['bosque · rebaño · enjambre · cardumen'],
+  },
+  {
+    id: 'cl4-punto-mayusculas',
+    tema: /el punto y las may[uú]sculas/i,
+    titulo: 'El punto y las mayúsculas',
+    reto: '¿Dónde termina una oración?',
+    calentamiento: 'Leer en voz alta un texto sin puntos y ver qué pasa.',
+    explicacion:
+      'El punto indica el final de una oración. Hay punto seguido (sigue el mismo tema en la misma línea), punto y aparte (cambia de idea, nuevo párrafo) y punto final (termina el texto). Después del punto se escribe con mayúscula. También van con mayúscula los nombres propios.',
+    ejercicios: [
+      'Poner puntos a un texto (7 min).',
+      'Corregir mayúsculas (6 min).',
+      'Escribir un texto de dos párrafos (7 min).',
+    ],
+    juego:
+      '«Semáforo del punto»: al leer, el curso se detiene en cada punto; quien sigue de largo pierde.',
+    evaluacion: {
+      hacer1: { que: 'Usa el punto correctamente', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Usa mayúsculas correctamente', medicion: 'conteo', meta: 5 },
+      ser: { que: 'Revisa su escritura', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El punto',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon los puntos y mayúsculas.'],
+          rotulos: ['mi perro se llama toby le gusta correr en la plaza'],
+        },
+      ],
+      bitacora: 'Cuántos puntos tiene mi texto: ________',
+    },
+    clave: ['Mi perro se llama Toby. Le gusta correr en la plaza.'],
+  },
+  {
+    id: 'cl4-silabas',
+    tema: /s[ií]labas t[oó]nicas/i,
+    titulo: 'Sílabas tónicas y átonas',
+    reto: '¿Dónde suena más fuerte «camión»?',
+    calentamiento: 'Aplaudir las sílabas de su nombre y golpear más fuerte la que suena más.',
+    explicacion:
+      'Todas las palabras tienen una sílaba que suena más fuerte: la sílaba tónica (ca-MIÓN, ME-sa). Las demás son átonas. A veces la tónica lleva tilde y a veces no.',
+    ejercicios: [
+      'Separar en sílabas y marcar la tónica (8 min).',
+      'Clasificar palabras por la posición de la tónica (6 min).',
+      'Leer con énfasis (6 min).',
+    ],
+    juego: '«Golpe fuerte»: el curso aplaude sílabas y da un pisotón en la tónica.',
+    evaluacion: {
+      hacer1: { que: 'Identifica la sílaba tónica', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Separa en sílabas', medicion: 'conteo', meta: 8 },
+      ser: { que: 'Escucha con atención', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La sílaba fuerte',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Separa y marca la tónica.'],
+          columnas: ['Palabra', 'Sílabas', 'Tónica'],
+          filas: [
+            ['ventana', '', ''],
+            ['árbol', '', ''],
+            ['canción', '', ''],
+            ['pájaro', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'La sílaba tónica de mi nombre: ________',
+    },
+    clave: ['ven-ta-na, ta · ár-bol, ár · can-ción, ción · pá-ja-ro, pá'],
+  },
+  {
+    id: 'cl4-acentuacion',
+    tema: /agudas, graves y esdr[uú]julas/i,
+    titulo: 'Palabras agudas, graves y esdrújulas',
+    reto: '¿Por qué «sofá» lleva tilde y «mesa» no?',
+    calentamiento: 'Repasar la sílaba tónica con aplausos.',
+    explicacion:
+      'Según su sílaba tónica: agudas, la última (ca-fé, re-loj): llevan tilde si terminan en n, s o vocal. Graves, la penúltima (ár-bol, me-sa): llevan tilde si NO terminan en n, s o vocal. Esdrújulas, la antepenúltima (mú-si-ca): siempre llevan tilde.',
+    ejercicios: [
+      'Clasificar palabras (8 min).',
+      'Decidir si llevan tilde (7 min).',
+      'Corregir un texto (5 min).',
+    ],
+    juego:
+      '«Tres casas»: tres zonas del aula; los niños corren a la casa aguda, grave o esdrújula.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica palabras por su acento', medicion: 'conteo', meta: 9 },
+      hacer2: { que: 'Aplica las reglas de la tilde', medicion: 'conteo', meta: 6 },
+      ser: { que: 'Revisa con paciencia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Agudas, graves y esdrújulas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Clasifica.'],
+          columnas: ['Palabra', 'Aguda, grave o esdrújula'],
+          filas: [
+            ['canción', ''],
+            ['lápiz', ''],
+            ['número', ''],
+            ['papel', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una esdrújula que uso mucho: ________',
+    },
+    clave: ['aguda · grave · esdrújula · aguda'],
+  },
+  {
+    id: 'cl4-prefijos',
+    tema: /prefijos y sufijos/i,
+    titulo: 'Prefijos y sufijos: formamos palabras',
+    reto: '¿Qué cambia entre «hacer» y «deshacer»?',
+    calentamiento: 'Escribir «feliz», «infeliz», «felicidad».',
+    explicacion:
+      'Muchas palabras se forman agregando partes a una raíz. El prefijo va antes y cambia el significado: des- (deshacer), in- (inútil), re- (releer), pre- (prever). El sufijo va después: -ero (panadero), -ito (perrito), -dad (bondad), -mente (rápidamente).',
+    ejercicios: [
+      'Separar prefijo, raíz y sufijo (7 min).',
+      'Formar palabras nuevas (7 min).',
+      'Escribir su significado (6 min).',
+    ],
+    juego:
+      '«Fábrica de palabras»: con tarjetas de raíces, prefijos y sufijos, los grupos forman la mayor cantidad.',
+    evaluacion: {
+      hacer1: { que: 'Identifica prefijos y sufijos', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Forma palabras nuevas', medicion: 'conteo', meta: 6 },
+      ser: { que: 'Trabaja en equipo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Formamos palabras',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Forma palabras.'],
+          columnas: ['Raíz', 'Con prefijo', 'Con sufijo'],
+          filas: [
+            ['hacer', '', ''],
+            ['leer', '', ''],
+            ['pan', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una palabra nueva que formé: ________',
+    },
+    clave: ['deshacer · releer · panadero'],
+  },
+  {
+    id: 'cl4-pronombres',
+    tema: /pronombres relativos/i,
+    titulo: 'Los pronombres relativos',
+    reto: '¿Cómo unir «Tengo un perro» y «El perro es negro»?',
+    calentamiento: 'Unir dos oraciones cortas en una sola en la pizarra.',
+    explicacion:
+      'Los pronombres reemplazan al sustantivo para no repetirlo. Los relativos (que, quien, cual, cuyo, donde) unen dos oraciones y se refieren a algo ya dicho: «Tengo un perro que es negro». «La niña con quien juego vive aquí».',
+    ejercicios: [
+      'Subrayar pronombres relativos (6 min).',
+      'Unir pares de oraciones (8 min).',
+      'Escribir tres oraciones propias (6 min).',
+    ],
+    juego: '«Une las piezas»: los grupos unen tarjetas de oraciones con el relativo correcto.',
+    evaluacion: {
+      hacer1: { que: 'Identifica pronombres relativos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Une oraciones con relativos', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Comparte sus ideas', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Relativos',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Une con que, quien o donde.'],
+          rotulos: ['Visité el pueblo. Nací en el pueblo.', 'Tengo una amiga. Mi amiga canta.'],
+        },
+      ],
+      bitacora: 'Una oración con «que»: ________',
+    },
+    clave: ['Visité el pueblo donde nací. · Tengo una amiga que canta.'],
+  },
+  {
+    id: 'cl4-modos-verbo',
+    tema: /modos del verbo/i,
+    titulo: 'Los modos del verbo',
+    reto: '¿Es igual «come», «comas» y «¡come!»?',
+    calentamiento: 'Decir la misma acción como hecho, deseo y orden.',
+    explicacion:
+      'El verbo expresa acciones. Sus modos muestran la actitud de quien habla: indicativo, hechos reales (Juan come); subjuntivo, deseos o dudas (Ojalá Juan coma); imperativo, órdenes o pedidos (¡Come, Juan!).',
+    ejercicios: [
+      'Clasificar oraciones por modo (7 min).',
+      'Transformar una oración a los tres modos (7 min).',
+      'Escribir instrucciones en imperativo (6 min).',
+    ],
+    juego: '«El mandón»: un niño da órdenes en imperativo y el curso las cumple.',
+    evaluacion: {
+      hacer1: { que: 'Identifica el modo del verbo', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Transforma oraciones', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Pide las cosas con cortesía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Modos del verbo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el modo.'],
+          columnas: ['Oración', 'Modo'],
+          filas: [
+            ['Mañana llueve.', ''],
+            ['Ojalá llueva.', ''],
+            ['¡Cierra la ventana!', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un deseo en subjuntivo: ________',
+    },
+    clave: ['indicativo · subjuntivo · imperativo'],
+  },
+  {
+    id: 'cl4-homonimas',
+    tema: /par[oó]nimas|hom[oó]nimas|hom[oó]grafas/i,
+    titulo: 'Palabras homónimas, homófonas y parónimas',
+    reto: '¿«Vaca» y «baca» significan lo mismo?',
+    calentamiento: 'Escribir «vino» (bebida) y «vino» (de venir) y preguntar la diferencia.',
+    explicacion:
+      'Homónimas: se escriben y suenan igual pero significan distinto (vino de bebida y vino de venir); también se llaman homógrafas. Homófonas: suenan igual pero se escriben distinto (vaca y baca, hola y ola). Parónimas: se parecen pero no son iguales (actitud y aptitud).',
+    ejercicios: [
+      'Clasificar pares de palabras (7 min).',
+      'Escribir oraciones con homófonas (7 min).',
+      'Elegir la palabra correcta (6 min).',
+    ],
+    juego: '«Dibujo doble»: los grupos dibujan los dos significados de una palabra homónima.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica homónimas, homófonas y parónimas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa la palabra correcta en una oración', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Pregunta cuando tiene dudas', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Palabras parecidas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe qué significa cada una.'],
+          columnas: ['Palabra', 'Significado'],
+          filas: [
+            ['ola', ''],
+            ['hola', ''],
+            ['vaca', ''],
+            ['baca', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un par de homófonas que encontré: ________',
+    },
+    clave: ['onda del mar · saludo · animal · portaequipaje del auto'],
+  },
+  {
+    id: 'cl4-conectores-tiempo',
+    tema: /conectores de tiempo/i,
+    titulo: 'Los conectores de tiempo',
+    reto: '¿Cómo cuentas lo que hiciste el domingo en orden?',
+    calentamiento: 'Contar la mañana de hoy en tres pasos.',
+    explicacion:
+      'Los conectores de tiempo ordenan los hechos: primero, luego, después, más tarde, mientras, al final, finalmente. Ayudan a que una narración o una receta se entienda.',
+    ejercicios: [
+      'Ordenar oraciones con conectores (7 min).',
+      'Completar un relato (6 min).',
+      'Escribir lo que hicieron ayer (7 min).',
+    ],
+    juego: '«La historia encadenada»: cada niño agrega una oración empezando con un conector.',
+    evaluacion: {
+      hacer1: { que: 'Usa conectores de tiempo', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Ordena hechos en un relato', medicion: 'niveles' },
+      ser: { que: 'Escucha a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Primero, luego, al final',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa con conectores.'],
+          rotulos: ['___ me levanté.', '___ desayuné.', '___ fui a la escuela.'],
+        },
+      ],
+      bitacora: 'Mi domingo con conectores: ________',
+    },
+    clave: ['Primero · Luego · Al final'],
+  },
+  {
+    id: 'cl4-internet',
+    tema: /investigaci[oó]n: buscamos informaci[oó]n/i,
+    titulo: 'Buscamos información en internet',
+    reto: '¿Todo lo que dice internet es cierto?',
+    calentamiento: 'Mostrar dos páginas sobre un mismo tema y compararlas.',
+    explicacion:
+      'Para investigar en internet: escribir palabras clave en el buscador, elegir páginas confiables (instituciones, bibliotecas, enciclopedias), comparar con otra fuente, anotar de dónde sacamos los datos y escribir con nuestras palabras. Nunca damos datos personales.',
+    ejercicios: [
+      'Elegir palabras clave para un tema (6 min).',
+      'Comparar dos fuentes (8 min).',
+      'Hacer una ficha de investigación (6 min).',
+    ],
+    juego: '«¿Confiable o no?»: el maestro muestra fuentes y el curso vota si son confiables.',
+    evaluacion: {
+      hacer1: { que: 'Elige palabras clave', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Elabora una ficha con su fuente', medicion: 'niveles' },
+      ser: { que: 'Usa internet con cuidado', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Investigo',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ficha de investigación.'],
+          rotulos: ['Tema:', 'Palabras clave:', 'Fuente:', 'Lo que aprendí:'],
+        },
+      ],
+      bitacora: 'Una fuente confiable que usé: ________',
+    },
+    clave: ['Ficha completa con la fuente.'],
+  },
+  {
+    id: 'cl4-dramatizacion',
+    tema: /dramatizaci[oó]n y la expresi/i,
+    titulo: 'La dramatización y la expresión corporal',
+    reto: '¿Cómo muestras que estás triste sin hablar?',
+    calentamiento: 'Mímica de emociones: alegría, miedo, enojo.',
+    explicacion:
+      'Dramatizar es representar una historia con el cuerpo, la voz y los gestos. Se usan personajes, diálogos y un escenario. La expresión corporal comunica sin palabras: postura, gestos, mirada, movimiento.',
+    ejercicios: [
+      'Practicar gestos de emociones (6 min).',
+      'Leer un guion corto en grupo (7 min).',
+      'Ensayar la dramatización (7 min).',
+    ],
+    juego: '«Teatro relámpago»: los grupos presentan una escena de un minuto.',
+    evaluacion: {
+      hacer1: { que: 'Usa gestos y voz al dramatizar', medicion: 'niveles' },
+      hacer2: { que: 'Participa en la escena del grupo', medicion: 'cotejo' },
+      ser: { que: 'Respeta a quien actúa', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Dramatizamos',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe un diálogo corto.'],
+          rotulos: ['Personaje 1:', 'Personaje 2:', 'Personaje 1:'],
+        },
+      ],
+      bitacora: 'El personaje que me tocó: ________',
+    },
+    clave: ['Diálogo con signos de raya o dos puntos.'],
+  },
+  {
+    id: 'cl4-comas',
+    tema: /comas enumerativas/i,
+    titulo: 'Las comas enumerativas, vocativas y explicativas',
+    reto: '¿Por qué «Vamos a comer, niños» no es «Vamos a comer niños»?',
+    calentamiento: 'Leer la frase con y sin coma.',
+    explicacion:
+      'La coma marca una pausa corta. Enumerativa: separa elementos de una lista (compré papa, arroz y fideo). Vocativa: separa el nombre de a quien hablamos (Ana, ven aquí). Explicativa: encierra una aclaración (La Paz, sede de gobierno, está en el altiplano).',
+    ejercicios: [
+      'Clasificar comas en oraciones (7 min).',
+      'Poner comas a un texto (7 min).',
+      'Escribir una oración de cada tipo (6 min).',
+    ],
+    juego: '«La pausa»: al leer, el curso respira en cada coma.',
+    evaluacion: {
+      hacer1: { que: 'Identifica clases de comas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa la coma correctamente', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Revisa su escritura', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La coma',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon las comas.'],
+          rotulos: ['Traje lápiz borrador regla y cuaderno.', 'Luis cierra la puerta.'],
+        },
+      ],
+      bitacora: 'Una lista de lo que hay en mi mochila: ________',
+    },
+    clave: ['lápiz, borrador, regla y cuaderno · Luis, cierra la puerta.'],
+  },
+  {
+    id: 'cl4-oraciones-intencion',
+    tema: /oraciones seg[uú]n la intenci/i,
+    titulo: 'Clases de oraciones según la intención',
+    reto: '¿Es igual «Llueve», «¿Llueve?» y «¡Llueve!»?',
+    calentamiento: 'Decir «llueve» con tres entonaciones.',
+    explicacion:
+      'Según lo que quiere el hablante, las oraciones son: enunciativas, informan (Hoy llueve); interrogativas, preguntan (¿Hoy llueve?); exclamativas, expresan emoción (¡Qué lluvia!); imperativas, ordenan (Cierra la ventana); desiderativas, expresan deseo (Ojalá llueva); dubitativas, duda (Quizá llueva).',
+    ejercicios: [
+      'Clasificar oraciones (7 min).',
+      'Transformar una oración en tres clases (7 min).',
+      'Escribir un diálogo con varias clases (6 min).',
+    ],
+    juego:
+      '«La entonación»: el maestro muestra una tarjeta y el curso dice la oración con esa intención.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica oraciones por intención', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa signos de pregunta y exclamación', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Habla con buena entonación', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Intención',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la clase.'],
+          columnas: ['Oración', 'Clase'],
+          filas: [
+            ['¿Vienes mañana?', ''],
+            ['¡Qué bonito!', ''],
+            ['Ojalá gane.', ''],
+            ['Trae tu cuaderno.', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una pregunta para mi familia: ________',
+    },
+    clave: ['interrogativa · exclamativa · desiderativa · imperativa'],
+  },
+  {
+    id: 'cl4-sujeto-predicado',
+    tema: /sujeto y predicado: n[uú]cleos/i,
+    titulo: 'Sujeto y predicado: núcleos y concordancia',
+    reto: '¿Quién hace la acción en «Los niños juegan»?',
+    calentamiento: 'Preguntar «¿quién?» y «¿qué hace?» a oraciones de la pizarra.',
+    explicacion:
+      'La oración tiene sujeto (de quién se habla) y predicado (lo que se dice del sujeto). El núcleo del sujeto es un sustantivo (niños) y el del predicado es el verbo (juegan). Sujeto y verbo concuerdan en número: el niño juega, los niños juegan.',
+    ejercicios: [
+      'Separar sujeto y predicado (7 min).',
+      'Marcar los núcleos (6 min).',
+      'Corregir errores de concordancia (7 min).',
+    ],
+    juego: '«Arma la oración»: un grupo tiene sujetos y otro predicados; se unen concordando.',
+    evaluacion: {
+      hacer1: { que: 'Separa sujeto y predicado', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Marca núcleos y concordancia', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Corrige con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Sujeto y predicado',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Separa.'],
+          columnas: ['Oración', 'Sujeto', 'Predicado'],
+          filas: [
+            ['Mi abuela teje un aguayo.', '', ''],
+            ['Los cóndores vuelan alto.', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una oración sobre mi familia: ________',
+    },
+    clave: ['Mi abuela · teje un aguayo · Los cóndores · vuelan alto'],
+  },
+  {
+    id: 'cl4-ger-gir',
+    tema: /-ger y en -gir/i,
+    titulo: 'Verbos terminados en -ger y -gir',
+    reto: '¿Se escribe «recojer» o «recoger»?',
+    calentamiento: 'Escribir en la pizarra: coger, elegir, proteger, dirigir.',
+    explicacion:
+      'Los verbos que terminan en -ger y -gir se escriben con g: recoger, proteger, elegir, dirigir, corregir. Excepciones: tejer y crujir. Al conjugar, la g cambia a j antes de a y o: recojo, elijo, protejo, pero recoges, eliges.',
+    ejercicios: [
+      'Completar verbos con g o j (7 min).',
+      'Conjugar en yo y tú (7 min).',
+      'Escribir oraciones (6 min).',
+    ],
+    juego: '«G o J»: el maestro dicta y el curso levanta la tarjeta G o J.',
+    evaluacion: {
+      hacer1: { que: 'Escribe verbos en -ger y -gir', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Conjuga cambiando g por j', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Revisa su ortografía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'G y J en verbos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Conjuga.'],
+          columnas: ['Verbo', 'Yo', 'Tú'],
+          filas: [
+            ['recoger', '', ''],
+            ['elegir', '', ''],
+            ['proteger', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un verbo en -gir que usé hoy: ________',
+    },
+    clave: ['recojo, recoges · elijo, eliges · protejo, proteges'],
+  },
+]
+
+const K5 = [
+  {
+    id: 'cl5-analogias',
+    tema: /analog[ií]as: relaci[oó]n de sin[oó]nimos/i,
+    titulo: 'Analogías de sinónimos y de función',
+    reto: 'Lápiz es a escribir como tijera es a...',
+    calentamiento: 'Resolver tres analogías orales rápidas.',
+    explicacion:
+      'Una analogía compara dos pares de palabras con la misma relación: «alegre es a contento como triste es a apenado» (sinónimos); «lápiz es a escribir como tijera es a cortar» (función). Primero se descubre la relación del primer par y se aplica al segundo.',
+    ejercicios: [
+      'Resolver analogías de sinónimos (7 min).',
+      'Resolver analogías de función (7 min).',
+      'Inventar dos analogías (6 min).',
+    ],
+    juego: '«Desafío de analogías»: los grupos se plantean analogías y ganan puntos.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve analogías', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Explica la relación', medicion: 'niveles' },
+      ser: { que: 'Respeta los turnos del desafío', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Analogías',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: [
+            'Rápido es a veloz como bonito es a ___.',
+            'Escoba es a barrer como cuchara es a ___.',
+            'Ojo es a ver como oído es a ___.',
+          ],
+        },
+      ],
+      bitacora: 'Una analogía que inventé: ________',
+    },
+    clave: ['lindo · comer · oír'],
+  },
+  {
+    id: 'cl5-analogias-ubicacion',
+    tema: /analog[ií]as: relaci[oó]n de ubicaci/i,
+    titulo: 'Analogías de ubicación',
+    reto: 'Pez es a río como vicuña es a...',
+    calentamiento: 'Preguntar dónde vive o está cada cosa: pez, libro, avión.',
+    explicacion:
+      'En las analogías de ubicación la relación es dónde está o vive algo: «pez es a río como vicuña es a altiplano», «libro es a biblioteca como medicina es a farmacia». Se descubre la relación y se aplica al segundo par.',
+    ejercicios: [
+      'Resolver analogías de ubicación (8 min).',
+      'Distinguir de las de función (6 min).',
+      'Crear analogías con lugares de Bolivia (6 min).',
+    ],
+    juego: '«¿Dónde está?»: el maestro dice un objeto y los grupos dan una analogía de ubicación.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve analogías de ubicación', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Crea analogías', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Participa con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Ubicación',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: [
+            'Avión es a aeropuerto como tren es a ___.',
+            'Estudiante es a escuela como enfermo es a ___.',
+            'Salar es a Uyuni como lago es a ___.',
+          ],
+        },
+      ],
+      bitacora: 'Mi analogía con un lugar de Bolivia: ________',
+    },
+    clave: ['estación · hospital · Titicaca'],
+  },
+  {
+    id: 'cl5-diccionario',
+    tema: /abreviaturas del diccionario/i,
+    titulo: 'Las abreviaturas del diccionario',
+    reto: '¿Qué significa «s. f.» en el diccionario?',
+    calentamiento: 'Abrir el diccionario en una palabra y leer todo lo que dice.',
+    explicacion:
+      'El diccionario usa abreviaturas para ahorrar espacio: s. (sustantivo), m. (masculino), f. (femenino), adj. (adjetivo), v. (verbo), tr. (transitivo), adv. (adverbio), pl. (plural), fig. (sentido figurado), Bol. (uso en Bolivia). Se explican al inicio del diccionario.',
+    ejercicios: [
+      'Buscar palabras y leer sus abreviaturas (8 min).',
+      'Unir abreviatura con su significado (6 min).',
+      'Escribir la entrada de una palabra inventada (6 min).',
+    ],
+    juego: '«Carrera del diccionario»: gana quien encuentra primero la palabra y dice su clase.',
+    evaluacion: {
+      hacer1: { que: 'Interpreta abreviaturas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa el diccionario con rapidez', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Cuida los diccionarios', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El diccionario',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe qué significa.'],
+          columnas: ['Abreviatura', 'Significa'],
+          filas: [
+            ['s.', ''],
+            ['adj.', ''],
+            ['v.', ''],
+            ['f.', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una palabra nueva que aprendí: ________',
+    },
+    clave: ['sustantivo · adjetivo · verbo · femenino'],
+  },
+  {
+    id: 'cl5-tilde-diacritica',
+    tema: /tilde diacr[ií]tica en los monos/i,
+    titulo: 'La tilde diacrítica en los monosílabos',
+    reto: '¿«Tu» y «tú» son lo mismo?',
+    calentamiento: 'Escribir «él trajo el pan» y preguntar por qué un «el» lleva tilde.',
+    explicacion:
+      'Los monosílabos no llevan tilde, salvo cuando dos palabras se escriben igual y significan distinto: él (pronombre) / el (artículo); tú / tu; mí / mi; sí (afirmación) / si (condición); té (bebida) / te; dé (dar) / de; más (cantidad) / mas (pero); sé (saber) / se.',
+    ejercicios: [
+      'Elegir la forma correcta en oraciones (8 min).',
+      'Explicar la diferencia (6 min).',
+      'Escribir pares de oraciones (6 min).',
+    ],
+    juego: '«¿Con o sin?»: el maestro dice una oración y el curso levanta la mano si lleva tilde.',
+    evaluacion: {
+      hacer1: { que: 'Usa la tilde diacrítica', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Explica el significado de cada forma', medicion: 'niveles' },
+      ser: { que: 'Revisa su ortografía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Tilde diacrítica',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Elige: tu/tú, el/él, si/sí, te/té.'],
+          rotulos: [
+            '___ cuaderno es nuevo.',
+            'Le di ___ libro a ___.',
+            '¿Quieres ___? Sí, gracias.',
+          ],
+        },
+      ],
+      bitacora: 'Un par que confundía: ________',
+    },
+    clave: ['Tu · el, él · té'],
+  },
+  {
+    id: 'cl5-determinantes',
+    tema: /los determinantes/i,
+    titulo: 'Los determinantes',
+    reto: '¿Qué cambia entre «un perro», «mi perro» y «ese perro»?',
+    calentamiento: 'Decir frases con «perro» cambiando la palabra de adelante.',
+    explicacion:
+      'Los determinantes acompañan al sustantivo y lo precisan: artículos (el, la, un, una), posesivos (mi, tu, su, nuestro), demostrativos (este, ese, aquel), numerales (dos, tercer) e indefinidos (algún, varios, pocos, muchos). Concuerdan con el sustantivo.',
+    ejercicios: [
+      'Subrayar determinantes en un texto (7 min).',
+      'Clasificarlos (7 min).',
+      'Escribir un párrafo usando cinco clases (6 min).',
+    ],
+    juego: '«Cambia el determinante»: los grupos transforman una frase con cada tipo.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica determinantes', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Usa determinantes con concordancia', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Corrige con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Determinantes',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la clase.'],
+          columnas: ['Determinante', 'Clase'],
+          filas: [
+            ['aquella', ''],
+            ['nuestro', ''],
+            ['tres', ''],
+            ['algunos', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una frase con un posesivo: ________',
+    },
+    clave: ['demostrativo · posesivo · numeral · indefinido'],
+  },
+  {
+    id: 'cl5-polisemia',
+    tema: /monos[eé]micas y polis[eé]micas/i,
+    titulo: 'Palabras monosémicas y polisémicas',
+    reto: '¿Cuántos significados tiene «banco»?',
+    calentamiento: 'Dibujar en la pizarra un banco para sentarse y un banco de dinero.',
+    explicacion:
+      'Las palabras monosémicas tienen un solo significado (lápiz, oxígeno). Las polisémicas tienen varios significados relacionados por el contexto: banco (asiento, institución, grupo de peces), hoja (de árbol, de papel, de cuchillo). El contexto dice cuál es.',
+    ejercicios: [
+      'Buscar significados en el diccionario (7 min).',
+      'Escribir oraciones con cada significado (7 min).',
+      'Clasificar palabras (6 min).',
+    ],
+    juego: '«Dibujo doble»: los grupos dibujan dos significados de una palabra polisémica.',
+    evaluacion: {
+      hacer1: { que: 'Distingue monosémicas y polisémicas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa el contexto para el significado', medicion: 'niveles' },
+      ser: { que: 'Comparte su trabajo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Muchos significados',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe dos significados.'],
+          rotulos: ['Hoja:', 'Banco:', 'Gato:'],
+        },
+      ],
+      bitacora: 'Una palabra polisémica que encontré: ________',
+    },
+    clave: ['de árbol, de papel · asiento, institución · animal, herramienta del auto'],
+  },
+  {
+    id: 'cl5-tilde-interrogativa',
+    tema: /tilde en palabras interrogativas/i,
+    titulo: 'La tilde en interrogativas y exclamativas',
+    reto: '¿«Que» lleva tilde en «¿Qué haces?»?',
+    calentamiento: 'Escribir preguntas en la pizarra y buscar las palabras que preguntan.',
+    explicacion:
+      'Qué, quién, cuál, cuánto, cómo, dónde y cuándo llevan tilde cuando preguntan o exclaman, aunque no haya signos: «¿Dónde vives?», «¡Qué lindo!», «No sé cuándo llega». Sin pregunta ni exclamación van sin tilde: «Vivo donde nací».',
+    ejercicios: [
+      'Poner tildes en preguntas (7 min).',
+      'Distinguir con y sin tilde (7 min).',
+      'Escribir una entrevista corta (6 min).',
+    ],
+    juego: '«Preguntón»: en parejas, se hacen preguntas y el otro escribe la palabra con tilde.',
+    evaluacion: {
+      hacer1: { que: 'Tilda interrogativos y exclamativos', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Distingue el uso con y sin tilde', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Pregunta con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Qué, cómo, dónde',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon tilde donde corresponde.'],
+          rotulos: ['¿Donde esta mi libro?', 'Lo dejé donde siempre.', '¡Que frío hace!'],
+        },
+      ],
+      bitacora: 'Una pregunta para mi abuela: ________',
+    },
+    clave: ['Dónde, está · sin tilde · Qué'],
+  },
+  {
+    id: 'cl5-verbo',
+    tema: /el verbo: modos y conjugaci/i,
+    titulo: 'El verbo: modos y conjugación',
+    reto: '¿Cuántas formas tiene el verbo «cantar»?',
+    calentamiento: 'Conjugar «cantar» en presente entre todos.',
+    explicacion:
+      'El verbo cambia según la persona (yo, tú, él, nosotros, ustedes, ellos), el número, el tiempo (presente, pasado, futuro) y el modo (indicativo, subjuntivo, imperativo). Los verbos se agrupan en tres conjugaciones: -ar (cantar), -er (comer), -ir (vivir).',
+    ejercicios: [
+      'Conjugar verbos de las tres conjugaciones (8 min).',
+      'Identificar persona, tiempo y modo (6 min).',
+      'Escribir un texto en pasado (6 min).',
+    ],
+    juego: '«La ruleta del verbo»: una ruleta da verbo, persona y tiempo; el grupo conjuga.',
+    evaluacion: {
+      hacer1: { que: 'Conjuga verbos', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Identifica persona, tiempo y modo', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Trabaja con orden', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Conjugamos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Conjuga en presente.'],
+          columnas: ['Persona', 'cantar', 'comer', 'vivir'],
+          filas: [
+            ['yo', '', '', ''],
+            ['nosotros', '', '', ''],
+            ['ellos', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Lo que hice ayer, en pasado: ________',
+    },
+    clave: ['canto, como, vivo · cantamos, comemos, vivimos · cantan, comen, viven'],
+  },
+  {
+    id: 'cl5-g-j',
+    tema: /uso de la g y la j/i,
+    titulo: 'Uso de la G y la J',
+    reto: '¿«Jirafa» o «girafa»?',
+    calentamiento: 'Dictado de cinco palabras con g y j.',
+    explicacion:
+      'Se escriben con g: las palabras con gen (gente, origen), geo (geografía), las terminadas en -gía (biología) y los verbos en -ger y -gir. Con j: las terminadas en -aje y -eje (viaje, garaje), -jería (relojería), y los verbos en -jear. Ge y gi suenan como je y ji.',
+    ejercicios: [
+      'Completar con g o j (8 min).',
+      'Agrupar por regla (6 min).',
+      'Escribir oraciones (6 min).',
+    ],
+    juego: '«G o J»: el maestro dicta y los grupos levantan la tarjeta correcta.',
+    evaluacion: {
+      hacer1: { que: 'Aplica reglas de g y j', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Explica la regla', medicion: 'niveles' },
+      ser: { que: 'Revisa su ortografía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'G y J',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa con g o j.'],
+          rotulos: ['via_e', '_ente', 'biolo_ía', 'rela_ar'],
+        },
+      ],
+      bitacora: 'Una palabra con -aje: ________',
+    },
+    clave: ['viaje · gente · biología · relajar'],
+  },
+  {
+    id: 'cl5-h',
+    tema: /uso de la h/i,
+    titulo: 'Uso de la H',
+    reto: '¿Por qué «hielo» lleva h si no suena?',
+    calentamiento: 'Escribir palabras con h y sin ella: hola/ola, hecho/echo.',
+    explicacion:
+      'La h no suena. Se escribe h: antes de ie, ue, ui (hielo, hueso, huida); en las formas de haber, hacer, hablar, habitar; en palabras con hidro-, hiper-, hipo- (hidratar); y en interjecciones como ¡ah!, ¡oh! Distingue palabras: hecho (de hacer) / echo (de echar).',
+    ejercicios: [
+      'Completar con h o sin h (7 min).',
+      'Agrupar por regla (6 min).',
+      'Distinguir parejas (7 min).',
+    ],
+    juego: '«La h muda»: los grupos dicen palabras con h; quien la olvida en la pizarra pierde.',
+    evaluacion: {
+      hacer1: { que: 'Aplica reglas de la h', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Distingue parejas con y sin h', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Revisa su ortografía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La H',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa con h si hace falta.'],
+          rotulos: ['_ueso', '_idratar', '_echo de menos (echar)', '_ielo'],
+        },
+      ],
+      bitacora: 'Una palabra con hie- o hue-: ________',
+    },
+    clave: ['hueso · hidratar · echo · hielo'],
+  },
+  {
+    id: 'cl5-sujeto',
+    tema: /el sujeto: clases/i,
+    titulo: 'El sujeto: clases y estructura',
+    reto: '¿Quién es el sujeto en «Llegamos tarde»?',
+    calentamiento: 'Buscar el sujeto preguntando «¿quién?» al verbo.',
+    explicacion:
+      'El sujeto puede ser expreso (aparece: Ana canta) o tácito (no aparece pero se sabe por el verbo: Cantamos = nosotros). Su núcleo es un sustantivo o pronombre, y puede tener modificadores: determinante y adjetivo (la niña alegre), o complemento (la niña de trenzas).',
+    ejercicios: [
+      'Clasificar sujetos en expreso y tácito (7 min).',
+      'Marcar núcleo y modificadores (7 min).',
+      'Ampliar sujetos (6 min).',
+    ],
+    juego: '«Sujeto escondido»: el maestro dice una oración y el curso adivina el sujeto tácito.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica el sujeto', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Marca la estructura del sujeto', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Participa con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El sujeto',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el sujeto y su clase.'],
+          columnas: ['Oración', 'Sujeto', 'Clase'],
+          filas: [
+            ['Jugamos en el patio.', '', ''],
+            ['La llama blanca come pasto.', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una oración con sujeto tácito: ________',
+    },
+    clave: ['nosotros, tácito · La llama blanca, expreso'],
+  },
+  {
+    id: 'cl5-predicado',
+    tema: /el predicado y su estructura/i,
+    titulo: 'El predicado y su estructura',
+    reto: '¿Qué parte de la oración cuenta lo que pasa?',
+    calentamiento: 'Ampliar «El niño corre» agregando dónde, cuándo y cómo.',
+    explicacion:
+      'El predicado dice lo que hace o cómo es el sujeto. Su núcleo es el verbo. Puede tener complementos: objeto directo (qué: compró pan), objeto indirecto (a quién: a su abuela) y circunstanciales (dónde, cuándo, cómo: en la feria, el domingo, con alegría).',
+    ejercicios: [
+      'Separar el predicado (6 min).',
+      'Marcar núcleo y complementos (8 min).',
+      'Ampliar predicados (6 min).',
+    ],
+    juego: '«Oración larga»: cada niño agrega un complemento a la oración del curso.',
+    evaluacion: {
+      hacer1: { que: 'Identifica el núcleo del predicado', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Reconoce complementos', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Escucha a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El predicado',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Marca el verbo y responde.'],
+          rotulos: [
+            'Mi mamá compró pan a la abuela en la feria.',
+            '¿Qué compró?',
+            '¿A quién?',
+            '¿Dónde?',
+          ],
+        },
+      ],
+      bitacora: 'Una oración larga que escribí: ________',
+    },
+    clave: ['compró · pan · a la abuela · en la feria'],
+  },
+  {
+    id: 'cl5-adverbio',
+    tema: /el adverbio/i,
+    titulo: 'El adverbio',
+    reto: '¿Cómo, cuándo y dónde corres?',
+    calentamiento: 'Decir «corro» y agregar: rápido, hoy, aquí.',
+    explicacion:
+      'El adverbio acompaña al verbo, al adjetivo o a otro adverbio y no cambia de género ni número. Clases: de lugar (aquí, lejos), tiempo (hoy, ayer), modo (bien, rápidamente), cantidad (mucho, poco), afirmación (sí), negación (no) y duda (quizá).',
+    ejercicios: [
+      'Subrayar adverbios en un texto (7 min).',
+      'Clasificarlos (7 min).',
+      'Escribir oraciones con adverbios (6 min).',
+    ],
+    juego:
+      '«El adverbio manda»: el maestro dice un adverbio y el curso actúa (lentamente, rápido, aquí).',
+    evaluacion: {
+      hacer1: { que: 'Clasifica adverbios', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Usa adverbios en oraciones', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Participa con orden', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El adverbio',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la clase.'],
+          columnas: ['Adverbio', 'Clase'],
+          filas: [
+            ['mañana', ''],
+            ['cerca', ''],
+            ['despacio', ''],
+            ['quizá', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cómo hice hoy mi tarea (con un adverbio): ________',
+    },
+    clave: ['tiempo · lugar · modo · duda'],
+  },
+  {
+    id: 'cl5-punto-coma',
+    tema: /el punto y coma/i,
+    titulo: 'El punto y coma',
+    reto: '¿Para qué sirve este signo: ; ?',
+    calentamiento: 'Leer una lista larga con comas y ver que confunde.',
+    explicacion:
+      'El punto y coma marca una pausa mayor que la coma y menor que el punto. Se usa para separar elementos de una lista que ya tienen comas (Ana trajo pan; Luis, fruta; Rosa, jugo) y antes de pero, aunque, sin embargo en oraciones largas.',
+    ejercicios: [
+      'Poner punto y coma en listas (7 min).',
+      'Usarlo antes de conectores (7 min).',
+      'Escribir un texto corto (6 min).',
+    ],
+    juego:
+      '«Pausas»: el curso lee y marca con la mano una pausa corta (coma) y una media (punto y coma).',
+    evaluacion: {
+      hacer1: { que: 'Usa el punto y coma', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Distingue pausas', medicion: 'niveles' },
+      ser: { que: 'Lee con buena entonación', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Punto y coma',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon punto y coma.'],
+          rotulos: ['En el almuerzo Ana trajo pan Luis fruta y Rosa jugo.'],
+        },
+      ],
+      bitacora: 'Una lista con punto y coma: ________',
+    },
+    clave: ['Ana trajo pan; Luis, fruta, y Rosa, jugo.'],
+  },
+  {
+    id: 'cl5-mapa-conceptual',
+    tema: /el mapa conceptual/i,
+    titulo: 'Técnicas de estudio: el mapa conceptual',
+    reto: '¿Cómo recordar una lección en una sola hoja?',
+    calentamiento: 'Mostrar un mapa conceptual sobre los seres vivos.',
+    explicacion:
+      'El mapa conceptual organiza ideas: arriba va el concepto principal en un recuadro; debajo, conceptos más específicos unidos por líneas con palabras de enlace (tiene, son, se divide en). Se lee de arriba hacia abajo y ayuda a estudiar.',
+    ejercicios: [
+      'Identificar conceptos de un texto (7 min).',
+      'Ordenarlos de general a específico (6 min).',
+      'Armar el mapa con palabras de enlace (7 min).',
+    ],
+    juego: '«Mapa vivo»: los niños con tarjetas se ubican en el patio formando un mapa conceptual.',
+    evaluacion: {
+      hacer1: { que: 'Identifica conceptos principales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Elabora un mapa conceptual', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mapa conceptual',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Haz un mapa conceptual de «La familia».'],
+          cuadros: ['Mi mapa'],
+        },
+      ],
+      bitacora: 'Un tema que estudiaré con un mapa: ________',
+    },
+    clave: ['Concepto arriba, enlaces y ejemplos abajo.'],
+  },
+  {
+    id: 'cl5-locucion',
+    tema: /locuci[oó]n, m[uú]sica/i,
+    titulo: 'Locución, música y efectos de sonido',
+    reto: '¿Cómo suena la lluvia en la radio?',
+    calentamiento: 'Hacer sonidos de lluvia, pasos y puertas con objetos del aula.',
+    explicacion:
+      'En la radio se comunica solo con sonido: la locución (la voz del locutor, clara, con buena entonación y ritmo), la música (abre, cierra y crea ambiente) y los efectos de sonido (lluvia, pasos, timbre) que ayudan a imaginar. Se planifica en un guion.',
+    ejercicios: [
+      'Practicar locución con un texto (7 min).',
+      'Crear efectos con objetos (7 min).',
+      'Grabar o presentar una cápsula de radio (6 min).',
+    ],
+    juego: '«Radio del curso»: cada grupo presenta una noticia con música y efectos.',
+    evaluacion: {
+      hacer1: { que: 'Locuta con claridad', medicion: 'niveles' },
+      hacer2: { que: 'Usa música y efectos', medicion: 'cotejo' },
+      ser: { que: 'Respeta el trabajo de los grupos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'En la radio',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Planifica tu cápsula.'],
+          columnas: ['Momento', 'Qué se escucha'],
+          filas: [
+            ['Inicio', ''],
+            ['Locución', ''],
+            ['Efecto', ''],
+            ['Cierre', ''],
+          ],
+        },
+      ],
+      bitacora: 'Mi programa de radio favorito: ________',
+    },
+    clave: ['música de entrada · voz · efecto · música de salida'],
+  },
+  {
+    id: 'cl5-discontinuos',
+    tema: /textos discontinuos/i,
+    titulo: 'Los textos discontinuos',
+    reto: '¿Un mapa también se lee?',
+    calentamiento: 'Mostrar un horario, una tabla nutricional y una infografía.',
+    explicacion:
+      'Los textos discontinuos no se leen de corrido: organizan la información en tablas, gráficos, mapas, horarios, formularios, infografías o etiquetas. Para leerlos miramos el título, las partes, los colores y los datos, y respondemos preguntas buscando el dato.',
+    ejercicios: [
+      'Leer un horario (6 min).',
+      'Leer una etiqueta y una infografía (8 min).',
+      'Hacer una tabla con datos del curso (6 min).',
+    ],
+    juego: '«Búsqueda del dato»: los grupos encuentran datos en textos discontinuos contra reloj.',
+    evaluacion: {
+      hacer1: { que: 'Extrae información de textos discontinuos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Elabora una tabla', medicion: 'niveles' },
+      ser: { que: 'Lee con atención', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Textos discontinuos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Horario de clases. Responde.'],
+          columnas: ['Pregunta', 'Respuesta'],
+          filas: [
+            ['¿Qué día hay Música?', ''],
+            ['¿A qué hora es el recreo?', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un texto discontinuo de mi casa: ________',
+    },
+    clave: ['Datos del horario usado.'],
+  },
+  {
+    id: 'cl5-orden-redaccion',
+    tema: /el orden en la redacci/i,
+    titulo: 'El orden en la redacción de textos',
+    reto: '¿Qué va primero: escribir o pensar?',
+    calentamiento: 'Desordenar las partes de un cuento y ordenarlas.',
+    explicacion:
+      'Para redactar con orden: planificar (tema, para quién, qué ideas), organizar las ideas (introducción, desarrollo y cierre), escribir el borrador, revisar (ortografía, conectores) y pasar en limpio. Cada párrafo tiene una idea principal.',
+    ejercicios: [
+      'Ordenar los pasos de la redacción (5 min).',
+      'Planificar un texto (7 min).',
+      'Escribir el borrador y revisarlo (8 min).',
+    ],
+    juego:
+      '«Texto en cadena»: cada grupo escribe un párrafo (inicio, desarrollo, cierre) y se unen.',
+    evaluacion: {
+      hacer1: { que: 'Planifica su texto', medicion: 'cotejo' },
+      hacer2: { que: 'Redacta con introducción, desarrollo y cierre', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Redacto con orden',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Planifica.'],
+          rotulos: ['Tema:', 'Introducción:', 'Desarrollo:', 'Cierre:'],
+        },
+      ],
+      bitacora: 'El título de mi texto: ________',
+    },
+    clave: ['Plan completo con tres partes.'],
+  },
+]
+
+const K6 = [
+  {
+    id: 'cl6-tilde-especial',
+    tema: /tilde diacr[ií]tica y los casos especiales/i,
+    titulo: 'Tilde diacrítica y casos especiales',
+    reto: '¿Por qué «día» lleva tilde si es grave y termina en vocal?',
+    calentamiento: 'Separar en sílabas «día» y «dia-blo».',
+    explicacion:
+      'Además de la tilde diacrítica (él/el, más/mas, sé/se), hay casos especiales: el hiato, cuando una vocal cerrada tónica (i, u) va junto a una abierta, lleva tilde siempre (día, país, búho, maíz). Los adverbios en -mente conservan la tilde del adjetivo (fácil, fácilmente).',
+    ejercicios: [
+      'Distinguir diptongo y hiato (7 min).',
+      'Tildar palabras con hiato (7 min).',
+      'Escribir adverbios en -mente (6 min).',
+    ],
+    juego: '«Detectives de tildes»: los grupos corrigen un texto lleno de errores.',
+    evaluacion: {
+      hacer1: { que: 'Tilda palabras con hiato', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Aplica la tilde diacrítica', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Revisa con paciencia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Casos especiales',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon tilde donde corresponde.'],
+          rotulos: ['dia', 'pais', 'rapidamente', 'tio'],
+        },
+      ],
+      bitacora: 'Una palabra con hiato de mi nombre o familia: ________',
+    },
+    clave: ['día · país · rápidamente · tío'],
+  },
+  {
+    id: 'cl6-campo-semantico',
+    tema: /sin[oó]nimos, ant[oó]nimos y campo/i,
+    titulo: 'Sinónimos, antónimos y campo semántico',
+    reto: '¿Qué tienen en común manzana, papaya y tumbo?',
+    calentamiento: 'Lluvia de palabras sobre «la feria».',
+    explicacion:
+      'Sinónimos: palabras de significado parecido (bonito, lindo). Antónimos: significado opuesto (alto, bajo). Campo semántico: grupo de palabras de un mismo tema (frutas: manzana, papaya, tumbo). Usar sinónimos evita repetir palabras al escribir.',
+    ejercicios: [
+      'Buscar sinónimos y antónimos (7 min).',
+      'Agrupar palabras en campos semánticos (7 min).',
+      'Mejorar un texto con sinónimos (6 min).',
+    ],
+    juego: '«Intruso»: el maestro dice cinco palabras y el curso encuentra la que no es del campo.',
+    evaluacion: {
+      hacer1: { que: 'Usa sinónimos y antónimos', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Forma campos semánticos', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Comparte sus ideas', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Palabras relacionadas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Palabra', 'Sinónimo', 'Antónimo'],
+          filas: [
+            ['alegre', '', ''],
+            ['rápido', '', ''],
+            ['grande', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un campo semántico de mi comunidad: ________',
+    },
+    clave: ['contento, triste · veloz, lento · enorme, pequeño'],
+  },
+  {
+    id: 'cl6-resumen',
+    tema: /el resumen y el subrayado/i,
+    titulo: 'El resumen y el subrayado',
+    reto: '¿Cómo encuentras lo más importante de un texto?',
+    calentamiento: 'Leer un párrafo y decir en una frase de qué trata.',
+    explicacion:
+      'Subrayar es marcar las ideas principales al leer (no todo, solo lo importante). Resumir es escribir con nuestras palabras esas ideas, en menos espacio, sin opiniones ni ejemplos. Pasos: leer completo, subrayar, anotar ideas y redactar.',
+    ejercicios: [
+      'Subrayar ideas principales (7 min).',
+      'Escribir el resumen (8 min).',
+      'Comparar resúmenes en pareja (5 min).',
+    ],
+    juego: '«Titular»: cada grupo resume un texto en una sola oración y el curso elige la mejor.',
+    evaluacion: {
+      hacer1: { que: 'Subraya ideas principales', medicion: 'niveles' },
+      hacer2: { que: 'Redacta un resumen', medicion: 'niveles' },
+      ser: { que: 'Respeta el trabajo de los demás', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Resumo',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe las ideas principales y el resumen.'],
+          rotulos: ['Idea 1:', 'Idea 2:', 'Resumen:'],
+        },
+      ],
+      bitacora: 'Un tema que resumí hoy: ________',
+    },
+    clave: ['Resumen breve, con palabras propias.'],
+  },
+  {
+    id: 'cl6-descripcion',
+    tema: /descripci[oó]n literaria/i,
+    titulo: 'La descripción literaria',
+    reto: '¿Cómo harías que alguien vea el lago sin estar allí?',
+    calentamiento: 'Cerrar los ojos y escuchar la descripción de un paisaje.',
+    explicacion:
+      'La descripción literaria pinta con palabras un paisaje o un personaje. Usa los sentidos, adjetivos precisos y comparaciones (el lago brillaba como un espejo). En personajes se describe lo físico (prosopografía) y el carácter (etopeya); juntos forman un retrato.',
+    ejercicios: [
+      'Leer una descripción y subrayar adjetivos (7 min).',
+      'Describir un paisaje con los sentidos (7 min).',
+      'Hacer el retrato de un personaje (6 min).',
+    ],
+    juego: '«Adivina quién»: un niño describe a un personaje conocido y el curso adivina.',
+    evaluacion: {
+      hacer1: { que: 'Usa adjetivos y comparaciones', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Describe un paisaje o personaje', medicion: 'niveles' },
+      ser: { que: 'Describe a otros con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Describo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Describe con los sentidos.'],
+          columnas: ['Sentido', 'Lo que percibo'],
+          filas: [
+            ['Vista', ''],
+            ['Oído', ''],
+            ['Olfato', ''],
+            ['Tacto', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una comparación que inventé: ________',
+    },
+    clave: ['Descripción con adjetivos y una comparación.'],
+  },
+  {
+    id: 'cl6-conectores',
+    tema: /conectores textuales/i,
+    titulo: 'Los conectores textuales y la cohesión',
+    reto: '¿Cómo unir ideas para que un texto no parezca una lista?',
+    calentamiento: 'Leer un texto sin conectores y luego con conectores.',
+    explicacion:
+      'Los conectores unen ideas y dan cohesión al texto: suma (además, también), contraste (pero, sin embargo), causa (porque, ya que), consecuencia (por eso, por lo tanto), orden (primero, finalmente) y ejemplo (por ejemplo). Elegir el conector correcto cambia el sentido.',
+    ejercicios: [
+      'Clasificar conectores (6 min).',
+      'Completar un texto (7 min).',
+      'Reescribir un texto con conectores (7 min).',
+    ],
+    juego: '«El puente»: un niño dice una idea, otro la une con un conector y otra idea.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica conectores', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa conectores con sentido', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Escucha a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Conectores',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa con un conector.'],
+          rotulos: [
+            'Estudié mucho, ___ aprobé.',
+            'Quería ir, ___ llovía.',
+            'No fui ___ estaba enfermo.',
+          ],
+        },
+      ],
+      bitacora: 'Un conector que usaré en mi texto: ________',
+    },
+    clave: ['por eso · pero · porque'],
+  },
+  {
+    id: 'cl6-b-v',
+    tema: /uso de la b y la v/i,
+    titulo: 'Uso de la B y la V',
+    reto: '¿«Vibora» se escribe con b o con v?',
+    calentamiento: 'Dictado de cinco palabras con b y v.',
+    explicacion:
+      'Con b: antes de l y r (blanco, brazo); después de m (cambio); las terminaciones -aba, -abas del pasado (cantaba); las palabras con bio-, bien-, bene-; los verbos en -bir (escribir), salvo hervir, servir y vivir. Con v: después de n (invierno), después de ol (olvido); los adjetivos en -ava, -ave, -ivo (nuevo, activo).',
+    ejercicios: [
+      'Completar con b o v (8 min).',
+      'Agrupar por regla (6 min).',
+      'Escribir un texto corto (6 min).',
+    ],
+    juego: '«B de burro, V de vaca»: el maestro dicta y los grupos levantan la letra.',
+    evaluacion: {
+      hacer1: { que: 'Aplica reglas de b y v', medicion: 'conteo', meta: 8 },
+      hacer2: { que: 'Explica la regla', medicion: 'niveles' },
+      ser: { que: 'Revisa su ortografía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'B y V',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa con b o v.'],
+          rotulos: ['in_ierno', 'cam_io', 'canta_a', 'acti_o'],
+        },
+      ],
+      bitacora: 'Una palabra con -bir: ________',
+    },
+    clave: ['invierno · cambio · cantaba · activo'],
+  },
+  {
+    id: 'cl6-complementos',
+    tema: /complementos del predicado/i,
+    titulo: 'Los complementos del predicado',
+    reto: '¿Qué, a quién, dónde, cuándo, cómo?',
+    calentamiento: 'Escribir «Ana entregó» y completar con preguntas.',
+    explicacion:
+      'El verbo del predicado puede llevar complementos: objeto directo (qué o a quién recibe la acción: entregó la carta, se reemplaza por lo/la), objeto indirecto (a quién beneficia: a su tío, se reemplaza por le), circunstanciales (lugar, tiempo, modo, cantidad, compañía) y atributo con ser o estar (Ana es alta).',
+    ejercicios: [
+      'Identificar complementos (8 min).',
+      'Reemplazar por lo, la, le (6 min).',
+      'Ampliar oraciones (6 min).',
+    ],
+    juego:
+      '«Pregunta al verbo»: los grupos hacen preguntas al verbo y encuentran los complementos.',
+    evaluacion: {
+      hacer1: { que: 'Identifica complementos del predicado', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Reemplaza por pronombres', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja con orden', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Complementos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el complemento.'],
+          columnas: ['Pregunta', 'Respuesta'],
+          filas: [
+            ['¿Qué entregó?', ''],
+            ['¿A quién?', ''],
+            ['¿Cuándo?', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Oración: Ana entregó la carta a su tío el lunes.'],
+          rotulos: ['Con pronombres:'],
+        },
+      ],
+      bitacora: 'Una oración con tres complementos: ________',
+    },
+    clave: ['la carta · a su tío · el lunes', 'Ana se la entregó el lunes.'],
+  },
+  {
+    id: 'cl6-signos',
+    tema: /par[eé]ntesis, el gui[oó]n/i,
+    titulo: 'El paréntesis, el guion y las comillas',
+    reto: '¿Para qué sirven ( ), - y « »?',
+    calentamiento: 'Mostrar un diálogo, una aclaración y una cita en la pizarra.',
+    explicacion:
+      'El paréntesis encierra aclaraciones (El salar de Uyuni (Potosí) es el más grande del mundo). El guion corto une palabras (franco-boliviano) y separa sílabas al final de línea; la raya larga marca diálogos. Las comillas « » encierran citas textuales, apodos o palabras con sentido especial.',
+    ejercicios: [
+      'Clasificar usos (6 min).',
+      'Poner signos en un texto (7 min).',
+      'Escribir un diálogo con raya y una cita (7 min).',
+    ],
+    juego: '«Signo misterioso»: el maestro lee una oración y el curso dice qué signo falta.',
+    evaluacion: {
+      hacer1: { que: 'Usa paréntesis, guion y comillas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Escribe un diálogo con raya', medicion: 'cotejo' },
+      ser: { que: 'Revisa su escritura', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Signos auxiliares',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pon el signo que falta.'],
+          rotulos: [
+            'El salar de Uyuni el más grande del mundo está en Potosí.',
+            'Mi abuelo dice: El que madruga, Dios lo ayuda.',
+          ],
+        },
+      ],
+      bitacora: 'Una cita de alguien de mi familia: ________',
+    },
+    clave: ['paréntesis o comas en la aclaración · comillas en la cita'],
+  },
+  {
+    id: 'cl6-modos-verbales',
+    tema: /el verbo: los modos verbales/i,
+    titulo: 'El verbo: los modos verbales',
+    reto: '¿Por qué decimos «si tuviera» y no «si tenía»?',
+    calentamiento: 'Leer tres oraciones con el mismo verbo en distintos modos.',
+    explicacion:
+      'El modo indicativo expresa hechos (llegó, llegará); el subjuntivo, deseos, dudas o condiciones (ojalá llegue, si llegara); el imperativo, órdenes y ruegos (llega temprano). Cada modo tiene sus tiempos: presente, pretérito y futuro. Las formas no personales son infinitivo (cantar), gerundio (cantando) y participio (cantado).',
+    ejercicios: [
+      'Identificar modo y tiempo (8 min).',
+      'Transformar oraciones (6 min).',
+      'Escribir un texto con los tres modos (6 min).',
+    ],
+    juego: '«Si yo fuera...»: cada niño completa con subjuntivo y el curso lo continúa.',
+    evaluacion: {
+      hacer1: { que: 'Identifica modos y tiempos', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa el subjuntivo correctamente', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Expresa deseos con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Modos verbales',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el modo.'],
+          columnas: ['Oración', 'Modo'],
+          filas: [
+            ['Si tuviera tiempo, leería.', ''],
+            ['Leí dos libros.', ''],
+            ['Lee este cuento.', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un deseo para el próximo año: ________',
+    },
+    clave: ['subjuntivo · indicativo · imperativo'],
+  },
+  {
+    id: 'cl6-interjecciones',
+    tema: /interjecciones y onomatopeyas/i,
+    titulo: 'Interjecciones y onomatopeyas',
+    reto: '¿Cómo escribirías el sonido de un perro?',
+    calentamiento: 'Imitar sonidos de animales y objetos.',
+    explicacion:
+      'Las interjecciones expresan emociones o llaman la atención en una sola palabra: ¡ay!, ¡oh!, ¡bravo!, ¡uf!, ¡ojalá! Van entre signos de exclamación. Las onomatopeyas imitan sonidos: guau, miau, tic tac, toc toc, achís. Se usan mucho en historietas.',
+    ejercicios: [
+      'Clasificar interjecciones y onomatopeyas (6 min).',
+      'Completar globos de una historieta (8 min).',
+      'Crear una viñeta propia (6 min).',
+    ],
+    juego: '«¿Qué suena?»: un niño hace un sonido y el curso escribe la onomatopeya.',
+    evaluacion: {
+      hacer1: { que: 'Distingue interjecciones y onomatopeyas', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Usa ambas en una historieta', medicion: 'niveles' },
+      ser: { que: 'Comparte su creación', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: '¡Ay! y ¡Pum!',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la onomatopeya.'],
+          columnas: ['Sonido', 'Onomatopeya'],
+          filas: [
+            ['Perro', ''],
+            ['Reloj', ''],
+            ['Estornudo', ''],
+            ['Puerta', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una interjección que digo mucho: ________',
+    },
+    clave: ['guau · tic tac · achís · toc toc'],
+  },
+  {
+    id: 'cl6-sintesis',
+    tema: /s[ií]ntesis argumental/i,
+    titulo: 'La síntesis argumental',
+    reto: '¿Cómo cuentas una película en un minuto?',
+    calentamiento: 'Contar en tres frases un cuento conocido.',
+    explicacion:
+      'La síntesis argumental cuenta lo esencial de una historia: quiénes son los personajes, dónde ocurre, cuál es el problema, qué pasa y cómo termina. Se escribe con palabras propias, en orden y sin detalles innecesarios.',
+    ejercicios: [
+      'Identificar personajes, problema y final (7 min).',
+      'Escribir la síntesis de un cuento (8 min).',
+      'Leerla en voz alta (5 min).',
+    ],
+    juego: '«Película en un minuto»: los grupos cuentan una historia en un minuto exacto.',
+    evaluacion: {
+      hacer1: { que: 'Identifica los elementos de la historia', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Redacta una síntesis', medicion: 'niveles' },
+      ser: { que: 'Escucha a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Síntesis',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Personajes:', 'Lugar:', 'Problema:', 'Final:'],
+        },
+      ],
+      bitacora: 'La historia que sinteticé: ________',
+    },
+    clave: ['Elementos del cuento leído.'],
+  },
+  {
+    id: 'cl6-entrevista',
+    tema: /entrevista period[ií]stica/i,
+    titulo: 'La entrevista periodística',
+    reto: '¿Qué le preguntarías a un deportista famoso?',
+    calentamiento: 'Leer una entrevista corta de un periódico boliviano.',
+    explicacion:
+      'La entrevista periodística es un diálogo entre un periodista y una persona de interés, para informar al público. Tiene título, presentación del entrevistado, preguntas y respuestas, y cierre. Se preparan preguntas abiertas (¿cómo?, ¿por qué?) y se escucha con atención.',
+    ejercicios: [
+      'Identificar partes de una entrevista (6 min).',
+      'Preparar preguntas abiertas (7 min).',
+      'Entrevistar a un compañero o adulto (7 min).',
+    ],
+    juego: '«Conferencia de prensa»: un niño es el personaje y el curso le hace preguntas.',
+    evaluacion: {
+      hacer1: { que: 'Formula preguntas abiertas', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Redacta la entrevista', medicion: 'niveles' },
+      ser: { que: 'Escucha con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Entrevista',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Prepara tu entrevista.'],
+          rotulos: ['Entrevistado:', 'Pregunta 1:', 'Pregunta 2:', 'Pregunta 3:'],
+        },
+      ],
+      bitacora: 'A quién me gustaría entrevistar: ________',
+    },
+    clave: ['Preguntas abiertas.'],
+  },
+]
+
+export const GUIAS_COMUNICACION = {
+  1: C1,
+  2: C2,
+  3: C3,
+  4: [...C4, ...K4],
+  5: [...C5, ...K5],
+  6: [...C6, ...K6],
+}
 
 export const FAMILIA_COMUNICACION = {
   id: 'comunicacion',
