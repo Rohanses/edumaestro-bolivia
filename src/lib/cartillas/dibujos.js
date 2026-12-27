@@ -882,6 +882,24 @@ export function escena(doc, nombre, x, y, w, h) {
       persona(doc, 'festejar', cx, suelo, alto)
       break
     }
+    case 'comunicacion': {
+      // En el aula: la pizarra con letras y un libro abierto, sin cielo.
+      const bw = w * 0.42
+      const bh = alto * 0.68
+      const bx = x + w * 0.54
+      const by = suelo - alto * 0.98
+      trazo(doc, 0.6)
+      doc.line(bx + bw * 0.15, by + bh, bx + bw * 0.1, suelo)
+      doc.line(bx + bw * 0.85, by + bh, bx + bw * 0.9, suelo)
+      doc.rect(bx, by, bw, bh, 'FD')
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(Math.min(28, Math.max(10, bh * 0.45)))
+      doc.setTextColor(...NEGRO)
+      doc.text('Aa Bb', bx + bw / 2, by + bh * 0.42, { align: 'center' })
+      doc.text('Leo', bx + bw / 2, by + bh * 0.82, { align: 'center' })
+      persona(doc, 'festejar', cx, suelo, alto)
+      break
+    }
     case 'feria':
     default: {
       banderines(doc, x + 4, y + 4, w - 8)

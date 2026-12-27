@@ -12,8 +12,10 @@ import { hojaRegistro, paginaClase } from './paginaClase.js'
  * maestra imprime 40 copias de un dibujo vacío.
  */
 
-const guiasEF = FAMILIAS.filter((f) => f.id !== 'matematica').flatMap((f) =>
-  Object.values(f.guias).flatMap((lista) => lista.map((g) => ({ ...g, familia: f.nombre, familiaId: f.id }))),
+const guiasEF = FAMILIAS.filter((f) => f.lugar !== 'aula').flatMap((f) =>
+  Object.values(f.guias).flatMap((lista) =>
+    lista.map((g) => ({ ...g, familia: f.nombre, familiaId: f.id })),
+  ),
 )
 
 const LARGO = {
@@ -35,17 +37,20 @@ const revisarDibujo = (d, donde) => {
   if (!d) return [`${donde}: sin dibujo`]
   if (d.tablero) {
     const cas = /^[a-h][1-8]$/
-    for (const p of d.tablero.piezas ?? []) if (!cas.test(p.c)) errores.push(`${donde}: casilla ${p.c}`)
+    for (const p of d.tablero.piezas ?? [])
+      if (!cas.test(p.c)) errores.push(`${donde}: casilla ${p.c}`)
     return errores
   }
   const personas = d.personas ?? (d.pose ? [{ pose: d.pose }] : [])
   if (!personas.length) errores.push(`${donde}: sin persona ni tablero`)
-  for (const p of personas) if (!existePose(p.pose)) errores.push(`${donde}: pose «${p.pose}» no existe`)
+  for (const p of personas)
+    if (!existePose(p.pose)) errores.push(`${donde}: pose «${p.pose}» no existe`)
   for (const o of [...(d.objetos ?? []), ...(d.extras ?? [])])
     if (!OBJETOS.includes(o.tipo)) errores.push(`${donde}: objeto «${o.tipo}» no existe`)
   for (const b of [d.balon, ...(d.balones ?? [])].filter(Boolean)) {
     if (!OBJETOS.includes(b.tipo ?? 'balon')) errores.push(`${donde}: balón «${b.tipo}» no existe`)
-    if (typeof b.en === 'string' && !ANCLAS.includes(b.en)) errores.push(`${donde}: ancla «${b.en}»`)
+    if (typeof b.en === 'string' && !ANCLAS.includes(b.en))
+      errores.push(`${donde}: ancla «${b.en}»`)
   }
   return errores
 }
@@ -68,7 +73,8 @@ describe('clases ilustradas de Ed. Física', () => {
       const c = claseIlustrada(id)
       const largo = (v, max, que) => {
         if (!v || !String(v).trim()) errores.push(`${id}: falta ${que}`)
-        else if (String(v).length > max) errores.push(`${id}: ${que} largo (${String(v).length} > ${max})`)
+        else if (String(v).length > max)
+          errores.push(`${id}: ${que} largo (${String(v).length} > ${max})`)
       }
       largo(c.concepto, LARGO.concepto, 'concepto')
       if (!(c.claves?.length >= 2 && c.claves.length <= 4)) errores.push(`${id}: 2 a 4 claves`)
@@ -79,7 +85,8 @@ describe('clases ilustradas de Ed. Física', () => {
         largo(p.texto, LARGO.pasoTexto, `paso ${i + 1} texto`)
         errores.push(...revisarDibujo(p.dibujo, `${id} paso ${i + 1}`))
       })
-      if (!(c.cancha?.length >= 3 && c.cancha.length <= 5)) errores.push(`${id}: 3 a 5 líneas de cancha`)
+      if (!(c.cancha?.length >= 3 && c.cancha.length <= 5))
+        errores.push(`${id}: 3 a 5 líneas de cancha`)
       for (const l of c.cancha ?? []) largo(l, LARGO.cancha, 'línea de cancha')
       largo(c.juego, LARGO.juego, 'juego')
       if (c.marca) largo(c.marca, LARGO.marca, 'marca')
@@ -97,7 +104,13 @@ describe('clases ilustradas de Ed. Física', () => {
     for (const id of idsIlustrados()) {
       const guia = guiasEF.find((g) => g.id === id)
       const doc = new jsPDF({ unit: 'mm', format: 'letter' })
-      paginaClase(doc, { clase: { numero: 1, fecha: '2026-03-02' }, guia, curso: { grado: '4' }, total: 12, pie: '' })
+      paginaClase(doc, {
+        clase: { numero: 1, fecha: '2026-03-02' },
+        guia,
+        curso: { grado: '4' },
+        total: 12,
+        pie: '',
+      })
       expect(doc.getNumberOfPages()).toBe(1)
     }
   })
@@ -105,7 +118,10 @@ describe('clases ilustradas de Ed. Física', () => {
   // Con un curso de 35 la lista entra en una hoja; con más, sigue en otra.
   it('la hoja de registro: 35 estudiantes en una hoja', () => {
     const guia = guiasEF.find((g) => g.id === idsIlustrados()[0])
-    const curso = (n) => ({ label: '4° A', students: Array.from({ length: n }, (_, i) => ({ name: `Estudiante ${i + 1}` })) })
+    const curso = (n) => ({
+      label: '4° A',
+      students: Array.from({ length: n }, (_, i) => ({ name: `Estudiante ${i + 1}` })),
+    })
     const hojas = (n) => {
       const doc = new jsPDF({ unit: 'mm', format: 'letter' })
       hojaRegistro(doc, { clase: { numero: 1 }, guia, curso: curso(n) })
