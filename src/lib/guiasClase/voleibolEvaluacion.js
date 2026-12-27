@@ -391,7 +391,11 @@ export const EVIDENCIAS_VOLEIBOL = {
     enClase: {
       casilla: 'tecnica',
       que: 'El remate dirigido',
-      puntos: ['Carrera de 3 pasos', 'Golpea arriba con la mano abierta', 'Dirige el balón a la zona pedida'],
+      puntos: [
+        'Carrera de 3 pasos',
+        'Golpea arriba con la mano abierta',
+        'Dirige el balón a la zona pedida',
+      ],
     },
     casa: {
       casilla: 'resumen',
@@ -596,7 +600,10 @@ export const EVALUACION_PDC_VOLEIBOL_2 = {
         opciones: ['Punto', 'Falta'],
         r: 'Falta',
       },
-      { p: 'Ordena los toques: colocación, ataque, recepción.', r: 'Recepción, colocación, ataque' },
+      {
+        p: 'Ordena los toques: colocación, ataque, recepción.',
+        r: 'Recepción, colocación, ataque',
+      },
     ],
     estaciones: [
       { que: 'Recepciones que llegan a la zona 3', intentos: 10 },

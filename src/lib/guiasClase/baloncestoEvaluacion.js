@@ -26,7 +26,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Se dibujó driblando', 'Dibujó la mano con los dedos abiertos', 'Escribió por qué no mira el balón'],
+      puntos: [
+        'Se dibujó driblando',
+        'Dibujó la mano con los dedos abiertos',
+        'Escribió por qué no mira el balón',
+      ],
     },
     reto: {
       que: 'Dribla en tu patio 1 minuto con la derecha y 1 minuto con la izquierda.',
@@ -45,7 +49,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los tres pases', 'Escribió cuándo conviene el picado', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó los tres pases',
+        'Escribió cuándo conviene el picado',
+        'Puso fecha y título',
+      ],
     },
     explica: { que: 'Cuándo conviene cada pase' },
     reto: {
@@ -65,7 +73,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Coloreó la zona de tiro libre', 'Encerró el aro', 'Escribió cuántos jugadores hay (5)'],
+      puntos: [
+        'Coloreó la zona de tiro libre',
+        'Encerró el aro',
+        'Escribió cuántos jugadores hay (5)',
+      ],
     },
     reto: {
       que: 'Haz 3 veces el desplazamiento lateral de un lado a otro de tu cuarto.',
@@ -85,7 +97,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los 3 pasos en orden', 'Escribió dónde va el codo (debajo del balón)', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó los 3 pasos en orden',
+        'Escribió dónde va el codo (debajo del balón)',
+        'Puso fecha y título',
+      ],
     },
     reto: {
       que: 'Lanza 20 bolitas de papel a una caja desde 2 pasos.',
@@ -147,7 +163,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los pies en las dos paradas', 'Escribió qué es el pie de pivote', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó los pies en las dos paradas',
+        'Escribió qué es el pie de pivote',
+        'Puso fecha y título',
+      ],
     },
     reto: {
       que: 'Corre, para en 1 tiempo y pivotea, 10 veces en tu patio.',
@@ -186,7 +206,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los 5 conos', 'Dibujó el camino en zigzag hasta el aro', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó los 5 conos',
+        'Dibujó el camino en zigzag hasta el aro',
+        'Puso fecha y título',
+      ],
     },
     reto: {
       que: 'Dribla en zigzag entre 5 objetos de tu casa, ida y vuelta.',
@@ -205,7 +229,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó a 3 compañeros', 'Dibujó el pase con una línea', 'Dibujó el corte con una flecha'],
+      puntos: [
+        'Dibujó a 3 compañeros',
+        'Dibujó el pase con una línea',
+        'Dibujó el corte con una flecha',
+      ],
     },
     explica: { que: 'Qué es pasar y cortar' },
     reto: {
@@ -246,7 +274,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los pies en las dos bandejas', 'Escribió la mano correcta (la izquierda)', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó los pies en las dos bandejas',
+        'Escribió la mano correcta (la izquierda)',
+        'Puso fecha y título',
+      ],
     },
     explica: { que: 'Con qué mano lanzo en cada lado' },
     reto: {
@@ -288,7 +320,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó a los 5 compañeros en su lugar', 'Escribió el nombre de cada uno', 'Puso fecha y título'],
+      puntos: [
+        'Dibujó a los 5 compañeros en su lugar',
+        'Escribió el nombre de cada uno',
+        'Puso fecha y título',
+      ],
     },
     reto: {
       que: 'Mira un partido de básquet (en la tele, el celular o tu barrio) y cuenta cuántos pases hace un equipo antes de tirar.',
@@ -331,7 +367,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Escribió cómo atacan', 'Escribió cómo defienden', 'Escribió qué hacen al perder el balón'],
+      puntos: [
+        'Escribió cómo atacan',
+        'Escribió cómo defienden',
+        'Escribió qué hacen al perder el balón',
+      ],
     },
     reto: {
       que: 'Explica a alguien de tu familia el plan de juego de tu equipo.',
@@ -351,7 +391,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Dibujó los 3 carriles con flechas', 'Marcó con una X a quien lleva el balón', 'Escribió por qué conviene correr rápido'],
+      puntos: [
+        'Dibujó los 3 carriles con flechas',
+        'Marcó con una X a quien lleva el balón',
+        'Escribió por qué conviene correr rápido',
+      ],
     },
     reto: {
       que: 'Haz 5 piques de 10 metros, ida y vuelta, lo más rápido que puedas.',
@@ -391,7 +435,11 @@ export const EVIDENCIAS_BALONCESTO = {
     },
     casa: {
       casilla: 'resumen',
-      puntos: ['Marcó 5 puntos de tiro en la cancha', 'Escribió cuántos encestó en cada uno', 'Puso fecha y título'],
+      puntos: [
+        'Marcó 5 puntos de tiro en la cancha',
+        'Escribió cuántos encestó en cada uno',
+        'Puso fecha y título',
+      ],
     },
     reto: {
       que: 'Lanza 20 bolitas de papel a una caja desde 5 lugares distintos.',
@@ -487,7 +535,10 @@ export const EVALUACION_PDC_BALONCESTO = {
         opciones: ['A un rival', 'Un espacio de la cancha'],
         r: 'A un rival',
       },
-      { p: 'Escribe una palabra que usamos para hablar en defensa.', r: '«Tengo», «cambio» o «ayuda».' },
+      {
+        p: 'Escribe una palabra que usamos para hablar en defensa.',
+        r: '«Tengo», «cambio» o «ayuda».',
+      },
       {
         p: 'Al perder el balón, ¿en cuántos segundos volvemos a defender?',
         opciones: ['3', '10', '24'],

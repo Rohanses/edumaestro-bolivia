@@ -185,7 +185,10 @@ const gradoDeGuia = (guia) => Number(String(guia?.id ?? '').match(/\d/)?.[0]) ||
 function evaluacionDeLaGuia(guia) {
   const bloques = EVALUACION_PDC[familiaDeGuia(guia)] ?? []
   const grado = gradoDeGuia(guia)
-  const i = Math.max(0, bloques.findIndex((b) => b?.[grado]?.guias?.includes(guia?.id)))
+  const i = Math.max(
+    0,
+    bloques.findIndex((b) => b?.[grado]?.guias?.includes(guia?.id)),
+  )
   const ev = bloques[i]?.[grado]
   return ev ? { ev, sufijo: i > 0 ? `-${i + 1}` : '' } : null
 }

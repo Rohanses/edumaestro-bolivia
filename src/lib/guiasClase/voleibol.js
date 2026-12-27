@@ -211,7 +211,8 @@ const G4 = [
       'Tríos en triángulo: uno lanza, otro recibe y pasa al tercero (8 min).',
       'Recepción de un saque bajo suave y pase al colocador (8 min).',
     ],
-    juego: '«Pases en cadena»: el equipo cuenta pases seguidos sin que el balón caiga; gana el récord.',
+    juego:
+      '«Pases en cadena»: el equipo cuenta pases seguidos sin que el balón caiga; gana el récord.',
     evaluacion: {
       hacer1: { que: 'Recepciones que llegan al compañero', medicion: 'conteo', meta: 10 },
       hacer2: { que: 'Recibe con los brazos juntos y las piernas flexionadas', medicion: 'cotejo' },
@@ -510,7 +511,8 @@ const G5 = [
     tema: /semic[ií]rculo/i,
     titulo: 'Recepción en semicírculo',
     reto: '¿Puede tu equipo recibir 5 saques y llevarlos al colocador?',
-    calentamiento: 'Desplazamientos en semicírculo siguiendo al maestro; al silbato, posición de espera.',
+    calentamiento:
+      'Desplazamientos en semicírculo siguiendo al maestro; al silbato, posición de espera.',
     ejercicios: [
       'Formación en semicírculo para recibir el saque, sin balón (6 min).',
       'Recepción de antebrazo de saques suaves hacia la zona 3 (9 min).',
@@ -647,7 +649,11 @@ const G5 = [
         {
           tipo: 'lineas',
           instrucciones: ['Responde con tus palabras.'],
-          rotulos: ['¿Cómo salió mi equipo?', '¿Qué rol cumplí (jugador, árbitro, anotador)?', '¿Qué voy a mejorar?'],
+          rotulos: [
+            '¿Cómo salió mi equipo?',
+            '¿Qué rol cumplí (jugador, árbitro, anotador)?',
+            '¿Qué voy a mejorar?',
+          ],
           lineas: 3,
         },
       ],
@@ -943,7 +949,10 @@ const G6 = [
     titulo: 'Campeonato de vóley del curso',
     reto: 'Gana el equipo que mejor juega en equipo y respeta al árbitro.',
     calentamiento: 'Lo dirige el capitán de cada equipo.',
-    ejercicios: ['Últimas fechas del campeonato con los roles.', 'Final y premiación al juego limpio.'],
+    ejercicios: [
+      'Últimas fechas del campeonato con los roles.',
+      'Final y premiación al juego limpio.',
+    ],
     juego: 'Final del campeonato.',
     evaluacion: {
       hacer1: { que: 'Aplica el sistema en el partido', medicion: 'niveles' },

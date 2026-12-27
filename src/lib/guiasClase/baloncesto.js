@@ -177,14 +177,16 @@ const G4 = [
     tema: /lanzamiento a la canasta/i,
     titulo: 'El lanzamiento a la canasta',
     reto: '¿Cuántas canastas encestas desde cerca en 10 intentos?',
-    calentamiento: 'Lanzar el balón hacia arriba y atraparlo con las dos manos; movilidad de muñecas.',
+    calentamiento:
+      'Lanzar el balón hacia arriba y atraparlo con las dos manos; movilidad de muñecas.',
     ejercicios: [
       'Posición de tiro: pies separados, codo debajo del balón, mano de apoyo al costado (6 min).',
       'Tiro sin aro: lanzar hacia arriba y atrapar, terminando con la muñeca hacia abajo (8 min).',
       'Tiro desde muy cerca del aro, de frente (9 min).',
       'Tiro desde distintos lugares cerca del aro (9 min).',
     ],
-    juego: '«La vuelta al aro»: cada uno lanza desde 5 lugares marcados; el que encesta avanza al siguiente.',
+    juego:
+      '«La vuelta al aro»: cada uno lanza desde 5 lugares marcados; el que encesta avanza al siguiente.',
     evaluacion: {
       hacer1: { que: 'Canastas desde cerca', medicion: 'conteo', meta: 10 },
       hacer2: { que: 'Lanza con el codo debajo del balón', medicion: 'cotejo' },
