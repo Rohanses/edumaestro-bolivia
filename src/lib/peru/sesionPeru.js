@@ -1,4 +1,5 @@
 import { cicloDeGrado } from './cneb.js'
+import { situacionPorId } from './contextoAndino.js'
 
 /**
  * La sesión de aprendizaje peruana (Primaria, CNEB). Según las orientaciones del
@@ -32,6 +33,10 @@ export function sesionVacia() {
       duracion: '90 minutos',
     },
     titulo: '',
+    // Situación significativa: el reto del contexto (Puno, Cusco…). Opcional.
+    contexto: { situacionId: '', situacion: '' },
+    // Apoyo EIB: lengua ('quechua' | 'aymara' | '') y grupos de palabras.
+    eib: { lengua: '', grupos: [] },
     propositos: [
       {
         competencia: '',
@@ -133,6 +138,8 @@ export const EJEMPLOS = [
         duracion: '90 minutos',
       },
       titulo: 'Contamos lo que vendemos en la feria',
+      contexto: { situacionId: 'feria-semanal', situacion: '' },
+      eib: { lengua: 'aymara', grupos: ['saludos', 'numeros'] },
       propositos: [
         {
           competencia: 'datos',
@@ -197,6 +204,8 @@ export const EJEMPLOS = [
         duracion: '90 minutos',
       },
       titulo: 'Los patrones de los tejidos de Chinchero',
+      contexto: { situacionId: 'tejidos-chinchero', situacion: '' },
+      eib: { lengua: 'quechua', grupos: ['saludos', 'consignas', 'numeros'] },
       propositos: [
         {
           competencia: 'regularidad',
@@ -260,6 +269,8 @@ export const EJEMPLOS = [
         duracion: '90 minutos',
       },
       titulo: 'Escribimos una invitación para la feria de la papa nativa',
+      contexto: { situacionId: '', situacion: '' },
+      eib: { lengua: 'aymara', grupos: ['saludos', 'consignas'] },
       propositos: [
         {
           competencia: 'escribe',
@@ -314,5 +325,9 @@ export const EJEMPLOS = [
 /** Copia profunda de un ejemplo, para que editarlo no toque el original. */
 export function cargarEjemplo(id) {
   const e = EJEMPLOS.find((x) => x.id === id)
-  return e ? structuredClone(e.sesion) : null
+  if (!e) return null
+  const s = { ...sesionVacia(), ...structuredClone(e.sesion) }
+  const sit = situacionPorId(s.contexto.situacionId)
+  if (sit && !s.contexto.situacion) s.contexto.situacion = sit.situacion
+  return s
 }

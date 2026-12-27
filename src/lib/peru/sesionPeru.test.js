@@ -77,11 +77,13 @@ describe('Word de la sesión', () => {
     const partes = [
       'SESIÓN DE APRENDIZAJE',
       'I. DATOS INFORMATIVOS',
-      'II. PROPÓSITOS DE APRENDIZAJE',
-      'III. ENFOQUE TRANSVERSAL',
-      'IV. PREPARACIÓN DE LA SESIÓN',
-      'V. MOMENTOS DE LA SESIÓN',
-      'VI. REFLEXIÓN DEL DOCENTE',
+      'II. SITUACIÓN SIGNIFICATIVA',
+      'III. PROPÓSITOS DE APRENDIZAJE',
+      'IV. ENFOQUE TRANSVERSAL',
+      'V. PREPARACIÓN DE LA SESIÓN',
+      'VI. MOMENTOS DE LA SESIÓN',
+      'VII. APOYO EN LENGUA ORIGINARIA (EIB)',
+      'VIII. REFLEXIÓN DEL DOCENTE',
       'ANEXO: LISTA DE COTEJO',
     ]
     const pos = partes.map((x) => xml.indexOf(x))
