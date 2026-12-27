@@ -240,3 +240,47 @@ describe('Matemática 5°: qué guía toma cada tema del catálogo', () => {
     }
   })
 })
+
+describe('Matemática 6°: qué guía toma cada tema del catálogo', () => {
+  it.each([
+    ['Números enteros', 'ma6-enteros'],
+    ['Adición de Z con 1,2 y 3 dígitos', 'ma6-adicion-enteros'],
+    ['Adición y sustracción de números enteros', 'ma6-adicion-enteros'],
+    ['Ángulos', 'ma6-angulos'],
+    ['Construcción de ángulos', 'ma6-construccion-angulos'],
+    ['Polígonos', 'ma6-poligonos'],
+    // «Triángulos» lleva «ángulos» adentro y no se va a la guía de ángulos.
+    ['Triángulos', 'ma6-triangulos'],
+    ['Volumen', 'ma6-volumen'],
+    ['Área y volumen del cubo y el paralelepípedo', 'ma6-volumen'],
+    ['Multiplicación y división de números enteros', 'ma6-producto-enteros'],
+    ['Operaciones combinadas', 'ma6-combinadas'],
+    ['Razones y proporciones', 'ma6-regla-de-tres'],
+    ['Tanto por ciento', 'ma6-porcentaje'],
+    ['Regla de tres simple e inversa con interés simple', 'ma6-regla-de-tres'],
+    [
+      'Sistema Internacional de Medidas, no convencionales del contexto y NyPIOS: Proporcionalidad y medida',
+      'ma6-escalas',
+    ],
+    ['Potenciación', 'ma6-potenciacion'],
+    ['Potenciación y radicación: propiedades', 'ma6-potenciacion'],
+    ['Radicación', 'ma6-radicacion'],
+    ['Estimación de radicales', 'ma6-estimacion-radicales'],
+    ['Tablas de frecuencia con datos agrupados', 'ma6-frecuencias'],
+    ['Histograma, tallo y hojas y barras dobles', 'ma6-histograma'],
+  ])('«%s» → %s', (tema, id) => {
+    expect(familiaDeTema({ area: MAT, grado: '6°', tema })?.id).toBe('matematica')
+    const [guia] = guiasDelMes({ clases: [{ tema }], area: MAT, grado: '6' })
+    expect(guia?.id).toBe(id)
+  })
+
+  // Las claves de la ley de los signos y del orden de las operaciones.
+  it('las cuentas de las tablas dan lo que dice la clave', () => {
+    const valor = (expr) => Function(`return (${expr.replace(/×/g, '*').replace(/÷/g, '/')})`)()
+    const filas = (id) => guiaPorId(id).pagina.bloques[0].filas.map((f) => valor(f[0]))
+    expect(filas('ma6-producto-enteros')).toEqual([-12, 30, -14, -5, 4, -8])
+    expect(filas('ma6-combinadas')).toEqual([17, 32, 17, 18, 3])
+    expect(filas('ma6-adicion-enteros')).toEqual([-3, -10, 8, 0])
+    expect(filas('ma6-sustraccion-enteros')).toEqual([-4, 4, 10, -10])
+  })
+})
