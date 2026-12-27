@@ -5,7 +5,8 @@ import { MOLDES } from './moldes.js'
  * de Matemática, Comunicación y Ciencias Naturales. Pedido del dueño: «iguala
  * todo» con lo que ya tenía Educación Física.
  *
- * DE DÓNDE SALEN. Los títulos del catálogo de 4.° a 6.°: Planes y Programas
+ * DE DÓNDE SALEN. Los títulos del catálogo de 1.° a 6.° (1.° a 3.° desde el
+ * 27-12-2026; los temas de la propia comunidad se investigan con los mayores): Planes y Programas
  * 2023 (RM 1040/2022), la Ampliación 2026 y los que completan los 12 temas por
  * trimestre. Una guía por contenido, aunque el catálogo lo escriba de varias
  * maneras.
@@ -20,6 +21,2759 @@ import { MOLDES } from './moldes.js'
 
 const PLAN_B =
   'Si falta tiempo, el juego se hace en 5 minutos con todo el curso y la página del cuadernillo se termina de tarea. La explicación no se recorta.'
+
+const S1 = [
+  {
+    id: 'cs1-historia-personal',
+    tema: /historia personal/i,
+    titulo: 'Mi historia personal: crezco y cambio',
+    reto: '¿Cómo eras cuando eras bebé?',
+    calentamiento: 'Traer o describir una foto de cuando eran bebés.',
+    explicacion:
+      'Cada persona tiene su historia: nacimos en un lugar y una fecha, tenemos un nombre, una familia, y vamos creciendo. Antes no caminábamos ni hablábamos; ahora vamos a la escuela. Nuestra historia se puede ordenar en una línea del tiempo.',
+    ejercicios: [
+      'Ordenar dibujos de bebé, niño pequeño y ahora (6 min).',
+      'Contar un recuerdo de cuando eran pequeños (7 min).',
+      'Hacer su línea del tiempo (7 min).',
+    ],
+    juego:
+      '«¿Quién es este bebé?»: con fotos o descripciones, el curso adivina de qué compañero se trata.',
+    evaluacion: {
+      hacer1: { que: 'Ordena etapas de su vida', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Cuenta un recuerdo propio', medicion: 'niveles' },
+      ser: { que: 'Escucha con respeto la historia de otros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi historia',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Me llamo:', 'Nací en:', 'Cumplo años el:', 'De bebé me gustaba:'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibújate de bebé y ahora.'],
+          cuadros: ['De bebé', 'Ahora'],
+        },
+      ],
+      bitacora: 'Algo que mi familia me contó de cuando era bebé: ________',
+    },
+    clave: ['Datos propios del niño.'],
+  },
+  {
+    id: 'cs1-identidad',
+    tema: /identidad/i,
+    titulo: 'Mi nombre y mis documentos',
+    reto: '¿Por qué tenemos un nombre y un carnet?',
+    calentamiento: 'Cada niño dice su nombre completo y quién se lo eligió.',
+    explicacion:
+      'Toda niña y niño tiene derecho a un nombre, a una nacionalidad y a ser inscrito: eso es el derecho a la identidad. El certificado de nacimiento y la cédula de identidad dicen quiénes somos, cuándo y dónde nacimos y quiénes son nuestros padres.',
+    ejercicios: [
+      'Escribir su nombre completo (6 min).',
+      'Mirar un certificado de nacimiento de ejemplo (7 min).',
+      'Hacer su propio carnet de papel (7 min).',
+    ],
+    juego: '«El registro»: un niño es el oficial de registro y los demás le dictan sus datos.',
+    evaluacion: {
+      hacer1: { que: 'Escribe sus datos personales', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica para qué sirven los documentos', medicion: 'niveles' },
+      ser: { que: 'Respeta el nombre de sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi identidad',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa tu carnet.'],
+          rotulos: ['Nombre:', 'Apellidos:', 'Fecha de nacimiento:', 'Lugar de nacimiento:'],
+        },
+      ],
+      bitacora: 'Quién eligió mi nombre: ________',
+    },
+    clave: ['Datos propios del niño.'],
+  },
+  {
+    id: 'cs1-expresion',
+    tema: /expresar mis ideas/i,
+    titulo: 'Derecho a expresar mis ideas y sentimientos',
+    reto: '¿Todos pueden decir lo que piensan?',
+    calentamiento: 'Ronda: cada niño dice algo que le gusta y algo que no.',
+    explicacion:
+      'Todas las niñas y niños tienen derecho a decir lo que piensan y sienten, y a ser escuchados. También debemos escuchar a los demás y no burlarnos. Se puede expresar hablando, dibujando, escribiendo o jugando.',
+    ejercicios: [
+      'Decir una idea con turno de palabra (7 min).',
+      'Dibujar lo que sienten hoy (6 min).',
+      'Practicar escuchar sin interrumpir (7 min).',
+    ],
+    juego: '«El bastón de la palabra»: solo habla quien tiene el bastón; los demás escuchan.',
+    evaluacion: {
+      hacer1: { que: 'Expresa ideas y sentimientos', medicion: 'niveles' },
+      hacer2: { que: 'Escucha sin interrumpir', medicion: 'cotejo' },
+      ser: { que: 'Respeta el turno de palabra', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Digo lo que pienso',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Me gusta:', 'No me gusta:', 'Me siento feliz cuando:'],
+        },
+        { tipo: 'cuadros', instrucciones: ['Dibuja cómo te sientes hoy.'], cuadros: ['Hoy'] },
+      ],
+      bitacora: 'Una idea que dije y me escucharon: ________',
+    },
+    clave: ['Respuestas propias.'],
+  },
+  {
+    id: 'cs1-familia',
+    tema: /integrantes de la familia/i,
+    titulo: 'Mi familia: quiénes somos y qué hacemos',
+    reto: '¿Quiénes viven en tu casa?',
+    calentamiento: 'Contar con los dedos cuántas personas viven en su casa.',
+    explicacion:
+      'Las familias son distintas: grandes, pequeñas, con abuelos, tíos o solo con mamá o papá. Cada integrante tiene una ocupación (trabajar, estudiar, cuidar) y todos, mujeres y varones, comparten las tareas de la casa.',
+    ejercicios: [
+      'Dibujar a su familia (7 min).',
+      'Decir la ocupación de cada integrante (6 min).',
+      'Listar tareas que hace cada uno (7 min).',
+    ],
+    juego: '«La familia ayuda»: los grupos dramatizan una familia que reparte las tareas.',
+    evaluacion: {
+      hacer1: { que: 'Describe a los integrantes de su familia', medicion: 'niveles' },
+      hacer2: { que: 'Reconoce tareas compartidas', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Valora a todas las familias', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi familia',
+      bloques: [
+        { tipo: 'cuadros', instrucciones: ['Dibuja a tu familia.'], cuadros: ['Mi familia'] },
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe qué hace.'],
+          columnas: ['Integrante', 'Ocupación'],
+          filas: [
+            ['', ''],
+            ['', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una tarea que hago en mi casa: ________',
+    },
+    clave: ['Datos propios del niño.'],
+  },
+  {
+    id: 'cs1-tareas-hogar',
+    tema: /tareas del hogar/i,
+    titulo: 'Las tareas del hogar y la corresponsabilidad',
+    reto: '¿Quién lava los platos en tu casa?',
+    calentamiento: 'Hacer la mímica de una tarea de la casa para que adivinen.',
+    explicacion:
+      'En casa hay muchas tareas: cocinar, lavar, barrer, cuidar a los hermanos, regar. Corresponsabilidad es que todos ayuden según su edad, niñas y niños, mamá y papá. Cuando todos ayudan, la casa funciona mejor y nadie se cansa demasiado.',
+    ejercicios: [
+      'Listar tareas de la casa (6 min).',
+      'Elegir tareas que puede hacer un niño (7 min).',
+      'Hacer su tabla de tareas de la semana (7 min).',
+    ],
+    juego: '«Adivina la tarea»: mímica por grupos; gana el grupo que más adivina.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce tareas que puede hacer', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Organiza sus tareas de la semana', medicion: 'niveles' },
+      ser: { que: 'Ayuda en casa sin que se lo pidan', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Todos ayudamos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca qué día lo hiciste.'],
+          columnas: ['Tarea', 'Lun', 'Mié', 'Vie'],
+          filas: [
+            ['Tender la cama', '', '', ''],
+            ['Poner la mesa', '', '', ''],
+            ['Ordenar juguetes', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'La tarea que más me gusta hacer: ________',
+    },
+    clave: ['Registro propio.'],
+  },
+  {
+    id: 'cs1-cuidan',
+    tema: /me cuidan/i,
+    titulo: 'Las personas que me cuidan y protegen',
+    reto: '¿Quién te ayuda cuando te lastimas?',
+    calentamiento: 'Nombrar a una persona que les cuida en casa y otra en la escuela.',
+    explicacion:
+      'Hay personas que nos cuidan: la familia, los maestros, el médico, la policía, los bomberos, la Defensoría de la Niñez. Si tenemos un problema o alguien nos hace daño, podemos pedirles ayuda. Debemos saber el nombre y teléfono de un adulto de confianza.',
+    ejercicios: [
+      'Relacionar personas con cómo nos cuidan (7 min).',
+      'Hacer la mano de personas de confianza (7 min).',
+      'Aprender un número de emergencia (6 min).',
+    ],
+    juego: '«¿A quién llamo?»: el maestro dice un problema y el curso dice a quién pedir ayuda.',
+    evaluacion: {
+      hacer1: { que: 'Nombra personas que lo cuidan', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Sabe a quién pedir ayuda', medicion: 'cotejo' },
+      ser: { que: 'Agradece a quienes lo cuidan', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Me cuidan',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tu mano y escribe en cada dedo un adulto de confianza.'],
+          cuadros: ['Mi mano'],
+        },
+        { tipo: 'lineas', instrucciones: ['Un número de emergencia.'], rotulos: ['Número:'] },
+      ],
+      bitacora: 'El teléfono de un adulto de confianza: ________',
+    },
+    clave: ['Cinco adultos de confianza.', '110 policía, 119 bomberos o 156 Defensoría.'],
+  },
+  {
+    id: 'cs1-autoaceptacion',
+    tema: /autoaceptaci/i,
+    titulo: 'Me quiero y me aceptan en mi comunidad',
+    reto: '¿Qué cosa buena tienes tú?',
+    calentamiento: 'Cada niño se mira en un espejo y dice algo bueno de sí mismo.',
+    explicacion:
+      'Todos somos diferentes: en el color de piel, el idioma, la forma de vestir o de hablar. Quererse a uno mismo es aceptar cómo somos. En la comunidad nos aceptamos y respetamos, sin burlas, porque cada uno aporta algo.',
+    ejercicios: [
+      'Decir tres cualidades propias (6 min).',
+      'Escribir una cualidad de un compañero (7 min).',
+      'Hacer el árbol de cualidades del curso (7 min).',
+    ],
+    juego: '«La silla caliente»: un niño se sienta y los demás dicen algo bonito de él.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce sus cualidades', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Valora las cualidades de otros', medicion: 'niveles' },
+      ser: { que: 'Trata a todos con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Me quiero',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tres cosas buenas de ti.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibújate haciendo lo que mejor sabes hacer.'],
+          cuadros: ['Yo'],
+        },
+      ],
+      bitacora: 'Algo bonito que me dijeron hoy: ________',
+    },
+    clave: ['Respuestas propias.'],
+  },
+  {
+    id: 'cs1-costumbres',
+    tema: /costumbres y tradiciones/i,
+    titulo: 'Costumbres y tradiciones de mi familia',
+    reto: '¿Qué hace tu familia en un cumpleaños?',
+    calentamiento: 'Contar cómo celebran en su familia un cumpleaños o Todos Santos.',
+    explicacion:
+      'Las costumbres son formas de hacer las cosas que una familia o comunidad repite: comidas especiales, fiestas, juegos, saludos. Las tradiciones pasan de abuelos a padres y a hijos. Conocerlas nos ayuda a saber quiénes somos y a respetar las de otros.',
+    ejercicios: [
+      'Contar una costumbre familiar (7 min).',
+      'Comparar costumbres del curso (6 min).',
+      'Dibujar una tradición (7 min).',
+    ],
+    juego: '«Feria de costumbres»: cada grupo muestra con mímica una costumbre y el curso adivina.',
+    evaluacion: {
+      hacer1: { que: 'Describe una costumbre familiar', medicion: 'niveles' },
+      hacer2: { que: 'Compara costumbres', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Respeta las costumbres de los demás', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Nuestras costumbres',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: [
+            'Una comida especial de mi familia:',
+            'Una fiesta que celebramos:',
+            'Un juego de mis abuelos:',
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una tradición de tu familia.'],
+          cuadros: ['Mi tradición'],
+        },
+      ],
+      bitacora: 'Una costumbre de otro compañero que me gustó: ________',
+    },
+    clave: ['Respuestas del contexto.'],
+  },
+  {
+    id: 'cs1-fiestas',
+    tema: /fiestas y celebraciones/i,
+    titulo: 'Fiestas y celebraciones de mi comunidad',
+    reto: '¿Cuál es la fiesta más alegre de tu comunidad?',
+    calentamiento: 'Escuchar una música de fiesta y bailar un poco.',
+    explicacion:
+      'Cada comunidad tiene fiestas: la del santo patrono, el carnaval, la Alasita, el Año Nuevo Andino Amazónico (21 de junio), Todos Santos, la Navidad. Hay música, danzas, comidas y trajes especiales. Las fiestas unen a las familias y mantienen vivas las tradiciones.',
+    ejercicios: [
+      'Nombrar fiestas de la comunidad (6 min).',
+      'Ubicarlas en el calendario (7 min).',
+      'Dibujar lo que más les gusta de una fiesta (7 min).',
+    ],
+    juego: '«La entrada del curso»: los grupos hacen una pequeña entrada folklórica por el aula.',
+    evaluacion: {
+      hacer1: { que: 'Nombra fiestas de su comunidad', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Ubica fiestas en el calendario', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Participa con alegría y respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mis fiestas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Fiesta', 'Mes'],
+          filas: [
+            ['Carnaval', ''],
+            ['Año Nuevo Andino', ''],
+            ['Todos Santos', ''],
+          ],
+        },
+        { tipo: 'cuadros', instrucciones: ['Dibuja tu fiesta favorita.'], cuadros: ['Mi fiesta'] },
+      ],
+      bitacora: 'La fiesta de mi comunidad es en: ________',
+    },
+    clave: ['febrero o marzo · junio · noviembre'],
+  },
+  {
+    id: 'cs1-vestimenta',
+    tema: /vestimenta tradicional/i,
+    titulo: 'La vestimenta tradicional de mi región',
+    reto: '¿Qué ropa usaban tus abuelos?',
+    calentamiento: 'Mostrar fotos de trajes del altiplano, valles y oriente.',
+    explicacion:
+      'Cada región tiene su vestimenta tradicional: en el altiplano, pollera, manta, sombrero y poncho de lana para el frío; en los valles, polleras de colores; en el oriente, el tipoy fresco de algodón. La ropa muestra el clima del lugar y la identidad de su gente.',
+    ejercicios: [
+      'Relacionar trajes con regiones (7 min).',
+      'Explicar por qué la ropa cambia con el clima (6 min).',
+      'Vestir un muñeco de papel (7 min).',
+    ],
+    juego:
+      '«Desfile de trajes»: los niños desfilan con una prenda o dibujo y dicen de qué región es.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona trajes con regiones', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Explica la relación ropa-clima', medicion: 'niveles' },
+      ser: { que: 'Valora la vestimenta de su región', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Trajes de mi tierra',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la prenda.'],
+          columnas: ['Región', 'Prenda'],
+          filas: [
+            ['Altiplano', ''],
+            ['Valles', ''],
+            ['Oriente', ''],
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja un traje de tu región.'],
+          cuadros: ['Mi traje'],
+        },
+      ],
+      bitacora: 'Una prenda tradicional que hay en mi casa: ________',
+    },
+    clave: ['poncho o pollera · pollera de colores · tipoy'],
+  },
+  {
+    id: 'cs1-simbolicas',
+    tema: /expresiones simb/i,
+    titulo: 'Los símbolos en tejidos y cerámica',
+    reto: '¿Qué dicen los dibujos de un aguayo?',
+    calentamiento: 'Pasar un aguayo o una foto y buscar figuras.',
+    explicacion:
+      'Nuestros pueblos dibujan en tejidos, cerámica y ropa figuras con significado: animales (llama, cóndor, serpiente), plantas, el sol, montañas, rombos y colores. Cuentan historias y muestran de qué comunidad es quien lo hizo, como los tejidos de Jalq’a y Tarabuco.',
+    ejercicios: [
+      'Encontrar figuras en un tejido (7 min).',
+      'Inventar un símbolo propio (7 min).',
+      'Decorar una franja de aguayo de papel (6 min).',
+    ],
+    juego:
+      '«El tejido gigante»: cada niño pinta un cuadro con su símbolo y se unen en un tejido del curso.',
+    evaluacion: {
+      hacer1: { que: 'Identifica símbolos en tejidos', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Crea un símbolo con significado', medicion: 'niveles' },
+      ser: { que: 'Valora el trabajo de los artesanos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Símbolos que hablan',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe las figuras que encontraste.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+        { tipo: 'cuadros', instrucciones: ['Dibuja tu franja de aguayo.'], cuadros: ['Mi aguayo'] },
+      ],
+      bitacora: 'Un objeto tejido de mi casa: ________',
+    },
+    clave: ['Por ejemplo: llama, rombo, sol'],
+  },
+  {
+    id: 'cs1-lenguas',
+    tema: /lenguas/i,
+    titulo: 'Las lenguas que se hablan en mi comunidad',
+    reto: '¿Cómo se saluda en aymara, quechua o guaraní?',
+    calentamiento: 'Saludar en castellano, aymara, quechua y guaraní.',
+    explicacion:
+      'En Bolivia se hablan muchas lenguas: el castellano y 36 lenguas de las naciones y pueblos indígenas, como el aymara, el quechua y el guaraní. En muchas familias los abuelos hablan una lengua originaria. Todas las lenguas tienen igual valor.',
+    ejercicios: [
+      'Aprender saludos en dos lenguas (7 min).',
+      'Preguntar qué lenguas hablan en su familia (6 min).',
+      'Hacer un cartel de bienvenida en varias lenguas (7 min).',
+    ],
+    juego: '«Saludo en ronda»: cada niño saluda al siguiente en una lengua distinta.',
+    evaluacion: {
+      hacer1: { que: 'Saluda en una lengua originaria', medicion: 'cotejo' },
+      hacer2: { que: 'Nombra lenguas de Bolivia', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Respeta a quienes hablan otra lengua', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Muchas lenguas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el saludo.'],
+          columnas: ['Lengua', '¿Cómo estás?'],
+          filas: [
+            ['Castellano', ''],
+            ['Aymara', ''],
+            ['Quechua', ''],
+            ['Guaraní', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una palabra que sé en otra lengua: ________',
+    },
+    clave: ['¿cómo estás? · kamisaraki · imaynalla · mba’éichapa'],
+  },
+  {
+    id: 'cs1-espacio',
+    tema: /espacio geogr/i,
+    titulo: 'El espacio donde vive mi familia',
+    reto: '¿Cómo es el lugar donde está tu casa?',
+    calentamiento: 'Cerrar los ojos e imaginar el camino de casa a la escuela.',
+    explicacion:
+      'El espacio geográfico es el lugar donde vivimos y lo que hay en él: lo natural (cerros, ríos, árboles) y lo que hicieron las personas (casas, calles, plazas, chacras). Puede ser campo o ciudad. Las familias lo cuidan y lo transforman.',
+    ejercicios: [
+      'Describir el lugar de su casa (6 min).',
+      'Separar lo natural de lo construido (7 min).',
+      'Dibujar su casa y lo que la rodea (7 min).',
+    ],
+    juego: '«Mi barrio en el piso»: con tiza se dibuja un barrio y cada niño ubica su casa.',
+    evaluacion: {
+      hacer1: { que: 'Describe su espacio geográfico', medicion: 'niveles' },
+      hacer2: { que: 'Distingue lo natural y lo construido', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Cuida el lugar donde vive', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Donde vivo',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es natural y F si es construido.'],
+          frases: ['El río.', 'La plaza.', 'El cerro.', 'La calle.'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tu casa y lo que la rodea.'],
+          cuadros: ['Mi casa'],
+        },
+      ],
+      bitacora: 'Algo natural cerca de mi casa: ________',
+    },
+    clave: ['V · F · V · F'],
+  },
+  {
+    id: 'cs1-paisajes',
+    tema: /caracter[ií]sticas de los paisajes/i,
+    titulo: 'Los paisajes de mi región',
+    reto: '¿En tu región hay más cerros o más llanuras?',
+    calentamiento: 'Mostrar fotos de paisajes de Bolivia y elegir el más parecido al suyo.',
+    explicacion:
+      'Los paisajes de una región tienen relieve (cerros, pampas, valles), agua (ríos, lagos), plantas, animales y un clima. Bolivia tiene paisajes de altiplano, valles y llanos. Las personas también cambian el paisaje con casas, caminos y cultivos.',
+    ejercicios: [
+      'Describir un paisaje de su región (7 min).',
+      'Comparar con otra región (6 min).',
+      'Dibujar el paisaje (7 min).',
+    ],
+    juego: '«Postal viva»: los grupos forman con su cuerpo un paisaje y el curso lo describe.',
+    evaluacion: {
+      hacer1: { que: 'Describe características de un paisaje', medicion: 'niveles' },
+      hacer2: { que: 'Compara paisajes', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Cuida los paisajes de su región', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Paisajes de mi región',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe qué hay en tu paisaje.'],
+          rotulos: ['Relieve:', 'Agua:', 'Plantas:', 'Clima:'],
+        },
+      ],
+      bitacora: 'El paisaje que más me gusta: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs1-ubicacion',
+    tema: /ubicaci[oó]n y puntos/i,
+    titulo: 'Mi comunidad: ubicación y puntos de referencia',
+    reto: '¿Cómo le explicas a alguien dónde vives?',
+    calentamiento: 'Dar indicaciones para llegar del aula al baño.',
+    explicacion:
+      'Para ubicarnos usamos puntos de referencia: lugares conocidos como la plaza, la iglesia, la cancha, el mercado o la escuela. Decimos «a la derecha de», «cerca de», «al frente de». Así explicamos cómo llegar a un lugar.',
+    ejercicios: [
+      'Nombrar puntos de referencia de la comunidad (6 min).',
+      'Usar derecha, izquierda, cerca y lejos (7 min).',
+      'Dibujar un croquis de casa a la escuela (7 min).',
+    ],
+    juego:
+      '«El tesoro escondido»: con pistas de referencia («al lado de la puerta») los grupos encuentran un objeto.',
+    evaluacion: {
+      hacer1: { que: 'Usa puntos de referencia', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Elabora un croquis sencillo', medicion: 'niveles' },
+      ser: { que: 'Ayuda a otros a ubicarse', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Me ubico',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe puntos de referencia cerca de tu casa.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja el camino de tu casa a la escuela.'],
+          cuadros: ['Mi croquis'],
+        },
+      ],
+      bitacora: 'Mi casa está cerca de: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs1-fundacion',
+    tema: /fundaci[oó]n/i,
+    titulo: 'La fundación de mi comunidad',
+    reto: '¿Desde cuándo existe tu comunidad o barrio?',
+    calentamiento: 'Preguntar si saben el nombre de su comunidad y qué significa.',
+    explicacion:
+      'Toda comunidad, zona o barrio tiene una historia: quiénes llegaron primero, cuándo se fundó, por qué tiene ese nombre y qué tradiciones tiene. Esa historia la conocen los mayores y a veces está en documentos. Se investiga preguntando a los abuelos y autoridades.',
+    ejercicios: [
+      'Preparar preguntas para entrevistar a un abuelo (7 min).',
+      'Ordenar datos de la historia (6 min).',
+      'Dibujar cómo imaginan la fundación (7 min).',
+    ],
+    juego: '«Periodistas»: en parejas, uno entrevista al otro como si fuera un abuelo fundador.',
+    evaluacion: {
+      hacer1: { que: 'Formula preguntas sobre su comunidad', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Registra datos de la fundación', medicion: 'niveles' },
+      ser: { que: 'Valora la historia de su comunidad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi comunidad nació',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pregunta en casa y completa.'],
+          rotulos: [
+            'Mi comunidad se llama:',
+            'Se fundó en el año:',
+            'Su nombre significa:',
+            'Su tradición más importante:',
+          ],
+        },
+      ],
+      bitacora: 'Quién me contó la historia: ________',
+    },
+    clave: ['Datos que trae del contexto (entrevista).'],
+  },
+  {
+    id: 'cs1-antes',
+    tema: /c[oó]mo era antes/i,
+    titulo: '¿Cómo era antes el lugar donde vivo?',
+    reto: '¿Había autos cuando tus abuelos eran niños?',
+    calentamiento: 'Mostrar una foto antigua de una ciudad o pueblo boliviano.',
+    explicacion:
+      'Los lugares cambian con el tiempo: antes había menos casas, caminos de tierra, se iba a pie o en burro, se cocinaba con leña. Hoy hay más casas, luz eléctrica y celulares. Los abuelos pueden contarnos cómo era antes.',
+    ejercicios: [
+      'Comparar una foto antigua y una actual (7 min).',
+      'Preguntar en casa cómo era antes (tarea guiada) (6 min).',
+      'Dibujar antes y ahora (7 min).',
+    ],
+    juego:
+      '«Antes y ahora»: el maestro nombra un objeto y el curso dice si es de antes, de ahora o de los dos.',
+    evaluacion: {
+      hacer1: { que: 'Compara el antes y el ahora', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Recoge información de los mayores', medicion: 'niveles' },
+      ser: { que: 'Escucha con respeto a los mayores', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Antes y ahora',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja tu comunidad antes y ahora.'],
+          cuadros: ['Antes', 'Ahora'],
+        },
+        { tipo: 'lineas', instrucciones: ['Algo que cambió.'], rotulos: ['Antes...', 'Ahora...'] },
+      ],
+      bitacora: 'Lo que me contó mi abuela o abuelo: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs1-economia',
+    tema: /actividades econ/i,
+    titulo: 'Las actividades económicas de mi comunidad',
+    reto: '¿En qué trabajan las personas de tu barrio?',
+    calentamiento: 'Hacer la mímica de un oficio y adivinar.',
+    explicacion:
+      'Las personas trabajan para ganar dinero o producir lo que necesitan: agricultores, ganaderos, comerciantes, artesanos, choferes, albañiles, maestros, médicos. En el campo se siembra y se cría animales; en la ciudad hay más comercio y servicios. Todos los trabajos son importantes.',
+    ejercicios: [
+      'Nombrar trabajos de la comunidad (6 min).',
+      'Unir el trabajo con lo que produce (7 min).',
+      'Dibujar el trabajo que les gustaría hacer (7 min).',
+    ],
+    juego: '«La feria de oficios»: cada grupo representa un oficio con sus herramientas.',
+    evaluacion: {
+      hacer1: { que: 'Nombra actividades económicas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Relaciona trabajos con productos', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Valora todos los trabajos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Los trabajos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe qué hace.'],
+          columnas: ['Trabajo', 'Hace o produce'],
+          filas: [
+            ['Agricultor', ''],
+            ['Panadero', ''],
+            ['Chofer', ''],
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja el trabajo que te gustaría.'],
+          cuadros: ['Seré'],
+        },
+      ],
+      bitacora: 'El trabajo de alguien de mi familia: ________',
+    },
+    clave: ['alimentos · pan · transporte'],
+  },
+  {
+    id: 'cs1-mercado',
+    tema: /mercado/i,
+    titulo: 'El mercado y el intercambio de productos',
+    reto: '¿Qué se compra en el mercado?',
+    calentamiento: 'Jugar a comprar con monedas de papel.',
+    explicacion:
+      'En el mercado o la feria se venden y compran productos: verduras, carne, ropa. Antes, y todavía en algunas comunidades, se hace trueque: cambiar un producto por otro sin dinero, por ejemplo papa por fruta. El intercambio une al campo con la ciudad.',
+    ejercicios: [
+      'Clasificar productos del mercado (6 min).',
+      'Hacer un trueque en el aula (8 min).',
+      'Comparar compra con dinero y trueque (6 min).',
+    ],
+    juego:
+      '«La feria del curso»: puestos con láminas; los niños compran con monedas de papel o hacen trueque.',
+    evaluacion: {
+      hacer1: { que: 'Distingue compra y trueque', medicion: 'niveles' },
+      hacer2: { que: 'Realiza un intercambio', medicion: 'cotejo' },
+      ser: { que: 'Es honesto al intercambiar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Vamos al mercado',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe dónde se compra.'],
+          columnas: ['Producto', 'Puesto'],
+          filas: [
+            ['Papa', ''],
+            ['Pollo', ''],
+            ['Pan', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Un trueque que harías.'],
+          rotulos: ['Cambio ___ por ___'],
+        },
+      ],
+      bitacora: 'Lo que compra mi familia en el mercado: ________',
+    },
+    clave: ['verduras · carnes · panadería'],
+  },
+  {
+    id: 'cs1-servicios',
+    tema: /servicios b[aá]sicos/i,
+    titulo: 'Los servicios básicos de mi comunidad',
+    reto: '¿Qué pasaría si se corta la luz una semana?',
+    calentamiento: 'Encender y apagar la luz del aula, abrir el grifo.',
+    explicacion:
+      'Los servicios básicos son los que necesitamos para vivir bien: agua potable, luz eléctrica, alcantarillado, recojo de basura, gas, salud y educación. No todas las comunidades los tienen todos. Debemos usarlos con cuidado y no desperdiciarlos.',
+    ejercicios: [
+      'Listar servicios de su casa (6 min).',
+      'Unir servicio con su uso (7 min).',
+      'Proponer cómo ahorrar luz y agua (7 min).',
+    ],
+    juego: '«Apagón»: el maestro «corta» un servicio y los grupos dicen qué no podrían hacer.',
+    evaluacion: {
+      hacer1: { que: 'Nombra servicios básicos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Propone cómo cuidarlos', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Ahorra agua y luz', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Servicios básicos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca lo que hay en tu casa.'],
+          columnas: ['Servicio', 'Sí', 'No'],
+          filas: [
+            ['Agua', '', ''],
+            ['Luz', '', ''],
+            ['Gas', '', ''],
+            ['Recojo de basura', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cómo ahorro luz en mi casa: ________',
+    },
+    clave: ['Registro propio.'],
+  },
+  {
+    id: 'cs1-transporte',
+    tema: /medios de transporte/i,
+    titulo: 'Los medios de transporte',
+    reto: '¿Cómo llegaste hoy a la escuela?',
+    calentamiento: 'Contar en la pizarra cuántos vinieron a pie, en minibús, bici o auto.',
+    explicacion:
+      'Los medios de transporte llevan personas y cosas: terrestres (bus, minibús, auto, bicicleta, tren), aéreos (avión, teleférico), fluviales (bote, lancha en los ríos del oriente). Al viajar respetamos las señales, usamos el cinturón y cruzamos por la cebra.',
+    ejercicios: [
+      'Clasificar transportes por tierra, aire y agua (7 min).',
+      'Hacer el gráfico de cómo llegaron (6 min).',
+      'Practicar cruzar la calle (7 min).',
+    ],
+    juego: '«El semáforo»: rojo, quietos; amarillo, atentos; verde, caminan con cuidado.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica medios de transporte', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Sigue normas al cruzar', medicion: 'cotejo' },
+      ser: { que: 'Respeta las señales de tránsito', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Transportes',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca con X.'],
+          columnas: ['Transporte', 'Tierra', 'Aire', 'Agua'],
+          filas: [
+            ['Avión', '', '', ''],
+            ['Bote', '', '', ''],
+            ['Tren', '', '', ''],
+            ['Teleférico', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cómo llego a la escuela: ________',
+    },
+    clave: ['aire · agua · tierra · aire'],
+  },
+  {
+    id: 'cs1-seguridad',
+    tema: /seguridad en la familia/i,
+    titulo: 'La seguridad en la familia, la escuela y la comunidad',
+    reto: '¿Qué lugares de tu barrio son peligrosos?',
+    calentamiento: 'Mirar una lámina con peligros (cables, perros sueltos, calles) y señalarlos.',
+    explicacion:
+      'Estamos seguros cuando conocemos los peligros y nos cuidamos: no abrir la puerta a desconocidos, no aceptar regalos ni subir a autos de extraños, no jugar en la calle, saber nuestra dirección y un teléfono de la familia, y avisar a un adulto si algo nos asusta.',
+    ejercicios: [
+      'Identificar peligros en la lámina (7 min).',
+      'Practicar qué decir a un extraño (7 min).',
+      'Aprender su dirección (6 min).',
+    ],
+    juego:
+      '«Seguro o peligro»: el maestro dice una situación y los niños van a la zona verde o roja.',
+    evaluacion: {
+      hacer1: { que: 'Identifica situaciones de peligro', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Dice su dirección y un teléfono', medicion: 'cotejo' },
+      ser: { que: 'Cuida a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Estoy seguro',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es seguro y F si es peligro.'],
+          frases: [
+            'Ir con un extraño.',
+            'Avisar a la maestra.',
+            'Jugar en la calle.',
+            'Saber mi dirección.',
+          ],
+        },
+        { tipo: 'lineas', instrucciones: ['Mi dirección.'], rotulos: ['Vivo en:'] },
+      ],
+      bitacora: 'Un adulto que me cuida al salir: ________',
+    },
+    clave: ['F · V · F · V'],
+  },
+  {
+    id: 'cs1-riesgos',
+    tema: /prevenci[oó]n de riesgos/i,
+    titulo: 'Prevención de riesgos en la escuela y el hogar',
+    reto: '¿Qué no se debe tocar en la cocina?',
+    calentamiento: 'Recorrer el aula buscando cosas que pueden causar accidentes.',
+    explicacion:
+      'Un riesgo es algo que puede lastimarnos: enchufes, fuego, ollas calientes, medicinas, escaleras sin baranda, piso mojado. Prevenimos no jugando con fuego ni enchufes, no tomando medicinas solos, caminando sin correr en las gradas y avisando a un adulto.',
+    ejercicios: [
+      'Encontrar riesgos en el aula (6 min).',
+      'Separar riesgos de la casa y la escuela (7 min).',
+      'Hacer carteles de prevención (7 min).',
+    ],
+    juego: '«Detectives del riesgo»: los grupos buscan 5 riesgos en una lámina en un minuto.',
+    evaluacion: {
+      hacer1: { que: 'Identifica riesgos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Propone cómo prevenirlos', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Sigue las normas de seguridad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Me prevengo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe cómo prevenir.'],
+          columnas: ['Riesgo', 'Prevención'],
+          filas: [
+            ['Enchufe', ''],
+            ['Olla caliente', ''],
+            ['Piso mojado', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un riesgo que encontré en mi casa: ________',
+    },
+    clave: ['no tocar · no acercarse · caminar despacio'],
+  },
+  {
+    id: 'cs1-normas',
+    tema: /normas de convivencia/i,
+    titulo: 'Normas de convivencia en la familia y la escuela',
+    reto: '¿Para qué sirven las reglas?',
+    calentamiento: 'Jugar un juego sin reglas por un minuto y ver qué pasa.',
+    explicacion:
+      'Las normas de convivencia son acuerdos para vivir bien juntos: saludar, pedir por favor y dar gracias, esperar el turno, cuidar las cosas, no pegar ni insultar. En casa y en la escuela las cumplimos todos.',
+    ejercicios: [
+      'Proponer normas para el aula (7 min).',
+      'Separar buenas y malas acciones (6 min).',
+      'Hacer el cartel de normas (7 min).',
+    ],
+    juego: '«Juego con reglas»: se repite el juego, ahora con reglas, y se compara.',
+    evaluacion: {
+      hacer1: { que: 'Propone normas de convivencia', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Cumple las normas del aula', medicion: 'cotejo' },
+      ser: { que: 'Pide por favor y da gracias', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Nuestras normas',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tres normas del curso.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V o F.'],
+          frases: ['Espero mi turno.', 'Me burlo de otros.', 'Cuido los materiales.'],
+        },
+      ],
+      bitacora: 'Una norma de mi casa: ________',
+    },
+    clave: ['Normas propuestas por el curso.', 'V · F · V'],
+  },
+  {
+    id: 'cs1-deberes',
+    tema: /deberes/i,
+    titulo: 'Mis deberes en la familia, la escuela y la comunidad',
+    reto: '¿Qué cosas te toca hacer a ti?',
+    calentamiento: 'Hacer una lista de cosas que hacen en casa sin que se lo pidan.',
+    explicacion:
+      'Además de derechos, las niñas y niños tenemos deberes: respetar a los demás, cuidar nuestras cosas, ayudar en casa, hacer las tareas, cuidar la naturaleza y cumplir las normas. Cumplir los deberes ayuda a que todos vivamos mejor.',
+    ejercicios: [
+      'Separar deberes en casa, escuela y comunidad (7 min).',
+      'Relacionar un derecho con un deber (6 min).',
+      'Comprometerse con un deber (7 min).',
+    ],
+    juego: '«El tren de los deberes»: cada niño se suma al tren diciendo un deber.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce sus deberes', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Relaciona derechos y deberes', medicion: 'niveles' },
+      ser: { que: 'Cumple sus deberes', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mis deberes',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe un deber.'],
+          columnas: ['Lugar', 'Mi deber'],
+          filas: [
+            ['Familia', ''],
+            ['Escuela', ''],
+            ['Comunidad', ''],
+          ],
+        },
+      ],
+      bitacora: 'Mi compromiso de la semana: ________',
+    },
+    clave: ['ayudar en casa · hacer las tareas · no botar basura'],
+  },
+  {
+    id: 'cs1-autoridades',
+    tema: /autoridades/i,
+    titulo: 'Las autoridades de mi comunidad y de mi escuela',
+    reto: '¿Quién manda en la escuela?',
+    calentamiento: 'Nombrar al director, la junta escolar y el presidente del curso.',
+    explicacion:
+      'Las autoridades son personas elegidas o nombradas para organizar y servir: en la escuela, el director, los maestros, la junta escolar y el gobierno estudiantil; en la comunidad, el presidente de la junta vecinal, el secretario general, el mallku o el alcalde. Deben escuchar y servir a todos.',
+    ejercicios: [
+      'Nombrar autoridades de la escuela (6 min).',
+      'Unir cada autoridad con lo que hace (7 min).',
+      'Elegir al encargado del curso de la semana (7 min).',
+    ],
+    juego: '«Elegimos»: el curso vota a un encargado de la semana y explica por qué.',
+    evaluacion: {
+      hacer1: {
+        que: 'Nombra autoridades de la escuela y la comunidad',
+        medicion: 'conteo',
+        meta: 4,
+      },
+      hacer2: { que: 'Participa en una elección', medicion: 'cotejo' },
+      ser: { que: 'Respeta a las autoridades y sus deberes', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Autoridades',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe su nombre.'],
+          columnas: ['Autoridad', 'Nombre'],
+          filas: [
+            ['Director(a)', ''],
+            ['Maestro(a)', ''],
+            ['Presidente(a) del curso', ''],
+          ],
+        },
+      ],
+      bitacora: 'La autoridad de mi barrio o comunidad: ________',
+    },
+    clave: ['Nombres reales.'],
+  },
+  {
+    id: 'cs1-fechas',
+    tema: /fechas c[ií]vicas/i,
+    titulo: 'Fechas cívicas de mi comunidad y de mi país',
+    reto: '¿Por qué hay desfile el 6 de agosto?',
+    calentamiento: 'Mostrar un calendario y marcar las fechas en que hay acto cívico.',
+    explicacion:
+      'Las fechas cívicas recuerdan hechos importantes: el 22 de enero (Estado Plurinacional), el 23 de marzo (Día del Mar), el 6 de agosto (Independencia de Bolivia) y el aniversario de nuestro departamento y comunidad. Se celebran con actos, desfiles y el himno.',
+    ejercicios: [
+      'Ubicar fechas cívicas en el calendario (7 min).',
+      'Relacionar fecha y hecho (6 min).',
+      'Practicar el saludo a la bandera (7 min).',
+    ],
+    juego: '«Desfile del curso»: los niños desfilan con la bandera de papel en orden.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona fechas cívicas con su hecho', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Participa con respeto en el acto', medicion: 'cotejo' },
+      ser: { que: 'Respeta los símbolos patrios', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Fechas cívicas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Fecha', 'Qué recordamos'],
+          filas: [
+            ['22 de enero', ''],
+            ['23 de marzo', ''],
+            ['6 de agosto', ''],
+          ],
+        },
+      ],
+      bitacora: 'El aniversario de mi departamento es el: ________',
+    },
+    clave: ['Estado Plurinacional · Día del Mar · Independencia'],
+  },
+  {
+    id: 'cs1-simbolos',
+    tema: /s[ií]mbolos (de mi|del) municipio/i,
+    titulo: 'Los símbolos de mi municipio y departamento',
+    reto: '¿De qué colores es la bandera de tu departamento?',
+    calentamiento: 'Mostrar la bandera del departamento y del municipio.',
+    explicacion:
+      'Además de los símbolos de Bolivia, cada departamento y municipio tiene sus símbolos: bandera, escudo y a veces himno. Por ejemplo, la bandera de La Paz es roja y verde, la de Santa Cruz verde y blanca. Los respetamos en los actos cívicos.',
+    ejercicios: [
+      'Colorear la bandera del departamento (7 min).',
+      'Reconocer el escudo (6 min).',
+      'Comparar con la bandera de Bolivia (7 min).',
+    ],
+    juego: '«¿De quién es?»: el maestro muestra banderas y el curso dice de qué departamento son.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce los símbolos de su departamento', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Colorea correctamente la bandera', medicion: 'cotejo' },
+      ser: { que: 'Respeta los símbolos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mis símbolos',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja y colorea la bandera de tu departamento.'],
+          cuadros: ['Bandera'],
+        },
+        { tipo: 'lineas', instrucciones: ['Escribe sus colores.'], rotulos: ['Colores:'] },
+      ],
+      bitacora: 'Dónde vi la bandera de mi departamento: ________',
+    },
+    clave: ['Colores de la bandera del departamento.'],
+  },
+]
+
+const S2 = [
+  {
+    id: 'cs2-personajes',
+    tema: /autobiograf|personaje/i,
+    titulo: 'Personajes destacados de mi comunidad',
+    reto: '¿Quién es la persona más admirada de tu barrio?',
+    calentamiento:
+      'Leer la autobiografía corta de un personaje boliviano (por ejemplo, una artesana o un deportista).',
+    explicacion:
+      'Un personaje destacado es alguien que ayudó a su comunidad: un fundador, una maestra, un dirigente, una artista o un deportista. Una autobiografía es la historia de la vida de alguien contada por él mismo, en primera persona («yo nací...»). Se ordena por fechas: nacimiento, infancia, lo que hizo.',
+    ejercicios: [
+      'Leer una autobiografía corta (7 min).',
+      'Ordenar los hechos de su vida (6 min).',
+      'Preparar preguntas para entrevistar a un personaje local (7 min).',
+    ],
+    juego:
+      '«¿Quién soy?»: un niño lee pistas de una autobiografía y el curso adivina el personaje.',
+    evaluacion: {
+      hacer1: { que: 'Ordena los hechos de una vida', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Prepara una entrevista', medicion: 'niveles' },
+      ser: { que: 'Valora a las personas que ayudan a su comunidad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Personajes',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa la ficha del personaje.'],
+          rotulos: ['Nombre:', 'Nació en:', 'Lo que hizo:', 'Por qué lo admiro:'],
+        },
+      ],
+      bitacora: 'Un personaje de mi comunidad: ________',
+    },
+    clave: ['Datos del personaje investigado.'],
+  },
+  {
+    id: 'cs2-evolucion',
+    tema: /evoluci[oó]n/i,
+    titulo: 'La evolución de mi comunidad',
+    reto: '¿Siempre hubo luz eléctrica en tu barrio?',
+    calentamiento: 'Mostrar fotos antiguas y actuales de una ciudad boliviana.',
+    explicacion:
+      'Las comunidades cambian con el tiempo: crecen, llegan caminos, luz, agua, escuelas, mercados y más familias. Algunas cosas se mantienen, como las fiestas y costumbres. Conocer esos cambios nos ayuda a valorar el esfuerzo de quienes vivieron antes.',
+    ejercicios: [
+      'Comparar fotos de antes y ahora (7 min).',
+      'Ordenar cambios en una línea del tiempo (7 min).',
+      'Preguntar a un mayor qué cambió (6 min).',
+    ],
+    juego: '«Máquina del tiempo»: el maestro nombra una época y los grupos actúan cómo se vivía.',
+    evaluacion: {
+      hacer1: { que: 'Compara la comunidad antes y ahora', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Ordena cambios en el tiempo', medicion: 'niveles' },
+      ser: { que: 'Valora el trabajo de las generaciones anteriores', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi comunidad cambia',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Compara.'],
+          columnas: ['', 'Antes', 'Ahora'],
+          filas: [
+            ['Caminos', '', ''],
+            ['Casas', '', ''],
+            ['Agua y luz', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un cambio que me contó un mayor: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs2-organizacion',
+    tema: /formas de organizaci/i,
+    titulo: 'Formas de organización local y municipal',
+    reto: '¿Quién decide qué obra se hace en tu barrio?',
+    calentamiento: 'Preguntar si conocen la junta vecinal o el sindicato de su comunidad.',
+    explicacion:
+      'Las comunidades se organizan para resolver sus necesidades: en la ciudad, la junta vecinal; en el campo, el sindicato agrario, el ayllu o la capitanía guaraní. Eligen autoridades y se reúnen en asamblea. El municipio, con el alcalde y el concejo, organiza el territorio y las obras.',
+    ejercicios: [
+      'Nombrar organizaciones de su comunidad (6 min).',
+      'Unir cada organización con su autoridad (7 min).',
+      'Hacer una asamblea del curso (7 min).',
+    ],
+    juego: '«Asamblea del curso»: el curso trata un problema real y decide votando.',
+    evaluacion: {
+      hacer1: { que: 'Nombra organizaciones locales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Participa en una asamblea', medicion: 'cotejo' },
+      ser: { que: 'Participa y respeta las decisiones', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Nos organizamos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Organización', 'Su autoridad'],
+          filas: [
+            ['Junta vecinal', ''],
+            ['Sindicato agrario', ''],
+            ['Municipio', ''],
+          ],
+        },
+      ],
+      bitacora: 'La organización de mi barrio o comunidad: ________',
+    },
+    clave: ['presidente · secretario general · alcalde'],
+  },
+  {
+    id: 'cs2-instituciones',
+    tema: /instituciones/i,
+    titulo: 'Instituciones importantes de mi municipio',
+    reto: '¿A dónde vas si te enfermas?',
+    calentamiento: 'Nombrar lugares del municipio: hospital, alcaldía, policía, escuela.',
+    explicacion:
+      'Las instituciones son organizaciones que prestan un servicio a la población: la alcaldía (obras y trámites), el centro de salud, la escuela, la policía, los bomberos, la Defensoría de la Niñez y Adolescencia, el registro civil. Cada una tiene una función.',
+    ejercicios: [
+      'Unir cada institución con su función (7 min).',
+      'Ubicarlas en un croquis del municipio (7 min).',
+      'Decir a cuál acudir en cada caso (6 min).',
+    ],
+    juego:
+      '«¿A dónde voy?»: el maestro plantea una situación y los grupos corren al cartel de la institución.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona instituciones y funciones', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Decide a qué institución acudir', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Cuida los bienes de las instituciones', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Instituciones',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe su función.'],
+          columnas: ['Institución', 'Función'],
+          filas: [
+            ['Alcaldía', ''],
+            ['Centro de salud', ''],
+            ['Policía', ''],
+            ['Defensoría de la Niñez', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una institución que visitó mi familia: ________',
+    },
+    clave: ['obras y trámites · atiende enfermos · seguridad · protege a los niños'],
+  },
+  {
+    id: 'cs2-trabajo-comunitario',
+    tema: /ayni|waqi|trabajo comunitario/i,
+    titulo: 'El trabajo comunitario: ayni, minka y faena',
+    reto: '¿Has ayudado a un vecino sin que te paguen?',
+    calentamiento: 'Contar si en su comunidad hacen trabajos todos juntos.',
+    explicacion:
+      'En nuestros pueblos se trabaja en comunidad: el ayni es ayuda mutua (hoy te ayudo, mañana me ayudas); la minka (mink’a) es un trabajo para alguien a cambio de comida o productos; la faena es trabajo de todos para la comunidad, como limpiar un canal; el waqi es trabajar la tierra en sociedad y repartir la cosecha.',
+    ejercicios: [
+      'Relacionar cada forma con un ejemplo (7 min).',
+      'Planear una faena del curso (7 min).',
+      'Hacer ayni en parejas (6 min).',
+    ],
+    juego:
+      '«Faena del aula»: todo el curso ordena y limpia el aula en 5 minutos, cada uno con su tarea.',
+    evaluacion: {
+      hacer1: { que: 'Distingue formas de trabajo comunitario', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Participa en una faena', medicion: 'cotejo' },
+      ser: { que: 'Ayuda a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Trabajamos juntos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe un ejemplo.'],
+          columnas: ['Forma', 'Ejemplo'],
+          filas: [
+            ['Ayni', ''],
+            ['Minka', ''],
+            ['Faena', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un trabajo comunitario de mi barrio: ________',
+    },
+    clave: [
+      'hoy te ayudo, mañana me ayudas · trabajo a cambio de comida · limpiar el canal entre todos',
+    ],
+  },
+  {
+    id: 'cs2-trueque',
+    tema: /trueque/i,
+    titulo: 'El trueque y la reciprocidad',
+    reto: '¿Se puede conseguir algo sin dinero?',
+    calentamiento: 'Cada niño trae un objeto pequeño (o un dibujo) para cambiar.',
+    explicacion:
+      'El trueque es cambiar un producto por otro sin usar dinero: papa del altiplano por fruta del valle. Se practica en ferias como la de Achocalla o Tiwanaku. La reciprocidad es dar y recibir de forma justa: si alguien me ayuda, yo también le ayudo.',
+    ejercicios: [
+      'Hacer un trueque en el aula (8 min).',
+      'Decidir si un cambio es justo (6 min).',
+      'Explicar qué es reciprocidad con un ejemplo (6 min).',
+    ],
+    juego: '«Feria del trueque»: los niños cambian láminas de productos de distintas regiones.',
+    evaluacion: {
+      hacer1: { que: 'Realiza un trueque justo', medicion: 'cotejo' },
+      hacer2: { que: 'Explica la reciprocidad', medicion: 'niveles' },
+      ser: { que: 'Es justo al intercambiar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Trueque',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tu trueque.'],
+          rotulos: ['Yo di:', 'Recibí:', '¿Fue justo? ¿Por qué?'],
+        },
+      ],
+      bitacora: 'Un trueque que hizo mi familia: ________',
+    },
+    clave: ['Respuestas propias; justo si ambos quedan contentos.'],
+  },
+  {
+    id: 'cs2-ferias',
+    tema: /intercambio comercial/i,
+    titulo: 'Ferias y mercados del municipio',
+    reto: '¿Qué día hay feria en tu comunidad?',
+    calentamiento: 'Nombrar productos que se compran en la feria.',
+    explicacion:
+      'En las ferias y mercados se compran y venden productos. Los productores del campo llevan papa, leche, queso o frutas, y compran ropa o herramientas. Hay ferias semanales, ferias grandes como la Alasita y mercados en las ciudades. El comercio une a las comunidades.',
+    ejercicios: [
+      'Clasificar productos por puesto (6 min).',
+      'Hacer cuentas sencillas de compra (8 min).',
+      'Comparar feria y supermercado (6 min).',
+    ],
+    juego: '«Mercado del curso»: puestos con láminas y monedas de papel; se compra y se da vuelto.',
+    evaluacion: {
+      hacer1: { que: 'Realiza compras sencillas', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Describe una feria de su municipio', medicion: 'niveles' },
+      ser: { que: 'Trata con respeto a vendedores y compradores', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La feria',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula.'],
+          columnas: ['Compra', 'Precio'],
+          filas: [
+            ['1 kilo de papa', 'Bs 5'],
+            ['1 queso', 'Bs 10'],
+            ['Total', ''],
+          ],
+        },
+      ],
+      bitacora: 'El día de feria en mi comunidad: ________',
+    },
+    clave: ['Bs 15'],
+  },
+  {
+    id: 'cs2-productos-nacionales',
+    tema: /productos nacionales/i,
+    titulo: 'Consumimos productos hechos en Bolivia',
+    reto: '¿Tu lonchera tiene productos bolivianos?',
+    calentamiento: 'Revisar etiquetas de productos y buscar «Hecho en Bolivia».',
+    explicacion:
+      'Consumir productos nacionales es comprar lo que se produce en Bolivia: quinua, café, chocolate, leche, frutas, textiles. Así ayudamos a nuestros productores, hay más trabajo y los productos llegan frescos. Las etiquetas dicen dónde se fabricó.',
+    ejercicios: [
+      'Leer etiquetas y clasificar (7 min).',
+      'Hacer una lista de productos bolivianos (6 min).',
+      'Crear un cartel «Consume lo nuestro» (7 min).',
+    ],
+    juego: '«Supermercado boliviano»: los grupos llenan una canasta solo con productos nacionales.',
+    evaluacion: {
+      hacer1: { que: 'Identifica productos nacionales', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Explica por qué consumirlos', medicion: 'niveles' },
+      ser: { que: 'Valora lo que produce su país', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Hecho en Bolivia',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe dónde se produce.'],
+          columnas: ['Producto', 'Departamento'],
+          filas: [
+            ['Quinua', ''],
+            ['Café', ''],
+            ['Castaña', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un producto boliviano de mi casa: ________',
+    },
+    clave: ['Oruro o Potosí · La Paz (Yungas) · Pando o Beni'],
+  },
+  {
+    id: 'cs2-despatriarcalizacion',
+    tema: /despatriarcalizaci/i,
+    titulo: 'Juegos y tareas compartidas sin estereotipos',
+    reto: '¿Hay juegos solo para niñas?',
+    calentamiento: 'Lista de juegos del recreo: ¿quién juega cada uno?',
+    explicacion:
+      'Un estereotipo es una idea equivocada como «el fútbol es de varones» o «cocinar es de mujeres». Despatriarcalizar es que mujeres y varones tengan las mismas oportunidades: todos podemos jugar a lo que queramos, ayudar en casa, estudiar y opinar. Nadie manda sobre otro por ser varón.',
+    ejercicios: [
+      'Revisar frases con estereotipos (7 min).',
+      'Repartir tareas de casa por igual (6 min).',
+      'Inventar un juego para todos (7 min).',
+    ],
+    juego: '«Todos jugamos»: niñas y niños mezclados juegan un juego nuevo inventado por el curso.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce estereotipos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Propone tareas compartidas', medicion: 'niveles' },
+      ser: { que: 'Trata con igualdad a niñas y niños', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Iguales',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V o F.'],
+          frases: [
+            'Las niñas pueden jugar fútbol.',
+            'Solo mamá lava los platos.',
+            'Los niños pueden cuidar a sus hermanos.',
+            'Todos opinamos en la familia.',
+          ],
+        },
+      ],
+      bitacora: 'Una tarea que hago con mi papá o mamá: ________',
+    },
+    clave: ['V · F · V · V'],
+  },
+  {
+    id: 'cs2-vida-armoniosa',
+    tema: /vida armoniosa/i,
+    titulo: 'La vida armoniosa y el Vivir Bien',
+    reto: '¿Qué hace feliz a tu familia?',
+    calentamiento: 'Ronda de palabras: algo que hace feliz a su familia.',
+    explicacion:
+      'Vivir Bien es vivir en armonía con la familia, la comunidad y la naturaleza: compartir, respetarse, ayudarse, conversar para resolver los problemas y cuidar la Madre Tierra. No se trata de tener más cosas, sino de convivir mejor.',
+    ejercicios: [
+      'Listar acciones que dan armonía (7 min).',
+      'Resolver un conflicto conversando (7 min).',
+      'Hacer un compromiso familiar (6 min).',
+    ],
+    juego:
+      '«El tejido de la armonía»: con una lana, cada niño dice algo que le da a la comunidad y pasa el ovillo.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce acciones de armonía', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Resuelve un conflicto dialogando', medicion: 'niveles' },
+      ser: { que: 'Convive en armonía', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Vivir Bien',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tres acciones para vivir en armonía.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja a tu familia compartiendo.'],
+          cuadros: ['Mi familia'],
+        },
+      ],
+      bitacora: 'Lo que hice hoy por la armonía en casa: ________',
+    },
+    clave: ['Por ejemplo: ayudar, compartir, conversar'],
+  },
+  {
+    id: 'cs2-normas',
+    tema: /normas (de convivencia|sociales de convivencia)/i,
+    titulo: 'Normas de convivencia en la familia y la comunidad',
+    reto: '¿Qué pasa si nadie respeta el turno?',
+    calentamiento: 'Hacer una fila desordenada y luego ordenada para salir.',
+    explicacion:
+      'Las normas sociales son reglas que la comunidad acuerda para vivir bien: saludar, respetar a los mayores, esperar el turno, no botar basura, cumplir horarios, participar en las reuniones. Si no se cumplen hay conflictos.',
+    ejercicios: [
+      'Clasificar normas de casa y comunidad (7 min).',
+      'Analizar qué pasa si no se cumplen (6 min).',
+      'Proponer una norma para el barrio (7 min).',
+    ],
+    juego: '«Ciudad sin reglas»: los grupos dramatizan un barrio sin normas y luego con normas.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce normas de convivencia', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica por qué son necesarias', medicion: 'niveles' },
+      ser: { que: 'Cumple las normas de convivencia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Normas para vivir bien',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe una norma.'],
+          columnas: ['Lugar', 'Norma'],
+          filas: [
+            ['Familia', ''],
+            ['Escuela', ''],
+            ['Barrio', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una norma de mi comunidad: ________',
+    },
+    clave: ['Normas del contexto.'],
+  },
+  {
+    id: 'cs2-bienes',
+    tema: /bienes comunes/i,
+    titulo: 'El cuidado de los bienes comunes',
+    reto: '¿De quién es la plaza?',
+    calentamiento: 'Mostrar una foto de una plaza limpia y otra sucia.',
+    explicacion:
+      'Los bienes comunes son de todos: la plaza, el parque, la cancha, la escuela, las calles, el agua, los ríos. Como son de todos, todos debemos cuidarlos: no rayarlos, no romperlos, no botar basura y avisar si algo está dañado.',
+    ejercicios: [
+      'Nombrar bienes comunes del barrio (6 min).',
+      'Separar acciones que cuidan y que dañan (7 min).',
+      'Planear una limpieza del patio (7 min).',
+    ],
+    juego: '«Guardianes del patio»: los grupos recogen basura del patio en 5 minutos.',
+    evaluacion: {
+      hacer1: { que: 'Identifica bienes comunes', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Participa en su cuidado', medicion: 'cotejo' },
+      ser: { que: 'Cuida lo que es de todos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Lo que es de todos',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si cuida y F si daña.'],
+          frases: [
+            'Rayar los bancos.',
+            'Botar basura en el basurero.',
+            'Romper las plantas.',
+            'Avisar si algo está roto.',
+          ],
+        },
+      ],
+      bitacora: 'Un bien común de mi barrio: ________',
+    },
+    clave: ['F · V · F · V'],
+  },
+  {
+    id: 'cs2-simbolos-patrios',
+    tema: /s[ií]mbolos patrios/i,
+    titulo: 'Los símbolos patrios del Estado Plurinacional',
+    reto: '¿Cuántos símbolos patrios tiene Bolivia?',
+    calentamiento: 'Mostrar la tricolor, la wiphala, el escudo y escuchar el himno.',
+    explicacion:
+      'Los símbolos patrios representan a Bolivia: la bandera tricolor (rojo, amarillo y verde), el escudo, el himno nacional, la wiphala, la flor de la kantuta y la flor del patujú. La Constitución los reconoce (Art. 6). Los respetamos en los actos: de pie y en silencio al cantar el himno.',
+    ejercicios: [
+      'Nombrar y reconocer los símbolos (6 min).',
+      'Colorear la tricolor y la wiphala (8 min).',
+      'Practicar la actitud en el himno (6 min).',
+    ],
+    juego: '«Encuentra el símbolo»: el maestro muestra partes y los grupos adivinan el símbolo.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce los símbolos patrios', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Muestra respeto en el himno', medicion: 'cotejo' },
+      ser: { que: 'Respeta los símbolos patrios', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Símbolos patrios',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe los seis símbolos.'],
+          rotulos: ['1.', '2.', '3.', '4.', '5.', '6.'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja y colorea la bandera tricolor.'],
+          cuadros: ['Bandera'],
+        },
+      ],
+      bitacora: 'El símbolo que más me gusta: ________',
+    },
+    clave: ['tricolor · escudo · himno · wiphala · kantuta · patujú'],
+  },
+  {
+    id: 'cs2-fechas',
+    tema: /fechas c[ií]vicas/i,
+    titulo: 'Fechas cívicas del municipio y la provincia',
+    reto: '¿Cuándo es el aniversario de tu municipio?',
+    calentamiento: 'Buscar en el calendario el aniversario del municipio.',
+    explicacion:
+      'Además de las fechas de Bolivia, cada municipio y provincia celebra su aniversario de creación o fundación, con desfiles, ferias y actos. Recuerdan a sus fundadores y personajes. Conocer esas fechas fortalece la identidad.',
+    ejercicios: [
+      'Ubicar fechas cívicas locales (7 min).',
+      'Investigar qué se recuerda (7 min).',
+      'Preparar un número para el acto (6 min).',
+    ],
+    juego: '«El acto del curso»: los grupos preparan un saludo, una poesía o una canción.',
+    evaluacion: {
+      hacer1: { que: 'Ubica fechas cívicas locales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Participa en un acto cívico', medicion: 'cotejo' },
+      ser: { que: 'Participa con respeto en los actos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Fechas de mi municipio',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Fecha', 'Qué celebramos'],
+          filas: [
+            ['', 'Aniversario del municipio'],
+            ['', 'Aniversario del departamento'],
+            ['6 de agosto', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cómo se celebra en mi municipio: ________',
+    },
+    clave: ['Fechas del contexto; 6 de agosto = Independencia.'],
+  },
+  {
+    id: 'cs2-idiomas-musica',
+    tema: /idiomas y (la )?m[uú]sica/i,
+    titulo: 'Los idiomas y la música de nuestras culturas',
+    reto: '¿Conoces una canción en aymara, quechua o guaraní?',
+    calentamiento: 'Escuchar un huayño, una cueca y un taquirari.',
+    explicacion:
+      'Las culturas de Bolivia tienen sus idiomas y su música. Hay ritmos como el huayño, la cueca, el taquirari, la morenada, el carnavalito y el chovena. Muchas canciones se cantan en aymara, quechua o guaraní. La música une a las familias en las fiestas.',
+    ejercicios: [
+      'Reconocer ritmos al escucharlos (7 min).',
+      'Aprender un saludo y una estrofa en una lengua originaria (7 min).',
+      'Relacionar ritmos con regiones (6 min).',
+    ],
+    juego: '«Baila el ritmo»: suena un ritmo y los grupos bailan como corresponde.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce ritmos de Bolivia', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Canta o saluda en una lengua originaria', medicion: 'cotejo' },
+      ser: { que: 'Valora la música de su cultura', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Música e idiomas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la región.'],
+          columnas: ['Ritmo', 'Región'],
+          filas: [
+            ['Huayño', ''],
+            ['Taquirari', ''],
+            ['Cueca', ''],
+          ],
+        },
+      ],
+      bitacora: 'La canción que más le gusta a mi familia: ________',
+    },
+    clave: ['altiplano y valles · oriente · valles (Chuquisaca, Tarija)'],
+  },
+  {
+    id: 'cs2-instrumentos',
+    tema: /instrumentos musicales/i,
+    titulo: 'Los instrumentos musicales de nuestras culturas',
+    reto: '¿Con qué se hace la música de la fiesta?',
+    calentamiento: 'Escuchar sonidos de zampoña, charango y bombo.',
+    explicacion:
+      'Nuestras culturas tienen instrumentos de viento (zampoña, quena, tarka, pinkillo), de cuerda (charango, guitarra, violín) y de percusión (bombo, wankara, caja). Muchos se hacen con caña, madera o cuero. Algunos se tocan en épocas especiales, como la tarka en carnaval.',
+    ejercicios: [
+      'Clasificar instrumentos por tipo (7 min).',
+      'Fabricar una zampoña con pajillas (8 min).',
+      'Tocar un ritmo en grupo (5 min).',
+    ],
+    juego:
+      '«La banda del curso»: con instrumentos hechos a mano, los grupos tocan un ritmo sencillo.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica instrumentos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Construye un instrumento sencillo', medicion: 'cotejo' },
+      ser: { que: 'Cuida los instrumentos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Instrumentos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca con X.'],
+          columnas: ['Instrumento', 'Viento', 'Cuerda', 'Percusión'],
+          filas: [
+            ['Zampoña', '', '', ''],
+            ['Charango', '', '', ''],
+            ['Bombo', '', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un instrumento que hay en mi casa: ________',
+    },
+    clave: ['viento · cuerda · percusión'],
+  },
+  {
+    id: 'cs2-medios-comunicacion',
+    tema: /medios de comunicaci/i,
+    titulo: 'Los medios de comunicación y su uso responsable',
+    reto: '¿Cómo se entera tu familia de las noticias?',
+    calentamiento: 'Nombrar medios: radio, tele, periódico, celular.',
+    explicacion:
+      'Los medios de comunicación nos informan y entretienen: radio, televisión, periódicos, internet y redes sociales. En el municipio hay radios comunitarias que avisan de reuniones y emergencias. Se usan con responsabilidad: no creer todo, preguntar a un adulto, no pasar mucho tiempo en pantallas.',
+    ejercicios: [
+      'Clasificar medios (6 min).',
+      'Escuchar una noticia de radio y contarla (7 min).',
+      'Hacer reglas para usar el celular (7 min).',
+    ],
+    juego: '«Radio del curso»: un grupo hace un noticiero corto de la escuela.',
+    evaluacion: {
+      hacer1: { que: 'Nombra medios de comunicación', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Propone reglas de uso responsable', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Usa las pantallas con moderación', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Medios',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tres reglas para usar el celular.'],
+          rotulos: ['1.', '2.', '3.'],
+        },
+      ],
+      bitacora: 'El medio que más usa mi familia: ________',
+    },
+    clave: ['Por ejemplo: poco tiempo, preguntar a un adulto, no hablar con extraños'],
+  },
+  {
+    id: 'cs2-vias',
+    tema: /v[ií]as de transporte|medios (y v[ií]as )?de transporte/i,
+    titulo: 'Medios y vías de transporte de mi municipio',
+    reto: '¿Por dónde viajan los camiones y el tren?',
+    calentamiento: 'Dibujar en la pizarra un camino, una vía de tren y un río.',
+    explicacion:
+      'Las vías de transporte son los caminos por donde se mueven los medios: carreteras y calles (autos, buses), rieles (tren), ríos y lagos (botes), aire (aviones) y cables (teleférico). En el municipio hay caminos de tierra y asfaltados. Las vías unen comunidades y permiten llevar productos.',
+    ejercicios: [
+      'Relacionar medios con su vía (7 min).',
+      'Dibujar las vías de su municipio (7 min).',
+      'Explicar por qué son importantes (6 min).',
+    ],
+    juego:
+      '«Viaje por Bolivia»: los grupos eligen medio y vía para llevar papa de Potosí a Santa Cruz.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona medios y vías', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Explica la importancia de las vías', medicion: 'niveles' },
+      ser: { que: 'Respeta las normas al viajar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Vías de transporte',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la vía.'],
+          columnas: ['Medio', 'Vía'],
+          filas: [
+            ['Tren', ''],
+            ['Bote', ''],
+            ['Bus', ''],
+            ['Teleférico', ''],
+          ],
+        },
+      ],
+      bitacora: 'El transporte de mi municipio: ________',
+    },
+    clave: ['rieles · río o lago · carretera · cable'],
+  },
+  {
+    id: 'cs2-educacion-vial',
+    tema: /educaci[oó]n vial|se[nñ]ales de tr/i,
+    titulo: 'Educación vial: el peatón responsable',
+    reto: '¿Por dónde se cruza la calle?',
+    calentamiento: 'Mostrar señales de tránsito y adivinar qué significan.',
+    explicacion:
+      'Un peatón responsable camina por la acera, cruza por la cebra o la esquina, mira a ambos lados, respeta el semáforo y no juega en la calle. Las señales de tránsito avisan: «pare», «paso de peatones», «zona escolar». En el auto usamos cinturón y en moto, casco.',
+    ejercicios: [
+      'Reconocer señales (6 min).',
+      'Practicar cruzar en el patio (8 min).',
+      'Hacer una señal de cartón (6 min).',
+    ],
+    juego:
+      '«Calle segura»: en el patio hay cebra y semáforo; los niños cruzan siguiendo las reglas.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce señales de tránsito', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Cruza correctamente la calle', medicion: 'cotejo' },
+      ser: { que: 'Respeta las normas de tránsito', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Peatón responsable',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V o F.'],
+          frases: [
+            'Cruzo por la cebra.',
+            'Juego en la calle.',
+            'Miro a ambos lados.',
+            'Cruzo con luz roja.',
+          ],
+        },
+      ],
+      bitacora: 'La señal de tránsito cerca de mi escuela: ________',
+    },
+    clave: ['V · F · V · F'],
+  },
+  {
+    id: 'cs2-seguridad-ciudadana',
+    tema: /seguridad ciudadana/i,
+    titulo: 'La seguridad ciudadana en mi barrio',
+    reto: '¿Qué haces si te pierdes en el mercado?',
+    calentamiento: 'Plantear: «Te perdiste en la feria, ¿qué haces?»',
+    explicacion:
+      'La seguridad ciudadana es vivir tranquilos en el barrio. Ayuda que haya luz en las calles, que los vecinos se organicen, conocer el teléfono de la policía (110) y saber nuestra dirección. Si nos perdemos, buscamos a un policía o una vendedora y decimos el nombre de nuestros padres.',
+    ejercicios: [
+      'Listar lugares seguros del barrio (6 min).',
+      'Practicar qué hacer si se pierden (7 min).',
+      'Aprender dirección y teléfono (7 min).',
+    ],
+    juego: '«Me perdí»: un niño «se pierde» y practica pedir ayuda a la persona correcta.',
+    evaluacion: {
+      hacer1: { que: 'Sabe qué hacer si se pierde', medicion: 'cotejo' },
+      hacer2: { que: 'Identifica lugares seguros', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Cuida a los más pequeños', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Barrio seguro',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Mi dirección:', 'Teléfono de mi familia:', 'Teléfono de la policía:'],
+        },
+      ],
+      bitacora: 'Un lugar seguro de mi barrio: ________',
+    },
+    clave: ['110'],
+  },
+]
+
+const S3 = [
+  {
+    id: 'cs3-ubicacion',
+    tema: /ubicaci[oó]n geogr/i,
+    titulo: 'Ubicación geográfica de mi departamento',
+    reto: '¿Con qué departamentos limita el tuyo?',
+    calentamiento: 'Mostrar el mapa de Bolivia y pintar el departamento propio.',
+    explicacion:
+      'Bolivia tiene nueve departamentos. Para ubicar el nuestro usamos los puntos cardinales (norte, sur, este, oeste) y los límites: con qué departamentos o países colinda. Cada departamento tiene una capital, por ejemplo La Paz, Cochabamba, Santa Cruz de la Sierra o Sucre.',
+    ejercicios: [
+      'Ubicar el departamento en el mapa (6 min).',
+      'Escribir sus límites con puntos cardinales (8 min).',
+      'Ubicar la capital (6 min).',
+    ],
+    juego:
+      '«La rosa de los vientos»: el maestro dice un punto cardinal y los niños señalan hacia él en el patio.',
+    evaluacion: {
+      hacer1: { que: 'Ubica su departamento en el mapa', medicion: 'cotejo' },
+      hacer2: { que: 'Nombra sus límites', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Valora su departamento', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi departamento',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa los límites.'],
+          columnas: ['Punto cardinal', 'Limita con'],
+          filas: [
+            ['Norte', ''],
+            ['Sur', ''],
+            ['Este', ''],
+            ['Oeste', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Mi departamento y su capital.'],
+          rotulos: ['Departamento:', 'Capital:'],
+        },
+      ],
+      bitacora: 'Un lugar de mi departamento que quiero conocer: ________',
+    },
+    clave: ['Límites reales del departamento.'],
+  },
+  {
+    id: 'cs3-division',
+    tema: /divisi[oó]n pol/i,
+    titulo: 'La división política de Bolivia',
+    reto: '¿Cuántos departamentos tiene Bolivia?',
+    calentamiento: 'Armar un rompecabezas del mapa de Bolivia.',
+    explicacion:
+      'Bolivia se divide en 9 departamentos: La Paz, Oruro, Potosí, Cochabamba, Chuquisaca, Tarija, Santa Cruz, Beni y Pando. Cada departamento se divide en provincias, y las provincias en municipios. Sucre es la capital constitucional y La Paz la sede de gobierno.',
+    ejercicios: [
+      'Armar el rompecabezas (7 min).',
+      'Unir departamentos con su capital (7 min).',
+      'Ordenar departamento, provincia y municipio (6 min).',
+    ],
+    juego: '«Viaje por los 9»: los grupos pasan por 9 estaciones-departamento y dicen su capital.',
+    evaluacion: {
+      hacer1: { que: 'Nombra los 9 departamentos', medicion: 'conteo', meta: 9 },
+      hacer2: { que: 'Relaciona departamentos y capitales', medicion: 'conteo', meta: 9 },
+      ser: { que: 'Respeta a las personas de todas las regiones', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Bolivia: 9 departamentos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la capital.'],
+          columnas: ['Departamento', 'Capital'],
+          filas: [
+            ['Beni', ''],
+            ['Pando', ''],
+            ['Chuquisaca', ''],
+            ['Tarija', ''],
+            ['Oruro', ''],
+          ],
+        },
+      ],
+      bitacora: 'Mi departamento, provincia y municipio: ________',
+    },
+    clave: ['Trinidad · Cobija · Sucre · Tarija · Oruro'],
+  },
+  {
+    id: 'cs3-geografia',
+    tema: /geograf[ií]a, fauna y clima/i,
+    titulo: 'Geografía, fauna y clima de mi departamento',
+    reto: '¿Tu departamento tiene montañas, valles o llanos?',
+    calentamiento: 'Mostrar fotos del paisaje del departamento.',
+    explicacion:
+      'Cada departamento tiene su geografía (montañas, valles, llanuras, ríos, lagos), su clima (frío, templado, cálido) y su fauna: en el altiplano llamas, vicuñas y cóndores; en los valles zorros y loros; en los llanos jaguares, monos y bufeos. El clima depende sobre todo de la altura.',
+    ejercicios: [
+      'Describir la geografía del departamento (7 min).',
+      'Relacionar animales con su región (6 min).',
+      'Hacer un mapa con símbolos (7 min).',
+    ],
+    juego: '«Safari boliviano»: el maestro nombra un animal y los grupos dicen en qué región vive.',
+    evaluacion: {
+      hacer1: { que: 'Describe la geografía de su departamento', medicion: 'niveles' },
+      hacer2: { que: 'Relaciona fauna y región', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Protege la fauna de su departamento', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi tierra',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa sobre tu departamento.'],
+          rotulos: ['Relieve:', 'Clima:', 'Un río o lago:', 'Animales:'],
+        },
+      ],
+      bitacora: 'El animal más representativo de mi departamento: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs3-clima',
+    tema: /clima de mi regi/i,
+    titulo: 'El clima de mi región y su influencia',
+    reto: '¿Por qué en tu región se siembra lo que se siembra?',
+    calentamiento: 'Registrar la temperatura de hoy y compararla con otra ciudad.',
+    explicacion:
+      'El clima es cómo es el tiempo de un lugar durante muchos años: frío, templado o cálido; seco o lluvioso. Influye en la ropa, las casas (de adobe en el altiplano, con techos altos en el oriente), los cultivos y las fiestas. A más altura, más frío.',
+    ejercicios: [
+      'Comparar climas de tres ciudades (7 min).',
+      'Relacionar clima con ropa, casa y cultivos (7 min).',
+      'Describir el clima propio (6 min).',
+    ],
+    juego:
+      '«¿Qué me pongo?»: el maestro nombra una ciudad y los niños hacen la mímica de vestirse para su clima.',
+    evaluacion: {
+      hacer1: { que: 'Describe el clima de su región', medicion: 'niveles' },
+      hacer2: { que: 'Relaciona el clima con la vida diaria', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Se adapta al clima de su región', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El clima',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['', 'Mi región', 'Otra región'],
+          filas: [
+            ['Clima', '', ''],
+            ['Ropa', '', ''],
+            ['Cultivo', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'La época del año que más me gusta: ________',
+    },
+    clave: ['Respuesta del contexto.'],
+  },
+  {
+    id: 'cs3-fauna',
+    tema: /fauna de mi provincia/i,
+    titulo: 'La fauna de mi provincia y su cuidado',
+    reto: '¿Qué animales silvestres viven cerca?',
+    calentamiento: 'Escuchar sonidos de animales de la región.',
+    explicacion:
+      'La fauna es el conjunto de animales de un lugar. Cada provincia tiene animales silvestres propios. Algunos están en peligro por la caza, el tráfico y la quema de bosques, como el jucumari, la paraba y la vicuña. Los cuidamos no cazándolos ni comprándolos y protegiendo su hábitat.',
+    ejercicios: [
+      'Listar animales de la provincia (6 min).',
+      'Clasificar amenazas (7 min).',
+      'Hacer un cartel de cuidado (7 min).',
+    ],
+    juego:
+      '«Guardaparques»: los grupos protegen a «animales» de los «cazadores» con acciones de cuidado.',
+    evaluacion: {
+      hacer1: { que: 'Nombra la fauna de su provincia', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica cómo protegerla', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Rechaza la caza y el tráfico de animales', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Fauna de mi provincia',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Animal', 'Amenaza', 'Cuidado'],
+          filas: [
+            ['', '', ''],
+            ['', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un animal que quiero proteger: ________',
+    },
+    clave: ['Animales y cuidados del contexto.'],
+  },
+  {
+    id: 'cs3-recursos',
+    tema: /recursos naturales( de bolivia|:)/i,
+    titulo: 'Los recursos naturales de Bolivia',
+    reto: '¿De dónde salen el gas y la plata?',
+    calentamiento: 'Mostrar objetos: un trozo de metal, sal, madera, una garrafa (foto).',
+    explicacion:
+      'Los recursos naturales son lo que la naturaleza nos da: minerales (estaño, plata, zinc, litio), gas, agua, bosques, tierra fértil, animales. La Constitución dice que los recursos naturales son del pueblo boliviano y los administra el Estado (Art. 349). Unos se renuevan (bosques, agua si se cuida) y otros se acaban (minerales, gas).',
+    ejercicios: [
+      'Clasificar recursos renovables y no renovables (7 min).',
+      'Ubicarlos en el mapa (7 min).',
+      'Explicar de quién son (6 min).',
+    ],
+    juego:
+      '«¿Se acaba o no?»: el maestro nombra un recurso y los niños se agachan si se acaba o saltan si se renueva.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica recursos naturales', medicion: 'conteo', meta: 6 },
+      hacer2: { que: 'Explica a quién pertenecen', medicion: 'niveles' },
+      ser: { que: 'Usa los recursos con cuidado', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Recursos naturales',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Marca con X.'],
+          columnas: ['Recurso', 'Renovable', 'No renovable'],
+          filas: [
+            ['Agua', '', ''],
+            ['Gas', '', ''],
+            ['Bosque', '', ''],
+            ['Plata', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un recurso natural de mi departamento: ________',
+    },
+    clave: ['renovable · no renovable · renovable · no renovable'],
+  },
+  {
+    id: 'cs3-uso-recursos',
+    tema: /uso responsable de los recursos/i,
+    titulo: 'El uso responsable de los recursos naturales',
+    reto: '¿Qué pasa si cortamos todos los árboles?',
+    calentamiento: 'Mostrar una botella de agua: ¿cuánta gente podría tomar de ella?',
+    explicacion:
+      'Usar con responsabilidad es tomar solo lo necesario y cuidar que alcance para los que vienen: ahorrar agua y luz, no quemar bosques, reciclar, no tirar basura a los ríos y plantar árboles. Así respetamos a la Madre Tierra.',
+    ejercicios: [
+      'Listar formas de desperdicio (6 min).',
+      'Proponer acciones de ahorro (7 min).',
+      'Hacer un plan del curso (7 min).',
+    ],
+    juego:
+      '«La reserva»: los grupos reparten fichas-recurso; si gastan todo en la primera ronda no queda para la siguiente.',
+    evaluacion: {
+      hacer1: { que: 'Propone acciones de uso responsable', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Explica por qué cuidar los recursos', medicion: 'niveles' },
+      ser: { que: 'Ahorra agua, luz y papel', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Uso responsable',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe una acción para cuidar.'],
+          rotulos: ['El agua:', 'Los bosques:', 'La energía:'],
+        },
+      ],
+      bitacora: 'Lo que hago para ahorrar en casa: ________',
+    },
+    clave: ['cerrar el grifo · no quemar · apagar la luz'],
+  },
+  {
+    id: 'cs3-actividades-productivas',
+    tema: /actividades productivas/i,
+    titulo: 'Las actividades productivas de mi municipio',
+    reto: '¿Qué produce tu municipio?',
+    calentamiento: 'Nombrar productos que se venden en la feria del municipio.',
+    explicacion:
+      'Las actividades productivas son las que producen bienes: la agricultura (cultivar), la ganadería (criar animales), la minería (sacar minerales) y la industria (transformar materia prima en productos). Cada municipio se dedica a algunas según su clima y sus recursos.',
+    ejercicios: [
+      'Clasificar actividades (7 min).',
+      'Relacionar productos con actividades (6 min).',
+      'Hacer el mapa productivo del municipio (7 min).',
+    ],
+    juego:
+      '«La cadena productiva»: los grupos ordenan tarjetas de la leche: vaca, ordeño, planta, bolsa, tienda.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica actividades productivas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Relaciona productos con actividades', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Valora el trabajo de los productores', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Lo que producimos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la actividad.'],
+          columnas: ['Producto', 'Actividad'],
+          filas: [
+            ['Papa', ''],
+            ['Leche', ''],
+            ['Estaño', ''],
+            ['Fideo', ''],
+          ],
+        },
+      ],
+      bitacora: 'Lo que produce mi municipio: ________',
+    },
+    clave: ['agricultura · ganadería · minería · industria'],
+  },
+  {
+    id: 'cs3-ganaderia',
+    tema: /ganader[ií]a y la agricultura/i,
+    titulo: 'La ganadería y la agricultura en mi provincia',
+    reto: '¿Qué se cultiva y qué animales se crían en tu provincia?',
+    calentamiento: 'Mostrar semillas de maíz, quinua, papa y una foto de ganado.',
+    explicacion:
+      'La agricultura es cultivar la tierra: papa, quinua, maíz, trigo, frutas, caña, arroz. La ganadería es criar animales: llamas y ovejas en el altiplano, vacas en los valles y llanos, cerdos y gallinas en todas partes. Dan alimento, lana, cuero y trabajo a muchas familias.',
+    ejercicios: [
+      'Relacionar cultivos con regiones (7 min).',
+      'Relacionar animales con lo que dan (6 min).',
+      'Ordenar el ciclo de la siembra (7 min).',
+    ],
+    juego:
+      '«Siembra y cosecha»: los niños hacen la mímica de preparar la tierra, sembrar, regar y cosechar.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona cultivos y regiones', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica lo que dan los animales', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Valora el trabajo del campo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Campo productivo',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe lo que nos da.'],
+          columnas: ['Animal', 'Nos da'],
+          filas: [
+            ['Llama', ''],
+            ['Vaca', ''],
+            ['Oveja', ''],
+            ['Gallina', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un cultivo de mi provincia: ________',
+    },
+    clave: ['lana, carne, carga · leche, carne · lana · huevos'],
+  },
+  {
+    id: 'cs3-industria',
+    tema: /industria/i,
+    titulo: 'La industria y la transformación de productos',
+    reto: '¿Cómo se convierte el trigo en pan?',
+    calentamiento: 'Mostrar trigo, harina y pan, y ordenarlos.',
+    explicacion:
+      'La industria transforma la materia prima en productos: el trigo en harina y pan, la leche en queso y yogur, el algodón en tela, la caña en azúcar. Puede ser artesanal (en casa o taller) o en fábricas. Bolivia tiene industrias de alimentos, textiles y cemento.',
+    ejercicios: [
+      'Ordenar cadenas de transformación (7 min).',
+      'Distinguir materia prima y producto (6 min).',
+      'Hacer un producto sencillo en el aula (7 min).',
+    ],
+    juego:
+      '«La fábrica del curso»: en cadena, cada grupo hace un paso (doblar, pegar, decorar) para fabricar tarjetas.',
+    evaluacion: {
+      hacer1: { que: 'Distingue materia prima y producto', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Ordena una cadena de transformación', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja en equipo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Transformamos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el producto.'],
+          columnas: ['Materia prima', 'Producto'],
+          filas: [
+            ['Trigo', ''],
+            ['Leche', ''],
+            ['Caña', ''],
+            ['Algodón', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un producto industrial de mi municipio: ________',
+    },
+    clave: ['pan · queso · azúcar · tela'],
+  },
+  {
+    id: 'cs3-fundacion',
+    tema: /fundaci[oó]n/i,
+    titulo: 'La creación o fundación de mi municipio',
+    reto: '¿Cuándo nació tu municipio?',
+    calentamiento: 'Mostrar el escudo o la bandera del municipio.',
+    explicacion:
+      'Cada municipio tiene una historia de creación: una ley, una fecha y personas que lucharon por ella. Muchos pueblos existían desde antes como comunidades originarias. Investigamos su fecha, su nombre y sus personajes en la alcaldía, en libros o preguntando a los mayores.',
+    ejercicios: [
+      'Preparar preguntas de investigación (6 min).',
+      'Hacer una línea del tiempo del municipio (8 min).',
+      'Explicar el significado del nombre (6 min).',
+    ],
+    juego:
+      '«Periodistas del municipio»: los grupos entrevistan al maestro como si fuera un fundador.',
+    evaluacion: {
+      hacer1: { que: 'Investiga la historia del municipio', medicion: 'niveles' },
+      hacer2: { que: 'Ordena hechos en una línea del tiempo', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Valora la historia de su municipio', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi municipio nació',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Investiga y completa.'],
+          rotulos: [
+            'Nombre del municipio:',
+            'Fecha de creación:',
+            'Significado del nombre:',
+            'Un fundador o personaje:',
+          ],
+        },
+      ],
+      bitacora: 'Dónde investigué: ________',
+    },
+    clave: ['Datos del contexto.'],
+  },
+  {
+    id: 'cs3-personalidades',
+    tema: /personalidades destacadas/i,
+    titulo: 'Personalidades destacadas de mi municipio',
+    reto: '¿Quién es famoso en tu municipio y por qué?',
+    calentamiento: 'Mostrar el nombre de una calle o escuela y preguntar quién fue.',
+    explicacion:
+      'Las personalidades destacadas son personas que aportaron a su municipio: fundadores, maestros, artistas, deportistas, dirigentes, médicos. Muchas calles, plazas y escuelas llevan su nombre. Conocer su vida nos inspira a servir a la comunidad.',
+    ejercicios: [
+      'Elegir una personalidad e investigar (8 min).',
+      'Hacer su ficha biográfica (7 min).',
+      'Presentarla al curso (5 min).',
+    ],
+    juego:
+      '«Galería de personajes»: los grupos presentan a su personaje con un dibujo y una frase.',
+    evaluacion: {
+      hacer1: { que: 'Elabora una ficha biográfica', medicion: 'niveles' },
+      hacer2: { que: 'Explica el aporte de un personaje', medicion: 'niveles' },
+      ser: { que: 'Valora a quienes sirven a la comunidad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Personajes de mi municipio',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ficha biográfica.'],
+          rotulos: ['Nombre:', 'Fechas:', 'Qué hizo:', 'Lugar que lleva su nombre:'],
+        },
+      ],
+      bitacora: 'Un personaje que me inspira: ________',
+    },
+    clave: ['Datos del personaje investigado.'],
+  },
+  {
+    id: 'cs3-gobierno-municipal',
+    tema: /gobierno (aut[oó]nomo )?municipal/i,
+    titulo: 'El gobierno municipal: alcalde y concejo',
+    reto: '¿Quién arregla las calles de tu barrio?',
+    calentamiento: 'Mostrar una foto de la alcaldía del municipio.',
+    explicacion:
+      'El Gobierno Autónomo Municipal tiene dos partes: el Órgano Ejecutivo, dirigido por el alcalde o alcaldesa, que hace obras y presta servicios; y el Concejo Municipal, que hace las leyes del municipio y fiscaliza al alcalde. Ambos se eligen por voto cada cinco años. Se encargan de calles, mercados, parques, recojo de basura y escuelas.',
+    ejercicios: [
+      'Distinguir funciones del alcalde y del concejo (7 min).',
+      'Listar obras del municipio (6 min).',
+      'Escribir una carta al alcalde con una petición (7 min).',
+    ],
+    juego: '«Concejo del curso»: un grupo propone una «ley» del aula y el curso vota.',
+    evaluacion: {
+      hacer1: { que: 'Distingue alcalde y concejo', medicion: 'niveles' },
+      hacer2: { que: 'Identifica competencias del municipio', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Participa con propuestas', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi gobierno municipal',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['', 'Alcalde', 'Concejo'],
+          filas: [
+            ['Qué hace', '', ''],
+            ['Cómo se elige', '', ''],
+          ],
+        },
+        { tipo: 'lineas', instrucciones: ['Mi petición al alcalde.'], rotulos: ['Le pido...'] },
+      ],
+      bitacora: 'El nombre del alcalde o alcaldesa de mi municipio: ________',
+    },
+    clave: ['obras y servicios, leyes y fiscalización · por voto, por voto'],
+  },
+  {
+    id: 'cs3-democracia',
+    tema: /democracia|elecci[oó]n de dirigentes/i,
+    titulo: 'La democracia: elegimos a nuestras autoridades',
+    reto: '¿Cómo se elige al presidente del curso?',
+    calentamiento: 'Recordar la última elección del gobierno estudiantil.',
+    explicacion:
+      'En democracia el pueblo elige a sus autoridades: con el voto se eligen alcaldes, gobernadores, asambleístas y el presidente. En las organizaciones (juntas vecinales, sindicatos) se eligen dirigentes en asamblea. El voto es secreto, libre e igual: cada persona vale un voto.',
+    ejercicios: [
+      'Ordenar los pasos de una elección (6 min).',
+      'Hacer una elección del curso con ánforas (10 min).',
+      'Contar los votos (4 min).',
+    ],
+    juego: '«Elecciones del curso»: candidatos, propuestas, papeletas, ánfora y conteo.',
+    evaluacion: {
+      hacer1: { que: 'Ordena los pasos de una elección', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Participa en la votación', medicion: 'cotejo' },
+      ser: { que: 'Respeta el resultado de la elección', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Elegimos',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ordena del 1 al 4.'],
+          rotulos: [
+            '___ Contar los votos',
+            '___ Presentar candidatos',
+            '___ Votar en secreto',
+            '___ Escuchar propuestas',
+          ],
+        },
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resultados.'],
+          columnas: ['Candidato', 'Votos'],
+          filas: [
+            ['', ''],
+            ['', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una autoridad elegida de mi departamento: ________',
+    },
+    clave: ['4 · 1 · 3 · 2'],
+  },
+  {
+    id: 'cs3-dialogo',
+    tema: /di[aá]logo/i,
+    titulo: 'El diálogo y el consenso en las decisiones',
+    reto: '¿Cómo se ponen de acuerdo si todos quieren algo distinto?',
+    calentamiento: 'Plantear: el curso tiene que elegir un paseo y hay tres opciones.',
+    explicacion:
+      'Dialogar es conversar escuchando y respetando. El consenso es llegar a un acuerdo que todos aceptan, aunque no sea la primera idea de cada uno. Se usa en asambleas de las comunidades. Para lograrlo: escuchar, dar razones, ceder un poco y buscar lo mejor para todos.',
+    ejercicios: [
+      'Debatir las opciones con turnos (8 min).',
+      'Buscar un acuerdo de consenso (7 min).',
+      'Comparar consenso y votación (5 min).',
+    ],
+    juego: '«La asamblea»: el curso decide algo real buscando consenso, con un moderador.',
+    evaluacion: {
+      hacer1: { que: 'Escucha y da razones', medicion: 'cotejo' },
+      hacer2: { que: 'Llega a un acuerdo con el grupo', medicion: 'niveles' },
+      ser: { que: 'Respeta las opiniones distintas', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Nos ponemos de acuerdo',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['Nuestra decisión:', 'Mi idea era:', 'Cedí en:', 'Lo que aprendí:'],
+        },
+      ],
+      bitacora: 'Una decisión que tomamos en familia: ________',
+    },
+    clave: ['Respuestas propias.'],
+  },
+  {
+    id: 'cs3-ninez',
+    tema: /participaci[oó]n de la ni/i,
+    titulo: 'La participación de la niñez en las decisiones',
+    reto: '¿Tu opinión cuenta en la escuela?',
+    calentamiento: 'Preguntar qué cambiarían de la escuela si pudieran.',
+    explicacion:
+      'Las niñas y niños tienen derecho a opinar y a ser escuchados en lo que les afecta (Código Niña, Niño y Adolescente). Participan en el gobierno estudiantil, en el consejo de su curso, en la familia y en los consejos municipales de la niñez. Opinar con respeto también es un deber.',
+    ejercicios: [
+      'Listar espacios donde participan (6 min).',
+      'Hacer propuestas para la escuela (8 min).',
+      'Votar la mejor propuesta (6 min).',
+    ],
+    juego:
+      '«Buzón de ideas»: cada niño deja una propuesta y el curso elige las mejores para el director.',
+    evaluacion: {
+      hacer1: { que: 'Propone mejoras para la escuela', medicion: 'niveles' },
+      hacer2: { que: 'Participa en la decisión del curso', medicion: 'cotejo' },
+      ser: { que: 'Opina con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi voz cuenta',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Mi propuesta para la escuela.'],
+          rotulos: ['Propongo:', 'Porque:'],
+        },
+      ],
+      bitacora: 'Una vez que mi opinión fue escuchada: ________',
+    },
+    clave: ['Propuesta propia y respetuosa.'],
+  },
+  {
+    id: 'cs3-organizaciones',
+    tema: /organizaciones/i,
+    titulo: 'Las organizaciones sociales del municipio',
+    reto: '¿A qué organización pertenece tu familia?',
+    calentamiento:
+      'Nombrar organizaciones conocidas: junta vecinal, sindicato, club, asociación de productores.',
+    explicacion:
+      'Las organizaciones sociales reúnen a personas con un interés común: juntas vecinales, sindicatos agrarios, ayllus, capitanías, asociaciones de productores, gremios, clubes. Se articulan en federaciones a nivel de provincia y departamento para defender sus derechos y proponer.',
+    ejercicios: [
+      'Clasificar organizaciones (7 min).',
+      'Ordenar de comunidad a federación (6 min).',
+      'Inventar una organización del curso (7 min).',
+    ],
+    juego:
+      '«Nuestra organización»: los grupos crean una organización con nombre, objetivo y directiva.',
+    evaluacion: {
+      hacer1: { que: 'Nombra organizaciones de su municipio', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Explica para qué se organizan', medicion: 'niveles' },
+      ser: { que: 'Participa en su organización', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Organizaciones',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe su objetivo.'],
+          columnas: ['Organización', 'Para qué sirve'],
+          filas: [
+            ['Junta vecinal', ''],
+            ['Sindicato agrario', ''],
+            ['Asociación de productores', ''],
+          ],
+        },
+      ],
+      bitacora: 'La organización de mi familia: ________',
+    },
+    clave: ['mejorar el barrio · defender la tierra y la producción · vender mejor'],
+  },
+  {
+    id: 'cs3-fechas',
+    tema: /fechas c[ií]vicas/i,
+    titulo: 'Fechas cívicas de mi departamento',
+    reto: '¿Qué se celebra el aniversario de tu departamento?',
+    calentamiento: 'Buscar en el calendario la fecha del departamento.',
+    explicacion:
+      'Cada departamento celebra su aniversario: La Paz el 16 de julio, Chuquisaca el 25 de mayo, Cochabamba el 14 de septiembre, Santa Cruz el 24 de septiembre, Potosí el 10 de noviembre, Oruro el 10 de febrero, Tarija el 15 de abril, Beni el 18 de noviembre y Pando el 24 de septiembre. Recuerdan gritos libertarios o su creación.',
+    ejercicios: [
+      'Ubicar fechas en el calendario (6 min).',
+      'Investigar qué se recuerda (8 min).',
+      'Preparar un número para el acto (6 min).',
+    ],
+    juego: '«Calendario vivo»: cada niño tiene un departamento y se ordenan por fecha.',
+    evaluacion: {
+      hacer1: { que: 'Relaciona departamentos y fechas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica qué se recuerda', medicion: 'niveles' },
+      ser: { que: 'Participa con respeto en los actos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Fechas cívicas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Departamento', 'Fecha'],
+          filas: [
+            ['Mi departamento', ''],
+            ['La Paz', ''],
+            ['Chuquisaca', ''],
+            ['Cochabamba', ''],
+          ],
+        },
+      ],
+      bitacora: 'Qué se recuerda en mi departamento: ________',
+    },
+    clave: ['propia · 16 de julio · 25 de mayo · 14 de septiembre'],
+  },
+  {
+    id: 'cs3-lugares',
+    tema: /lugares culturales/i,
+    titulo: 'Lugares culturales de mi municipio y provincia',
+    reto: '¿Qué lugar llevarías a conocer a un visitante?',
+    calentamiento: 'Mostrar fotos de iglesias, ruinas, museos o plazas.',
+    explicacion:
+      'Los lugares culturales guardan la historia y la identidad: sitios arqueológicos, iglesias coloniales, museos, plazas, mercados tradicionales, casas antiguas. Son patrimonio y los cuidamos todos. Atraen visitantes y nos enseñan sobre el pasado.',
+    ejercicios: [
+      'Listar lugares culturales del municipio (6 min).',
+      'Describir uno con detalle (7 min).',
+      'Hacer un afiche turístico (7 min).',
+    ],
+    juego:
+      '«Guías de turismo»: los grupos «llevan» al curso a conocer un lugar con su explicación.',
+    evaluacion: {
+      hacer1: { que: 'Identifica lugares culturales', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Describe un lugar cultural', medicion: 'niveles' },
+      ser: { que: 'Cuida el patrimonio', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Lugares culturales',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ficha del lugar.'],
+          rotulos: ['Nombre:', 'Dónde está:', 'Por qué es importante:'],
+        },
+        { tipo: 'cuadros', instrucciones: ['Dibuja el lugar.'], cuadros: ['Mi lugar'] },
+      ],
+      bitacora: 'Un lugar cultural que visité: ________',
+    },
+    clave: ['Datos del contexto.'],
+  },
+  {
+    id: 'cs3-naciones',
+    tema: /naciones y pueblos (ind[ií]gena|originarios)/i,
+    titulo: 'Naciones y pueblos indígena originarios de Bolivia',
+    reto: '¿Cuántos pueblos indígenas hay en Bolivia?',
+    calentamiento: 'Mostrar un mapa de los pueblos de Bolivia.',
+    explicacion:
+      'La Constitución reconoce 36 naciones y pueblos indígena originario campesinos y al pueblo afroboliviano. En tierras altas: aymaras, quechuas, urus. En tierras bajas: guaraníes, chiquitanos, mojeños, guarayos, tacanas y otros. Cada uno tiene su idioma, costumbres y una relación de respeto con la Madre Tierra, aprovechando sus bienes sin acabarlos.',
+    ejercicios: [
+      'Ubicar pueblos en el mapa (7 min).',
+      'Relacionar pueblos con su región (6 min).',
+      'Describir cómo cuidan la Madre Tierra (7 min).',
+    ],
+    juego:
+      '«Encuentro de pueblos»: cada grupo representa un pueblo y saluda en su idioma o con su costumbre.',
+    evaluacion: {
+      hacer1: { que: 'Ubica pueblos en el mapa', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Describe la relación de un pueblo con la naturaleza', medicion: 'niveles' },
+      ser: { que: 'Respeta a todos los pueblos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Pueblos de Bolivia',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe la región.'],
+          columnas: ['Pueblo', 'Región'],
+          filas: [
+            ['Aymara', ''],
+            ['Guaraní', ''],
+            ['Chiquitano', ''],
+            ['Uru', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un pueblo de mi departamento: ________',
+    },
+    clave: ['altiplano · Chaco · oriente · lago Poopó y Titicaca'],
+  },
+  {
+    id: 'cs3-lenguas',
+    tema: /lenguas de las naciones/i,
+    titulo: 'Las lenguas de las naciones originarias',
+    reto: '¿Cuántos idiomas oficiales tiene Bolivia?',
+    calentamiento: 'Escuchar un saludo en aymara, quechua y guaraní.',
+    explicacion:
+      'La Constitución (Art. 5) reconoce como oficiales el castellano y 36 idiomas de las naciones y pueblos: aymara, quechua, guaraní, mojeño, chiquitano, uru y otros. Algunos tienen pocos hablantes y pueden perderse; por eso se enseñan en las escuelas. Hablar dos lenguas es una riqueza.',
+    ejercicios: [
+      'Aprender palabras en dos lenguas (7 min).',
+      'Encuestar al curso sobre lenguas de la familia (7 min).',
+      'Hacer un pequeño diccionario (6 min).',
+    ],
+    juego:
+      '«Diccionario vivo»: un niño dice una palabra en castellano y otro la dice en otra lengua.',
+    evaluacion: {
+      hacer1: { que: 'Usa palabras de una lengua originaria', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Explica por qué cuidar las lenguas', medicion: 'niveles' },
+      ser: { que: 'Respeta a quien habla otra lengua', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Nuestras lenguas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa tu diccionario.'],
+          columnas: ['Castellano', 'Otra lengua'],
+          filas: [
+            ['Agua', ''],
+            ['Sol', ''],
+            ['Casa', ''],
+            ['Gracias', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una lengua que se habla en mi familia: ________',
+    },
+    clave: ['Por ejemplo, en aymara: uma · inti · uta · yuspajara'],
+  },
+  {
+    id: 'cs3-medios',
+    tema: /medios de comunicaci|funci[oó]n social de los medios/i,
+    titulo: 'La función social de los medios de comunicación',
+    reto: '¿Todo lo que sale en internet es verdad?',
+    calentamiento: 'Leer dos titulares, uno verdadero y uno falso, y adivinar cuál es cuál.',
+    explicacion:
+      'Los medios de comunicación (radio, televisión, periódicos, internet) tienen una función social: informar con verdad, educar y entretener. Una buena noticia es veraz (dice lo que pasó) e imparcial (muestra las distintas versiones). Hay noticias falsas: hay que comparar fuentes y preguntar a un adulto.',
+    ejercicios: [
+      'Distinguir noticia verdadera y falsa (7 min).',
+      'Comparar una noticia en dos medios (7 min).',
+      'Escribir una noticia del curso (6 min).',
+    ],
+    juego: '«Noticiero del curso»: los grupos presentan una noticia real de la escuela.',
+    evaluacion: {
+      hacer1: { que: 'Distingue información veraz y falsa', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Escribe una noticia con datos', medicion: 'niveles' },
+      ser: { que: 'Comparte solo lo que es verdad', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Medios y verdad',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe tu noticia.'],
+          rotulos: ['Qué pasó:', 'Dónde:', 'Cuándo:', 'Quiénes:'],
+        },
+      ],
+      bitacora: 'El medio que más escucho o veo: ________',
+    },
+    clave: ['Noticia real del curso con sus datos.'],
+  },
+  {
+    id: 'cs3-seguridad',
+    tema: /seguridad ciudadana/i,
+    titulo: 'Seguridad ciudadana y prevención de riesgos',
+    reto: '¿Qué harías si un extraño te ofrece llevarte a casa?',
+    calentamiento: 'Leer una situación con un extraño y decidir qué hacer.',
+    explicacion:
+      'Para estar seguros: no ir con extraños, no aceptar regalos ni ofertas de trabajo de desconocidos (por internet tampoco), no dar datos personales, caminar en grupo y avisar a un adulto de confianza. La trata y tráfico de personas engaña a niños con promesas; si algo parece raro, se avisa a la familia, a la maestra o a la policía (110).',
+    ejercicios: [
+      'Clasificar situaciones seguras y de riesgo (7 min).',
+      'Practicar respuestas ante un extraño (7 min).',
+      'Hacer la lista de contactos de emergencia (6 min).',
+    ],
+    juego: '«¿Sí o no?»: el maestro plantea ofertas y el curso responde «no, aviso a un adulto».',
+    evaluacion: {
+      hacer1: { que: 'Reconoce situaciones de riesgo', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Sabe a quién pedir ayuda', medicion: 'cotejo' },
+      ser: { que: 'Cuida a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Me protejo',
+      bloques: [
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es seguro y F si es riesgo.'],
+          frases: [
+            'Ir con un extraño que me ofrece dulces.',
+            'Avisar a mi mamá de un mensaje raro.',
+            'Dar mi dirección por internet.',
+            'Caminar con mis compañeros.',
+          ],
+        },
+      ],
+      bitacora: 'Mis contactos de emergencia: ________',
+    },
+    clave: ['F · V · F · V'],
+  },
+  {
+    id: 'cs3-violencia',
+    tema: /violencia en la escuela/i,
+    titulo: 'Prevenimos la violencia en la escuela',
+    reto: '¿Las burlas también lastiman?',
+    calentamiento:
+      'Arrugar una hoja de papel y tratar de alisarla: queda marcada como queda una persona herida.',
+    explicacion:
+      'La violencia en la escuela puede ser física (golpes, empujones), verbal (insultos, burlas, apodos) o de exclusión (dejar a alguien de lado). Se previene con buen trato, normas del curso, diálogo y pidiendo ayuda a un maestro. Si veo violencia, no me río: defiendo y aviso.',
+    ejercicios: [
+      'Clasificar tipos de violencia (7 min).',
+      'Proponer qué hacer si la ven (7 min).',
+      'Hacer un acuerdo de buen trato (6 min).',
+    ],
+    juego: '«Cambia el final»: los grupos dramatizan una burla y la cambian por buen trato.',
+    evaluacion: {
+      hacer1: { que: 'Reconoce tipos de violencia', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Propone acciones de buen trato', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trata a todos con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Buen trato',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el tipo.'],
+          columnas: ['Situación', 'Tipo de violencia'],
+          filas: [
+            ['Empujar', ''],
+            ['Poner apodos', ''],
+            ['No dejar jugar', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Nuestro acuerdo de buen trato.'],
+          rotulos: ['Acuerdo:'],
+        },
+      ],
+      bitacora: 'A quién aviso si veo violencia: ________',
+    },
+    clave: ['física · verbal · exclusión'],
+  },
+]
 
 const S4 = [
   {
@@ -2930,13 +5684,13 @@ const S6 = [
   },
 ]
 
-export const GUIAS_CIENCIAS_SOCIALES = { 4: S4, 5: S5, 6: S6 }
+export const GUIAS_CIENCIAS_SOCIALES = { 1: S1, 2: S2, 3: S3, 4: S4, 5: S5, 6: S6 }
 
 export const FAMILIA_CIENCIAS_SOCIALES = {
   id: 'ciencias-sociales',
   nombre: 'Ciencias Sociales',
   area: /ciencias sociales/i,
-  grados: [4, 5, 6],
+  grados: [1, 2, 3, 4, 5, 6],
   // `grado` lo pasa familiaDeTema (index.js); sin él, vale cualquier grado.
   temas: {
     test: (tema, grado) =>
