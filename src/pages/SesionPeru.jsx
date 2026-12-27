@@ -20,6 +20,7 @@ import {
   sesionVacia,
 } from '../lib/peru/sesionPeru.js'
 import { descargarArchivo } from '../lib/descargarArchivo.js'
+import { proponerParaProposito } from '../lib/peru/proponerCriterios.js'
 
 /**
  * Sesión de aprendizaje para Perú (prueba piloto, Primaria, CNEB). Todo vive en
@@ -115,6 +116,18 @@ function Proposito({ area, valor, onChange, onQuitar, indice }) {
         onChange={(v) => set('desempeno', v)}
         helper="Parte del desempeño del grado y precísalo a tu contexto."
       />
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={!valor.desempeno.trim()}
+        onClick={() => onChange(proponerParaProposito(valor))}
+      >
+        ✨ Proponer criterios y evidencia desde el desempeño
+      </Button>
+      <p className="-mt-1 text-xs text-slate-500">
+        Toma cada acción del desempeño como criterio y completa con las capacidades. No borra lo que
+        ya escribiste: revísalo y ajústalo.
+      </p>
       <div className="space-y-2">
         <p className="text-sm font-medium text-slate-700">Criterios de evaluación</p>
         {criterios.map((c, i) => (
