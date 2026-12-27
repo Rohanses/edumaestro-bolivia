@@ -158,11 +158,16 @@ export function clasesDelPeriodo({
     const guias =
       num === 'sin'
         ? []
-        : guiasDelMes({ clases: semanas.map((w) => base[w.indices[0]]), area, grado: curso?.grade })
+        : guiasDelMes({
+            clases: semanas.map((w) => base[w.indices[0]]),
+            area,
+            grado: curso?.grade,
+            nivel: curso?.level,
+          })
     semanas.forEach((w, j) =>
       w.indices.forEach((i, k) => {
         guiaDe[i] = guias[j] ?? null
-        anteriorDe[i] = j > 0 ? guias[j - 1] ?? null : null
+        anteriorDe[i] = j > 0 ? (guias[j - 1] ?? null) : null
         sesionDe[i] = { k, n: w.indices.length }
       }),
     )
@@ -212,7 +217,8 @@ export function clasesDelPeriodo({
       // La semana de la evaluación con varias sesiones: lección, estaciones y
       // cuaderno no entran en una sesión de 40 minutos. Las estaciones van en la
       // 1.ª sesión de esa semana; la lección y el cuaderno, en la última.
-      const semanaDeEvaluacion = n > 1 && totalDe[i] > 1 && posDe[i] + (n - 1 - k) === totalDe[i] - 1
+      const semanaDeEvaluacion =
+        n > 1 && totalDe[i] > 1 && posDe[i] + (n - 1 - k) === totalDe[i] - 1
       const esEstacion = (p) => /:e\d+$/.test(p.id)
       const ev = ultima ? evaluacionDelPdc(guia, anterior) : null
       if (ev && semanaDeEvaluacion)
@@ -251,10 +257,10 @@ export function clasesDelPeriodo({
       deEvidencias.length
         ? deEvidencias
         : conGuia
-        ? productosDeGuia(guia, metas)
-        : catalogo
-            .filter(Boolean)
-            .map((p) => ({ ...p, meta: metaDe(p.id, p.meta, metas), metaGuia: p.meta }))
+          ? productosDeGuia(guia, metas)
+          : catalogo
+              .filter(Boolean)
+              .map((p) => ({ ...p, meta: metaDe(p.id, p.meta, metas), metaGuia: p.meta }))
     )
       .concat(trabajos.filter((t) => t.fecha === clase.fecha).map(productoDeTrabajo))
       .map((p) => ({
@@ -400,16 +406,21 @@ export function columnasDelRegistro(plan, dimension, extra = null) {
       ),
     ),
     agrupado: true,
-    columna: (k) => (k === EXTRA ? (extra ? nums.length : null) : crit[k] ? nums.indexOf(crit[k].num) : null),
+    columna: (k) =>
+      k === EXTRA ? (extra ? nums.length : null) : crit[k] ? nums.indexOf(crit[k].num) : null,
   }
 }
 
 const EXTRA_DE = { saber: 'Evaluación final', hacer: 'Demostración' }
 const extrasDe = (clases) => ({
-  saber: clases.some((c) => c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'saber'))
+  saber: clases.some((c) =>
+    c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'saber'),
+  )
     ? EXTRA_DE.saber
     : null,
-  hacer: clases.some((c) => c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'hacer'))
+  hacer: clases.some((c) =>
+    c.productos.some((p) => p.criterio === EXTRA && p.dimension === 'hacer'),
+  )
     ? EXTRA_DE.hacer
     : null,
 })
@@ -443,11 +454,18 @@ export function rotulosDelRegistro(plan, clases = []) {
   if (!plan) return null
   const delPdc = (k) => (plan.criterios?.[k] ?? []).map((c) => `PDC ${c.num}: ${c.texto}`)
   if (!porEvidencias(clases))
-    return plan.totalCriterios ? { ser: delPdc('ser'), saber: delPdc('saber'), hacer: delPdc('hacer') } : null
+    return plan.totalCriterios
+      ? { ser: delPdc('ser'), saber: delPdc('saber'), hacer: delPdc('hacer') }
+      : null
   // Las clases ya pasaron por aColumnas: el extra se reconoce por su id.
-  const hay = (dim, re) => clases.some((c) => c.productos.some((p) => p.dimension === dim && re.test(p.id)))
+  const hay = (dim, re) =>
+    clases.some((c) => c.productos.some((p) => p.dimension === dim && re.test(p.id)))
   const saber = columnasDelRegistro(plan, 'saber', hay('saber', /^final:/) ? EXTRA_DE.saber : null)
-  const hacer = columnasDelRegistro(plan, 'hacer', hay('hacer', /^demostracion:/) ? EXTRA_DE.hacer : null)
+  const hacer = columnasDelRegistro(
+    plan,
+    'hacer',
+    hay('hacer', /^demostracion:/) ? EXTRA_DE.hacer : null,
+  )
   return { ser: delPdc('ser'), saber: saber.rotulos, hacer: hacer.rotulos, porEvidencias: true }
 }
 

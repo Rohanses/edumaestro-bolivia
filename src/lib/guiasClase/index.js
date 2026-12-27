@@ -15,6 +15,7 @@ import {
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
 import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
 import { FAMILIA_COMUNICACION, GUIAS_COMUNICACION } from './comunicacion.js'
+import { FAMILIA_CIENCIAS_NATURALES, GUIAS_CIENCIAS_NATURALES } from './cienciasNaturales.js'
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -50,6 +51,7 @@ export const FAMILIAS = [
   { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
   { ...FAMILIA_MATEMATICA, guias: GUIAS_MATEMATICA },
   { ...FAMILIA_COMUNICACION, guias: GUIAS_COMUNICACION },
+  { ...FAMILIA_CIENCIAS_NATURALES, guias: GUIAS_CIENCIAS_NATURALES },
 ]
 
 /**
@@ -82,12 +84,23 @@ export function guiaPorId(id) {
 
 const gradoNum = (grado) => Number(String(grado ?? '').match(/\d+/)?.[0]) || 0
 
+// Las guías de aula (Matemática, Comunicación, Ciencias) están escritas para
+// Primaria: un curso de Secundaria con la misma área y el mismo número de grado
+// («Matemática», 1.°) no debe recibir la clase de 1.° de Primaria. Sin nivel
+// (llamadas antiguas), se mantiene lo de antes.
+const esDeOtroNivel = (familia, nivel) =>
+  familia.lugar === 'aula' && Boolean(nivel) && !/primaria/i.test(String(nivel))
+
 /** La familia de un tema, o null si todavía no hay guías para él. */
-export function familiaDeTema({ area, grado, tema } = {}) {
+export function familiaDeTema({ area, grado, tema, nivel } = {}) {
   const g = gradoNum(grado)
   return (
     FAMILIAS.find(
-      (f) => f.area.test(area ?? '') && f.grados.includes(g) && f.temas.test(tema ?? '', g),
+      (f) =>
+        f.area.test(area ?? '') &&
+        f.grados.includes(g) &&
+        !esDeOtroNivel(f, nivel) &&
+        f.temas.test(tema ?? '', g),
     ) ?? null
   )
 }
@@ -102,7 +115,7 @@ const GUIAS_POR_MES = 4
  * @param clases las de `clasesDelPeriodo`, de UN mismo PDC
  * @returns una guía (o null) por clase, en el mismo orden
  */
-export function guiasDelMes({ clases = [], area, grado } = {}) {
+export function guiasDelMes({ clases = [], area, grado, nivel } = {}) {
   const g = gradoNum(grado)
   const usadas = new Set()
   // Vóley y básquet traen dos meses de guías (4 + 4): un PDC trabaja UNO. Sin
@@ -114,7 +127,7 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
       lista.flatMap((guia, i) =>
         clases.some(
           (c) =>
-            familiaDeTema({ area, grado: g, tema: c.tema })?.id === familia.id &&
+            familiaDeTema({ area, grado: g, tema: c.tema, nivel })?.id === familia.id &&
             guia.tema.test(c.tema ?? ''),
         )
           ? [Math.floor(i / GUIAS_POR_MES)]
@@ -124,7 +137,7 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
     return casan.size ? casan : null
   }
   return clases.map((clase, posicion) => {
-    const familia = familiaDeTema({ area, grado: g, tema: clase.tema })
+    const familia = familiaDeTema({ area, grado: g, tema: clase.tema, nivel })
     const todas = familia?.guias?.[g] ?? []
     const porMeses = todas.length >= 2 * GUIAS_POR_MES && todas.length % GUIAS_POR_MES === 0
     const meses = porMeses ? mesesDe(familia, todas) : null

@@ -75,6 +75,22 @@ export const MOLDES = {
     { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
     { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
   ],
+  // Ciencias Naturales (27-12-2026): se predice antes de explicar y se observa
+  // o experimenta con materiales del aula.
+  ciencias: [
+    { min: 3, parte: 'Saludo, asistencia (QR) y reto del día', donde: 'aula' },
+    { min: 8, parte: 'Activación: pregunta y predicción', donde: 'aula', campo: 'calentamiento' },
+    { min: 15, parte: 'Explicación del fenómeno', donde: 'aula', campo: 'explicacion' },
+    {
+      min: 20,
+      parte: 'Ejercicios guiados: observación o experimento',
+      donde: 'aula',
+      campo: 'ejercicios',
+    },
+    { min: 12, parte: 'Juego de ciencias', donde: 'aula', campo: 'juego' },
+    { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
+    { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
+  ],
 }
 
 /**

@@ -900,6 +900,42 @@ export function escena(doc, nombre, x, y, w, h) {
       persona(doc, 'festejar', cx, suelo, alto)
       break
     }
+    case 'ciencias-naturales': {
+      // En el aula: la pizarra con el sol y una planta que crece, sin cielo.
+      const bw = w * 0.42
+      const bh = alto * 0.68
+      const bx = x + w * 0.54
+      const by = suelo - alto * 0.98
+      trazo(doc, 0.6)
+      doc.line(bx + bw * 0.15, by + bh, bx + bw * 0.1, suelo)
+      doc.line(bx + bw * 0.85, by + bh, bx + bw * 0.9, suelo)
+      doc.rect(bx, by, bw, bh, 'FD')
+      const sx = bx + bw * 0.28
+      const sy = by + bh * 0.3
+      const r = bh * 0.12
+      doc.circle(sx, sy, r, 'S')
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4
+        doc.line(
+          sx + Math.cos(a) * r * 1.3,
+          sy + Math.sin(a) * r * 1.3,
+          sx + Math.cos(a) * r * 1.9,
+          sy + Math.sin(a) * r * 1.9,
+        )
+      }
+      const px = bx + bw * 0.7
+      const base = by + bh * 0.62
+      doc.line(px, base, px, by + bh * 0.22)
+      doc.ellipse(px - bh * 0.09, by + bh * 0.36, bh * 0.09, bh * 0.045, 'S')
+      doc.ellipse(px + bh * 0.09, by + bh * 0.28, bh * 0.09, bh * 0.045, 'S')
+      doc.line(px - bh * 0.16, base, px + bh * 0.16, base)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(Math.min(24, Math.max(9, bh * 0.34)))
+      doc.setTextColor(...NEGRO)
+      doc.text('Observo', bx + bw / 2, by + bh * 0.86, { align: 'center' })
+      persona(doc, 'festejar', cx, suelo, alto)
+      break
+    }
     case 'feria':
     default: {
       banderines(doc, x + 4, y + 4, w - 8)
