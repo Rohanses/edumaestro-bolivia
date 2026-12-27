@@ -550,7 +550,7 @@ describe('Ciencias Naturales: qué guía toma cada tema del catálogo', () => {
         ],
       ].map(([g, t]) => primera(g, t)),
     )
-    for (const g of Object.values(GUIAS_CIENCIAS_NATURALES).flat())
+    for (const g of [4, 5, 6].flatMap((n) => GUIAS_CIENCIAS_NATURALES[n]))
       expect(usadas.has(g.id), g.id).toBe(true)
   })
 
@@ -682,5 +682,224 @@ describe('Ciencias Naturales: los PDF', () => {
     const doc = await crearGuiaMaestroPdf({ config: { area: CN }, curso, clases: mes, guias })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
     expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
+  })
+})
+
+// 1.° a 3.° de Primaria (27-12-2026): mismos tres orígenes del catálogo.
+const TITULOS_1A3 = [
+  ['1', 'Alimentación saludable en mi familia', 'cn1-alimentacion'],
+  ['1', 'Animales domésticos y silvestres', 'cn1-domesticos'],
+  ['1', 'Animales domésticos y silvestres del contexto: características', 'cn1-domesticos'],
+  ['1', 'Cambios corporales (peso, talla, dentición y otros)', 'cn1-cambios-corporales'],
+  ['1', 'Cambios corporales desde que nací', 'cn1-cambios-corporales'],
+  [
+    '1',
+    'Características de las plantas en diferentes hábitats y su utilidad',
+    'cn1-plantas-habitats',
+  ],
+  ['1', 'El ciclo de vida de las plantas', 'cn1-ciclo-plantas'],
+  ['1', 'El cuidado de los animales de mi entorno', 'cn1-cuidado-animales'],
+  ['1', 'El cuidado del agua en mi casa y mi escuela', 'cn1-cuidado-agua'],
+  ['1', 'El descanso, el juego y la actividad física', 'cn1-descanso'],
+  ['1', 'El día y la noche: la Tierra se mueve', 'cn1-dia-noche'],
+  ['1', 'El lavado de manos y la prevención de enfermedades', 'cn1-lavado-manos'],
+  ['1', 'El suelo, el agua y el aire de mi entorno', 'cn1-suelo-agua-aire'],
+  ['1', 'Fenómenos naturales y su incidencia en la comunidad', 'cn1-fenomenos'],
+  ['1', 'Fuentes de agua en la comunidad o barrio; su cuidado y protección', 'cn1-fuentes-agua'],
+  ['1', 'Hábitos de vida saludable', 'cn1-habitos'],
+  [
+    '1',
+    'Hábitos de vida saludable: higiene, alimentación, juego, descanso, regulación de emociones',
+    'cn1-habitos',
+  ],
+  ['1', 'La lluvia, el viento y el granizo: el tiempo atmosférico', 'cn1-tiempo'],
+  ['1', 'La materia: diferencia entre objeto y material', 'cn1-materia'],
+  ['1', 'La materia: diferencia entre objeto y materiales', 'cn1-materia'],
+  ['1', 'La tierra: los fenómenos que derivan en el día y la noche', 'cn1-dia-noche'],
+  ['1', 'La utilidad de las plantas para la comunidad', 'cn1-utilidad-plantas'],
+  ['1', 'Las estaciones y los cambios en la naturaleza', 'cn1-estaciones'],
+  ['1', 'Las fuentes de agua y su cuidado', 'cn1-fuentes-agua'],
+  ['1', 'Las plantas en diferentes hábitats', 'cn1-plantas-habitats'],
+  ['1', 'Las plantas medicinales de mi comunidad', 'cn1-medicinales'],
+  ['1', 'Los alimentos que nos dan las plantas y los animales', 'cn1-alimentos-origen'],
+  ['1', 'Los animales y sus formas de desplazarse', 'cn1-desplazarse'],
+  ['1', 'Los fenómenos naturales y su incidencia en la comunidad', 'cn1-fenomenos'],
+  ['1', 'Los paisajes naturales de mi entorno', 'cn1-paisajes'],
+  ['1', 'Los residuos y su clasificación', 'cn1-residuos'],
+  ['1', 'Los sentidos: cómo funcionan y cómo cuidarlos', 'cn1-sentidos'],
+  ['1', 'Los seres vivos y su hábitat', 'cn1-seres-vivos'],
+  ['1', 'Paisajes naturales del contexto: características y cuidado', 'cn1-paisajes'],
+  [
+    '1',
+    'Partes del cuerpo humano: estructura externa, función, diversidad en la apariencia física (LC y LO)',
+    'cn1-cuerpo',
+  ],
+  ['1', 'Plantas medicinales y sus propiedades preventivas y curativas', 'cn1-medicinales'],
+  ['1', 'Prevención frente a los desastres naturales', 'cn1-desastres'],
+  ['1', 'Regulación de las emociones y salud emocional', 'cn1-emociones'],
+  ['2', 'Animales como factor de equilibrio en la naturaleza', 'cn2-animales-equilibrio'],
+  ['2', 'Características y necesidades de las plantas', 'cn2-plantas-necesidades'],
+  [
+    '2',
+    'Deforestación y su efecto en la Madre Tierra en un contexto de cambio climático',
+    'cn2-deforestacion',
+  ],
+  ['2', 'Diferencias y similitudes biológicas entre hombres y mujeres', 'cn2-diferencias'],
+  ['2', 'El bienestar emocional y la salud integral', 'cn2-emocional'],
+  ['2', 'El cuidado del cuerpo y el respeto a la intimidad', 'cn2-intimidad'],
+  ['2', 'El sistema inmunológico: nuestras defensas', 'cn2-inmunologico'],
+  ['2', 'El sistema nervioso y las respuestas de nuestro cuerpo', 'cn2-nervioso'],
+  ['2', 'Fenómenos atmosféricos y predicción del tiempo según el contexto', 'cn2-prediccion'],
+  ['2', 'Fenómenos atmosféricos: granizo, lluvia, nieve y viento', 'cn2-fenomenos'],
+  ['2', 'Gestión de riesgos: Lugares seguros en la familia, comunidad y Escuela', 'cn2-riesgos'],
+  ['2', 'Gestión de riesgos: lugares seguros y la mochila de emergencia', 'cn2-riesgos'],
+  ['2', 'La actividad física y la salud del cuerpo', 'cn2-actividad-fisica'],
+  ['2', 'La alimentación saludable y mis defensas', 'cn2-alimentacion'],
+  ['2', 'La alimentación saludable y su relación con el sistema inmunológico', 'cn2-alimentacion'],
+  ['2', 'La deforestación y el cambio climático', 'cn2-deforestacion'],
+  ['2', 'La materia: noción y propiedades físicas', 'cn2-materia'],
+  ['2', 'La predicción del tiempo según los saberes del contexto', 'cn2-prediccion'],
+  ['2', 'La preservación del agua para la vida en la casa y la escuela', 'cn2-agua'],
+  ['2', 'La reforestación: sembramos vida', 'cn2-reforestacion'],
+  [
+    '2',
+    'La salud integral del cuerpo humano desde la actividad física y bienestar emocional',
+    'cn2-emocional',
+  ],
+  ['2', 'Las cadenas alimentarias de mi entorno', 'cn2-cadenas'],
+  ['2', 'Las estaciones del año como fenómeno natural', 'cn2-estaciones'],
+  ['2', 'Las estaciones del año y los fenómenos atmosféricos', 'cn2-estaciones'],
+  ['2', 'Las partes de la planta y su función', 'cn2-partes-planta'],
+  ['2', 'Los animales y el equilibrio de la naturaleza', 'cn2-animales-equilibrio'],
+  ['2', 'Los bosques y sus beneficios para la comunidad', 'cn2-bosques'],
+  ['2', 'Los cinco sentidos: ubicación y función de relación', 'cn2-sentidos'],
+  ['2', 'Los cinco sentidos: ubicación y función de relación (LC y LO)', 'cn2-sentidos'],
+  ['2', 'Los componentes de la Madre Tierra', 'cn2-componentes'],
+  ['2', 'Los estados de la materia y sus cambios', 'cn2-estados-materia'],
+  ['2', 'Los paisajes naturales de mi comunidad', 'cn2-paisajes'],
+  ['2', 'Paisajes naturales de la comunidad: sus características', 'cn2-paisajes'],
+  [
+    '2',
+    'Preservación de la Madre Tierra desde las prácticas culturales',
+    'cn2-practicas-culturales',
+  ],
+  [
+    '2',
+    'Preservación de los componentes de la Madre Tierra, desde prácticas culturales',
+    'cn2-practicas-culturales',
+  ],
+  ['2', 'Preservación del agua para la vida en la casa y la escuela', 'cn2-agua'],
+  ['2', 'Similitudes y diferencias biológicas entre mujeres y hombres', 'cn2-diferencias'],
+  ['2', 'Somos diferentes y valiosos: mujeres y hombres', 'cn2-diferencias'],
+  ['3', 'Acciones preventivas ante desastres naturales', 'cn3-desastres'],
+  ['3', 'Acciones preventivas ante desastres: mochila de emergencias', 'cn3-desastres'],
+  [
+    '3',
+    'Animales vertebrados e invertebrados: características, clasificación y diversidad',
+    'cn3-vertebrados',
+  ],
+  [
+    '3',
+    'Autocuidado y cuidado del otro, ante conductas que pongan en riesgo su integridad',
+    'cn3-autocuidado',
+  ],
+  ['3', 'Ciclo de vida de los seres vivos', 'cn3-ciclo-vida'],
+  ['3', 'El aparato digestivo y el camino de los alimentos', 'cn3-digestivo'],
+  ['3', 'El aprovechamiento de la energía solar', 'cn3-energia-solar'],
+  ['3', 'El autocuidado y el cuidado del otro', 'cn3-autocuidado'],
+  ['3', 'El ciclo de vida de los seres vivos', 'cn3-ciclo-vida'],
+  ['3', 'El cuerpo humano: funciones de digestión, respiración y circulación', 'cn3-sistemas'],
+  ['3', 'El saneamiento básico en mi comunidad', 'cn3-saneamiento'],
+  [
+    '3',
+    'Energía térmica (calor), energía solar (sol): Energía eólica (aire, viento): noción, características',
+    'cn3-energia-solar',
+  ],
+  ['3', 'Estados de la materia', 'cn3-estados'],
+  [
+    '3',
+    'Forestación y reforestación como mecanismos de adaptación al cambio climático',
+    'cn3-forestacion',
+  ],
+  ['3', 'Gestión de riesgos: lugares seguros en mi comunidad', 'cn3-riesgos'],
+  ['3', 'La Tierra: capas y movimientos', 'cn3-tierra'],
+  ['3', 'La adaptación al cambio climático', 'cn3-cambio-climatico'],
+  ['3', 'La alimentación saludable y el sistema inmunológico', 'cn3-inmunologico'],
+  ['3', 'La biodiversidad en equilibrio con la Madre Tierra', 'cn3-biodiversidad'],
+  ['3', 'La deforestación y el cuidado de la Madre Tierra', 'cn3-deforestacion'],
+  ['3', 'La energía térmica: calor y temperatura', 'cn3-energia-termica'],
+  ['3', 'La forestación y reforestación', 'cn3-forestacion'],
+  ['3', 'La higiene y la prevención de enfermedades comunes', 'cn3-higiene'],
+  ['3', 'La nutrición y los nutrientes', 'cn3-nutricion'],
+  ['3', 'La nutrición: manejo de alimentos y prácticas de higiene', 'cn3-nutricion'],
+  ['3', 'La preservación del agua potable', 'cn3-agua'],
+  ['3', 'La tierra: características y movimientos de rotación y traslación', 'cn3-tierra'],
+  ['3', 'Las plantas medicinales de nuestra región', 'cn3-medicinales'],
+  ['3', 'Los animales como factor de equilibrio', 'cn3-equilibrio'],
+  ['3', 'Los animales invertebrados', 'cn3-invertebrados'],
+  ['3', 'Los animales vertebrados', 'cn3-vertebrados'],
+  ['3', 'Los cinco sentidos y su cuidado', 'cn3-sentidos'],
+  ['3', 'Los estados de la materia y sus cambios', 'cn3-estados'],
+  ['3', 'Los fenómenos atmosféricos y la predicción del tiempo', 'cn3-atmosfericos'],
+  ['3', 'Los pisos ecológicos de Bolivia', 'cn3-pisos'],
+  ['3', 'Los sistemas del cuerpo humano', 'cn3-sistemas'],
+  ['3', 'Medidas de prevención para el cuidado del cuerpo', 'cn3-prevencion-cuerpo'],
+  [
+    '3',
+    'Medidas de prevención para el cuidado del cuerpo y la salud integral',
+    'cn3-prevencion-cuerpo',
+  ],
+  [
+    '3',
+    'Pisos ecológicos y biodiversidad en equilibrio con la Madre Tierra en la provincia',
+    'cn3-pisos',
+  ],
+  ['3', 'Preservación del agua potable y adaptación al cambio climático', 'cn3-cambio-climatico'],
+  [
+    '3',
+    'Saneamiento básico: definición (aguas residuales, residuos sólidos, drenaje pluvial, alcantarillado sanitario)',
+    'cn3-saneamiento',
+  ],
+]
+
+describe('Ciencias Naturales 1.° a 3.°: qué guía toma cada tema', () => {
+  it.each(TITULOS_1A3)('%s°: %s → %s', (grado, tema, id) => {
+    expect(primera(grado, tema)).toBe(id)
+  })
+
+  it('todas las guías de 1.° a 3.° se usan', () => {
+    const usadas = new Set(TITULOS_1A3.map(([, , id]) => id))
+    for (const g of [1, 2, 3].flatMap((n) => GUIAS_CIENCIAS_NATURALES[n]))
+      expect(usadas.has(g.id), g.id).toBe(true)
+  })
+
+  it('los temas del cuerpo dicen a quién pedir ayuda', () => {
+    for (const id of ['cn2-intimidad', 'cn3-autocuidado'])
+      expect(JSON.stringify(guiaPorId(id)), id).toMatch(/adulto de confianza/)
+  })
+
+  it('cuadernillo de 1.°: 4 clases con su reverso', async () => {
+    const temas = [
+      'Los seres vivos y su hábitat',
+      'El ciclo de vida de las plantas',
+      'Los sentidos: cómo funcionan y cómo cuidarlos',
+      'El día y la noche: la Tierra se mueve',
+    ]
+    const mes = temas.map((tema, i) => ({ numero: i + 1, fecha: `2026-03-0${i + 2}`, tema }))
+    const guias = guiasDelMes({ clases: mes, area: CN, grado: '1' })
+    expect(guias.map((g) => g.id)).toEqual([
+      'cn1-seres-vivos',
+      'cn1-ciclo-plantas',
+      'cn1-sentidos',
+      'cn1-dia-noche',
+    ])
+    const doc = await crearCuadernilloPdf({
+      config: { area: CN },
+      curso: { id: 'c1', label: '1° A', grade: '1', students: [{ name: 'ANA QUISPE', rude: '1' }] },
+      clases: mes,
+      guias,
+      mes: 'PDC 1',
+    })
+    expect(doc.getNumberOfPages()).toBe(1 + 4 * 2 + 1)
   })
 })
