@@ -187,7 +187,9 @@ describe('básquet: el mismo modelo que el vóley, en los dos meses', () => {
   it('la última clase de cada mes es la evaluación del PDC, con su propio id', () => {
     const g4 = baloncesto.guias[4]
     const primero = evaluacionDelPdc(g4[3], g4[2])
-    expect(primero.productos.find((p) => p.casilla === 'lecciones').id).toBe('pdc-baloncesto-4:leccion')
+    expect(primero.productos.find((p) => p.casilla === 'lecciones').id).toBe(
+      'pdc-baloncesto-4:leccion',
+    )
     // Lo de la clase anterior (ficha y reto del 3 contra 3) se revisa al pasar lista.
     const segundo = evaluacionDelPdc(g4[7], g4[6])
     expect(segundo.titulo).toBe('Lanzamiento, bandeja y 3 contra 3')

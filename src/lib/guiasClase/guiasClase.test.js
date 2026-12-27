@@ -6,7 +6,12 @@ import { GUIAS_SALUD } from './salud.js'
 import { planDelTrimestre } from '../cuadernoPDC.js'
 import { GUIAS_VOLEIBOL } from './voleibol.js'
 import { GUIAS_BALONCESTO } from './baloncesto.js'
-import { armarSopa, crearCuadernilloPdf, crearGuiaMaestroPdf, crearPortadasQrPdf } from '../cuadernilloPdf.js'
+import {
+  armarSopa,
+  crearCuadernilloPdf,
+  crearGuiaMaestroPdf,
+  crearPortadasQrPdf,
+} from '../cuadernilloPdf.js'
 
 const EF = 'Educación Física y Deportes'
 const clases = (temas) =>
@@ -84,27 +89,57 @@ describe('el contenido que ve el estudiante', () => {
 
   it('los temas del 2.º mes eligen sus guías, no las del 1.º', () => {
     const titulos = {
-      4: ['Voleibol: la recepción y el pase al compañero', 'Voleibol: posición de espera y desplazamientos', 'Mini vóley 2 contra 2: reglas y conteo de puntos', 'Festival de mini vóley: juego limpio'],
-      5: ['Voleibol: recepción en semicírculo', 'Mini vóley: señales y reglas del árbitro', 'Mini vóley 4 contra 4: los tres toques', 'Festival de mini vóley: liga del curso'],
-      6: ['Voleibol: el bloqueo en la red', 'Voleibol: el remate dirigido', 'Voleibol: organización de un campeonato', 'Campeonato de vóley del curso'],
+      4: [
+        'Voleibol: la recepción y el pase al compañero',
+        'Voleibol: posición de espera y desplazamientos',
+        'Mini vóley 2 contra 2: reglas y conteo de puntos',
+        'Festival de mini vóley: juego limpio',
+      ],
+      5: [
+        'Voleibol: recepción en semicírculo',
+        'Mini vóley: señales y reglas del árbitro',
+        'Mini vóley 4 contra 4: los tres toques',
+        'Festival de mini vóley: liga del curso',
+      ],
+      6: [
+        'Voleibol: el bloqueo en la red',
+        'Voleibol: el remate dirigido',
+        'Voleibol: organización de un campeonato',
+        'Campeonato de vóley del curso',
+      ],
     }
     for (const [grado, temas] of Object.entries(titulos)) {
-      const guias = guiasDelMes({ clases: temas.map((tema) => ({ tema })), area: 'Educación Física y Deportes', grado })
-      expect(guias.map((g) => g?.id), grado).toEqual(GUIAS_VOLEIBOL[grado].slice(4).map((g) => g.id))
+      const guias = guiasDelMes({
+        clases: temas.map((tema) => ({ tema })),
+        area: 'Educación Física y Deportes',
+        grado,
+      })
+      expect(
+        guias.map((g) => g?.id),
+        grado,
+      ).toEqual(GUIAS_VOLEIBOL[grado].slice(4).map((g) => g.id))
     }
   })
 
   it('Básquet: 8 guías por grado, y los temas del 2.º mes eligen las suyas', () => {
     expect(Object.values(GUIAS_BALONCESTO).map((l) => l.length)).toEqual([8, 8, 8])
     for (const [grado, temas] of Object.entries(TEMAS_BASQUET_2)) {
-      const guias = guiasDelMes({ clases: temas.map((tema) => ({ tema })), area: 'Educación Física y Deportes', grado })
-      expect(guias.map((g) => g?.id), grado).toEqual(GUIAS_BALONCESTO[grado].slice(4).map((g) => g.id))
+      const guias = guiasDelMes({
+        clases: temas.map((tema) => ({ tema })),
+        area: 'Educación Física y Deportes',
+        grado,
+      })
+      expect(
+        guias.map((g) => g?.id),
+        grado,
+      ).toEqual(GUIAS_BALONCESTO[grado].slice(4).map((g) => g.id))
     }
   })
 
   it('los temas del catálogo de básquet del 1.º mes siguen eligiendo sus guías', () => {
     // El campeonato de 6° casaba con cualquier tema que dijera «básquet».
-    const g = (tema, grado) => guiasDelMes({ clases: [{ tema }], area: 'Educación Física y Deportes', grado })[0]?.id
+    const g = (tema, grado) =>
+      guiasDelMes({ clases: [{ tema }], area: 'Educación Física y Deportes', grado })[0]?.id
     expect(g('Básquet: tácticas defensivas', '6')).toBe('bk6-defensa')
     expect(g('Básquet: sistemas de juego ofensivos', '6')).toBe('bk6-ofensivo')
     expect(g('Mini baloncesto: dribling en movimiento', '4')).toBe('bk4-dribling')
@@ -190,7 +225,13 @@ describe('los PDF', () => {
   })
 
   it('portadas con QR: una por estudiante del curso', async () => {
-    const doc = await crearPortadasQrPdf({ config: { area: EF }, curso, clases: mes, guias, mes: 'PDC 2' })
+    const doc = await crearPortadasQrPdf({
+      config: { area: EF },
+      curso,
+      clases: mes,
+      guias,
+      mes: 'PDC 2',
+    })
     expect(doc.getNumberOfPages()).toBe(2)
   })
 
@@ -539,7 +580,22 @@ describe('el 3.er trimestre del catálogo tiene guía para cada tema', () => {
 
 // Los títulos del catálogo (migración 2026-10-08-basquet-segundo-mes.sql).
 const TEMAS_BASQUET_2 = {
-  4: ['Básquet: lanzamiento a la canasta', 'Básquet: la entrada en bandeja', 'Mini básquet 3 contra 3: reglas y puntos', 'Festival de mini básquet: juego limpio'],
-  5: ['Básquet: el tiro libre', 'Básquet: entrada en bandeja por los dos lados', 'Básquet: el rebote', 'Festival de mini básquet: equipos mixtos'],
-  6: ['Básquet: el contraataque', 'Básquet: la pantalla o cortina', 'Básquet: tiro de media distancia', 'Festival de básquet 3 contra 3'],
+  4: [
+    'Básquet: lanzamiento a la canasta',
+    'Básquet: la entrada en bandeja',
+    'Mini básquet 3 contra 3: reglas y puntos',
+    'Festival de mini básquet: juego limpio',
+  ],
+  5: [
+    'Básquet: el tiro libre',
+    'Básquet: entrada en bandeja por los dos lados',
+    'Básquet: el rebote',
+    'Festival de mini básquet: equipos mixtos',
+  ],
+  6: [
+    'Básquet: el contraataque',
+    'Básquet: la pantalla o cortina',
+    'Básquet: tiro de media distancia',
+    'Festival de básquet 3 contra 3',
+  ],
 }

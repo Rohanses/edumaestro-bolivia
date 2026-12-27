@@ -84,7 +84,7 @@ export function familiaDeTema({ area, grado, tema } = {}) {
   const g = gradoNum(grado)
   return (
     FAMILIAS.find(
-      (f) => f.area.test(area ?? '') && f.grados.includes(g) && f.temas.test(tema ?? ''),
+      (f) => f.area.test(area ?? '') && f.grados.includes(g) && f.temas.test(tema ?? '', g),
     ) ?? null
   )
 }
@@ -109,7 +109,11 @@ export function guiasDelMes({ clases = [], area, grado } = {}) {
   const mesesDe = (familia, lista) => {
     const casan = new Set(
       lista.flatMap((guia, i) =>
-        clases.some((c) => familiaDeTema({ area, grado: g, tema: c.tema })?.id === familia.id && guia.tema.test(c.tema ?? ''))
+        clases.some(
+          (c) =>
+            familiaDeTema({ area, grado: g, tema: c.tema })?.id === familia.id &&
+            guia.tema.test(c.tema ?? ''),
+        )
           ? [Math.floor(i / GUIAS_POR_MES)]
           : [],
       ),

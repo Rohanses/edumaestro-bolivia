@@ -39,10 +39,47 @@ describe('Matemática 4°: qué clase tiene guía', () => {
       expect(familiaDeTema({ area: MAT, grado: '4°', tema })?.id, tema).toBe('matematica')
   })
 
-  // Un PDC del 2.º o 3.º trimestre no recibe guías de sumas por nombrar «números naturales».
-  it('los del 2.º y 3.º trimestre se quedan sin guía', () => {
+  // Desde el 27-12-2026 el 2.º y el 3.er trimestre también tienen guías.
+  it('los del 2.º y 3.º trimestre caen en Matemática', () => {
     for (const tema of OTROS)
-      expect(familiaDeTema({ area: MAT, grado: '4°', tema }), tema).toBeNull()
+      expect(familiaDeTema({ area: MAT, grado: '4°', tema })?.id, tema).toBe('matematica')
+  })
+
+  // La primera guía de cada tema, como la elegiría la 1.ª clase de su PDC.
+  it.each([
+    [OTROS[0], 'ma4-multiplicacion'],
+    [OTROS[1], 'ma4-division'],
+    [OTROS[2], 'ma4-medidas-longitud'],
+    [OTROS[3], 'ma4-romanos'],
+    [OTROS[4], 'ma4-medidas-longitud'],
+    [OTROS[5], 'ma4-fracciones'],
+    [OTROS[6], 'ma4-fracciones'],
+    [OTROS[7], 'ma4-decimales'],
+    [OTROS[8], 'ma4-decimales'],
+    [OTROS[9], 'ma4-pictogramas'],
+    [OTROS[10], 'ma4-pictogramas'],
+  ])('«%s» → %s', (tema, id) => {
+    const [guia] = guiasDelMes({ clases: [{ tema }], area: MAT, grado: '4' })
+    expect(guia?.id).toBe(id)
+  })
+
+  // Nombra la adición, pero es de decimales: no se lleva la guía de sumas grandes.
+  it('«Adición y sustracción de números decimales» no recibe guías de sumas naturales', () => {
+    const tema = 'Adición y sustracción de números decimales'
+    const ids = guiasDelMes({ clases: clases([tema, tema]), area: MAT, grado: '4' }).map(
+      (g) => g.id,
+    )
+    expect(ids).toEqual(['ma4-decimales', 'ma4-decimales-operaciones'])
+  })
+
+  it('el PDC de multiplicación y división: cada semana su guía, en orden', () => {
+    const mes = clases([OTROS[0], OTROS[0], OTROS[1], OTROS[1]])
+    expect(guiasDelMes({ clases: mes, area: MAT, grado: '4' }).map((g) => g.id)).toEqual([
+      'ma4-multiplicacion',
+      'ma4-problemas-multiplicacion',
+      'ma4-division',
+      'ma4-problemas-division',
+    ])
   })
 
   it('sólo 4°, y sólo en Matemática', () => {
@@ -104,11 +141,19 @@ describe('Matemática 4°: la clase es de aula', () => {
   it('las cuentas de las tablas dan lo que dice la clave', () => {
     const numero = (s) => Number(s.replace(/\./g, ''))
     const valor = (expr) =>
-      Function(`return (${expr.replace(/\d{1,3}(\.\d{3})+/g, (n) => numero(n))})`)()
+      Function(
+        `return (${expr
+          .replace(/\d{1,3}(\.\d{3})+/g, (n) => numero(n))
+          .replace(/(\d),(\d)/g, '$1.$2')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')})`,
+      )()
     const resultados = {
       'ma4-adicion': [37829, 14203, 36040],
       'ma4-sustraccion': [31311, 17535, 5626],
       'ma4-combinadas': [5000, 5400, 7500],
+      'ma4-multiplicacion': [28382, 750360, 22360],
+      'ma4-division': [247, 394, 165],
     }
     for (const [id, esperados] of Object.entries(resultados)) {
       const tabla = guiaPorId(id).pagina.bloques.find((b) => b.tipo === 'tabla')
@@ -117,6 +162,11 @@ describe('Matemática 4°: la clase es de aula', () => {
         id,
       ).toEqual(esperados)
     }
+    // Los decimales, redondeados al centésimo: 4,8 + 1,65 da 6,4499… en coma flotante.
+    const tabla = guiaPorId('ma4-decimales-operaciones').pagina.bloques[0]
+    expect(tabla.filas.map((f) => Math.round(valor(f[0]) * 100) / 100)).toEqual([
+      5.75, 6.45, 6.25, 4.35,
+    ])
   })
 })
 

@@ -10,11 +10,16 @@ import { MOLDES } from './moldes.js'
  * 2026 del catálogo suma «Polígonos…» y «Prismas, pirámides y cuerpos
  * redondos», que son los mismos contenidos partidos en dos.
  *
- * POR QUÉ SÓLO EL 1.ER TRIMESTRE. Los temas del 2.º y 3.º (multiplicación,
- * división, medidas, fracciones, decimales y gráficos) quedan SIN guía a
- * propósito: el regex de abajo los excluye. «Multiplicación de números
- * naturales…» y «Adición y sustracción de números decimales» nombran lo mismo
- * que los del 1.º, y sin la exclusión se llevaban una guía de sumas.
+ * Desde el 27-12-2026 también el 2.º y el 3.er trimestre (pedido del dueño:
+ * «iguala todo», que Matemática tenga lo que ya tiene Educación Física):
+ * multiplicación y división, medidas y romanos, fracciones, decimales y
+ * gráficos, 8 guías por trimestre.
+ *
+ * QUÉ TEMA RECIBE GUÍA. La familia ya no tiene su propio regex: un tema entra si
+ * casa con alguna guía de SU grado. Antes había que mantener dos listas (la de
+ * la familia y la de las guías) y la del 1.er trimestre excluía a mano a los
+ * demás. Cuidado con los que se pisan: «Adición y sustracción de números
+ * decimales» es de decimales, no de sumas (ver ADICION).
  *
  * Todo en el aula (molde «matematica»): no hay cancha ni lluvia. El plan B es
  * qué recortar si falta tiempo.
@@ -22,16 +27,19 @@ import { MOLDES } from './moldes.js'
  * Números con punto de mil (45.308), como en los textos escolares de Bolivia,
  * y el signo menos como guion: el «−» no está en la letra del PDF.
  */
-const TEMAS_T1 =
-  /n[uú]meros naturales de 4 y 5|valor posicional|^adici[oó]n|^sustracci[oó]n|\bsumas?\b|\brestas?\b|combinad|pol[ií]gono|tri[aá]ngul|cuadril[aá]ter|paralelogram|figuras planas|cuerpos (geom|redond)|prisma|pir[aá]mide/i
-const OTROS_TRIMESTRES = /multiplic|divisi|fracci|decimal|romano|medida|gr[aá]fico|pictograma/i
 
 export const FAMILIA_MATEMATICA = {
   id: 'matematica',
   nombre: 'Matemática',
   area: /matem[aá]tica/i,
   grados: [4],
-  temas: { test: (tema) => TEMAS_T1.test(tema) && !OTROS_TRIMESTRES.test(tema) },
+  // `grado` lo pasa familiaDeTema (index.js); sin él, vale cualquier grado.
+  temas: {
+    test: (tema, grado) =>
+      (GUIAS_MATEMATICA[grado] ?? Object.values(GUIAS_MATEMATICA).flat()).some((g) =>
+        g.tema.test(tema),
+      ),
+  },
   molde: MOLDES.matematica,
   // No es un deporte: «Armar mi trimestre» no la ofrece.
   deporte: false,
@@ -43,7 +51,7 @@ const PLAN_B =
   'El juego pasa al inicio de la clase siguiente. La explicación y los ejercicios guiados no se recortan.'
 
 const NUMEROS = /n[uú]meros naturales de 4 y 5|valor posicional/i
-const ADICION = /^adici[oó]n|\bsumas?\b/i
+const ADICION = /^adici[oó]n(?!.*decimal)|\bsumas?\b/i
 const SUSTRACCION = /^sustracci[oó]n|\brestas?\b/i
 const FIGURAS = /pol[ií]gono|tri[aá]ngul|cuadril[aá]ter|paralelogram|figuras planas/i
 const CUERPOS = /cuerpos|prisma|pir[aá]mide/i
@@ -442,6 +450,745 @@ const G4 = [
   },
 ]
 
-// Dos «meses» de 4 en el orden del trimestre (ver GUIAS_POR_MES en index.js):
-// números y suma; resta y geometría.
-export const GUIAS_MATEMATICA = { 4: G4 }
+// ── 2.º trimestre: multiplicación, división y medidas ────────────────────────
+const MULTIPLICACION = /multiplic/i
+const DIVISION = /divisi/i
+const MEDIDAS = /medida|equivalenc|conversi/i
+const ROMANOS = /romano/i
+// ── 3.er trimestre: fracciones, decimales y gráficos ─────────────────────────
+const FRACCIONES = /fracci/i
+const FRACCIONES_OPERACIONES = /fracciones equivalentes|homog/i
+const DECIMALES = /decimal/i
+const GRAFICOS = /pictograma|gr[aá]fico/i
+
+const G4_T2 = [
+  {
+    id: 'ma4-multiplicacion',
+    tema: MULTIPLICACION,
+    titulo: 'Multiplico por números de 2 y 3 cifras',
+    reto: 'Un minibús lleva 23 pasajeros. ¿Cuántos lleva en 1.234 viajes?',
+    calentamiento: 'Tablas en cadena: el maestro dice 7 × 8 y cada uno sigue con el siguiente.',
+    explicacion:
+      'La multiplicación es una suma repetida. Para multiplicar por 23 se multiplica por 3, luego por 20 (corriendo un lugar) y se suman los productos parciales. Términos: factores y producto.',
+    ejercicios: [
+      'Dos multiplicaciones resueltas paso a paso en la pizarra (8 min).',
+      'En parejas: una multiplicación por 2 cifras y otra por 3 (7 min).',
+      'Multiplicar por 10, 100 y 1.000: agregar ceros (5 min).',
+    ],
+    juego:
+      '«Carrera de productos»: dos filas; el primero de cada fila resuelve en la pizarra y pasa la tiza.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve multiplicaciones por 2 y 3 cifras', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Ordena los productos parciales', medicion: 'niveles' },
+      ser: { que: 'Persevera cuando la cuenta es larga', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Multiplicaciones largas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en tu cuaderno.', 'Escribe aquí el producto.'],
+          columnas: ['Multiplicación', 'Producto'],
+          filas: [
+            ['1.234 × 23', ''],
+            ['2.405 × 312', ''],
+            ['215 × 104', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['45 × 10 =', '45 × 100 =', '45 × 1.000 ='],
+        },
+      ],
+      bitacora: 'El paso que me costó más: ________',
+    },
+    clave: ['28.382 · 750.360 · 22.360', '450 · 4.500 · 45.000'],
+  },
+  {
+    id: 'ma4-problemas-multiplicacion',
+    tema: MULTIPLICACION,
+    titulo: 'Resuelvo problemas de multiplicación',
+    reto: '¿Cuántos días hay en 4 años sin bisiesto?',
+    calentamiento: 'Dobles y mitades rápidos: 25, 50, 125, 250.',
+    explicacion:
+      'Cuándo se multiplica: cuando se repite la misma cantidad varias veces. Los cinco pasos del problema: leo, subrayo los datos, pienso la operación, resuelvo y respondo con una frase.',
+    ejercicios: [
+      'Un problema guiado en la pizarra con los cinco pasos (7 min).',
+      'Dos problemas en parejas con respuesta escrita (8 min).',
+      'Inventar un problema de multiplicación del mercado (5 min).',
+    ],
+    juego:
+      '«La tienda por mayor»: cada grupo compra cajas de 12 o 24 productos y calcula cuántos lleva.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve problemas con los cinco pasos', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Elige la operación correcta', medicion: 'cotejo' },
+      ser: { que: 'Escucha la explicación de su pareja', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Problemas por mayor',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Una caja trae 12 cuadernos.', '¿Cuántos cuadernos hay en 1.250 cajas?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Un año tiene 365 días.', '¿Cuántos días hay en 4 años sin bisiesto?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Sé que tengo que multiplicar cuando: ________',
+    },
+    clave: ['1.250 × 12 = 15.000. Hay 15.000 cuadernos.', '365 × 4 = 1.460. Hay 1.460 días.'],
+  },
+  {
+    id: 'ma4-division',
+    tema: DIVISION,
+    titulo: 'Divido entre números de 2 y 3 cifras',
+    reto: 'Si repartimos 9.456 hojas entre 24 cursos, ¿cuántas le tocan a cada uno?',
+    calentamiento: 'Mitades y tercios: ¿cuánto es la mitad de 480? ¿Y un tercio de 900?',
+    explicacion:
+      'La división es repartir en partes iguales. Términos: dividendo, divisor, cociente y residuo. Se toman cifras del dividendo hasta que alcance para el divisor. La prueba: cociente × divisor + residuo = dividendo.',
+    ejercicios: [
+      'Dos divisiones resueltas en la pizarra, explicando cada paso (8 min).',
+      'En parejas: una división entre 2 cifras y su prueba (7 min).',
+      'Encontrar el error en una división mal hecha (5 min).',
+    ],
+    juego: '«Reparto justo»: con semillas o tapas, cada grupo reparte 96 entre 8 y luego entre 12.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve divisiones entre 2 y 3 cifras', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Comprueba con la prueba de la división', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Divisiones y su prueba',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en tu cuaderno.', 'Escribe el cociente y el residuo.'],
+          columnas: ['División', 'Cociente', 'Residuo'],
+          filas: [
+            ['8.645 ÷ 35', '', ''],
+            ['9.456 ÷ 24', '', ''],
+            ['17.325 ÷ 105', '', ''],
+          ],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            'El residuo siempre es menor que el divisor.',
+            'En 20 ÷ 4 el divisor es 20.',
+            'Si 6 × 7 = 42, entonces 42 ÷ 7 = 6.',
+          ],
+        },
+      ],
+      bitacora: 'Para comprobar una división yo: ________',
+    },
+    clave: [
+      '247, residuo 0 · 394, residuo 0 · 165, residuo 0',
+      'a) V   b) F, el divisor es 4   c) V',
+    ],
+  },
+  {
+    id: 'ma4-problemas-division',
+    tema: DIVISION,
+    titulo: 'Resuelvo problemas de reparto',
+    reto: '¿Cuántos buses de 120 asientos se necesitan para 36.000 personas?',
+    calentamiento: 'Dividir entre 10 y 100: quitar ceros. 4.500 ÷ 10, 7.000 ÷ 100.',
+    explicacion:
+      'Cuándo se divide: cuando se reparte en partes iguales o se agrupa. Qué hacer con el residuo: a veces sobra, a veces obliga a sumar uno más (si sobran personas, hace falta otro bus).',
+    ejercicios: [
+      'Un problema guiado con los cinco pasos (7 min).',
+      'Dos problemas en parejas, uno con residuo (8 min).',
+      'Discutir: ¿qué hacemos con lo que sobra? (5 min).',
+    ],
+    juego:
+      '«Formen grupos»: el maestro dice un número y el curso se agrupa; los que sobran son el residuo.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve problemas de reparto', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Interpreta el residuo en el problema', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo y respeta turnos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Problemas de reparto',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Un bus tiene 120 asientos.', '¿Cuántos buses llevan a 36.000 personas?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: [
+            'Se reparten 2.750 panes en 125 bolsas iguales.',
+            '¿Cuántos panes van en cada bolsa?',
+          ],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Lo que sobra en una división se llama: ________',
+    },
+    clave: [
+      '36.000 ÷ 120 = 300. Se necesitan 300 buses.',
+      '2.750 ÷ 125 = 22. Van 22 panes en cada bolsa.',
+    ],
+  },
+  {
+    id: 'ma4-medidas-longitud',
+    tema: MEDIDAS,
+    titulo: 'Mido longitudes con el metro y con medidas de mi comunidad',
+    reto: '¿Cuántas cuartas mide tu pupitre? ¿Y en centímetros?',
+    calentamiento: 'Estimar a ojo: ¿cuánto mide la pizarra? ¿Y la puerta? Se anota en la pizarra.',
+    explicacion:
+      'Medidas no convencionales del contexto: cuarta, jeme, brazada, paso, pie; cambian según quién mide. El Sistema Internacional usa el metro: 1 m = 100 cm, 1 cm = 10 mm, 1 km = 1.000 m.',
+    ejercicios: [
+      'Medir el pupitre en cuartas y luego con la regla (7 min).',
+      'Comparar: ¿por qué las cuartas de dos estudiantes no dan igual? (6 min).',
+      'Convertir metros a centímetros y kilómetros a metros (7 min).',
+    ],
+    juego:
+      '«Adivina la medida»: cada grupo estima un objeto, lo mide, y gana el que más se acercó.',
+    evaluacion: {
+      hacer1: { que: 'Mide con regla y con medidas del contexto', medicion: 'cotejo' },
+      hacer2: { que: 'Convierte entre km, m y cm', medicion: 'conteo', meta: 4 },
+      ser: { que: 'Cuida y comparte los instrumentos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mis medidas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Mide cada objeto de dos formas.'],
+          columnas: ['Objeto', 'En cuartas', 'En centímetros'],
+          filas: [
+            ['Mi pupitre', '', ''],
+            ['Mi cuaderno', '', ''],
+            ['La puerta', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['3 m = ___ cm', '2 km = ___ m', '500 cm = ___ m', '40 mm = ___ cm'],
+        },
+      ],
+      bitacora: 'Una medida que usan en mi casa: ________',
+    },
+    clave: [
+      'La primera tabla depende de lo que midió cada estudiante.',
+      '300 cm · 2.000 m · 5 m · 4 cm',
+    ],
+  },
+  {
+    id: 'ma4-medidas-masa',
+    tema: MEDIDAS,
+    titulo: 'Peso y capacidad: kilo, gramo, litro y la arroba',
+    reto: '¿Qué pesa más: un kilo de papa o un kilo de algodón?',
+    calentamiento: 'Ordenar del más liviano al más pesado objetos que el curso trae a la mesa.',
+    explicacion:
+      'La masa se mide en kilogramos y gramos: 1 kg = 1.000 g. La capacidad en litros: 1 L = 1.000 mL. En el mercado se usan la arroba (unas 25 libras, 11,5 kg) y el quintal (4 arrobas), medidas del contexto.',
+    ejercicios: [
+      'Leer etiquetas de productos: ¿cuántos gramos o mililitros trae? (7 min).',
+      'Convertir kilos a gramos y litros a mililitros (7 min).',
+      'Problema del mercado con arrobas y quintales (6 min).',
+    ],
+    juego:
+      '«La balanza»: con una balanza de colgador hecha con un gancho, cada grupo compara dos bolsas.',
+    evaluacion: {
+      hacer1: { que: 'Convierte kg a g y L a mL', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Elige la unidad adecuada para medir', medicion: 'niveles' },
+      ser: { que: 'Trae y comparte su material', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'En el mercado',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['2 kg = ___ g', '3.000 g = ___ kg', '5 L = ___ mL', '1 quintal = ___ arrobas'],
+        },
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe con qué unidad lo medirías: kg, g, L o mL.'],
+          columnas: ['Objeto', 'Unidad'],
+          filas: [
+            ['Una bolsa de arroz', ''],
+            ['Un frasco de jarabe', ''],
+            ['El agua de un turril', ''],
+          ],
+        },
+      ],
+      bitacora: 'En mi casa se compra por arroba: ________',
+    },
+    clave: ['2.000 g · 3 kg · 5.000 mL · 4 arrobas', 'kg · mL · L'],
+  },
+  {
+    id: 'ma4-romanos',
+    tema: ROMANOS,
+    titulo: 'Leo y escribo números romanos hasta el mil',
+    reto: '¿Dónde viste números romanos? ¿En un reloj, en un libro, en un monumento?',
+    calentamiento: 'Recordar: I = 1, V = 5, X = 10. El curso escribe del 1 al 10 en romanos.',
+    explicacion:
+      'Los siete signos: I, V, X, L (50), C (100), D (500) y M (1.000). Reglas: un signo a la derecha suma (VI = 6); a la izquierda resta (IV = 4); no se repite un signo más de tres veces.',
+    ejercicios: [
+      'Escribir en romanos los números del curso: fecha, edad, grado (7 min).',
+      'Pasar romanos a números: XLIV, XC, CD, DCCL (7 min).',
+      'Encontrar errores: IIII, VV, IC (6 min).',
+    ],
+    juego:
+      '«Reloj romano»: el maestro marca una hora en un reloj romano de cartón y el curso la lee.',
+    evaluacion: {
+      hacer1: { que: 'Escribe números en romanos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Aplica las reglas de suma y resta', medicion: 'niveles' },
+      ser: { que: 'Respeta el turno al responder', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Números romanos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe cada número en romanos.'],
+          columnas: ['Número', 'En romanos'],
+          filas: [
+            ['14', ''],
+            ['49', ''],
+            ['90', ''],
+            ['400', ''],
+            ['1.000', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe qué número es.'],
+          rotulos: ['XXVII =', 'LX =', 'CDXL =', 'DCCL ='],
+        },
+      ],
+      bitacora: 'Escribo mi edad en romanos: ________',
+    },
+    clave: ['XIV · XLIX · XC · CD · M', '27 · 60 · 440 · 750'],
+  },
+  {
+    id: 'ma4-equivalencias',
+    tema: MEDIDAS,
+    titulo: 'Equivalencias y conversiones de medidas',
+    reto: 'Si caminas 2.500 m para llegar a la escuela, ¿son más o menos de 3 km?',
+    calentamiento: 'Multiplicar y dividir entre 10, 100 y 1.000 en cadena.',
+    explicacion:
+      'Para pasar de una unidad mayor a una menor se multiplica (km a m: × 1.000); de una menor a una mayor se divide (cm a m: ÷ 100). La escalera de unidades en la pizarra: km, m, cm, mm; kg, g; L, mL.',
+    ejercicios: [
+      'Subir y bajar la escalera de unidades con ejemplos (7 min).',
+      'Conversiones en parejas, una por cada unidad (7 min).',
+      'Problema: el recorrido a la escuela en metros y en kilómetros (6 min).',
+    ],
+    juego: '«Dominó de equivalencias»: fichas con 1 km y 1.000 m, 1 kg y 1.000 g, que se juntan.',
+    evaluacion: {
+      hacer1: { que: 'Convierte medidas usando la escalera', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Explica si multiplica o divide', medicion: 'niveles' },
+      ser: { que: 'Ayuda a su pareja sin darle la respuesta', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La escalera de medidas',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: [
+            '4 km = ___ m',
+            '2.500 m = ___ km',
+            '350 cm = ___ m',
+            '6 kg = ___ g',
+            '7.500 mL = ___ L',
+          ],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: ['1 km es más que 900 m.', '1 kg es igual a 100 g.', 'Medio litro son 500 mL.'],
+        },
+      ],
+      bitacora: 'Para pasar de km a m yo: ________',
+    },
+    clave: ['4.000 m · 2,5 km · 3,5 m · 6.000 g · 7,5 L', 'a) V   b) F, son 1.000 g   c) V'],
+  },
+]
+
+const G4_T3 = [
+  {
+    id: 'ma4-fracciones',
+    tema: FRACCIONES,
+    titulo: 'La fracción: partes iguales de un entero',
+    reto: 'Si parto una marraqueta en 4 partes iguales y como 1, ¿qué parte comí?',
+    calentamiento: 'Doblar una hoja en 2, en 4 y en 8: ¿cuántas partes salen cada vez?',
+    explicacion:
+      'Una fracción tiene numerador (las partes que tomo) y denominador (en cuántas partes iguales se dividió el entero). Se lee: 1/2 un medio, 1/3 un tercio, 3/4 tres cuartos, 5/8 cinco octavos.',
+    ejercicios: [
+      'Pintar fracciones en figuras dibujadas en la pizarra (7 min).',
+      'Leer y escribir fracciones dictadas (6 min).',
+      'Fracciones de una cantidad: 1/2 de 20 caramelos (7 min).',
+    ],
+    juego:
+      '«La pizza del curso»: círculos de papel en partes; cada grupo arma la fracción que se dicta.',
+    evaluacion: {
+      hacer1: { que: 'Representa fracciones con dibujos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Lee y escribe fracciones', medicion: 'niveles' },
+      ser: { que: 'Comparte su material con el grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mis fracciones',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una figura y pinta la fracción.'],
+          cuadros: ['1/2', '3/4', '2/3'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe cómo se lee.'],
+          rotulos: ['1/3 se lee:', '5/8 se lee:', '7/10 se lee:'],
+        },
+      ],
+      bitacora: 'Una fracción que uso en mi casa: ________',
+    },
+    clave: [
+      'Cada dibujo con las partes iguales y pintadas las que dice el numerador.',
+      'Un tercio · cinco octavos · siete décimos',
+    ],
+  },
+  {
+    id: 'ma4-fracciones-equivalentes',
+    tema: FRACCIONES_OPERACIONES,
+    titulo: 'Fracciones equivalentes',
+    reto: '¿Es lo mismo comer 1/2 marraqueta que 2/4 de marraqueta?',
+    calentamiento: 'Doblar la misma hoja en 2 y luego en 4: ¿cuántos cuartos caben en un medio?',
+    explicacion:
+      'Dos fracciones son equivalentes si representan la misma parte del entero: 1/2 = 2/4 = 4/8. Se obtienen multiplicando o dividiendo el numerador y el denominador por el mismo número.',
+    ejercicios: [
+      'Tiras de papel: comparar 1/2, 2/4 y 4/8 (7 min).',
+      'Completar fracciones equivalentes: 1/3 = ?/6 (7 min).',
+      'Simplificar: 6/8, 4/12, 5/10 (6 min).',
+    ],
+    juego: '«Parejas iguales»: tarjetas con fracciones; gana quien junta dos equivalentes.',
+    evaluacion: {
+      hacer1: { que: 'Encuentra fracciones equivalentes', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Simplifica fracciones', medicion: 'niveles' },
+      ser: { que: 'Espera su turno en el juego', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Fracciones que valen lo mismo',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa para que sean equivalentes.'],
+          rotulos: ['1/2 = ___/6', '2/3 = ___/9', '3/4 = 6/___', '1/5 = 2/___'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Simplifica.'],
+          rotulos: ['6/8 =', '4/12 =', '5/10 ='],
+        },
+      ],
+      bitacora: 'Dos fracciones son equivalentes cuando: ________',
+    },
+    clave: ['3 · 6 · 8 · 10', '3/4 · 1/3 · 1/2'],
+  },
+  {
+    id: 'ma4-fracciones-homogeneas',
+    tema: FRACCIONES_OPERACIONES,
+    titulo: 'Sumo y resto fracciones del mismo denominador',
+    reto: 'Comí 2/8 de la torta y mi hermano 3/8. ¿Cuánto comimos entre los dos?',
+    calentamiento: 'Contar de octavo en octavo: 1/8, 2/8, 3/8… hasta 8/8 = 1 entero.',
+    explicacion:
+      'Fracciones homogéneas: tienen el mismo denominador. Para sumarlas o restarlas se suman o restan los numeradores y se deja el mismo denominador: 2/8 + 3/8 = 5/8; 7/10 - 4/10 = 3/10.',
+    ejercicios: [
+      'Sumar fracciones con tiras de papel y luego con números (7 min).',
+      'Restas de fracciones homogéneas en parejas (7 min).',
+      'Problema de la torta: ¿cuánto queda? (6 min).',
+    ],
+    juego:
+      '«Completa el entero»: con tarjetas de octavos, cada grupo junta fracciones hasta formar 8/8.',
+    evaluacion: {
+      hacer1: { que: 'Suma y resta fracciones homogéneas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Resuelve un problema con fracciones', medicion: 'niveles' },
+      ser: { que: 'Explica su respuesta con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La torta del curso',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['2/8 + 3/8', ''],
+            ['4/9 + 4/9', ''],
+            ['7/10 - 4/10', ''],
+            ['5/6 - 1/6', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Comimos 5/8 de la torta.', '¿Qué parte de la torta queda?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Al sumar fracciones homogéneas el denominador: ________',
+    },
+    clave: ['5/8 · 8/9 · 3/10 · 4/6 (= 2/3)', '8/8 - 5/8 = 3/8. Queda 3/8 de la torta.'],
+  },
+  {
+    id: 'ma4-decimales',
+    tema: DECIMALES,
+    titulo: 'Los números decimales: décimos y centésimos',
+    reto: 'Un pan cuesta Bs 0,50. ¿Qué quiere decir ese 0,50?',
+    calentamiento: 'Contar monedas: 10 monedas de 10 centavos, ¿cuánto suman?',
+    explicacion:
+      'Un entero se divide en 10 décimos (0,1) o en 100 centésimos (0,01). La coma separa la parte entera de la decimal. Con dinero: Bs 2,35 son 2 bolivianos y 35 centavos. 0,5 = 5/10 = 1/2.',
+    ejercicios: [
+      'Escribir precios del mercado con coma (6 min).',
+      'Ubicar decimales en la tabla: unidad, décimo, centésimo (7 min).',
+      'Comparar: ¿qué es mayor, 0,5 o 0,45? (7 min).',
+    ],
+    juego:
+      '«La tienda con centavos»: cada grupo paga con monedas de juguete un precio con decimales.',
+    evaluacion: {
+      hacer1: { que: 'Lee y escribe números decimales', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Compara y ordena decimales', medicion: 'niveles' },
+      ser: { que: 'Cuida el material de la tienda', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Precios con coma',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe cada cifra en su lugar.'],
+          columnas: ['Número', 'Unidades', 'Décimos', 'Centésimos'],
+          filas: [
+            ['2,35', '', '', ''],
+            ['0,8', '', '', ''],
+            ['4,07', '', '', ''],
+          ],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            '0,5 es mayor que 0,45.',
+            '0,1 es igual a 1/10.',
+            'Bs 3,20 son 3 bolivianos y 2 centavos.',
+          ],
+        },
+      ],
+      bitacora: 'Un precio con decimales que vi: ________',
+    },
+    clave: [
+      '2,35: 2 U, 3 d, 5 c · 0,8: 0 U, 8 d, 0 c · 4,07: 4 U, 0 d, 7 c',
+      'a) V   b) V   c) F, son 3 bolivianos y 20 centavos',
+    ],
+  },
+  {
+    id: 'ma4-decimales-operaciones',
+    tema: DECIMALES,
+    titulo: 'Sumo y resto números decimales',
+    reto: 'Compro un cuaderno de Bs 3,50 y un lápiz de Bs 2,25. ¿Cuánto pago?',
+    calentamiento: 'Completar a un boliviano: 0,75 + ___ = 1; 0,40 + ___ = 1.',
+    explicacion:
+      'Para sumar o restar decimales se ponen en columna con las comas una debajo de otra, se completa con ceros si hace falta (3,5 = 3,50) y se opera como con números naturales; la coma baja en su lugar.',
+    ejercicios: [
+      'Dos sumas de precios en la pizarra, coma bajo coma (7 min).',
+      'Restas de vuelto en parejas: pago Bs 10 (7 min).',
+      'Encontrar el error de una suma con la coma mal puesta (6 min).',
+    ],
+    juego: '«El vuelto justo»: un estudiante es cajero y devuelve el cambio; el grupo comprueba.',
+    evaluacion: {
+      hacer1: { que: 'Suma y resta decimales coma bajo coma', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Calcula el vuelto de una compra', medicion: 'niveles' },
+      ser: { que: 'Es honesto al dar y recibir el vuelto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cuentas de la tienda',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve con la coma bajo la coma.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['3,5 + 2,25', ''],
+            ['4,8 + 1,65', ''],
+            ['10 - 3,75', ''],
+            ['7,2 - 2,85', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Pago con Bs 10 una compra de Bs 6,40.', '¿Cuánto me dan de vuelto?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+      ],
+      bitacora: 'Lo más importante al sumar decimales: ________',
+    },
+    clave: ['5,75 · 6,45 · 6,25 · 4,35', '10 - 6,40 = 3,60. Me dan Bs 3,60 de vuelto.'],
+  },
+  {
+    id: 'ma4-pictogramas',
+    tema: GRAFICOS,
+    titulo: 'Recojo datos y armo un pictograma',
+    reto: '¿Cuál es la fruta favorita del curso?',
+    calentamiento: 'Contar de 2 en 2 y de 5 en 5, porque un dibujo puede valer 2 o 5.',
+    explicacion:
+      'Para un pictograma: se hace una pregunta, se cuentan las respuestas en una tabla de frecuencias con palitos, y cada dibujo vale una cantidad (la clave). Medio dibujo vale la mitad.',
+    ejercicios: [
+      'Encuesta de la fruta favorita con palitos en la pizarra (7 min).',
+      'Pasar los palitos a una tabla de frecuencias (6 min).',
+      'Dibujar el pictograma: cada fruta dibujada vale 2 votos (7 min).',
+    ],
+    juego:
+      '«¿Qué dice el gráfico?»: el maestro muestra un pictograma y los grupos responden preguntas.',
+    evaluacion: {
+      hacer1: { que: 'Organiza datos en una tabla de frecuencias', medicion: 'cotejo' },
+      hacer2: { que: 'Lee un pictograma con su clave', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Respeta la opinión de los demás en la encuesta', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La fruta favorita',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota los votos del curso.', 'Cada dibujo vale 2 votos.'],
+          columnas: ['Fruta', 'Votos', 'Dibujos'],
+          filas: [
+            ['Plátano', '', ''],
+            ['Manzana', '', ''],
+            ['Naranja', '', ''],
+            ['Papaya', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Si cada dibujo vale 2 votos, ¿cuántos votos son?'],
+          rotulos: ['3 dibujos =', '5 dibujos =', '2 dibujos y medio ='],
+        },
+      ],
+      bitacora: 'La fruta que ganó en el curso: ________',
+    },
+    clave: ['La tabla depende de los votos del curso: dibujos = votos ÷ 2.', '6 · 10 · 5'],
+  },
+  {
+    id: 'ma4-barras',
+    tema: GRAFICOS,
+    titulo: 'El gráfico de barras',
+    reto: '¿En qué mes cumplen años más estudiantes del curso?',
+    calentamiento: 'Leer una tabla de la pizarra: ¿cuál es el mayor? ¿y el menor?',
+    explicacion:
+      'El gráfico de barras tiene dos ejes: en uno van las categorías y en el otro la cantidad con una escala pareja (de 1 en 1, de 2 en 2). La altura de cada barra es su frecuencia. Lleva título y nombres en los ejes.',
+    ejercicios: [
+      'Encuesta: ¿cómo llegas a la escuela? (a pie, minibús, bici) (6 min).',
+      'Armar el gráfico de barras en papel cuadriculado (8 min).',
+      'Responder: ¿cuántos más llegan a pie que en minibús? (6 min).',
+    ],
+    juego:
+      '«Barras humanas»: el curso se forma en filas según su respuesta y se ve el gráfico vivo.',
+    evaluacion: {
+      hacer1: { que: 'Dibuja un gráfico de barras con escala', medicion: 'niveles' },
+      hacer2: { que: 'Responde preguntas leyendo el gráfico', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Trabaja con orden y limpieza', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cómo llego a la escuela',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota cuántos llegan de cada forma.'],
+          columnas: ['Forma', 'Cantidad'],
+          filas: [
+            ['A pie', ''],
+            ['Minibús', ''],
+            ['Bicicleta', ''],
+            ['Otro', ''],
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja el gráfico de barras.', 'Ponle título y nombre a los ejes.'],
+          cuadros: ['Mi gráfico de barras'],
+        },
+      ],
+      bitacora: 'Lo que más me sorprendió del gráfico: ________',
+    },
+    clave: [
+      'La tabla depende del curso.',
+      'El gráfico: una barra por forma, alto según la cantidad, escala pareja, título y ejes.',
+    ],
+  },
+  {
+    id: 'ma4-circular-lineas',
+    tema: GRAFICOS,
+    titulo: 'El gráfico circular y el gráfico de líneas',
+    reto: '¿Cómo cambió la temperatura de la mañana a la tarde?',
+    calentamiento: 'Mitad, cuarto y tres cuartos de un círculo dibujado en la pizarra.',
+    explicacion:
+      'El gráfico circular muestra partes de un todo: la mitad del círculo es la mitad de los datos. El gráfico de líneas muestra cómo cambia algo con el tiempo: se marcan puntos y se unen con una línea.',
+    ejercicios: [
+      'Leer un gráfico circular de cómo se gasta el dinero de una familia (6 min).',
+      'Marcar la temperatura de 4 horas del día y unir los puntos (8 min).',
+      'Elegir: ¿qué gráfico sirve para cada pregunta? (6 min).',
+    ],
+    juego:
+      '«¿Sube o baja?»: el maestro cuenta una historia y el curso dibuja con el brazo la línea.',
+    evaluacion: {
+      hacer1: { que: 'Lee un gráfico circular', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Construye un gráfico de líneas', medicion: 'niveles' },
+      ser: { que: 'Participa y respeta el turno', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La temperatura del día',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Copia las temperaturas de la pizarra.'],
+          columnas: ['Hora', 'Temperatura (°C)'],
+          filas: [
+            ['8:00', ''],
+            ['10:00', ''],
+            ['12:00', ''],
+            ['14:00', ''],
+          ],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            'El gráfico circular muestra partes de un todo.',
+            'El gráfico de líneas sirve para ver cómo cambia algo.',
+            'La mitad del círculo es la cuarta parte de los datos.',
+          ],
+        },
+      ],
+      bitacora: 'El gráfico que más me gustó: ________',
+    },
+    clave: ['La tabla depende de las temperaturas del día.', 'a) V   b) V   c) F, es la mitad'],
+  },
+]
+
+// «Meses» de 4 en el orden del año (ver GUIAS_POR_MES en index.js): números y
+// suma; resta y geometría; multiplicación y división; medidas y romanos;
+// fracciones; decimales y gráficos.
+export const GUIAS_MATEMATICA = { 4: [...G4, ...G4_T2, ...G4_T3] }
