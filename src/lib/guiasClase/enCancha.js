@@ -85,6 +85,34 @@ export const EN_CANCHA = {
       'Tijeras de punta roma para recortar periódicos y revistas.',
     ],
   },
+  // Ciencias Naturales (27-12-2026): de aula; los experimentos usan material
+  // de casa y del aula.
+  'ciencias-naturales': {
+    aula: true,
+    material: (n) => [
+      `${cada(n, 4)} juegos de material para el experimento del día (uno por grupo de 4)`,
+      'Vasos y botellas plásticas, agua, tierra, semillas, imanes y una linterna',
+      'Lupas, o una lupa por grupo si no alcanza',
+      'Láminas o fotos del tema (cuerpo humano, mapa de Bolivia, sistema solar)',
+    ],
+    claves: [
+      'Primero predecimos qué va a pasar; después miramos y comparamos.',
+      'Lo que se observa se anota en el momento, en la tabla de la página.',
+      'Una explicación científica dice qué pasó y por qué, no sólo qué me gustó.',
+    ],
+    errores: [
+      'Copia lo que dice la pareja en vez de mirar: que cada uno anote antes de comparar.',
+      'Confunde observar con opinar («es lindo»): que diga color, tamaño, cantidad o cambio.',
+      'Se queda con el nombre y no con la función: que explique para qué sirve con un ejemplo.',
+    ],
+    facil: 'Con la tabla de observación ya armada y dos opciones para elegir en cada fila.',
+    dificil: 'Cambiar una sola condición del experimento y predecir el nuevo resultado.',
+    seguridad: [
+      'Nada del experimento se prueba ni se huele de cerca sin que lo diga el maestro.',
+      'Agua caliente, velas o pilas sólo en manos del maestro o con su supervisión.',
+      'Los temas del cuerpo se tratan con respeto: preguntas anónimas y sin burlas.',
+    ],
+  },
   voleibol: {
     material: (n) => [
       `${cada(n, 2)} balones de vóley o livianos (uno cada 2)`,
@@ -335,6 +363,7 @@ const POR_NOMBRE = {
   'feria deportiva': 'feria',
   matematica: 'matematica',
   'comunicacion y lenguajes': 'comunicacion',
+  'ciencias naturales': 'ciencias-naturales',
 }
 const clave = (s) =>
   String(s ?? '')

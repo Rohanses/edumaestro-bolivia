@@ -256,6 +256,24 @@ export const GLOSARIOS = {
       p('LECTOR', 'La persona que lee.', 'Lector'),
     ],
   },
+  // Ciencias Naturales (27-12-2026): 4.° a 6.° de Primaria.
+  'ciencias-naturales': {
+    color: [46, 125, 90],
+    dibujo: 'ciencias-naturales',
+    puntos: 'estrella',
+    palabras: [
+      p('CELULA', 'La parte más pequeña de un ser vivo.', 'Célula'),
+      p('ENERGIA', 'Lo que hace que las cosas cambien o se muevan.', 'Energía'),
+      p('PLANETA', 'Cuerpo que gira alrededor del Sol.', 'Planeta'),
+      p('SUELO', 'Capa de tierra donde crecen las plantas.', 'Suelo'),
+      p('BOSQUE', 'Lugar con muchos árboles y animales.', 'Bosque'),
+      p('PULMON', 'Órgano con el que respiramos.', 'Pulmón'),
+      p('MEZCLA', 'Dos o más sustancias juntas.', 'Mezcla'),
+      p('NUTRIENTE', 'Lo que el cuerpo saca de los alimentos.', 'Nutriente'),
+      p('ECOSISTEMA', 'Seres vivos y el lugar donde viven.', 'Ecosistema'),
+      p('AGUA', 'Líquido sin el que no hay vida.', 'Agua'),
+    ],
+  },
 }
 
 /** El glosario de una guía; el de juegos si su deporte no tiene uno. */
