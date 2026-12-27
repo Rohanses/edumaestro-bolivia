@@ -82,7 +82,7 @@ describe('Matemática 4°: qué clase tiene guía', () => {
     ])
   })
 
-  it('sólo 4°, y sólo en Matemática', () => {
+  it('un tema de 4° no recibe guía en 5°, y sólo en Matemática', () => {
     expect(familiaDeTema({ area: MAT, grado: '5°', tema: T1[0] })).toBeNull()
     expect(
       familiaDeTema({ area: 'Educación Física y Deportes', grado: '4', tema: T1[1] }),
@@ -198,5 +198,45 @@ describe('Matemática 4°: los PDF', () => {
     const doc = await crearGuiaMaestroPdf({ config: { area: MAT }, curso, clases: mes, guias })
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(4)
     expect(doc.getNumberOfPages()).toBeLessThanOrEqual(8)
+  })
+})
+
+describe('Matemática 5°: qué guía toma cada tema del catálogo', () => {
+  // Planes y Programas 2023 y Ampliación 2026, 5.° de Primaria.
+  it.each([
+    ['Múltiplos y divisores', 'ma5-multiplos'],
+    ['Mínimo común múltiplo y máximo común divisor', 'ma5-multiplos'],
+    ['Fracciones', 'ma5-fracciones'],
+    ['Clasificación y propiedades del paralelogramo', 'ma5-paralelogramos'],
+    ['Paralelogramos', 'ma5-paralelogramos'],
+    ['Paralelismo e Intersección', 'ma5-paralelismo'],
+    ['Plano cartesiano', 'ma5-plano-cartesiano'],
+    ['El plano cartesiano: puntos y figuras', 'ma5-plano-cartesiano'],
+    ['Razones y proporciones', 'ma5-razones'],
+    ['Reglas de tres simple', 'ma5-regla-de-tres'],
+    ['Razones, proporciones y la regla de tres simple', 'ma5-razones'],
+    ['Sistema Internacional de Medidas, no convencionales del contexto y NyPIOs', 'ma5-superficie'],
+    ['Medidas de superficie y volumen', 'ma5-superficie'],
+    ['Potencia', 'ma5-potencia'],
+    ['La potencia: potencias de base 10 y 100', 'ma5-potencia'],
+    ['Diagrama de tallo y hojas y pictogramas', 'ma5-tallo-hojas'],
+  ])('«%s» → %s', (tema, id) => {
+    expect(familiaDeTema({ area: MAT, grado: '5°', tema })?.id).toBe('matematica')
+    const [guia] = guiasDelMes({ clases: [{ tema }], area: MAT, grado: '5' })
+    expect(guia?.id).toBe(id)
+  })
+
+  it('el mismo tema varias semanas avanza por sus guías', () => {
+    const t = 'Múltiplos y divisores'
+    expect(guiasDelMes({ clases: clases([t, t]), area: MAT, grado: '5' }).map((g) => g.id)).toEqual(
+      ['ma5-multiplos', 'ma5-mcm-mcd'],
+    )
+  })
+
+  it('cada guía de 5° trae la clave de su página y es de aula', () => {
+    for (const g of GUIAS_MATEMATICA[5]) {
+      expect(g.clave?.length, g.id).toBeGreaterThan(0)
+      expect(guiaPorId(g.id).lugar, g.id).toBe('aula')
+    }
   })
 })
