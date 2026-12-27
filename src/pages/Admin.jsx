@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import Card from '../components/ui/Card.jsx'
+import { Link } from 'react-router-dom'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -99,6 +100,7 @@ const TABS = [
   { id: 'tutoriales', label: '🎬 Tutoriales' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
+  { id: 'peru', label: '🇵🇪 Perú (prueba)' },
 ]
 
 // Los segmentos del panel. El orden es el del trabajo diario: primero a quién
@@ -191,6 +193,7 @@ export default function Admin() {
       {tab === 'tutoriales' && <AdminTutoriales />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
+      {tab === 'peru' && <PeruPrueba />}
     </div>
   )
 }
@@ -2184,5 +2187,27 @@ function BancoAdaptaciones() {
         )}
       </Modal>
     </div>
+  )
+}
+
+/**
+ * Perú (prueba piloto, 27-12-2026): la entrada mientras no se abre al público.
+ * Nada de esto lo ve un maestro (lib/peru/pais.js).
+ */
+function PeruPrueba() {
+  return (
+    <Card className="space-y-3 p-4">
+      <h2 className="text-base font-bold text-slate-800">🇵🇪 PDCFaster en Perú: prueba</h2>
+      <p className="text-sm text-slate-600">
+        Sesión de aprendizaje de Primaria (Comunicación y Matemática) con el CNEB, en Word. Sólo la
+        ves tú: no está abierta a docentes, no cobra y no guarda nada en la base.
+      </p>
+      <Link
+        to="/peru/sesion"
+        className="inline-block rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
+      >
+        Abrir la sesión de Perú
+      </Link>
+    </Card>
   )
 }

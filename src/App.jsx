@@ -15,6 +15,7 @@ import IrAChispa, { CuentaDeMaestro, IrAMaestros } from './components/IrAChispa.
 import { marcarCuentaFamilia } from './lib/familiaQueries.js'
 import AvisosChispa from './components/AvisosChispa.jsx'
 import { CHISPA_ACTIVA, URL_MAESTROS, esChispa, esRutaDeMaestro } from './lib/sitio.js'
+import { puedeVerPeru } from './lib/peru/pais.js'
 
 // ¿pdcfaster.com (maestros) o chispa.pdcfaster.com (niños y familias)? Se
 // decide una vez, al abrir: la dirección no cambia sin recargar la página.
@@ -46,6 +47,7 @@ const MiColegio = lazy(() => import('./pages/MiColegio.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 const Familia = lazy(() => import('./pages/Familia.jsx'))
+const SesionPeru = lazy(() => import('./pages/SesionPeru.jsx'))
 const FamiliaEntrar = lazy(() => import('./pages/FamiliaEntrar.jsx'))
 
 // Mientras la app arranca gira el propio logo, no un disco anónimo: el maestro
@@ -89,6 +91,15 @@ function RutaAdmin({ children }) {
   if (loading) return <Cargando />
   if (user && profile === null) return <Cargando /> // perfil aún cargando
   if (profile?.rol !== 'admin') return <Navigate to="/dashboard" replace />
+  return children
+}
+
+// Perú (prueba piloto): mientras no se abra al público, sólo el administrador.
+function RutaPeru({ children }) {
+  const { user, profile, loading } = useAuth()
+  if (loading) return <Cargando />
+  if (user && profile === null) return <Cargando /> // perfil aún cargando
+  if (!puedeVerPeru(profile)) return <Navigate to="/dashboard" replace />
   return children
 }
 
@@ -308,6 +319,14 @@ export default function App() {
                           <RutaAdmin>
                             <MiColegio />
                           </RutaAdmin>
+                        }
+                      />
+                      <Route
+                        path="/peru/sesion"
+                        element={
+                          <RutaPeru>
+                            <SesionPeru />
+                          </RutaPeru>
                         }
                       />
                       <Route
