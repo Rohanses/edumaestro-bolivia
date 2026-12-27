@@ -21,6 +21,14 @@ import {
 } from '../lib/peru/sesionPeru.js'
 import { descargarArchivo } from '../lib/descargarArchivo.js'
 import { proponerParaProposito } from '../lib/peru/proponerCriterios.js'
+import {
+  GRUPOS,
+  LENGUAS,
+  REGIONES,
+  gruposSugeridos,
+  palabrasDe,
+  situacionesPara,
+} from '../lib/peru/contextoAndino.js'
 
 /**
  * Sesión de aprendizaje para Perú (prueba piloto, Primaria, CNEB). Todo vive en
@@ -186,6 +194,18 @@ export default function SesionPeru() {
   const { toast } = useToast()
   const [s, setS] = useState(sesionVacia)
   const [bajando, setBajando] = useState(false)
+  const [region, setRegion] = useState('Puno')
+  const situaciones = situacionesPara({ region, area: s.datos.area, grado: s.datos.grado })
+  const usarSituacion = (sit) =>
+    setS((x) => ({
+      ...x,
+      titulo: x.titulo || sit.titulo,
+      contexto: { situacionId: sit.id, situacion: sit.situacion },
+      // La lengua de la zona, si el docente aún no eligió una.
+      eib: x.eib.lengua ? x.eib : { lengua: sit.lengua, grupos: gruposSugeridos(x.datos.area) },
+    }))
+  const setEib = (eib) => setS((x) => ({ ...x, eib: { ...x.eib, ...eib } }))
+  const palabras = palabrasDe(s.eib.lengua, s.eib.grupos)
   const setDatos = (k, v) => setS((x) => ({ ...x, datos: { ...x.datos, [k]: v } }))
   const setParte = (parte, k, v) => setS((x) => ({ ...x, [parte]: { ...x[parte], [k]: v } }))
   const setMomento = (m, k, v) =>
@@ -295,7 +315,42 @@ export default function SesionPeru() {
         </div>
       </Seccion>
 
-      <Seccion numero="II" titulo="Título y propósitos de aprendizaje">
+      <Seccion numero="II" titulo="Situación significativa (opcional)">
+        <p className="text-sm text-slate-600">
+          El reto del contexto que da sentido a la sesión. Elige una de la zona o escribe la tuya.
+        </p>
+        <Select label="Región" value={region} onChange={(e) => setRegion(e.target.value)}>
+          {REGIONES.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </Select>
+        {situaciones.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {situaciones.map((sit) => (
+              <Button
+                key={sit.id}
+                size="sm"
+                variant={s.contexto.situacionId === sit.id ? 'primary' : 'secondary'}
+                onClick={() => usarSituacion(sit)}
+              >
+                {sit.titulo}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500">
+            No hay situaciones de {region} para {s.datos.area} en {s.datos.grado} grado de Primaria.
+          </p>
+        )}
+        <Texto
+          label="Situación significativa"
+          filas={3}
+          value={s.contexto.situacion}
+          onChange={(v) => setS((x) => ({ ...x, contexto: { ...x.contexto, situacion: v } }))}
+        />
+      </Seccion>
+
+      <Seccion numero="III" titulo="Título y propósitos de aprendizaje">
         <Input
           label="Título de la sesión"
           placeholder="Una frase ligada a la situación del contexto"
@@ -329,7 +384,7 @@ export default function SesionPeru() {
         </Button>
       </Seccion>
 
-      <Seccion numero="III" titulo="Enfoque transversal">
+      <Seccion numero="IV" titulo="Enfoque transversal">
         <div className="grid gap-3 sm:grid-cols-2">
           <Select
             label="Enfoque"
@@ -364,7 +419,7 @@ export default function SesionPeru() {
         />
       </Seccion>
 
-      <Seccion numero="IV" titulo="Preparación">
+      <Seccion numero="V" titulo="Preparación">
         <Texto
           label="¿Qué hacer antes de la sesión?"
           filas={2}
@@ -379,7 +434,7 @@ export default function SesionPeru() {
         />
       </Seccion>
 
-      <Seccion numero="V" titulo="Momentos de la sesión">
+      <Seccion numero="VI" titulo="Momentos de la sesión">
         {[
           ['inicio', 'Inicio', 'Saberes previos, problematización, propósito y criterios.'],
           ['desarrollo', 'Desarrollo', 'Actividades, acompañamiento y retroalimentación.'],
@@ -410,7 +465,69 @@ export default function SesionPeru() {
         <p className="text-sm text-slate-500">Total: {minutosTotales(s)} minutos</p>
       </Seccion>
 
-      <Seccion numero="VI" titulo="Reflexión del docente">
+      <Seccion numero="VII" titulo="Apoyo en lengua originaria (EIB)">
+        <Select
+          label="Lengua"
+          value={s.eib.lengua}
+          onChange={(e) =>
+            setEib({
+              lengua: e.target.value,
+              grupos: s.eib.grupos.length ? s.eib.grupos : gruposSugeridos(s.datos.area),
+            })
+          }
+        >
+          <option value="">Sin apoyo en lengua originaria</option>
+          {Object.entries(LENGUAS).map(([id, l]) => (
+            <option key={id} value={id}>
+              {l.nombre}
+            </option>
+          ))}
+        </Select>
+        {LENGUAS[s.eib.lengua] && (
+          <>
+            <fieldset className="flex flex-wrap gap-x-4 gap-y-1.5">
+              <legend className="mb-1 text-sm font-medium text-slate-700">
+                Palabras que van en el Word
+              </legend>
+              {GRUPOS.map(([id, nombre]) => (
+                <label key={id} className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={s.eib.grupos.includes(id)}
+                    onChange={() =>
+                      setEib({
+                        grupos: s.eib.grupos.includes(id)
+                          ? s.eib.grupos.filter((g) => g !== id)
+                          : [...s.eib.grupos, id],
+                      })
+                    }
+                  />
+                  {nombre}
+                </label>
+              ))}
+            </fieldset>
+            <p className="text-sm text-slate-700">
+              <span className="font-medium">Saludo para el inicio:</span>{' '}
+              <em>{LENGUAS[s.eib.lengua].saludo}</em>
+            </p>
+            {palabras.length > 0 && (
+              <ul className="grid grid-cols-2 gap-x-4 text-sm text-slate-700">
+                {palabras.map((w) => (
+                  <li key={w.es}>
+                    {w.es}: <strong>{w.lo}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Palabras de apoyo por revisar con un hablante nativo. La escritura cambia según la
+              zona.
+            </p>
+          </>
+        )}
+      </Seccion>
+
+      <Seccion numero="VIII" titulo="Reflexión del docente">
         {s.reflexion.map((q, i) => (
           <Input
             key={i}

@@ -15,6 +15,7 @@ import {
 } from 'docx'
 import { competencia } from './cneb.js'
 import { criteriosDeLaSesion, gradoConCiclo, nombreArchivo } from './sesionPeru.js'
+import { LENGUAS, REVISADO_POR_HABLANTE, palabrasDe } from './contextoAndino.js'
 
 /**
  * Word de la sesión de aprendizaje peruana (prueba piloto, 27-12-2026).
@@ -275,8 +276,63 @@ function listaDeCotejo(s) {
   return tabla([cab, ...filas], a)
 }
 
+/** Apoyo EIB: saludo y palabras castellano → lengua originaria. */
+function apoyoEib(eib = {}) {
+  const lengua = LENGUAS[eib.lengua]
+  if (!lengua) return []
+  const filas = palabrasDe(eib.lengua, eib.grupos)
+  const a = [Math.round(ANCHO / 2), ANCHO - Math.round(ANCHO / 2)]
+  const out = [
+    p([t('Saludo para el inicio: ', { bold: true }), t(lengua.saludo, { italics: true })]),
+  ]
+  if (filas.length)
+    out.push(
+      tabla(
+        [
+          new TableRow({
+            tableHeader: true,
+            children: [
+              celda('Castellano', { ancho: a[0], gris: true, negrita: true }),
+              celda(lengua.nombre, { ancho: a[1], gris: true, negrita: true }),
+            ],
+          }),
+          ...filas.map(
+            (f) =>
+              new TableRow({
+                children: [celda(f.es, { ancho: a[0] }), celda(f.lo, { ancho: a[1] })],
+              }),
+          ),
+        ],
+        a,
+      ),
+    )
+  if (!REVISADO_POR_HABLANTE)
+    out.push(
+      p(
+        t(
+          'Palabras de apoyo: la escritura y el uso cambian según la zona. Ajústalas con los sabios y las familias de tu comunidad.',
+          { italics: true, size: 16 },
+        ),
+      ),
+    )
+  return out
+}
+
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
 export function documentoSesionPeru(s) {
   const d = s?.datos ?? {}
+  // Las partes opcionales (situación, EIB) corren la numeración: se numera al armar.
+  const partes = [
+    ['DATOS INFORMATIVOS', [datosInformativos(d)]],
+    s?.contexto?.situacion?.trim() && ['SITUACIÓN SIGNIFICATIVA', lineas(s.contexto.situacion)],
+    ['PROPÓSITOS DE APRENDIZAJE', [propositos(s)]],
+    ['ENFOQUE TRANSVERSAL', [enfoque(s?.enfoque)]],
+    ['PREPARACIÓN DE LA SESIÓN', [preparacion(s?.preparacion)]],
+    ['MOMENTOS DE LA SESIÓN', [momentos(s?.momentos)]],
+    LENGUAS[s?.eib?.lengua] && ['APOYO EN LENGUA ORIGINARIA (EIB)', apoyoEib(s.eib)],
+    ['REFLEXIÓN DEL DOCENTE', reflexion(s?.reflexion)],
+  ].filter(Boolean)
   const hijos = [
     new Paragraph({
       alignment: AlignmentType.CENTER,
@@ -288,18 +344,7 @@ export function documentoSesionPeru(s) {
       spacing: { after: 160 },
       children: [t(`«${s?.titulo || ''}»`, { bold: true, size: 24 })],
     }),
-    titulo('I. DATOS INFORMATIVOS'),
-    datosInformativos(d),
-    titulo('II. PROPÓSITOS DE APRENDIZAJE'),
-    propositos(s),
-    titulo('III. ENFOQUE TRANSVERSAL'),
-    enfoque(s?.enfoque),
-    titulo('IV. PREPARACIÓN DE LA SESIÓN'),
-    preparacion(s?.preparacion),
-    titulo('V. MOMENTOS DE LA SESIÓN'),
-    momentos(s?.momentos),
-    titulo('VI. REFLEXIÓN DEL DOCENTE'),
-    ...reflexion(s?.reflexion),
+    ...partes.flatMap(([nombre, cuerpo], i) => [titulo(`${ROMANOS[i]}. ${nombre}`), ...cuerpo]),
     firmas(),
     new Paragraph({ children: [new PageBreak()] }),
     titulo('ANEXO: LISTA DE COTEJO'),
