@@ -113,6 +113,33 @@ export const EN_CANCHA = {
       'Los temas del cuerpo se tratan con respeto: preguntas anónimas y sin burlas.',
     ],
   },
+  // Ciencias Sociales (27-12-2026): de aula; mapa y línea de tiempo cada clase.
+  'ciencias-sociales': {
+    aula: true,
+    material: (n) => [
+      `${cada(n, 4)} mapas de Bolivia o de América para pintar (uno por grupo de 4)`,
+      'Lápices de color y una tira de papel larga para la línea de tiempo',
+      'La Constitución Política del Estado o los artículos del día impresos',
+      'Láminas o fotos del tema (lugares, personajes, documentos)',
+    ],
+    claves: [
+      'Todo hecho tiene fecha, lugar y personas: los tres se anotan.',
+      'Un mapa se lee con título, leyenda y puntos cardinales.',
+      'Se distingue lo que pasó (hecho) de lo que alguien piensa (opinión).',
+    ],
+    errores: [
+      'Mezcla siglos y años en la línea de tiempo: que primero marque los siglos.',
+      'Cuenta la historia como opinión («los malos»): que diga qué pasó y por qué.',
+      'Copia definiciones sin entenderlas: que dé un ejemplo de su comunidad.',
+    ],
+    facil: 'Con el mapa o la línea de tiempo ya armados y tarjetas para pegar.',
+    dificil: 'Comparar dos fuentes del mismo hecho y explicar en qué se diferencian.',
+    seguridad: [
+      'En los debates se respeta el turno y se discuten ideas, nunca a las personas.',
+      'Las historias de la familia se comparten sólo si el estudiante quiere.',
+      'Si un tema (violencia, trata) toca a alguien, se habla aparte y se pide ayuda.',
+    ],
+  },
   voleibol: {
     material: (n) => [
       `${cada(n, 2)} balones de vóley o livianos (uno cada 2)`,
@@ -364,6 +391,7 @@ const POR_NOMBRE = {
   matematica: 'matematica',
   'comunicacion y lenguajes': 'comunicacion',
   'ciencias naturales': 'ciencias-naturales',
+  'ciencias sociales': 'ciencias-sociales',
 }
 const clave = (s) =>
   String(s ?? '')
