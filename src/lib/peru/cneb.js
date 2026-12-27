@@ -1,3 +1,5 @@
+import { DESEMPENOS, ESTANDARES, PENDIENTES } from './cnebDesempenosDatos.js'
+
 /**
  * Lo fijo del Currículo Nacional de Educación Básica (CNEB, Perú, 2016) para la
  * prueba de Primaria: competencias y capacidades de Comunicación y Matemática,
@@ -145,3 +147,26 @@ export const INSTRUMENTOS = [
   'Escala de valoración',
   'Registro anecdótico',
 ]
+
+// ── Estándares y desempeños por grado (pieza 3 del plan) ─────────────────────
+// Vienen del CSV del plan (scripts/peru/). Casi todos son RESÚMENES fieles, no
+// el texto literal del Programa curricular: la pantalla lo dice y pide verificar.
+
+const numeroDeGrado = (grado) => String(grado ?? '').match(/\d/)?.[0] ?? ''
+
+/** Desempeños del grado para una competencia: [{ texto, estado, pagina }]. */
+export function desempenosDe(competenciaId, grado) {
+  return DESEMPENOS[competenciaId]?.[numeroDeGrado(grado)] ?? []
+}
+
+/** Estándar del ciclo del grado (lo que se espera al terminar el ciclo). */
+export function estandarDe(competenciaId, grado) {
+  return ESTANDARES[competenciaId]?.[cicloDeGrado(grado)] ?? null
+}
+
+/** ¿Faltan los desempeños de este grado en la base del plan? */
+export function desempenosPendientes(competenciaId, grado) {
+  return PENDIENTES.includes(
+    `${competenciaId}:desempeno:${cicloDeGrado(grado) ?? ''}:${numeroDeGrado(grado)}`,
+  )
+}
