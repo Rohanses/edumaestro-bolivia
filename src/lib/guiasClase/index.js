@@ -14,6 +14,7 @@ import {
 } from './capacidadesJuegos.js'
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
 import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
+import { FAMILIA_COMUNICACION, GUIAS_COMUNICACION } from './comunicacion.js'
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -26,7 +27,8 @@ import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
  * 1.ª clase, la 1.ª guía. Así las cuatro clases avanzan y ninguna se repite.
  *
  * Una familia por archivo (voleibol.js, futbol.js…), de Ed. Física 4°-6° y,
- * desde el 10-10-2026, Matemática 4°; se suman a FAMILIAS con la misma forma.
+ * desde el 10-10-2026, Matemática (1° a 6° desde el 27-12-2026) y Comunicación
+ * y Lenguajes; se suman a FAMILIAS con la misma forma.
  */
 // El orden importa cuando un tema casa con dos: la feria nombra deportes en su
 // descripción, pero su TÍTULO sólo dice «feria», así que va primero sin riesgo.
@@ -47,11 +49,12 @@ export const FAMILIAS = [
   { ...FAMILIA_JUEGOS, guias: GUIAS_JUEGOS },
   { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
   { ...FAMILIA_MATEMATICA, guias: GUIAS_MATEMATICA },
+  { ...FAMILIA_COMUNICACION, guias: GUIAS_COMUNICACION },
 ]
 
 /**
  * Lo que la guía de una clase lleva de su familia. `lugar` y `rotulos` son de
- * las familias de aula (Matemática): sin ellos, la guía es de cancha, como
+ * las familias de aula (Matemática, Comunicación y Lenguajes): sin ellos, la guía es de cancha, como
  * todas las de Ed. Física.
  */
 const conFamilia = (guia, f) => ({

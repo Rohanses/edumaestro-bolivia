@@ -59,6 +59,22 @@ export const MOLDES = {
     { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
     { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
   ],
+  // Comunicación y Lenguajes (27-12-2026): leer un texto modelo, practicar y
+  // producir uno propio. Todo en el aula, como Matemática.
+  lenguaje: [
+    { min: 3, parte: 'Saludo, asistencia (QR) y reto del día', donde: 'aula' },
+    { min: 8, parte: 'Activación: juego de palabras', donde: 'aula', campo: 'calentamiento' },
+    {
+      min: 15,
+      parte: 'Lectura y explicación del texto modelo',
+      donde: 'aula',
+      campo: 'explicacion',
+    },
+    { min: 20, parte: 'Ejercicios guiados', donde: 'aula', campo: 'ejercicios' },
+    { min: 12, parte: 'Juego de lenguaje', donde: 'aula', campo: 'juego' },
+    { min: 18, parte: 'Cuadernillo: página de la clase', donde: 'aula' },
+    { min: 4, parte: 'Cierre: ¿qué aprendí? · ¿cómo me porté?', donde: 'aula' },
+  ],
 }
 
 /**

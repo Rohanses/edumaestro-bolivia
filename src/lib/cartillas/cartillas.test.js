@@ -124,4 +124,3 @@ describe('la cartilla de cada guía', () => {
     expect(total).toBeGreaterThan(100)
   }, 60_000)
 })
-

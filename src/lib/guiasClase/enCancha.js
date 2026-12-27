@@ -37,6 +37,7 @@ export const EN_CANCHA = {
       'Billetes y monedas de juguete, o fichas de tres colores (unidad, decena, centena)',
       `${cada(n, 1)} reglas y una lana por grupo para las clases de figuras`,
       'Cajas, latas y pelotas de casa para las clases de cuerpos',
+      'Papel cuadriculado; en 5.° y 6.°, escuadras, transportador y compás',
     ],
     claves: [
       'Cada cifra vale según su lugar: el 4 de 45.308 son 40.000, no 4.',
@@ -55,6 +56,33 @@ export const EN_CANCHA = {
       'Tijeras de punta roma y reglas sin filo para recortar y medir.',
       'Pasillos libres para los juegos de pie: mochilas bajo la silla.',
       'En los juegos en movimiento, caminar dentro del aula, nunca correr.',
+    ],
+  },
+  // Comunicación y Lenguajes (27-12-2026): de aula, como Matemática.
+  comunicacion: {
+    aula: true,
+    material: (n) => [
+      `${cada(n, 1)} copias del texto modelo de la clase (o escrito en la pizarra)`,
+      'Papelógrafos y marcadores para los trabajos en grupo',
+      'Diccionario del aula y periódicos, revistas o folletos viejos',
+      'Una bolsa con objetos para los juegos de contar y describir',
+    ],
+    claves: [
+      'Primero leemos para entender; después buscamos cómo está armado el texto.',
+      'Antes de escribir, un plan: para qué, para quién y qué va primero.',
+      'Leer en voz alta lo que uno escribió ayuda a encontrar lo que falta.',
+    ],
+    errores: [
+      'Copia el texto modelo en vez de escribir el suyo: que cambie el tema y conserve sólo la estructura.',
+      'Escribe todo en un solo párrafo sin puntos: que lea en voz alta y marque dónde respira.',
+      'En la exposición lee todo de la hoja: que use una ficha con tres palabras clave.',
+    ],
+    facil: 'Con el plan ya armado en la pizarra y un comienzo de oración para completar.',
+    dificil: 'Escribir el mismo texto para otro destinatario o cambiarle el final.',
+    seguridad: [
+      'Pasillos libres para las representaciones: mochilas bajo la silla.',
+      'En los temas personales (autobiografía, testimonio), nadie está obligado a contar lo que no quiere.',
+      'Tijeras de punta roma para recortar periódicos y revistas.',
     ],
   },
   voleibol: {
@@ -306,6 +334,7 @@ const POR_NOMBRE = {
   'tenis de mesa': 'tenis-mesa',
   'feria deportiva': 'feria',
   matematica: 'matematica',
+  'comunicacion y lenguajes': 'comunicacion',
 }
 const clave = (s) =>
   String(s ?? '')

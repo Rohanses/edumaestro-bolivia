@@ -237,6 +237,25 @@ export const GLOSARIOS = {
       p('PERIMETRO', 'La suma de todos los lados.', 'Perímetro'),
     ],
   },
+  // Comunicación y Lenguajes (27-12-2026): las palabras de los textos que se
+  // leen y escriben en 4.° a 6.° de Primaria.
+  comunicacion: {
+    color: [176, 72, 60],
+    dibujo: 'comunicacion',
+    puntos: 'estrella',
+    palabras: [
+      p('TITULO', 'El nombre que va arriba del texto.', 'Título'),
+      p('AUTOR', 'La persona que escribió el texto.', 'Autor'),
+      p('VERSO', 'Cada línea de un poema.', 'Verso'),
+      p('RIMA', 'Sonidos iguales al final de los versos.', 'Rima'),
+      p('FABULA', 'Cuento de animales con moraleja.', 'Fábula'),
+      p('LEYENDA', 'Relato que explica el origen de algo.', 'Leyenda'),
+      p('NOTICIA', 'Informa un hecho real y reciente.', 'Noticia'),
+      p('PARRAFO', 'Grupo de oraciones con una idea.', 'Párrafo'),
+      p('DIALOGO', 'Conversación por turnos.', 'Diálogo'),
+      p('LECTOR', 'La persona que lee.', 'Lector'),
+    ],
+  },
 }
 
 /** El glosario de una guía; el de juegos si su deporte no tiene uno. */
