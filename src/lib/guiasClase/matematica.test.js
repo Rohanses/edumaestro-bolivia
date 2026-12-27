@@ -284,3 +284,87 @@ describe('Matemática 6°: qué guía toma cada tema del catálogo', () => {
     expect(filas('ma6-sustraccion-enteros')).toEqual([-4, 4, 10, -10])
   })
 })
+
+describe('Matemática 1° a 3°: qué guía toma cada tema del catálogo', () => {
+  it.each([
+    ['1', 'Nociones fundamentales de la matemática', 'ma1-nociones'],
+    ['1', 'Nociones de cantidad, espacio y tiempo', 'ma1-nociones'],
+    ['1', 'Números naturales', 'ma1-numeros-20'],
+    ['1', 'Adición de números naturales de un dígito', 'ma1-suma-un-digito'],
+    ['1', 'Sustracción de números naturales de un dígito', 'ma1-resta-un-digito'],
+    ['1', 'Figuras geométricas en el entorno', 'ma1-figuras'],
+    ['1', 'Líneas y curvas', 'ma1-lineas'],
+    ['1', 'Figuras', 'ma1-figuras'],
+    ['1', 'Números ordinales', 'ma1-ordinales'],
+    ['1', 'Ampliando los números naturales hasta el 50', 'ma1-numeros-50'],
+    ['1', 'Adición de números naturales de dos dígitos hasta el 50', 'ma1-suma-50'],
+    ['1', 'Sustracción de números naturales de dos dígitos hasta el 50', 'ma1-resta-50'],
+    ['1', 'Medidas básicas: metro, kilo, litro y la hora', 'ma1-medidas'],
+    ['1', 'Ampliando los números naturales hasta el 100', 'ma1-numeros-100'],
+    ['1', 'Adición de números naturales de dos dígitos hasta el 100', 'ma1-suma-100'],
+    ['1', 'Sustracción de números naturales de dos dígitos hasta el 100', 'ma1-resta-100'],
+    ['1', 'Operaciones combinadas', 'ma1-combinadas'],
+    ['1', 'Nociones de estadística', 'ma1-estadistica'],
+    ['1', 'Los números romanos del I al X', 'ma1-romanos'],
+    ['1', 'Tablas de conteo y gráficos de barras', 'ma1-estadistica'],
+    ['2', 'Números naturales', 'ma2-numeros-1000'],
+    ['2', 'Adición de números naturales de tres dígitos', 'ma2-suma'],
+    ['2', 'Rectas paralelas y perpendiculares', 'ma2-rectas'],
+    ['2', 'Figuras y cuerpos geométricas', 'ma2-figuras-cuerpos'],
+    ['2', 'Simetría', 'ma2-simetria'],
+    ['2', 'Patrones y secuencias numéricas', 'ma2-patrones'],
+    ['2', 'Sustracción de números naturales de tres dígitos', 'ma2-resta'],
+    ['2', 'Noción de fracciones: medios, tercios y cuartos', 'ma2-fracciones'],
+    ['2', 'Submúltiplos: centímetro, mililitro y el minuto', 'ma2-medidas'],
+    ['2', 'Números ordinales', 'ma2-ordinales'],
+    ['2', 'Multiplicación de números naturales', 'ma2-multiplicacion'],
+    ['2', 'División de números naturales', 'ma2-division'],
+    ['2', 'Registro de datos', 'ma2-datos'],
+    ['2', 'Gráficos de barras y pictogramas', 'ma2-datos'],
+    ['3', 'Números naturales', 'ma3-numeros-10000'],
+    ['3', 'Adición y sustracción de números naturales', 'ma3-suma-resta'],
+    ['3', 'Secuencia y patrones', 'ma3-patrones'],
+    ['3', 'Ángulo', 'ma3-angulos'],
+    ['3', 'Clasificación de los ángulos', 'ma3-clasificacion-angulos'],
+    ['3', 'Círculo y circunferencia', 'ma3-circulo'],
+    ['3', 'Perímetro y áreas', 'ma3-perimetro'],
+    ['3', 'Multiplicación de números naturales', 'ma3-multiplicacion'],
+    ['3', 'División de números naturales de 2 y 3 dígitos', 'ma3-division'],
+    ['3', 'Operaciones combinadas de las cuatro operaciones', 'ma3-combinadas'],
+    ['3', 'Múltiplos y submúltiplos del metro, litro y gramo', 'ma3-medidas'],
+    ['3', 'Fracciones', 'ma3-fracciones'],
+    ['3', 'Tablas de doble entrada y gráficos de líneas', 'ma3-graficos'],
+  ])('%s°: «%s» → %s', (grado, tema, id) => {
+    expect(familiaDeTema({ area: MAT, grado, tema })?.id).toBe('matematica')
+    const [guia] = guiasDelMes({ clases: [{ tema }], area: MAT, grado })
+    expect(guia?.id).toBe(id)
+  })
+
+  it('«Perímetro y áreas» dos semanas: perímetro y después área', () => {
+    const t = 'Perímetro y áreas'
+    expect(guiasDelMes({ clases: clases([t, t]), area: MAT, grado: '3' }).map((g) => g.id)).toEqual(
+      ['ma3-perimetro', 'ma3-area'],
+    )
+  })
+
+  it('las cuentas de las tablas dan lo que dice la clave', () => {
+    const valor = (expr) =>
+      Function(
+        `return (${expr
+          .replace(/\d{1,3}(\.\d{3})+/g, (n) => n.replace(/\./g, ''))
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')})`,
+      )()
+    const filas = (id) => guiaPorId(id).pagina.bloques[0].filas.map((f) => valor(f[0]))
+    expect(filas('ma1-suma-un-digito')).toEqual([7, 7, 9, 8])
+    expect(filas('ma1-resta-un-digito')).toEqual([5, 4, 4, 0])
+    expect(filas('ma1-suma-100')).toEqual([76, 63, 73])
+    expect(filas('ma1-resta-100')).toEqual([53, 25, 25])
+    expect(filas('ma2-suma')).toEqual([563, 683, 533])
+    expect(filas('ma2-resta')).toEqual([265, 332, 245])
+    expect(filas('ma2-division')).toEqual([4, 5, 4])
+    expect(filas('ma3-suma-resta')).toEqual([3923, 7003, 875, 3744])
+    expect(filas('ma3-multiplicacion')).toEqual([144, 540, 624])
+    expect(filas('ma3-combinadas')).toEqual([17, 18, 17])
+  })
+})

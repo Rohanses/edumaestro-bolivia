@@ -13,7 +13,7 @@ import { MOLDES } from './moldes.js'
  * Desde el 27-12-2026 también el 2.º y el 3.er trimestre (pedido del dueño:
  * «iguala todo», que Matemática tenga lo que ya tiene Educación Física):
  * multiplicación y división, medidas y romanos, fracciones, decimales y
- * gráficos, 8 guías por trimestre. Y 5.° y 6.° de Primaria completos (18 y 19 guías).
+ * gráficos, 8 guías por trimestre. Y 5.° y 6.° de Primaria completos (18 y 19 guías), y 1.° a 3.° (17, 14 y 14).
  *
  * QUÉ TEMA RECIBE GUÍA. La familia ya no tiene su propio regex: un tema entra si
  * casa con alguna guía de SU grado. Antes había que mantener dos listas (la de
@@ -32,7 +32,7 @@ export const FAMILIA_MATEMATICA = {
   id: 'matematica',
   nombre: 'Matemática',
   area: /matem[aá]tica/i,
-  grados: [4, 5, 6],
+  grados: [1, 2, 3, 4, 5, 6],
   // `grado` lo pasa familiaDeTema (index.js); sin él, vale cualquier grado.
   temas: {
     test: (tema, grado) =>
@@ -2863,10 +2863,1813 @@ const G6_T3 = [
   },
 ]
 
+// ── Matemática 1.° a 3.° de Primaria (27-12-2026) ────────────────────────────
+// Consignas todavía más cortas: el maestro las lee en voz alta y la página
+// pide contar, pintar, unir o escribir un número, casi nunca una frase.
+// «Números naturales», sin más, es el primer tema del año en los tres grados.
+const NATURALES = /^n[uú]meros naturales$/i
+
+const G1 = [
+  {
+    id: 'ma1-nociones',
+    tema: /nociones (fundamentales|de cantidad)/i,
+    titulo: 'Muchos, pocos, arriba, abajo, antes y después',
+    reto: '¿En qué caja hay más semillas?',
+    calentamiento: 'Canción con movimientos: arriba, abajo, adelante, atrás.',
+    explicacion:
+      'Con objetos del aula se comparan cantidades (muchos, pocos, igual), posiciones (arriba, abajo, dentro, fuera, cerca, lejos) y el tiempo (antes, después, mañana, tarde y noche).',
+    ejercicios: [
+      'Comparar dos montones de tapas: ¿dónde hay más? (7 min).',
+      'Seguir órdenes: pon el lápiz dentro, fuera, encima de la caja (7 min).',
+      'Ordenar tres dibujos de un día: mañana, tarde y noche (6 min).',
+    ],
+    juego: '«Simón dice»: el maestro da órdenes de posición y el curso las cumple.',
+    evaluacion: {
+      hacer1: { que: 'Compara cantidades: más, menos, igual', medicion: 'cotejo' },
+      hacer2: { que: 'Ubica objetos según la orden', medicion: 'niveles' },
+      ser: { que: 'Espera su turno para jugar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Más y menos',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja muchas pelotas en el primero.', 'Dibuja pocas en el segundo.'],
+          cuadros: ['Muchas', 'Pocas'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja lo que haces en la mañana y en la noche.'],
+          cuadros: ['Mañana', 'Noche'],
+        },
+      ],
+      bitacora: 'Hoy jugué a: ________',
+    },
+    clave: [
+      'El primer cuadro con más pelotas que el segundo.',
+      'Dibujos de la mañana y de la noche.',
+    ],
+  },
+  {
+    id: 'ma1-numeros-20',
+    tema: NATURALES,
+    titulo: 'Cuento, leo y escribo números hasta el 20',
+    reto: '¿Cuántos estamos hoy en el aula?',
+    calentamiento: 'Contar en voz alta del 1 al 20 aplaudiendo.',
+    explicacion:
+      'Cada número dice cuántos hay. Se cuenta tocando cada objeto una sola vez. El 0 es cuando no hay nada. Diez unidades forman una decena: 13 es una decena y 3 unidades.',
+    ejercicios: [
+      'Contar objetos y escribir el número (7 min).',
+      'Agrupar 10 palitos con una liga: una decena (7 min).',
+      'Unir cada número con su cantidad (6 min).',
+    ],
+    juego: '«Formen grupos de…»: el maestro dice un número y el curso se agrupa.',
+    evaluacion: {
+      hacer1: { que: 'Cuenta y escribe la cantidad', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Forma decenas con palitos', medicion: 'niveles' },
+      ser: { que: 'Comparte los palitos con su grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cuento y escribo',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja esa cantidad de bolitas.'],
+          cuadros: ['5', '9', '12'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe el número que sigue.'],
+          rotulos: ['7, 8, ___', '13, 14, ___', '18, 19, ___'],
+        },
+      ],
+      bitacora: 'Mi número favorito: ________',
+    },
+    clave: ['5, 9 y 12 bolitas.', '9 · 15 · 20'],
+  },
+  {
+    id: 'ma1-suma-un-digito',
+    tema: /adici[oó]n.*un d[ií]gito/i,
+    titulo: 'Sumo juntando',
+    reto: 'Tengo 3 caramelos y me dan 4. ¿Cuántos tengo?',
+    calentamiento: 'Mostrar dedos: 2 en una mano y 3 en la otra, ¿cuántos son?',
+    explicacion:
+      'Sumar es juntar. El signo + se lee «más» y el = «igual». Se cuenta todo junto con objetos y luego se escribe: 3 + 4 = 7. El orden no cambia el resultado.',
+    ejercicios: [
+      'Sumar con tapas sobre la mesa (7 min).',
+      'Sumar con los dedos y escribir la suma (7 min).',
+      'Dibujar una suma (6 min).',
+    ],
+    juego: '«Dados de sumar»: cada pareja lanza dos dados y suma los puntos.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve sumas con objetos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Escribe la suma con + y =', medicion: 'niveles' },
+      ser: { que: 'Juega limpio con los dados', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Junto y cuento',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Suma.'],
+          columnas: ['Suma', 'Resultado'],
+          filas: [
+            ['3 + 4', ''],
+            ['5 + 2', ''],
+            ['6 + 3', ''],
+            ['4 + 4', ''],
+          ],
+        },
+      ],
+      bitacora: 'Sumar es: ________',
+    },
+    clave: ['7 · 7 · 9 · 8'],
+  },
+  {
+    id: 'ma1-resta-un-digito',
+    tema: /sustracci[oó]n.*un d[ií]gito/i,
+    titulo: 'Resto quitando',
+    reto: 'Tenía 8 globos y se reventaron 3. ¿Cuántos quedan?',
+    calentamiento: 'Mostrar 5 dedos y esconder 2: ¿cuántos quedan?',
+    explicacion:
+      'Restar es quitar. El signo - se lee «menos». Se ponen los objetos, se quitan los que dice la resta y se cuentan los que quedan: 8 - 3 = 5.',
+    ejercicios: [
+      'Restar con tapas: poner y quitar (7 min).',
+      'Tachar dibujos para restar (7 min).',
+      'Problemas contados por el maestro (6 min).',
+    ],
+    juego:
+      '«Los gatitos se van»: 9 estudiantes son gatitos; el maestro dice cuántos se van y el curso cuenta.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve restas con objetos', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Escribe la resta con - y =', medicion: 'niveles' },
+      ser: { que: 'Escucha a sus compañeros', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Quito y cuento',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resta.'],
+          columnas: ['Resta', 'Resultado'],
+          filas: [
+            ['8 - 3', ''],
+            ['6 - 2', ''],
+            ['9 - 5', ''],
+            ['7 - 7', ''],
+          ],
+        },
+      ],
+      bitacora: 'Restar es: ________',
+    },
+    clave: ['5 · 4 · 4 · 0'],
+  },
+  {
+    id: 'ma1-figuras',
+    tema: /figura/i,
+    titulo: 'Las figuras de mi entorno',
+    reto: '¿Qué forma tiene la ventana del aula?',
+    calentamiento: 'Dibujar en el aire un círculo, un cuadrado y un triángulo.',
+    explicacion:
+      'Las figuras planas: círculo (redondo, sin puntas), triángulo (3 lados), cuadrado (4 lados iguales) y rectángulo (4 lados, dos largos y dos cortos). Se buscan en objetos del aula y de la casa.',
+    ejercicios: [
+      'Buscar figuras en el aula y nombrarlas (7 min).',
+      'Clasificar figuras de cartulina por su forma (7 min).',
+      'Contar lados y puntas (6 min).',
+    ],
+    juego:
+      '«Corre a la figura»: figuras grandes en el piso; el maestro nombra una y todos corren a ella.',
+    evaluacion: {
+      hacer1: { que: 'Nombra las figuras planas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Encuentra figuras en objetos', medicion: 'niveles' },
+      ser: { que: 'Cuida las figuras de cartulina', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Figuras',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja cada figura.'],
+          cuadros: ['Círculo', 'Triángulo', 'Cuadrado', 'Rectángulo'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['¿Cuántos lados tiene?'],
+          rotulos: ['Triángulo:', 'Cuadrado:'],
+        },
+      ],
+      bitacora: 'Una cosa redonda de mi casa: ________',
+    },
+    clave: ['Las cuatro figuras dibujadas.', 'Triángulo: 3 · Cuadrado: 4'],
+  },
+  {
+    id: 'ma1-lineas',
+    tema: /l[ií]neas|curvas|simetr/i,
+    titulo: 'Líneas rectas, curvas y la simetría',
+    reto: '¿La mariposa tiene sus dos alas iguales?',
+    calentamiento: 'Caminar por el patio en línea recta y luego en curva.',
+    explicacion:
+      'Una línea recta no se dobla; una curva sí. Hay líneas abiertas y cerradas. Una figura es simétrica cuando, al doblarla por la mitad, las dos partes coinciden.',
+    ejercicios: [
+      'Trazar rectas con regla y curvas a mano (7 min).',
+      'Doblar figuras de papel y ver si son simétricas (7 min).',
+      'Completar la mitad de un dibujo simétrico (6 min).',
+    ],
+    juego: '«El espejo»: en parejas, uno hace un movimiento y el otro lo copia como espejo.',
+    evaluacion: {
+      hacer1: { que: 'Traza líneas rectas y curvas', medicion: 'niveles' },
+      hacer2: { que: 'Completa un dibujo simétrico', medicion: 'cotejo' },
+      ser: { que: 'Trabaja en pareja con respeto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Rectas y curvas',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una línea recta y una curva.'],
+          cuadros: ['Recta', 'Curva'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una mariposa con sus dos alas iguales.'],
+          cuadros: ['Mi mariposa'],
+        },
+      ],
+      bitacora: 'Algo simétrico que vi: ________',
+    },
+    clave: ['Recta sin doblarse y curva.', 'Las dos alas iguales a cada lado.'],
+  },
+  {
+    id: 'ma1-ordinales',
+    tema: /ordinal/i,
+    titulo: 'Primero, segundo, tercero…',
+    reto: '¿Quién llegó primero a la fila?',
+    calentamiento: 'Formar una fila de 5 y decir la posición de cada uno.',
+    explicacion:
+      'Los números ordinales dicen el lugar: primero (1.°), segundo (2.°), tercero (3.°), cuarto, quinto… hasta décimo (10.°).',
+    ejercicios: [
+      'Carrera de autitos y decir en qué lugar llegó cada uno (7 min).',
+      'Pintar el tercer y el quinto objeto de una fila (7 min).',
+      'Escribir ordinales con su abreviatura (6 min).',
+    ],
+    juego: '«La carrera»: cinco estudiantes corren y el curso dice quién fue primero, segundo…',
+    evaluacion: {
+      hacer1: { que: 'Dice la posición con ordinales', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Ubica el objeto según el ordinal', medicion: 'niveles' },
+      ser: { que: 'Acepta ganar o perder en la carrera', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La fila',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja 5 niños en fila.', 'Pinta al tercero.'],
+          cuadros: ['La fila'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con letras.'],
+          rotulos: ['1.°', '2.°', '5.°'],
+        },
+      ],
+      bitacora: 'Hoy en la fila fui el: ________',
+    },
+    clave: ['El tercero pintado.', 'Primero · segundo · quinto'],
+  },
+  {
+    id: 'ma1-numeros-50',
+    tema: /ampliando.*\b50\b/i,
+    titulo: 'Números hasta el 50: decenas y unidades',
+    reto: '¿Cuántas decenas hay en 34?',
+    calentamiento: 'Contar de 10 en 10 hasta 50.',
+    explicacion:
+      'Los números hasta 50 se forman con decenas y unidades. 34 son 3 decenas y 4 unidades. Con atados de 10 palitos y palitos sueltos se arma cada número.',
+    ejercicios: [
+      'Armar números con atados y sueltos (7 min).',
+      'Escribir el número de un dibujo de decenas y unidades (7 min).',
+      'Antes y después de un número (6 min).',
+    ],
+    juego:
+      '«Banco de palitos»: un estudiante pide un número y el banco le entrega atados y sueltos.',
+    evaluacion: {
+      hacer1: { que: 'Forma números con decenas y unidades', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Dice el antes y el después', medicion: 'niveles' },
+      ser: { que: 'Comparte los palitos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Atados y sueltos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Número', 'Decenas', 'Unidades'],
+          filas: [
+            ['34', '', ''],
+            ['27', '', ''],
+            ['50', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe el que va antes y el que va después.'],
+          rotulos: ['___ 29 ___', '___ 40 ___'],
+        },
+      ],
+      bitacora: 'Mi edad tiene ___ decenas y ___ unidades',
+    },
+    clave: ['34: 3 D, 4 U · 27: 2 D, 7 U · 50: 5 D, 0 U', '28 y 30 · 39 y 41'],
+  },
+  {
+    id: 'ma1-suma-50',
+    tema: /adici[oó]n.*\b50\b/i,
+    titulo: 'Sumo números de dos cifras hasta el 50',
+    reto: 'En un curso hay 21 niños y en otro 15. ¿Cuántos son en total?',
+    calentamiento: 'Sumar decenas: 10 + 20, 20 + 20.',
+    explicacion:
+      'Para sumar números de dos cifras se suman primero las unidades y después las decenas, con la tabla de decenas y unidades: 21 + 15 = 36.',
+    ejercicios: [
+      'Sumar con atados y sueltos (7 min).',
+      'Sumar en la tabla de D y U (7 min).',
+      'Problemas contados por el maestro (6 min).',
+    ],
+    juego: '«La tiendita»: con monedas de 10 y de 1 de juguete, cada pareja paga dos productos.',
+    evaluacion: {
+      hacer1: { que: 'Suma números de dos cifras', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Ordena unidades bajo unidades', medicion: 'niveles' },
+      ser: { que: 'Cuida el material de la tiendita', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Sumas de la tiendita',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Suma.'],
+          columnas: ['Suma', 'Resultado'],
+          filas: [
+            ['21 + 15', ''],
+            ['12 + 34', ''],
+            ['30 + 18', ''],
+          ],
+        },
+      ],
+      bitacora: 'Primero sumo las: ________',
+    },
+    clave: ['36 · 46 · 48'],
+  },
+  {
+    id: 'ma1-resta-50',
+    tema: /sustracci[oó]n.*\b50\b/i,
+    titulo: 'Resto números de dos cifras hasta el 50',
+    reto: 'Tenía 45 figuritas y regalé 23. ¿Cuántas me quedan?',
+    calentamiento: 'Restar decenas: 40 - 10, 30 - 20.',
+    explicacion:
+      'Para restar se quitan primero las unidades y después las decenas: 45 - 23 = 22. Se comprueba sumando: 22 + 23 = 45.',
+    ejercicios: [
+      'Restar con atados y sueltos (7 min).',
+      'Restar en la tabla de D y U (7 min).',
+      'Comprobar una resta con la suma (6 min).',
+    ],
+    juego:
+      '«Figuritas»: cada pareja tiene 40 figuritas de papel y el maestro dice cuántas regalar.',
+    evaluacion: {
+      hacer1: { que: 'Resta números de dos cifras', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Comprueba con la suma', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Restas de figuritas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resta.'],
+          columnas: ['Resta', 'Resultado'],
+          filas: [
+            ['45 - 23', ''],
+            ['38 - 16', ''],
+            ['50 - 20', ''],
+          ],
+        },
+      ],
+      bitacora: 'Primero resto las: ________',
+    },
+    clave: ['22 · 22 · 30'],
+  },
+  {
+    id: 'ma1-medidas',
+    tema: /medida/i,
+    titulo: 'Mido con mi cuerpo, el metro, el kilo, el litro y la hora',
+    reto: '¿Cuántas cuartas mide tu mesa?',
+    calentamiento: 'Comparar: ¿quién es más alto? ¿qué pesa más?',
+    explicacion:
+      'Se puede medir con el cuerpo: cuarta, pie, paso. El metro mide lo largo; el kilo, lo pesado; el litro, lo que cabe en una botella; el reloj marca la hora en punto.',
+    ejercicios: [
+      'Medir la mesa con cuartas y el aula con pasos (7 min).',
+      'Comparar qué pesa más con las manos como balanza (7 min).',
+      'Leer horas en punto en un reloj de cartón (6 min).',
+    ],
+    juego:
+      '«Más largo, más corto»: el maestro muestra dos objetos y el curso dice cuál es más largo.',
+    evaluacion: {
+      hacer1: { que: 'Mide con partes del cuerpo', medicion: 'cotejo' },
+      hacer2: { que: 'Lee la hora en punto', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Cuida el reloj de cartón', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mido',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Mide y escribe.'],
+          rotulos: ['Mi mesa mide ___ cuartas', 'El aula mide ___ pasos'],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja un reloj que marque las 3 en punto.'],
+          cuadros: ['Las 3 en punto'],
+        },
+      ],
+      bitacora: 'Algo que pesa más que yo: ________',
+    },
+    clave: ['Las medidas dependen de cada estudiante.', 'Aguja corta en el 3 y larga en el 12.'],
+  },
+  {
+    id: 'ma1-numeros-100',
+    tema: /ampliando.*\b100\b/i,
+    titulo: 'Números hasta el 100',
+    reto: '¿Cuántos atados de 10 hacen 100?',
+    calentamiento: 'Contar de 10 en 10 hasta 100 y de 5 en 5 hasta 50.',
+    explicacion:
+      'Hasta 100 seguimos con decenas y unidades. 10 decenas son una centena: 100. Se comparan números mirando primero las decenas: 67 es mayor que 59.',
+    ejercicios: [
+      'Completar la tabla del 1 al 100 (7 min).',
+      'Comparar números con mayor, menor o igual (7 min).',
+      'Ordenar cinco números (6 min).',
+    ],
+    juego:
+      '«Adivina mi número»: el maestro piensa un número y el curso adivina con «mayor» o «menor».',
+    evaluacion: {
+      hacer1: { que: 'Ordena números hasta 100', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Compara números', medicion: 'niveles' },
+      ser: { que: 'Respeta el turno al adivinar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Hasta el 100',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe el que sigue.'],
+          rotulos: ['68, 69, ___', '89, 90, ___', '97, 98, ___'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ordena de menor a mayor: 67, 59, 100, 76.'],
+          rotulos: ['Ordenados:'],
+        },
+      ],
+      bitacora: 'El número más grande que sé: ________',
+    },
+    clave: ['70 · 91 · 99', '59, 67, 76, 100'],
+  },
+  {
+    id: 'ma1-suma-100',
+    tema: /adici[oó]n.*\b100\b/i,
+    titulo: 'Sumo hasta el 100',
+    reto: 'Una gallina puso 34 huevos y otra 42. ¿Cuántos son?',
+    calentamiento: 'Sumar decenas exactas: 30 + 40, 50 + 20.',
+    explicacion:
+      'Se suman unidades con unidades y decenas con decenas. Si las unidades pasan de 9, se forma una decena más (llevada): 38 + 25 = 63.',
+    ejercicios: [
+      'Sumas sin llevar en la tabla (7 min).',
+      'Sumas llevando con atados (7 min).',
+      'Problemas de la granja (6 min).',
+    ],
+    juego: '«Lotería de sumas»: el maestro dicta sumas y quien tiene el resultado lo marca.',
+    evaluacion: {
+      hacer1: { que: 'Suma hasta 100', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Suma llevando', medicion: 'niveles' },
+      ser: { que: 'Juega limpio en la lotería', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La granja',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Suma.'],
+          columnas: ['Suma', 'Resultado'],
+          filas: [
+            ['34 + 42', ''],
+            ['38 + 25', ''],
+            ['56 + 17', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cuando las unidades pasan de 9 yo: ________',
+    },
+    clave: ['76 · 63 · 73'],
+  },
+  {
+    id: 'ma1-resta-100',
+    tema: /sustracci[oó]n.*\b100\b/i,
+    titulo: 'Resto hasta el 100',
+    reto: 'Había 85 naranjas y se vendieron 32. ¿Cuántas quedan?',
+    calentamiento: 'Restar decenas exactas: 90 - 30, 70 - 50.',
+    explicacion:
+      'Se restan unidades con unidades y decenas con decenas. Si arriba hay menos unidades, se desata una decena (préstamo): 52 - 27 = 25.',
+    ejercicios: [
+      'Restas sin préstamo en la tabla (7 min).',
+      'Restas con préstamo desatando atados (7 min).',
+      'Problemas del mercado (6 min).',
+    ],
+    juego: '«El mercado»: un estudiante vende naranjas de papel y el curso calcula cuántas quedan.',
+    evaluacion: {
+      hacer1: { que: 'Resta hasta 100', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Resta con préstamo', medicion: 'niveles' },
+      ser: { que: 'Ayuda a su compañero', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Las naranjas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resta.'],
+          columnas: ['Resta', 'Resultado'],
+          filas: [
+            ['85 - 32', ''],
+            ['52 - 27', ''],
+            ['70 - 45', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cuando arriba hay menos unidades yo: ________',
+    },
+    clave: ['53 · 25 · 25'],
+  },
+  {
+    id: 'ma1-combinadas',
+    tema: /combinad/i,
+    titulo: 'Sumo y resto en el mismo problema',
+    reto: 'En el bus iban 20, subieron 8 y bajaron 5. ¿Cuántos van?',
+    calentamiento: 'Suma y resta rápida con los dedos.',
+    explicacion:
+      'En un problema puede haber suma y resta. Se hace en el orden en que pasan las cosas: 20 + 8 = 28 y luego 28 - 5 = 23.',
+    ejercicios: [
+      'Representar el problema del bus con sillas (8 min).',
+      'Resolver dos problemas paso a paso (7 min).',
+      'Dibujar un problema de suma y resta (5 min).',
+    ],
+    juego: '«El bus del curso»: sillas en fila; el maestro cuenta quién sube y quién baja.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve problemas de suma y resta', medicion: 'conteo', meta: 2 },
+      hacer2: { que: 'Sigue el orden de lo que pasa', medicion: 'niveles' },
+      ser: { que: 'Participa con orden en el juego', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'El bus',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Iban 20. Subieron 8. Bajaron 5.', '¿Cuántos van?'],
+          rotulos: ['Operación:', 'Respuesta:'],
+        },
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['10 + 5 - 3', ''],
+            ['30 - 10 + 4', ''],
+          ],
+        },
+      ],
+      bitacora: 'Primero hago lo que pasa: ________',
+    },
+    clave: ['20 + 8 - 5 = 23. Van 23.', '12 · 24'],
+  },
+  {
+    id: 'ma1-estadistica',
+    tema: /estad[ií]stica|conteo|gr[aá]fico/i,
+    titulo: 'Cuento con palitos y armo un gráfico',
+    reto: '¿Qué color le gusta más al curso?',
+    calentamiento: 'Contar palitos de 5 en 5: cuatro paraditos y uno cruzado.',
+    explicacion:
+      'Para saber qué le gusta más al curso se pregunta, se anota con palitos en una tabla de conteo y se pinta un cuadrito por cada voto en un gráfico de barras. La barra más alta es la que más votos tiene.',
+    ejercicios: [
+      'Votar el color favorito con palitos en la pizarra (7 min).',
+      'Pintar un cuadrito por voto (7 min).',
+      'Responder: ¿cuál ganó? ¿cuál tuvo menos? (6 min).',
+    ],
+    juego: '«Barras con el cuerpo»: el curso se forma en filas según su color favorito.',
+    evaluacion: {
+      hacer1: { que: 'Anota votos con palitos', medicion: 'cotejo' },
+      hacer2: { que: 'Lee qué barra es más alta', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Respeta el gusto de los demás', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Colores favoritos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota los votos con palitos.'],
+          columnas: ['Color', 'Palitos', 'Total'],
+          filas: [
+            ['Rojo', '', ''],
+            ['Azul', '', ''],
+            ['Verde', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['Ganó el color:'],
+        },
+      ],
+      bitacora: 'Mi color favorito: ________',
+    },
+    clave: ['Depende de los votos del curso.', 'El color con más palitos.'],
+  },
+  {
+    id: 'ma1-romanos',
+    tema: /romano/i,
+    titulo: 'Los números romanos del I al X',
+    reto: '¿Qué números tiene el reloj de la iglesia?',
+    calentamiento: 'Formar el I, el V y el X con los dedos y los brazos.',
+    explicacion:
+      'Los romanos escribían con letras: I = 1, V = 5 y X = 10. II = 2 y III = 3. Una I antes resta: IV = 4, IX = 9. Una I después suma: VI = 6.',
+    ejercicios: [
+      'Formar números romanos con palitos (7 min).',
+      'Unir cada romano con su número (7 min).',
+      'Leer las horas de un reloj romano (6 min).',
+    ],
+    juego: '«Palitos romanos»: el maestro dice un número y cada pareja lo arma con palitos.',
+    evaluacion: {
+      hacer1: { que: 'Escribe romanos del I al X', medicion: 'conteo', meta: 5 },
+      hacer2: { que: 'Lee números romanos', medicion: 'niveles' },
+      ser: { que: 'Comparte sus palitos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Romanos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe en romanos.'],
+          columnas: ['Número', 'Romano'],
+          filas: [
+            ['3', ''],
+            ['4', ''],
+            ['6', ''],
+            ['9', ''],
+            ['10', ''],
+          ],
+        },
+      ],
+      bitacora: 'Mi edad en romanos: ________',
+    },
+    clave: ['III · IV · VI · IX · X'],
+  },
+]
+
+const G2 = [
+  {
+    id: 'ma2-numeros-1000',
+    tema: NATURALES,
+    titulo: 'Números hasta el 1.000: centenas, decenas y unidades',
+    reto: '¿Cuántos estudiantes tiene toda la escuela? ¿Cómo se escribe ese número?',
+    calentamiento: 'Contar de 100 en 100 hasta 1.000.',
+    explicacion:
+      'Diez decenas forman una centena (100). Los números hasta 999 tienen centenas, decenas y unidades: 345 son 3 C, 4 D y 5 U. Diez centenas son mil.',
+    ejercicios: [
+      'Armar números con billetes de juguete de 100, 10 y 1 (7 min).',
+      'Escribir números en la tabla de C, D y U (7 min).',
+      'Comparar números de tres cifras (6 min).',
+    ],
+    juego: '«El banco»: un estudiante pide un número y el banquero le da billetes de 100, 10 y 1.',
+    evaluacion: {
+      hacer1: { que: 'Escribe números en la tabla C, D, U', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Compara números de tres cifras', medicion: 'niveles' },
+      ser: { que: 'Cuida los billetes de juguete', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Centenas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Número', 'C', 'D', 'U'],
+          filas: [
+            ['345', '', '', ''],
+            ['208', '', '', ''],
+            ['670', '', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con cifras.'],
+          rotulos: ['Cuatrocientos doce:', 'Novecientos cinco:'],
+        },
+      ],
+      bitacora: 'Un número de tres cifras de mi casa: ________',
+    },
+    clave: ['345: 3, 4, 5 · 208: 2, 0, 8 · 670: 6, 7, 0', '412 · 905'],
+  },
+  {
+    id: 'ma2-suma',
+    tema: /adici/i,
+    titulo: 'Sumo números de tres cifras',
+    reto: 'En la feria se vendieron 245 empanadas el sábado y 318 el domingo. ¿Cuántas en total?',
+    calentamiento: 'Sumar centenas exactas: 200 + 300, 400 + 500.',
+    explicacion:
+      'Se ordenan en columna: unidades bajo unidades, decenas bajo decenas, centenas bajo centenas. Se suma de derecha a izquierda; si una columna pasa de 9, se lleva a la siguiente.',
+    ejercicios: [
+      'Sumas sin llevar en la pizarra (6 min).',
+      'Sumas llevando, con billetes de juguete (8 min).',
+      'Problema de la feria (6 min).',
+    ],
+    juego: '«La feria»: cada grupo vende productos con precios y suma lo que vendió.',
+    evaluacion: {
+      hacer1: { que: 'Suma números de tres cifras llevando', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Ordena las cifras en columna', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo en la feria', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La feria',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Suma en tu cuaderno.', 'Escribe el resultado.'],
+          columnas: ['Suma', 'Resultado'],
+          filas: [
+            ['245 + 318', ''],
+            ['432 + 251', ''],
+            ['387 + 146', ''],
+          ],
+        },
+      ],
+      bitacora: 'Cuando una columna pasa de 9 yo: ________',
+    },
+    clave: ['563 · 683 · 533'],
+  },
+  {
+    id: 'ma2-patrones',
+    tema: /patr[oó]n|secuencia/i,
+    titulo: 'Patrones y secuencias de números',
+    reto: '¿Qué número sigue: 5, 10, 15, 20…?',
+    calentamiento: 'Aplaudir un ritmo y que el curso lo continúe.',
+    explicacion:
+      'Un patrón es una regla que se repite. En una secuencia de números se descubre cuánto se suma o se resta cada vez: 5, 10, 15 suma 5; 50, 45, 40 resta 5.',
+    ejercicios: [
+      'Continuar patrones de colores y figuras (6 min).',
+      'Descubrir la regla de secuencias de números (8 min).',
+      'Inventar una secuencia para la pareja (6 min).',
+    ],
+    juego: '«¿Qué sigue?»: el maestro dice una secuencia y el curso grita el número que sigue.',
+    evaluacion: {
+      hacer1: { que: 'Continúa secuencias numéricas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Descubre la regla del patrón', medicion: 'niveles' },
+      ser: { que: 'Escucha a su pareja', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: '¿Qué sigue?',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa la secuencia.'],
+          rotulos: [
+            '5, 10, 15, ___, ___',
+            '2, 4, 6, ___, ___',
+            '50, 45, 40, ___, ___',
+            '100, 200, 300, ___, ___',
+          ],
+        },
+      ],
+      bitacora: 'La regla de mi secuencia: ________',
+    },
+    clave: ['20, 25 · 8, 10 · 35, 30 · 400, 500'],
+  },
+  {
+    id: 'ma2-rectas',
+    tema: /rectas|paralel|perpendic/i,
+    titulo: 'Rectas paralelas y perpendiculares',
+    reto: '¿Los rieles del tren se juntan alguna vez?',
+    calentamiento: 'Buscar en el aula líneas que se cruzan y líneas que no.',
+    explicacion:
+      'Las rectas paralelas van juntas sin cruzarse nunca (los rieles). Las perpendiculares se cruzan formando una esquina recta (las esquinas de la pizarra).',
+    ejercicios: [
+      'Trazar paralelas con regla por los dos bordes (7 min).',
+      'Buscar esquinas rectas con una escuadra de papel (7 min).',
+      'Clasificar dibujos de rectas (6 min).',
+    ],
+    juego: '«Brazos rectos»: en parejas, con los brazos forman paralelas o perpendiculares.',
+    evaluacion: {
+      hacer1: { que: 'Traza rectas paralelas y perpendiculares', medicion: 'niveles' },
+      hacer2: { que: 'Reconoce rectas en el entorno', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Usa la regla con cuidado', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Rectas',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Traza con regla.'],
+          cuadros: ['Paralelas', 'Perpendiculares'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: ['Las paralelas se cruzan.', 'La esquina de la mesa es perpendicular.'],
+        },
+      ],
+      bitacora: 'Algo paralelo en mi casa: ________',
+    },
+    clave: ['Paralelas sin cruzarse y perpendiculares con esquina recta.', 'a) F   b) V'],
+  },
+  {
+    id: 'ma2-simetria',
+    tema: /simetr/i,
+    titulo: 'La simetría',
+    reto: '¿Tu cara es igual de los dos lados?',
+    calentamiento: 'El juego del espejo en parejas.',
+    explicacion:
+      'Una figura es simétrica si una línea (el eje de simetría) la parte en dos mitades iguales que coinciden al doblarla. Las hojas, las mariposas y los aguayos tienen simetría.',
+    ejercicios: [
+      'Doblar figuras de papel y marcar su eje (7 min).',
+      'Mancha de pintura doblada: la mariposa (7 min).',
+      'Completar la otra mitad en papel cuadriculado (6 min).',
+    ],
+    juego: '«¿Es simétrico?»: el maestro muestra objetos y el curso dice sí o no.',
+    evaluacion: {
+      hacer1: { que: 'Traza el eje de simetría', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Completa la mitad que falta', medicion: 'niveles' },
+      ser: { que: 'Limpia su lugar después de pintar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mitades iguales',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja una figura simétrica y su eje.'],
+          cuadros: ['Hoja', 'Mariposa', 'Aguayo'],
+        },
+      ],
+      bitacora: 'Algo simétrico de la naturaleza: ________',
+    },
+    clave: ['Cada dibujo con sus dos mitades iguales y el eje marcado.'],
+  },
+  {
+    id: 'ma2-figuras-cuerpos',
+    tema: /figuras|cuerpos/i,
+    titulo: 'Figuras planas y cuerpos geométricos',
+    reto: '¿Una pelota es un círculo?',
+    calentamiento: 'Tocar objetos y decir si son planos o tienen volumen.',
+    explicacion:
+      'Las figuras planas se dibujan en el papel: círculo, triángulo, cuadrado, rectángulo. Los cuerpos se pueden tocar por todos lados: esfera (pelota), cubo (dado), cilindro (lata), cono (cucurucho).',
+    ejercicios: [
+      'Clasificar objetos en figuras y cuerpos (7 min).',
+      'Calcar las caras de un cubo y de una lata (7 min).',
+      'Contar caras de cuerpos (6 min).',
+    ],
+    juego: '«La bolsa misteriosa»: tocar un cuerpo sin mirar y adivinar cuál es.',
+    evaluacion: {
+      hacer1: { que: 'Nombra figuras y cuerpos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Relaciona cuerpos con sus caras', medicion: 'niveles' },
+      ser: { que: 'Trae objetos de casa', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Figuras y cuerpos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe el cuerpo.'],
+          columnas: ['Objeto', 'Cuerpo'],
+          filas: [
+            ['Pelota', ''],
+            ['Dado', ''],
+            ['Lata', ''],
+            ['Cucurucho', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un cuerpo geométrico de mi cocina: ________',
+    },
+    clave: ['Esfera · cubo · cilindro · cono'],
+  },
+  {
+    id: 'ma2-resta',
+    tema: /sustracci/i,
+    titulo: 'Resto números de tres cifras',
+    reto: 'Teníamos 500 hojas y usamos 235. ¿Cuántas quedan?',
+    calentamiento: 'Restar centenas: 800 - 300, 600 - 200.',
+    explicacion:
+      'Se ordenan en columna y se resta de derecha a izquierda. Si arriba hay menos, se pide prestado a la columna de la izquierda: una decena son 10 unidades. Se comprueba sumando.',
+    ejercicios: [
+      'Restas sin préstamo (6 min).',
+      'Restas con préstamo con billetes de juguete (8 min).',
+      'Comprobar con la suma (6 min).',
+    ],
+    juego: '«El vuelto»: con Bs 500 de juguete, cada pareja compra y calcula su vuelto.',
+    evaluacion: {
+      hacer1: { que: 'Resta con préstamo', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Comprueba con la suma', medicion: 'niveles' },
+      ser: { que: 'Es honesto con el vuelto', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Las hojas del curso',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resta en tu cuaderno.'],
+          columnas: ['Resta', 'Resultado'],
+          filas: [
+            ['500 - 235', ''],
+            ['684 - 352', ''],
+            ['423 - 178', ''],
+          ],
+        },
+      ],
+      bitacora: 'Para comprobar una resta yo: ________',
+    },
+    clave: ['265 · 332 · 245'],
+  },
+  {
+    id: 'ma2-fracciones',
+    tema: /fracci/i,
+    titulo: 'Medios, tercios y cuartos',
+    reto: '¿Cómo partimos una marraqueta entre dos para que sea justo?',
+    calentamiento: 'Doblar una hoja en 2 y en 4.',
+    explicacion:
+      'Una fracción es una parte de algo partido en partes iguales. Un medio (1/2): en 2 partes. Un tercio (1/3): en 3. Un cuarto (1/4): en 4. Si las partes no son iguales, no es fracción.',
+    ejercicios: [
+      'Partir figuras de papel en medios, tercios y cuartos (8 min).',
+      'Pintar la fracción que se dicta (6 min).',
+      'Decidir si un reparto es justo (6 min).',
+    ],
+    juego: '«Repartimos»: cada grupo reparte una plastilina en partes iguales.',
+    evaluacion: {
+      hacer1: { que: 'Pinta medios, tercios y cuartos', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Reconoce si las partes son iguales', medicion: 'niveles' },
+      ser: { que: 'Reparte con justicia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Partes iguales',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja y pinta la parte.'],
+          cuadros: ['Un medio', 'Un tercio', 'Un cuarto'],
+        },
+      ],
+      bitacora: 'Algo que repartí en mi casa: ________',
+    },
+    clave: ['Cada figura partida en 2, 3 y 4 partes iguales, con una pintada.'],
+  },
+  {
+    id: 'ma2-medidas',
+    tema: /subm[uú]ltiplo|medida/i,
+    titulo: 'El centímetro, el mililitro y el minuto',
+    reto: '¿Cuántos centímetros mide tu lápiz?',
+    calentamiento: 'Estimar a ojo la medida de un lápiz.',
+    explicacion:
+      'Para medir cosas pequeñas el metro se parte en 100 centímetros (cm). Una cucharita tiene unos 5 mililitros (mL); un litro son 1.000 mL. Una hora tiene 60 minutos.',
+    ejercicios: [
+      'Medir objetos con la regla en cm (8 min).',
+      'Leer cuántos mL trae una botella o un frasco (6 min).',
+      'Contar un minuto en silencio con el reloj (6 min).',
+    ],
+    juego: '«Un minuto exacto»: todos cierran los ojos y se paran cuando creen que pasó un minuto.',
+    evaluacion: {
+      hacer1: { que: 'Mide en centímetros con la regla', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Elige la unidad adecuada', medicion: 'niveles' },
+      ser: { que: 'Respeta el silencio en el juego', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mido cosas pequeñas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Mide con la regla.'],
+          columnas: ['Objeto', 'Centímetros'],
+          filas: [
+            ['Mi lápiz', ''],
+            ['Mi borrador', ''],
+            ['Mi cuaderno', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['1 m = ___ cm', '1 L = ___ mL', '1 hora = ___ minutos'],
+        },
+      ],
+      bitacora: 'Algo que dura un minuto: ________',
+    },
+    clave: ['Las medidas dependen de cada objeto.', '100 · 1.000 · 60'],
+  },
+  {
+    id: 'ma2-ordinales',
+    tema: /ordinal/i,
+    titulo: 'Los números ordinales hasta el vigésimo',
+    reto: '¿En qué lugar llegó el corredor número 13?',
+    calentamiento: 'Fila del curso: cada uno dice su lugar.',
+    explicacion:
+      'Los ordinales dicen el lugar: primero, segundo… décimo, undécimo, duodécimo, decimotercero… vigésimo (20.°). Se abrevian con el número y un circulito: 13.°.',
+    ejercicios: [
+      'Fila del curso diciendo su ordinal (6 min).',
+      'Escribir ordinales con letras y abreviatura (8 min).',
+      'Leer el calendario: el decimoquinto día (6 min).',
+    ],
+    juego: '«La carrera de 20»: los estudiantes llegan a la meta y el curso dice su ordinal.',
+    evaluacion: {
+      hacer1: { que: 'Escribe ordinales hasta el 20.°', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Usa ordinales en situaciones reales', medicion: 'niveles' },
+      ser: { que: 'Acepta su lugar en la carrera', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Los lugares',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe con letras.'],
+          rotulos: ['10.°', '12.°', '15.°', '20.°'],
+        },
+      ],
+      bitacora: 'Hoy en la fila fui el: ________',
+    },
+    clave: ['Décimo · duodécimo · decimoquinto · vigésimo'],
+  },
+  {
+    id: 'ma2-romanos',
+    tema: /romano/i,
+    titulo: 'Los números romanos hasta el 50',
+    reto: '¿Qué siglo dice XXI?',
+    calentamiento: 'Repasar I, V y X con palitos.',
+    explicacion:
+      'Signos: I = 1, V = 5, X = 10, L = 50. Un signo a la derecha suma (XV = 15); a la izquierda resta (XL = 40). No se repite más de tres veces: 30 = XXX.',
+    ejercicios: [
+      'Escribir en romanos los números del 10 al 50 de 5 en 5 (7 min).',
+      'Pasar romanos a números (7 min).',
+      'Leer siglos y capítulos (6 min).',
+    ],
+    juego: '«Romanos con palitos»: cada pareja arma con palitos el número dictado.',
+    evaluacion: {
+      hacer1: { que: 'Escribe romanos hasta L', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Lee números romanos', medicion: 'niveles' },
+      ser: { que: 'Comparte sus palitos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Romanos hasta el 50',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe en romanos.'],
+          columnas: ['Número', 'Romano'],
+          filas: [
+            ['15', ''],
+            ['24', ''],
+            ['40', ''],
+            ['50', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['¿Qué número es?'],
+          rotulos: ['XXXVI =', 'XLIX ='],
+        },
+      ],
+      bitacora: 'Mi edad en romanos: ________',
+    },
+    clave: ['XV · XXIV · XL · L', '36 · 49'],
+  },
+  {
+    id: 'ma2-multiplicacion',
+    tema: /multiplic/i,
+    titulo: 'La multiplicación: sumas repetidas',
+    reto: 'Hay 4 mesas con 3 niños en cada una. ¿Cuántos niños son?',
+    calentamiento: 'Contar de 2 en 2, de 5 en 5 y de 10 en 10.',
+    explicacion:
+      'Multiplicar es sumar varias veces lo mismo: 3 + 3 + 3 + 3 = 4 × 3 = 12. El signo × se lee «por». Las tablas del 2, 5 y 10 se aprenden contando de tanto en tanto.',
+    ejercicios: [
+      'Armar grupos iguales con tapas y escribir la multiplicación (7 min).',
+      'Pasar sumas repetidas a multiplicación (7 min).',
+      'Tablas del 2, 5 y 10 cantadas (6 min).',
+    ],
+    juego:
+      '«Grupos iguales»: el maestro dice «grupos de 3» y el curso cuenta cuántos son en total.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve multiplicaciones con grupos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Pasa sumas repetidas a multiplicación', medicion: 'niveles' },
+      ser: { que: 'Participa en los grupos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Grupos iguales',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe como multiplicación y resuelve.'],
+          columnas: ['Suma', 'Multiplicación', 'Resultado'],
+          filas: [
+            ['3 + 3 + 3 + 3', '', ''],
+            ['5 + 5 + 5', '', ''],
+            ['2 + 2 + 2 + 2 + 2', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'La tabla que ya sé: ________',
+    },
+    clave: ['4 × 3 = 12 · 3 × 5 = 15 · 5 × 2 = 10'],
+  },
+  {
+    id: 'ma2-division',
+    tema: /divisi/i,
+    titulo: 'La división: repartir en partes iguales',
+    reto: 'Tengo 12 galletas para 3 amigos. ¿Cuántas le doy a cada uno?',
+    calentamiento: 'Repartir tapas entre dos compañeros por turnos.',
+    explicacion:
+      'Dividir es repartir en partes iguales: 12 ÷ 3 = 4. El signo ÷ se lee «entre». Se comprueba con la multiplicación: 3 × 4 = 12.',
+    ejercicios: [
+      'Repartir tapas en platos de papel (8 min).',
+      'Escribir la división de cada reparto (6 min).',
+      'Comprobar con la multiplicación (6 min).',
+    ],
+    juego: '«El reparto justo»: cada grupo reparte semillas y otro grupo revisa si es justo.',
+    evaluacion: {
+      hacer1: { que: 'Reparte en partes iguales', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Escribe la división del reparto', medicion: 'niveles' },
+      ser: { que: 'Reparte con justicia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Repartimos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['División', 'Resultado'],
+          filas: [
+            ['12 ÷ 3', ''],
+            ['10 ÷ 2', ''],
+            ['20 ÷ 5', ''],
+          ],
+        },
+      ],
+      bitacora: 'Dividir es: ________',
+    },
+    clave: ['4 · 5 · 4'],
+  },
+  {
+    id: 'ma2-datos',
+    tema: /registro de datos|gr[aá]fico|pictograma/i,
+    titulo: 'Registro datos en pictogramas y barras',
+    reto: '¿Qué mascota tienen más familias del curso?',
+    calentamiento: 'Contar con palitos de 5 en 5.',
+    explicacion:
+      'Para registrar datos se pregunta, se anota en una tabla con palitos y se dibuja: en el pictograma, un dibujo por cada uno; en el gráfico de barras, un cuadrito pintado por cada uno.',
+    ejercicios: [
+      'Encuesta de mascotas con palitos (6 min).',
+      'Pictograma de las mascotas (7 min).',
+      'Gráfico de barras con los mismos datos (7 min).',
+    ],
+    juego: '«Barras vivas»: el curso se forma en filas según su mascota.',
+    evaluacion: {
+      hacer1: { que: 'Registra datos en una tabla', medicion: 'cotejo' },
+      hacer2: { que: 'Lee un pictograma o una barra', medicion: 'conteo', meta: 3 },
+      ser: { que: 'Respeta las respuestas de todos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Las mascotas',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota cuántos tienen cada mascota.'],
+          columnas: ['Mascota', 'Palitos', 'Total'],
+          filas: [
+            ['Perro', '', ''],
+            ['Gato', '', ''],
+            ['Gallina', '', ''],
+            ['Ninguna', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['La mascota con más votos:'],
+        },
+      ],
+      bitacora: 'Mi mascota o la que quisiera: ________',
+    },
+    clave: ['Depende de las respuestas del curso.', 'La de más palitos.'],
+  },
+]
+
+const G3 = [
+  {
+    id: 'ma3-numeros-10000',
+    tema: NATURALES,
+    titulo: 'Números hasta el 10.000',
+    reto: '¿Cuánto cuesta una bicicleta? ¿Cómo se lee ese número?',
+    calentamiento: 'Contar de 1.000 en 1.000 hasta 10.000.',
+    explicacion:
+      'Diez centenas forman una unidad de mil (1.000). Los números hasta 9.999 tienen UM, C, D y U: 4.725 son 4 UM, 7 C, 2 D y 5 U. Se escribe un punto para separar los miles.',
+    ejercicios: [
+      'Armar números con billetes de juguete de 1.000, 100, 10 y 1 (7 min).',
+      'Leer y escribir números dictados (7 min).',
+      'Comparar y ordenar números de cuatro cifras (6 min).',
+    ],
+    juego: '«Precios del mercado»: cada grupo ordena de menor a mayor los precios de una lista.',
+    evaluacion: {
+      hacer1: { que: 'Escribe números de cuatro cifras', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Ordena números de cuatro cifras', medicion: 'niveles' },
+      ser: { que: 'Cuida los billetes de juguete', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Miles',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Completa.'],
+          columnas: ['Número', 'UM', 'C', 'D', 'U'],
+          filas: [
+            ['4.725', '', '', '', ''],
+            ['3.060', '', '', '', ''],
+            ['8.409', '', '', '', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Ordena de menor a mayor: 4.725, 3.060, 8.409, 3.600.'],
+          rotulos: ['Ordenados:'],
+        },
+      ],
+      bitacora: 'Un número de cuatro cifras que vi: ________',
+    },
+    clave: [
+      '4.725: 4, 7, 2, 5 · 3.060: 3, 0, 6, 0 · 8.409: 8, 4, 0, 9',
+      '3.060, 3.600, 4.725, 8.409',
+    ],
+  },
+  {
+    id: 'ma3-suma-resta',
+    tema: /adici[oó]n y sustracci/i,
+    titulo: 'Sumo y resto números de cuatro cifras',
+    reto: 'Una familia ahorró Bs 2.350 y gastó Bs 1.475. ¿Cuánto le queda?',
+    calentamiento: 'Sumar y restar centenas y millares exactos.',
+    explicacion:
+      'En columna, de derecha a izquierda: en la suma se lleva cuando una columna pasa de 9; en la resta se pide prestado a la columna de la izquierda. La resta se comprueba con la suma.',
+    ejercicios: [
+      'Dos sumas llevando en la pizarra (7 min).',
+      'Dos restas con préstamo (7 min).',
+      'Problema del ahorro (6 min).',
+    ],
+    juego: '«La alcancía»: cada grupo ahorra y gasta según tarjetas y calcula su saldo.',
+    evaluacion: {
+      hacer1: { que: 'Suma y resta números de cuatro cifras', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Comprueba la resta con la suma', medicion: 'niveles' },
+      ser: { que: 'Revisa su trabajo antes de entregar', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La alcancía',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en tu cuaderno.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['2.348 + 1.575', ''],
+            ['4.609 + 2.394', ''],
+            ['2.350 - 1.475', ''],
+            ['7.000 - 3.256', ''],
+          ],
+        },
+      ],
+      bitacora: 'Para comprobar una resta yo: ________',
+    },
+    clave: ['3.923 · 7.003 · 875 · 3.744'],
+  },
+  {
+    id: 'ma3-patrones',
+    tema: /patr[oó]n|secuencia/i,
+    titulo: 'Secuencias y patrones numéricos en tablas',
+    reto: 'Si cada semana ahorro Bs 25, ¿cuánto tengo en la semana 6?',
+    calentamiento: 'Contar de 25 en 25 hasta 200.',
+    explicacion:
+      'En una tabla de dos columnas se ve el patrón: semana 1, Bs 25; semana 2, Bs 50… cada vez se suman 25. Se descubre la regla y se continúa la tabla.',
+    ejercicios: [
+      'Completar tablas de ahorro y de precios (8 min).',
+      'Descubrir la regla de una secuencia (6 min).',
+      'Inventar una tabla con su regla (6 min).',
+    ],
+    juego: '«Adivina mi regla»: un estudiante dice tres números y el curso descubre la regla.',
+    evaluacion: {
+      hacer1: { que: 'Completa tablas con un patrón', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Explica la regla del patrón', medicion: 'niveles' },
+      ser: { que: 'Escucha las reglas de los demás', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Mi ahorro',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Cada semana ahorro Bs 25.', 'Completa la tabla.'],
+          columnas: ['Semana', 'Ahorro (Bs)'],
+          filas: [
+            ['1', '25'],
+            ['2', '50'],
+            ['3', ''],
+            ['4', ''],
+            ['6', ''],
+          ],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa: 120, 240, 360, ___, ___'],
+          rotulos: ['La regla es:'],
+        },
+      ],
+      bitacora: 'Un patrón que veo en mi casa: ________',
+    },
+    clave: ['75 · 100 · 150', '480, 600. La regla es sumar 120.'],
+  },
+  {
+    id: 'ma3-angulos',
+    tema: /^(?!.*clasificaci[oó]n de los)(.*[^a-z])?[aá]ngulo/i,
+    titulo: 'El ángulo y sus partes',
+    reto: '¿Qué forman las agujas del reloj a las 3 en punto?',
+    calentamiento: 'Abrir y cerrar los brazos como un abanico.',
+    explicacion:
+      'Un ángulo es la abertura entre dos líneas que salen de un mismo punto. Partes: el vértice (el punto) y los lados (las líneas). Cuanto más abiertos los lados, más grande el ángulo. Se mide en grados con el transportador.',
+    ejercicios: [
+      'Formar ángulos con palitos y un clavito (7 min).',
+      'Marcar vértice y lados en dibujos (6 min).',
+      'Ordenar ángulos del más cerrado al más abierto (7 min).',
+    ],
+    juego:
+      '«El reloj humano»: dos estudiantes son agujas y el curso dice si el ángulo crece o decrece.',
+    evaluacion: {
+      hacer1: { que: 'Señala vértice y lados', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Compara ángulos', medicion: 'niveles' },
+      ser: { que: 'Usa con cuidado los materiales', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Ángulos',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja un ángulo y marca su vértice y sus lados.'],
+          cuadros: ['Mi ángulo'],
+        },
+        {
+          tipo: 'vf',
+          instrucciones: ['Marca V si es verdad y F si es falso.'],
+          frases: [
+            'El vértice es el punto donde se juntan los lados.',
+            'Un ángulo más abierto es más pequeño.',
+          ],
+        },
+      ],
+      bitacora: 'Un ángulo en mi casa: ________',
+    },
+    clave: ['El ángulo con vértice y lados marcados.', 'a) V   b) F, es más grande'],
+  },
+  {
+    id: 'ma3-clasificacion-angulos',
+    tema: /clasificaci[oó]n (de los [aá]ngulos|y medici)/i,
+    titulo: 'Ángulos agudos, rectos y obtusos',
+    reto: '¿La esquina de tu cuaderno es un ángulo recto?',
+    calentamiento: 'Hacer una escuadra doblando una hoja dos veces.',
+    explicacion:
+      'El ángulo recto mide 90°, como la esquina de una hoja. El agudo es más cerrado (menos de 90°) y el obtuso más abierto (más de 90°). Se comparan con la escuadra de papel.',
+    ejercicios: [
+      'Buscar ángulos rectos en el aula con la escuadra de papel (7 min).',
+      'Clasificar ángulos dibujados (7 min).',
+      'Medir con el transportador ángulos de 30°, 90° y 120° (6 min).',
+    ],
+    juego:
+      '«Ángulos con el cuerpo»: el maestro dice agudo, recto u obtuso y el curso lo hace con los brazos.',
+    evaluacion: {
+      hacer1: { que: 'Clasifica ángulos', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Mide con el transportador', medicion: 'niveles' },
+      ser: { que: 'Comparte el transportador', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Clases de ángulos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Escribe agudo, recto u obtuso.'],
+          columnas: ['Ángulo', 'Clase'],
+          filas: [
+            ['30°', ''],
+            ['90°', ''],
+            ['120°', ''],
+            ['60°', ''],
+          ],
+        },
+      ],
+      bitacora: 'Un ángulo recto de mi casa: ________',
+    },
+    clave: ['Agudo · recto · obtuso · agudo'],
+  },
+  {
+    id: 'ma3-circulo',
+    tema: /c[ií]rculo|circunferencia/i,
+    titulo: 'Círculo y circunferencia: radio y diámetro',
+    reto: '¿Cómo dibujamos un círculo grande en el patio sin compás?',
+    calentamiento: 'Formar una ronda y ver que todos están a la misma distancia del centro.',
+    explicacion:
+      'La circunferencia es la línea redonda; el círculo es todo lo de adentro. El centro está en el medio. El radio va del centro a la circunferencia; el diámetro la cruza pasando por el centro y mide dos radios.',
+    ejercicios: [
+      'Trazar una circunferencia en el patio con una cuerda y una tiza (7 min).',
+      'Trazar circunferencias con compás o con un hilo y un lápiz (7 min).',
+      'Medir radio y diámetro (6 min).',
+    ],
+    juego:
+      '«La ronda»: el curso forma un círculo; un estudiante en el centro mide el radio con pasos.',
+    evaluacion: {
+      hacer1: { que: 'Traza una circunferencia', medicion: 'niveles' },
+      hacer2: { que: 'Mide radio y diámetro', medicion: 'conteo', meta: 2 },
+      ser: { que: 'Trabaja en equipo en el patio', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Redondo',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Traza una circunferencia.', 'Marca el centro, un radio y un diámetro.'],
+          cuadros: ['Mi circunferencia'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Si el radio mide 4 cm, ¿cuánto mide el diámetro?'],
+          rotulos: ['Respuesta:'],
+        },
+      ],
+      bitacora: 'Algo redondo de mi casa: ________',
+    },
+    clave: ['La circunferencia con centro, radio y diámetro marcados.', 'El diámetro mide 8 cm.'],
+  },
+  {
+    id: 'ma3-perimetro',
+    tema: /per[ií]metro/i,
+    titulo: 'El perímetro: el contorno de una figura',
+    reto: '¿Cuántos metros de alambre se necesitan para cercar la huerta?',
+    calentamiento: 'Caminar por el borde del aula contando pasos.',
+    explicacion:
+      'El perímetro es la medida del contorno: se suman todos los lados. Un rectángulo de 5 m por 3 m tiene 5 + 3 + 5 + 3 = 16 m de perímetro.',
+    ejercicios: [
+      'Medir el contorno del pupitre con la regla (7 min).',
+      'Calcular perímetros de figuras dibujadas (7 min).',
+      'El problema de la huerta (6 min).',
+    ],
+    juego: '«Cerquemos»: cada grupo rodea un espacio con una cuerda y mide su perímetro.',
+    evaluacion: {
+      hacer1: { que: 'Calcula perímetros sumando lados', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Mide el contorno de objetos', medicion: 'niveles' },
+      ser: { que: 'Trabaja en equipo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'La huerta',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Calcula el perímetro.'],
+          columnas: ['Figura', 'Lados', 'Perímetro'],
+          filas: [
+            ['Rectángulo', '5 m y 3 m', ''],
+            ['Cuadrado', '4 cm', ''],
+            ['Triángulo', '6, 5 y 4 cm', ''],
+          ],
+        },
+      ],
+      bitacora: 'El perímetro de mi cuarto es más o menos: ________',
+    },
+    clave: ['16 m · 16 cm · 15 cm'],
+  },
+  {
+    id: 'ma3-area',
+    tema: /[aá]reas?\b/i,
+    titulo: 'El área: cuántos cuadritos caben',
+    reto: '¿Cuántas baldosas cubren el piso del aula?',
+    calentamiento: 'Contar cuadritos de figuras pintadas en papel cuadriculado.',
+    explicacion:
+      'El área es lo que ocupa una figura por dentro. Se mide contando cuántos cuadraditos iguales caben. En un rectángulo se cuentan filas por columnas: 4 filas de 3 son 12 cuadraditos.',
+    ejercicios: [
+      'Pintar figuras en papel cuadriculado y contar su área (8 min).',
+      'Dos figuras con el mismo perímetro y distinta área (6 min).',
+      'Cubrir el pupitre con hojas y contar (6 min).',
+    ],
+    juego: '«Baldosas»: cada grupo cubre una figura con cuadrados de papel.',
+    evaluacion: {
+      hacer1: { que: 'Calcula el área contando cuadraditos', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Distingue área y perímetro', medicion: 'niveles' },
+      ser: { que: 'Cuida el material del grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cuadritos',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja en cuadritos un rectángulo de 4 por 3.', 'Cuenta su área.'],
+          cuadros: ['Mi rectángulo'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Responde.'],
+          rotulos: ['Área del rectángulo de 4 por 3:', 'Área de un cuadrado de 5 por 5:'],
+        },
+      ],
+      bitacora: 'El área es diferente del perímetro porque: ________',
+    },
+    clave: ['El rectángulo de 4 por 3 cuadritos.', '12 cuadritos · 25 cuadritos'],
+  },
+  {
+    id: 'ma3-multiplicacion',
+    tema: /multiplic/i,
+    titulo: 'Multiplico por una cifra',
+    reto: 'Una caja tiene 24 huevos. ¿Cuántos hay en 6 cajas?',
+    calentamiento: 'Tablas del 6 al 9 cantadas.',
+    explicacion:
+      'Para multiplicar 24 × 6 se multiplica primero las unidades (4 × 6 = 24, escribo 4 y llevo 2) y luego las decenas (2 × 6 = 12, más 2 que llevo, 14): 144. Las tablas se practican cada día.',
+    ejercicios: [
+      'Multiplicaciones sin llevar (6 min).',
+      'Multiplicaciones llevando (8 min).',
+      'Problemas de cajas y paquetes (6 min).',
+    ],
+    juego: '«Tablas al dado»: cada pareja lanza dos dados y multiplica los números.',
+    evaluacion: {
+      hacer1: { que: 'Multiplica por una cifra llevando', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Usa la tabla de multiplicar', medicion: 'niveles' },
+      ser: { que: 'Juega limpio con los dados', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Cajas de huevos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en tu cuaderno.'],
+          columnas: ['Multiplicación', 'Resultado'],
+          filas: [
+            ['24 × 6', ''],
+            ['135 × 4', ''],
+            ['208 × 3', ''],
+          ],
+        },
+      ],
+      bitacora: 'La tabla que más me cuesta: ________',
+    },
+    clave: ['144 · 540 · 624'],
+  },
+  {
+    id: 'ma3-division',
+    tema: /divisi/i,
+    titulo: 'Divido entre una cifra',
+    reto: 'Si repartimos 96 hojas entre 4 grupos, ¿cuántas le tocan a cada uno?',
+    calentamiento: 'Divisiones de las tablas: 24 ÷ 6, 35 ÷ 5.',
+    explicacion:
+      'Se reparte de izquierda a derecha: 96 ÷ 4, primero 9 entre 4 da 2 y sobra 1; se baja el 6 y queda 16, que entre 4 da 4. Cociente 24. Se comprueba: 24 × 4 = 96.',
+    ejercicios: [
+      'Repartir con billetes de juguete (7 min).',
+      'Divisiones exactas paso a paso (7 min).',
+      'Divisiones con residuo (6 min).',
+    ],
+    juego: '«Reparto justo»: cada grupo reparte semillas y anota el residuo.',
+    evaluacion: {
+      hacer1: { que: 'Divide entre una cifra', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Comprueba con la multiplicación', medicion: 'niveles' },
+      ser: { que: 'Reparte con justicia', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Repartos',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve.'],
+          columnas: ['División', 'Cociente', 'Residuo'],
+          filas: [
+            ['96 ÷ 4', '', ''],
+            ['85 ÷ 5', '', ''],
+            ['47 ÷ 3', '', ''],
+          ],
+        },
+      ],
+      bitacora: 'El residuo es: ________',
+    },
+    clave: ['24, residuo 0 · 17, residuo 0 · 15, residuo 2'],
+  },
+  {
+    id: 'ma3-combinadas',
+    tema: /combinad/i,
+    titulo: 'Operaciones combinadas',
+    reto: 'Compro 3 cuadernos de Bs 5 y un lápiz de Bs 2. ¿Cuánto pago?',
+    calentamiento: 'Cálculo mental de las cuatro operaciones.',
+    explicacion:
+      'Cuando hay varias operaciones, primero se hacen las multiplicaciones y divisiones, después sumas y restas. Si hay paréntesis, se resuelven primero: 3 × 5 + 2 = 17; (8 - 2) × 3 = 18.',
+    ejercicios: [
+      'Resolver paso a paso, subrayando lo que va primero (8 min).',
+      'Problemas de compras (7 min).',
+      'Comparar resultados con y sin paréntesis (5 min).',
+    ],
+    juego: '«La tiendita»: cada pareja arma una compra y la otra escribe la operación combinada.',
+    evaluacion: {
+      hacer1: { que: 'Resuelve operaciones combinadas', medicion: 'conteo', meta: 3 },
+      hacer2: { que: 'Explica el orden de las operaciones', medicion: 'niveles' },
+      ser: { que: 'Ayuda a su pareja sin darle la respuesta', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Compras',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Resuelve en orden.'],
+          columnas: ['Operación', 'Resultado'],
+          filas: [
+            ['3 × 5 + 2', ''],
+            ['(8 - 2) × 3', ''],
+            ['20 - 12 ÷ 4', ''],
+          ],
+        },
+      ],
+      bitacora: 'Primero hago las: ________',
+    },
+    clave: ['17 · 18 · 17'],
+  },
+  {
+    id: 'ma3-medidas',
+    tema: /m[uú]ltiplos y subm|medida/i,
+    titulo: 'Múltiplos y submúltiplos del metro, el litro y el gramo',
+    reto: '¿Cuántos metros hay de tu casa a la escuela?',
+    calentamiento: 'Recordar: 1 m = 100 cm.',
+    explicacion:
+      'Para distancias largas se usa el kilómetro: 1 km = 1.000 m. Para cosas pequeñas el centímetro y el milímetro. Para pesar, el kilogramo (1 kg = 1.000 g); para líquidos, el litro (1 L = 1.000 mL).',
+    ejercicios: [
+      'Elegir la unidad para medir cada cosa (6 min).',
+      'Conversiones sencillas: km a m, kg a g (8 min).',
+      'Leer etiquetas de productos (6 min).',
+    ],
+    juego: '«¿Con qué lo mido?»: el maestro nombra algo y el curso dice km, m, cm, kg, g, L o mL.',
+    evaluacion: {
+      hacer1: { que: 'Convierte medidas sencillas', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Elige la unidad adecuada', medicion: 'niveles' },
+      ser: { que: 'Trae etiquetas de su casa', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Unidades de medida',
+      bloques: [
+        {
+          tipo: 'lineas',
+          instrucciones: ['Completa.'],
+          rotulos: ['2 km = ___ m', '3 kg = ___ g', '4 L = ___ mL', '5 m = ___ cm'],
+        },
+        {
+          tipo: 'tabla',
+          instrucciones: ['¿Con qué unidad lo mides?'],
+          columnas: ['Cosa', 'Unidad'],
+          filas: [
+            ['El camino a La Paz', ''],
+            ['Un lápiz', ''],
+            ['Un balde de agua', ''],
+          ],
+        },
+      ],
+      bitacora: 'Una etiqueta de mi casa dice: ________',
+    },
+    clave: ['2.000 · 3.000 · 4.000 · 500', 'km · cm · L'],
+  },
+  {
+    id: 'ma3-fracciones',
+    tema: /fracci/i,
+    titulo: 'Fracciones: leo, escribo y comparo',
+    reto: '¿Qué es más: un medio o un cuarto de torta?',
+    calentamiento: 'Doblar tiras de papel en 2, 3, 4 y 8 partes.',
+    explicacion:
+      'Una fracción tiene numerador (las partes que tomo) y denominador (en cuántas partes iguales está el entero). Entre fracciones con el mismo numerador, es mayor la de denominador menor: 1/2 es más que 1/4.',
+    ejercicios: [
+      'Leer y escribir fracciones con tiras (7 min).',
+      'Comparar fracciones con tiras (7 min).',
+      'Fracción de un grupo: 1/3 de 12 caramelos (6 min).',
+    ],
+    juego: '«La torta del curso»: círculos de papel en partes; los grupos comparan sus pedazos.',
+    evaluacion: {
+      hacer1: { que: 'Lee y escribe fracciones', medicion: 'conteo', meta: 4 },
+      hacer2: { que: 'Compara fracciones', medicion: 'niveles' },
+      ser: { que: 'Comparte las tiras con su grupo', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Pedazos de torta',
+      bloques: [
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja y pinta.'],
+          cuadros: ['1/2', '1/4', '3/8'],
+        },
+        {
+          tipo: 'lineas',
+          instrucciones: ['Escribe mayor o menor.'],
+          rotulos: ['1/2 es ___ que 1/4', '1/3 es ___ que 1/2', '1/3 de 12 es ___'],
+        },
+      ],
+      bitacora: 'Prefiero un pedazo de 1/2 o de 1/4 porque: ________',
+    },
+    clave: [
+      'Cada figura en partes iguales con las pintadas que dice el numerador.',
+      'mayor · menor · 4',
+    ],
+  },
+  {
+    id: 'ma3-graficos',
+    tema: /gr[aá]fico|doble entrada|organizaci/i,
+    titulo: 'Tablas de doble entrada, barras y líneas',
+    reto: '¿Cuántos niños y niñas del curso prefieren fútbol?',
+    calentamiento: 'Leer una tabla de la pizarra.',
+    explicacion:
+      'Una tabla de doble entrada cruza dos datos: deporte favorito y si es niño o niña. Con ella se dibuja un gráfico de barras. El gráfico de líneas muestra cómo cambia algo con el tiempo, como las lluvias de cada mes.',
+    ejercicios: [
+      'Encuesta del deporte favorito por niñas y niños (6 min).',
+      'Completar la tabla de doble entrada (7 min).',
+      'Dibujar el gráfico de barras o de líneas (7 min).',
+    ],
+    juego: '«¿Qué dice la tabla?»: los grupos se hacen preguntas sobre su tabla.',
+    evaluacion: {
+      hacer1: { que: 'Completa una tabla de doble entrada', medicion: 'cotejo' },
+      hacer2: { que: 'Dibuja y lee un gráfico', medicion: 'niveles' },
+      ser: { que: 'Respeta las preferencias de todos', medicion: 'cotejo' },
+    },
+    lluvia: PLAN_B,
+    pagina: {
+      titulo: 'Deportes del curso',
+      bloques: [
+        {
+          tipo: 'tabla',
+          instrucciones: ['Anota cuántos prefieren cada deporte.'],
+          columnas: ['Deporte', 'Niñas', 'Niños', 'Total'],
+          filas: [
+            ['Fútbol', '', '', ''],
+            ['Vóley', '', '', ''],
+            ['Básquet', '', '', ''],
+          ],
+        },
+        {
+          tipo: 'cuadros',
+          instrucciones: ['Dibuja el gráfico de barras del total.'],
+          cuadros: ['Mi gráfico'],
+        },
+      ],
+      bitacora: 'Lo que descubrí con la tabla: ________',
+    },
+    clave: [
+      'La tabla depende del curso; el total es niñas + niños.',
+      'Una barra por deporte, alta según el total.',
+    ],
+  },
+]
+
 // «Meses» de 4 en el orden del año (ver GUIAS_POR_MES en index.js): números y
 // suma; resta y geometría; multiplicación y división; medidas y romanos;
 // fracciones; decimales y gráficos.
 export const GUIAS_MATEMATICA = {
+  1: G1,
+  2: G2,
+  3: G3,
   4: [...G4, ...G4_T2, ...G4_T3],
   5: [...G5, ...G5_T2, ...G5_T3],
   6: [...G6, ...G6_T2, ...G6_T3],
