@@ -64,7 +64,6 @@ const VERBOS = [
   'utiliza',
   'verifica',
 ]
-const VERBO = new RegExp(`^(${VERBOS.join('|')})\\b`, 'i')
 
 const MAX_CRITERIOS = 5
 
