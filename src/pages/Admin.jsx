@@ -2207,6 +2207,12 @@ function PeruPrueba() {
         className="inline-block rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
       >
         Abrir la sesión de Perú
+      </Link>{' '}
+      <Link
+        to="/peru"
+        className="inline-block rounded-xl border border-primary px-4 py-2 text-sm font-semibold text-primary"
+      >
+        Ver la página de inicio en soles
       </Link>
     </Card>
   )

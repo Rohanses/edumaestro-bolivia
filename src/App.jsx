@@ -48,6 +48,7 @@ const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 const Familia = lazy(() => import('./pages/Familia.jsx'))
 const SesionPeru = lazy(() => import('./pages/SesionPeru.jsx'))
+const PeruInicio = lazy(() => import('./pages/PeruInicio.jsx'))
 const FamiliaEntrar = lazy(() => import('./pages/FamiliaEntrar.jsx'))
 
 // Mientras la app arranca gira el propio logo, no un disco anónimo: el maestro
@@ -319,6 +320,14 @@ export default function App() {
                           <RutaAdmin>
                             <MiColegio />
                           </RutaAdmin>
+                        }
+                      />
+                      <Route
+                        path="/peru"
+                        element={
+                          <RutaPeru>
+                            <PeruInicio />
+                          </RutaPeru>
                         }
                       />
                       <Route
