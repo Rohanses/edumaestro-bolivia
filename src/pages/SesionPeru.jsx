@@ -20,6 +20,8 @@ import {
   sesionVacia,
 } from '../lib/peru/sesionPeru.js'
 import { descargarArchivo } from '../lib/descargarArchivo.js'
+import { track } from '../lib/analytics.js'
+import { EVENTO_SESION } from '../lib/peru/metricas.js'
 import { proponerParaProposito } from '../lib/peru/proponerCriterios.js'
 import {
   GRUPOS,
@@ -232,6 +234,13 @@ export default function SesionPeru() {
       const { generarDocxSesionPeruBlob } = await import('../lib/peru/docxSesionPeru.js')
       const { blob, nombre } = await generarDocxSesionPeruBlob(s)
       descargarArchivo(blob, nombre)
+      // Meta 1 y 2 de la prueba: quién crea una sesión y quién vuelve (lib/peru/metricas.js).
+      track(EVENTO_SESION, {
+        area: s.datos.area,
+        grado: s.datos.grado,
+        lengua: s.eib.lengua || null,
+        situacion: s.contexto.situacionId || null,
+      })
     } catch (e) {
       toast(e.message || 'No se pudo armar el Word.', 'error')
     } finally {

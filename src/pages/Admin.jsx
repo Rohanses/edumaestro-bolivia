@@ -2195,6 +2195,13 @@ function BancoAdaptaciones() {
  * Nada de esto lo ve un maestro (lib/peru/pais.js).
  */
 function PeruPrueba() {
+  const [metas, setMetas] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => {
+    import('../lib/peru/metricasQueries.js')
+      .then((m) => m.fetchMetasPeru())
+      .then(setMetas, (e) => setError(e.message))
+  }, [])
   return (
     <Card className="space-y-3 p-4">
       <h2 className="text-base font-bold text-slate-800">🇵🇪 PDCFaster en Perú: prueba</h2>
@@ -2214,6 +2221,30 @@ function PeruPrueba() {
       >
         Ver la página de inicio en soles
       </Link>
+      <div className="space-y-1 border-t border-border pt-3">
+        <p className="text-sm font-semibold text-slate-700">Metas de la prueba (6 semanas)</p>
+        {error && <p className="text-sm text-danger">No se pudieron leer las métricas: {error}</p>}
+        {!metas && !error && <p className="text-sm text-slate-500">Cargando…</p>}
+        {metas && (
+          <ul className="space-y-0.5 text-sm text-slate-700">
+            <li>
+              {metas.cumple.crean ? '✅' : '⏳'} Docentes que crearon al menos 1 sesión:{' '}
+              <strong>{metas.crean}</strong> de 300 ({metas.sesiones} sesiones en total)
+            </li>
+            <li>
+              {metas.cumple.vuelven ? '✅' : '⏳'} Vuelven a crear otra en 2 semanas:{' '}
+              <strong>{Math.round(metas.tasaVuelven * 100)} %</strong> ({metas.vuelven}) · meta 40 %
+            </li>
+            <li>
+              {metas.cumple.pagan ? '✅' : '⏳'} Docentes que pagaron:{' '}
+              <strong>{metas.pagan}</strong> de 30 (el cobro aún no está activo)
+            </li>
+          </ul>
+        )}
+        <p className="text-xs text-slate-500">
+          Mientras Perú esté oculto, sólo cuentan tus propias pruebas.
+        </p>
+      </div>
     </Card>
   )
 }
