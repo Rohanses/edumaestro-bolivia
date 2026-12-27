@@ -2,14 +2,12 @@
  * Los bancos de preguntas ya escritas, y cómo se eligen para una prueba según
  * el PDC del maestro (ver lib/preguntasSugeridas.js).
  *
- * Un banco se reconoce por área, nivel y grado del curso. Hoy hay Matemática
- * 1.° a 6.° de Primaria (1.° a 3.°, 5.° y 6.° desde el 26-12-2026), Educación
- * Física 1.° a 6.° de Primaria (1.° a 3.° desde el 26-12-2026), Ciencias Naturales,
- * Comunicación y Lenguajes, Ciencias Sociales, Educación Musical y Artes Plásticas
- * 1.° a 6.° de Primaria
- * (26-12-2026) y Matemática 1.° a 6.° de Secundaria (25-12-2026); las demás
- * áreas se agregan por tandas. Cada banco se baja recién cuando el maestro
- * pide las preguntas: son cientos de textos
+ * Un banco se reconoce por área, nivel y grado del curso. Hoy hay de todas las
+ * áreas de Primaria, de 1.° a 6.° (Matemática 4.° y Educación Física 4.° a 6.°
+ * desde el 08-11-2026; el resto desde el 26-12-2026), salvo Lengua Originaria
+ * y Lengua Extranjera, y Matemática 1.° a 6.° de Secundaria (25-12-2026); las
+ * demás áreas de Secundaria se agregan por tandas. Cada banco se baja recién
+ * cuando el maestro pide las preguntas: son cientos de textos
  * que no tienen por qué pesar en el cuaderno de quien no los usa.
  */
 
@@ -79,6 +77,18 @@ const BANCOS = [
       (g < 4 ? import('./cienciasSociales1a3.js') : import('./cienciasSociales4a6.js')).then(
         (m) => m[`CIENCIAS_SOCIALES_${g}`],
       ),
+  },
+  {
+    area: /tecnica tecnologica/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) => import('./tecnicaTecnologica.js').then((m) => m[`TECNICA_TECNOLOGICA_${g}`]),
+  },
+  {
+    area: /valores/,
+    nivel: (nivel) => !/secundaria|inicial|especial/.test(nivel),
+    grados: [1, 2, 3, 4, 5, 6],
+    cargar: (g) => import('./valores.js').then((m) => m[`VALORES_${g}`]),
   },
   {
     area: /artes plasticas/,
