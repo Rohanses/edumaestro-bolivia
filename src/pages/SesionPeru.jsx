@@ -11,6 +11,8 @@ import {
   INSTRUMENTOS,
   competencia,
   competenciasDe,
+  desempenosDe,
+  estandarDe,
 } from '../lib/peru/cneb.js'
 import {
   EJEMPLOS,
@@ -69,8 +71,10 @@ function Seccion({ numero, titulo, children }) {
   )
 }
 
-function Proposito({ area, valor, onChange, onQuitar, indice }) {
+function Proposito({ area, grado, valor, onChange, onQuitar, indice }) {
   const comp = competencia(area, valor.competencia)
+  const desempenos = comp ? desempenosDe(comp.id, grado) : []
+  const estandar = comp ? estandarDe(comp.id, grado) : null
   const set = (k, v) => onChange({ ...valor, [k]: v })
   const alternarCapacidad = (c) =>
     set(
@@ -119,6 +123,51 @@ function Proposito({ area, valor, onChange, onQuitar, indice }) {
             </label>
           ))}
         </fieldset>
+      )}
+      {comp && (
+        <div className="space-y-1.5 rounded-xl bg-surface p-3">
+          <p className="text-sm font-medium text-slate-700">
+            Desempeños de {grado} grado de Primaria (CNEB)
+          </p>
+          {desempenos.length > 0 ? (
+            <>
+              {desempenos.map((d) => (
+                <button
+                  key={d.texto}
+                  type="button"
+                  onClick={() => set('desempeno', d.texto)}
+                  className={`block w-full rounded-lg border px-3 py-2 text-left text-sm ${
+                    valor.desempeno === d.texto
+                      ? 'border-primary bg-card text-primary'
+                      : 'border-border bg-card text-slate-700 hover:border-primary'
+                  }`}
+                >
+                  {d.texto}
+                </button>
+              ))}
+              <p className="text-xs text-amber-800">
+                Son resúmenes del desempeño oficial
+                {desempenos[0].pagina
+                  ? ` (Programa curricular de Primaria, pág. ${desempenos[0].pagina})`
+                  : ''}
+                : tócalo para usarlo y precísalo a tu contexto.
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-slate-500">
+              Los desempeños de esta competencia para este grado aún no están cargados. Escríbelo
+              desde el Programa curricular.
+            </p>
+          )}
+          {estandar && (
+            <details className="text-xs text-slate-600">
+              <summary className="cursor-pointer">
+                Estándar del ciclo (lo que se espera al terminarlo)
+              </summary>
+              <p className="mt-1">{estandar.texto}</p>
+            </details>
+          )}
+        </div>
       )}
       <Texto
         label="Desempeño precisado"
@@ -371,6 +420,7 @@ export default function SesionPeru() {
             key={i}
             indice={i}
             area={s.datos.area}
+            grado={s.datos.grado}
             valor={p}
             onChange={(v) =>
               setS((x) => ({ ...x, propositos: x.propositos.map((y, j) => (j === i ? v : y)) }))

@@ -1,0 +1,144 @@
+area,competencia,tipo,ciclo,grado,texto,pagina_fuente,estado
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",capacidad,,,Traduce datos y condiciones a expresiones algebraicas y gráficas,242,literal
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",capacidad,,,Comunica su comprensión sobre las relaciones algebraicas,242,literal
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",capacidad,,,Usa estrategias y procedimientos para encontrar equivalencias y reglas generales,242,literal
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",capacidad,,,Argumenta afirmaciones sobre relaciones de cambio y equivalencia,242,literal
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",estandar,III,,Resuelve problemas de equivalencias o regularidades con igualdades de sumas o restas y con patrones de repetición o aditivos,246,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",estandar,IV,,"Resuelve problemas con dos equivalencias o regularidades mediante igualdades aditivas o multiplicativas, tablas y patrones que combinan criterios",248,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",estandar,V,,"Resuelve problemas de equivalencias, regularidades y cambio con ecuaciones de cuatro operaciones, desigualdades, proporcionalidad y términos generales de patrones",250,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,1,Relaciona dos grupos de hasta diez objetos en una balanza y los expresa como igualdades con sumas,246,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,1,Forma patrones de repetición y aditivos crecientes hasta 20 (de 1 en 1 y de 2 en 2) con material concreto y explica cómo continúan,246,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,1,Explica qué añadir a un lado de la balanza para equilibrarla usando conteo o descomposición aditiva,246,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,2,Relaciona grupos de hasta veinte objetos en igualdades con sumas o restas,247,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,2,Crea patrones de repetición de dos criterios y aditivos crecientes o decrecientes con números de hasta 2 cifras,247,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,III,2,Usa conteo o descomposición aditiva para mantener el equilibrio y explica cómo continúa el patrón,247,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,3,"Relaciona grupos de hasta veinte objetos en igualdades con sumas, restas o multiplicaciones",248,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,3,"Transforma datos regulares en patrones perceptuales o de cambio de posición, y en patrones aditivos de hasta 3 cifras",248,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,3,Representa un mismo patrón de distintas formas (figuras o letras tipo ABA) y describe el cambio de una magnitud con tablas o dibujos,248,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,4,"Relaciona datos de hasta dos equivalencias en igualdades con sumas, restas, multiplicaciones o divisiones",249,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,4,"Crea patrones perceptuales y de simetría, y patrones aditivos o multiplicativos de hasta 4 cifras",249,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,4,"Expresa la regla de un patrón y una igualdad con término desconocido, distinguiendo el signo igual de un resultado",249,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,IV,4,"Describe la relación de cambio entre dos magnitudes con tablas o dibujos, usando duplicar, repartir o relaciones inversas",249,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,5,"Relaciona datos y valores desconocidos en ecuaciones simples (x + a = b) con números naturales, o en tablas de proporcionalidad",250,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,5,Transforma regularidades en patrones de simetría o traslación y en patrones aditivos de segundo orden,250,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,5,"Expresa la regla de un patrón de segundo orden y la proporcionalidad como cambio constante, usando letras",250,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,5,Usa propiedades de la igualdad para hallar incógnitas o valores proporcionales y justifica términos no inmediatos,250,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,6,"Relaciona equivalencias, desequilibrios y variaciones en ecuaciones de cuatro operaciones, desigualdades con naturales o decimales y proporcionalidad directa",251,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,6,"Transforma regularidades en patrones de traslación y giros, y en patrones aditivos o multiplicativos",251,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,6,"Expresa el término general de un patrón (p. ej., 2, 5, 8, 11: el triple menos 1) y condiciones con los signos > y <",251,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de regularidad, equivalencia y cambio",desempeno,V,6,"Halla la regla de un patrón o valores que cumplen una desigualdad o proporcionalidad, usando propiedades de la igualdad",251,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",capacidad,,,Modela objetos con formas geométricas y sus transformaciones,253,literal
+Matemática,"Resuelve problemas de forma, movimiento y localización",capacidad,,,Comunica su comprensión sobre las formas y relaciones geométricas,253,literal
+Matemática,"Resuelve problemas de forma, movimiento y localización",capacidad,,,Usa estrategias y procedimientos para orientarse en el espacio,253,literal
+Matemática,"Resuelve problemas de forma, movimiento y localización",capacidad,,,Argumenta afirmaciones sobre relaciones geométricas,253,literal
+Matemática,"Resuelve problemas de forma, movimiento y localización",estandar,III,,"Modela objetos del entorno con formas 2D y 3D, su posición y desplazamientos; describe sus elementos y traza recorridos en cuadriculados",256,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",estandar,IV,,"Modela objetos con formas 2D y 3D, sus propiedades y su ubicación en el plano; traslada figuras en cuadrículas y elabora croquis",258,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",estandar,V,,"Modela objetos con formas 2D y 3D y sus ampliaciones, reducciones o giros; clasifica prismas, triángulos, cuadriláteros y círculos con lenguaje geométrico",260,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,1,"Expresa con material y dibujos caras, vértices, lados rectos y curvos, y si los objetos ruedan o se sostienen",256,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,1,"Compara longitudes con términos como ""más largo que"" o ""más corto que"" usando material concreto",256,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,1,"Describe posiciones (arriba, abajo, encima, debajo) tomando su cuerpo como referencia",256,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,1,"Mide longitudes con unidades no convencionales (dedos, pasos, palillos)",256,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,2,"Expresa con material y dibujos el número de puntas, caras, formas de las caras, lados y vértices",257,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,2,"Comprende que la longitud se conserva al romper, enrollar o flexionar un objeto",257,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,2,"Describe desplazamientos con flechas y expresiones como ""sube"" o ""a la derecha"" desde un punto de referencia",257,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,III,2,"Mide longitudes con manos, pasos o pies",257,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,3,Mide la longitud con distintas unidades y compara superficies conservándolas,258,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,3,Compara capacidades y reconoce que la cantidad se conserva al cambiar de recipiente,258,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,3,Expresa con gráficos desplazamientos y posiciones respecto de objetos fijos,258,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,3,"Construye figuras simétricas por doblado, recorte o cuadrículas",258,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,4,"Expresa perímetro, capacidad y superficie comparando y conservando medidas",259,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,4,Expresa con croquis traslaciones y desplazamientos de lugares cercanos,259,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,4,"Mide ángulos respecto al ángulo recto, longitud, perímetro, superficie y capacidad (litros y fracciones)",259,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,IV,4,Explica que un cubo se construye con una plantilla de 6 cuadrados iguales,259,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,5,"Expresa con gráficos perímetro, longitud, capacidad y superficie, y su conservación",260,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,5,"Describe desplazamientos en croquis, y ampliaciones, reducciones y reflexiones en el plano cartesiano",260,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,5,Convierte unidades de longitud y ordena objetos por longitud aplicando la propiedad transitiva,260,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,5,Justifica relaciones entre formas y sus desarrollos en el plano con ejemplos y gráficos,260,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,6,"Expresa con gráficos perímetro, volumen de sólidos y área como propiedades medibles",261,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,6,"Describe posiciones con croquis, puntos cardinales y coordenadas; ampliaciones, reducciones y giros en el plano cartesiano",261,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,6,"Construye ángulos y desarrollos de sólidos; mide con regla, compás y transportador",261,"resumen fiel, verificar texto literal"
+Matemática,"Resuelve problemas de forma, movimiento y localización",desempeno,V,6,"Afirma que dos rectángulos pueden tener igual perímetro y distinta área, y que el área del triángulo es la mitad de un paralelogramo",261,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,capacidad,,,Representa datos con gráficos y medidas estadísticas o probabilísticas,263,literal
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,capacidad,,,Comunica su comprensión de los conceptos estadísticos y probabilísticos,263,literal
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,capacidad,,,Usa estrategias y procedimientos para recopilar y procesar datos,263,literal
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,capacidad,,,Sustenta conclusiones o decisiones con base en la información obtenida,263,literal
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,estandar,III,,"Resuelve problemas con datos cualitativos de su interés organizados en listas, tablas de conteo, pictogramas y barras simples",266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,estandar,IV,,"Resuelve problemas con datos de encuestas en tablas, pictogramas y barras con escala; usa la moda e interpreta tablas de doble entrada",267,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,estandar,V,,"Resuelve problemas con variables cualitativas o discretas usando tablas de doble entrada, barras dobles, líneas, moda y probabilidad como fracción",269,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,1,Representa datos cualitativos con pictogramas (un símbolo = una unidad) y barras verticales sin escala,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,1,"Usa las nociones ""siempre"", ""a veces"" y ""nunca"" para sucesos cotidianos",266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,1,Lee tablas de conteo y gráficos para señalar la mayor frecuencia,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,1,Recopila datos con preguntas sencillas y los organiza en listas o tablas simples,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,2,Representa datos con pictogramas (un símbolo = una o dos unidades) y barras verticales sin escala,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,2,Expresa sucesos cotidianos como posibles o imposibles,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,2,"Lee tablas, pictogramas y barras para indicar mayor o menor frecuencia",266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,III,2,Recopila datos con preguntas y explica sus decisiones con la información obtenida,266,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,3,"Representa datos con pictogramas (un símbolo = más de una unidad) y barras con escala de 2, 5 o 10",267,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,3,"Expresa sucesos como seguro, posible o imposible",267,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,3,"Lee tablas de frecuencia absoluta, barras con escala y pictogramas con equivalencias",267,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,3,Recopila datos con encuestas o entrevistas cortas y predice la ocurrencia de un suceso,267,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,4,"Representa datos con pictogramas, barras con escala múltiplo de 10 y la moda como mayor frecuencia",268,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,4,"Expresa sucesos como seguro, más probable o menos probable",268,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,4,"Lee gráficos con escala, tablas de doble entrada y pictogramas con equivalencias",268,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,IV,4,Recopila datos con encuestas y los organiza en tablas de doble entrada,268,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,5,"Representa variables cualitativas y discretas con pictogramas y barras, usando moda y media como punto de equilibrio",269,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,5,"Expresa sucesos como seguro, más probable o menos probable",269,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,5,"Lee barras con escala, tablas de doble entrada y pictogramas del mismo conjunto de datos",269,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,5,Recopila datos y predice la mayor o menor frecuencia,269,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,6,"Representa variables con barras dobles y gráficos de líneas, usando moda y media",270,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,6,Determina resultados posibles de una situación aleatoria y expresa su probabilidad como fracción,270,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,6,"Lee tablas de doble entrada, barras dobles y datos de fuentes diversas",270,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de gestión de datos e incertidumbre,desempeno,V,6,"Recopila datos y predice tendencias o sucesos, justificando sus decisiones",270,"resumen fiel, verificar texto literal"
+Matemática,Resuelve problemas de cantidad,capacidad,,,Traduce cantidades a expresiones numéricas,230-241,capacidad del CNEB; confirmar contra la fuente
+Matemática,Resuelve problemas de cantidad,capacidad,,,Comunica su comprensión sobre los números y las operaciones,230-241,capacidad del CNEB; confirmar contra la fuente
+Matemática,Resuelve problemas de cantidad,capacidad,,,Usa estrategias y procedimientos de estimación y cálculo,230-241,capacidad del CNEB; confirmar contra la fuente
+Matemática,Resuelve problemas de cantidad,capacidad,,,Argumenta afirmaciones sobre las relaciones numéricas y las operaciones,230-241,capacidad del CNEB; confirmar contra la fuente
+Matemática,Resuelve problemas de cantidad,estandar,III,,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,estandar,IV,,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,estandar,V,,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,III,1,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,III,2,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,IV,3,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,IV,4,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,V,5,,230-241,PENDIENTE: cargar del programa oficial
+Matemática,Resuelve problemas de cantidad,desempeno,V,6,,230-241,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,Obtiene información del texto oral,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,Infiere e interpreta información del texto oral,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,"Adecúa, organiza y desarrolla las ideas de forma coherente y cohesionada",144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,Utiliza recursos no verbales y paraverbales de forma estratégica,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,Interactúa estratégicamente con distintos interlocutores,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,capacidad,,,"Reflexiona y evalúa la forma, el contenido y contexto del texto oral",144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Se comunica oralmente en su lengua materna,estandar,III,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,estandar,IV,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,estandar,V,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,III,1,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,III,2,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,IV,3,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,IV,4,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,V,5,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Se comunica oralmente en su lengua materna,desempeno,V,6,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,capacidad,,,Obtiene información del texto escrito,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,capacidad,,,Infiere e interpreta información del texto,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,capacidad,,,"Reflexiona y evalúa la forma, el contenido y contexto del texto",144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,estandar,III,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,estandar,IV,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,estandar,V,,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,III,1,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,III,2,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,IV,3,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,IV,4,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,V,5,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Lee diversos tipos de textos escritos en su lengua materna,desempeno,V,6,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,capacidad,,,Adecúa el texto a la situación comunicativa,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Escribe diversos tipos de textos en su lengua materna,capacidad,,,Organiza y desarrolla las ideas de forma coherente y cohesionada,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Escribe diversos tipos de textos en su lengua materna,capacidad,,,Utiliza convenciones del lenguaje escrito de forma pertinente,144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Escribe diversos tipos de textos en su lengua materna,capacidad,,,"Reflexiona y evalúa la forma, el contenido y contexto del texto escrito",144-177,capacidad del CNEB; confirmar contra la fuente
+Comunicación,Escribe diversos tipos de textos en su lengua materna,estandar,III,,Adecúa el texto al propósito y destinatario según su experiencia; organiza ideas en torno a un tema; usa algunos conectores y vocabulario frecuente; separa palabras con recursos ortográficos básicos,"CNEB 2016, documento general","resumen fiel, verificar texto literal"
+Comunicación,Escribe diversos tipos de textos en su lengua materna,estandar,IV,,"Adecúa el texto con su experiencia y una fuente; organiza ideas en párrafos; usa algunos conectores, referentes y vocabulario variado, con recursos ortográficos básicos","CNEB 2016, documento general","resumen fiel, verificar texto literal"
+Comunicación,Escribe diversos tipos de textos en su lengua materna,estandar,V,,"Adecúa el texto a destinatario, propósito y registro con algunas fuentes; organiza ideas en párrafos; usa conectores, referentes, vocabulario variado y recursos ortográficos","CNEB 2016, documento general","resumen fiel, verificar texto literal"
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,III,1,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,III,2,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,IV,3,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,IV,4,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,V,5,,144-177,PENDIENTE: cargar del programa oficial
+Comunicación,Escribe diversos tipos de textos en su lengua materna,desempeno,V,6,,144-177,PENDIENTE: cargar del programa oficial
