@@ -8,6 +8,7 @@ import {
   PLANES,
   PRECIOS_CONFIRMADOS,
   SESIONES_GRATIS,
+  enlaceDePago,
   soles,
 } from '../lib/peru/oferta.js'
 
@@ -114,13 +115,24 @@ export default function PeruInicio() {
             <p className="text-3xl font-bold text-slate-800">{soles(p.precio)}</p>
             <p className="text-sm text-slate-500">por {p.periodo}</p>
             <p className="text-sm text-slate-700">{p.nota}</p>
-            <button
-              type="button"
-              disabled={!COBRO_ACTIVO}
-              className="mt-2 w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            >
-              {COBRO_ACTIVO ? 'Elegir' : 'Pronto'}
-            </button>
+            {enlaceDePago(p.id) ? (
+              <a
+                href={enlaceDePago(p.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
+              >
+                Elegir
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="mt-2 w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Pronto
+              </button>
+            )}
           </Card>
         ))}
       </div>
