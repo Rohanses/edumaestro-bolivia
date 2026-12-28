@@ -1,7 +1,6 @@
 import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
-import babel from '@rolldown/plugin-babel'
+import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -247,17 +246,12 @@ export default defineConfig({
   plugins: [
     paginaChispa(),
     react(),
-    // React Compiler (28-12-2026): memoriza solo componentes y valores, así una
-    // pantalla no se vuelve a dibujar entera por cada tecla. En celulares
-    // baratos es donde más se nota (Cuaderno, Nuevo PDC, juegos).
-    // Sólo componentes (.jsx) y hooks (use*.js): los .js de datos (bancos de
-    // juegos, catálogos) no tienen nada que memorizar y pasarlos por Babel
-    // triplicaba el tiempo del build.
-    babel({
-      include: [/\.jsx$/, /[\\/]use[A-Z][^\\/]*\.js$/],
-      presets: [reactCompilerPreset()],
-      parallel: true,
-    }),
+    // SIN React Compiler (28-12-2026). Se probó junto con Vite 8 y rompió el
+    // editor del PDC en las pruebas E2E: en ModalTemas (PanelMaterias.jsx) el
+    // compilador sacó `area.area` de dentro de una función a la comprobación de
+    // su caché, que corre en cada render, y con el modal cerrado (`area` null)
+    // la pantalla se caía. Con 300+ componentes no hay cómo revisar a mano
+    // dónde más pasa; no vale el riesgo para lo que gana.
     tailwindcss(),
     VitePWA({
       // 'prompt' y no 'autoUpdate': con autoUpdate la versión nueva recargaba la
