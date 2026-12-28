@@ -192,6 +192,10 @@ export const inicialLector = () => ({
   fallos: [],
   // ¿Volvió a mirar el texto? Entonces lo que conteste cuenta «con ayuda».
   miro: false,
+  // 🎤 ¿Leyó con el micrófono? Al terminar, el adulto revisa las trabas que
+  // propuso el celular antes de las preguntas (revisarVoz).
+  escucha: false,
+  revisarVoz: false,
 })
 
 /** Palabras por minuto y precisión (0 a 100). */
@@ -239,6 +243,12 @@ export function revisarLector(r, v) {
       ok: false,
       espera: true,
       msg: 'Cuando termine de leer, toque «Terminó». Puede marcar las trabas después.',
+    }
+  if (v.revisarVoz)
+    return {
+      ok: false,
+      espera: true,
+      msg: 'Revise las palabras en rojo y toque «Ya revisé».',
     }
   if ((r.preguntas ?? []).length && !preguntasListas(r, v))
     return {
