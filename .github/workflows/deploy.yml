@@ -13,6 +13,15 @@ on:
     types: [completed]
   workflow_dispatch:
 
+# DE UNO EN UNO (28-12-2026). Al publicar 5 PR seguidos corrieron 5 deploys a
+# la vez: cada uno subía sus archivos y borraba los del otro, y en el sitio
+# quedó el index.html de un deploy viejo (el del PR #251 no llegó). Con esto,
+# un deploy espera a que termine el anterior; si se juntan varios en espera,
+# GitHub deja sólo el más nuevo, que ya trae todo lo de main.
+concurrency:
+  group: desplegar-hostinger
+  cancel-in-progress: false
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
