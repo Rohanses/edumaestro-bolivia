@@ -78,6 +78,7 @@ import AdminCompras from '../components/AdminCompras.jsx'
 import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
 import AdminImportarFamilias from '../components/AdminImportarFamilias.jsx'
 import AdminTalleres from '../components/AdminTalleres.jsx'
+import AdminErrores from '../components/AdminErrores.jsx'
 import MiniaturaComprobante from '../components/MiniaturaComprobante.jsx'
 import {
   EVENTOS_DESCARGA,
@@ -99,6 +100,7 @@ const TABS = [
   { id: 'tutoriales', label: '🎬 Tutoriales' },
   { id: 'moderacion', label: '🛡️ Moderación' },
   { id: 'adaptaciones', label: '♿ Adaptaciones' },
+  { id: 'errores', label: '🐞 Errores' },
 ]
 
 // Los segmentos del panel. El orden es el del trabajo diario: primero a quién
@@ -191,6 +193,7 @@ export default function Admin() {
       {tab === 'tutoriales' && <AdminTutoriales />}
       {tab === 'moderacion' && <Moderacion />}
       {tab === 'adaptaciones' && <BancoAdaptaciones />}
+      {tab === 'errores' && <AdminErrores />}
     </div>
   )
 }

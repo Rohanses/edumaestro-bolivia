@@ -2249,3 +2249,34 @@
 .juegos-familia button.patio-boton .m-flecha {
   color: #fff;
 }
+/* 🎤 Cronómetro lector con micrófono */
+.pt-pal.oida {
+  background: #d9f2dd;
+  color: #1d5b2a;
+}
+.pt-empezar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pt-escucha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pt-tinta);
+  background: #eef6ff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0;
+}
+.pt-escucha p {
+  margin: 0;
+}
+.pt-escucha-nota {
+  display: block;
+  font-size: 13px;
+  color: var(--pt-tinta);
+  opacity: 0.8;
+}

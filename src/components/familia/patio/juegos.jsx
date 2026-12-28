@@ -12,6 +12,8 @@ import * as TR from '../../../lib/juegosFamilia/patio/tren.js'
 import * as O from '../../../lib/juegosFamilia/patio/ordenes.js'
 import * as L from '../../../lib/juegosFamilia/patio/lector.js'
 import * as HI from '../../../lib/juegosFamilia/patio/historietas.js'
+import * as ES from '../../../lib/juegosFamilia/patio/escucha.js'
+import { useEscucha } from './useEscucha.js'
 import * as A from '../../../lib/juegosFamilia/abaco.js'
 import { Soroban, TutorialAbaco } from '../Abaco.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -891,6 +893,8 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
   const [ahora, setAhora] = useState(0)
   // La vez pasada se lee una sola vez: al guardar la de hoy no debe cambiar.
   const [antes] = useState(() => vezPasada(hijo, grado))
+  const voz = useEscucha()
+  const oyendo = v.fase === 'leyendo' && v.escucha
   useEffect(() => {
     if (v.fase !== 'leyendo') return undefined
     const t = setInterval(() => setAhora(Date.now()), 500)
@@ -911,9 +915,34 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
     const trabas = v.trabas.includes(k) ? v.trabas.filter((x) => x !== k) : [...v.trabas, k]
     setValor({ ...v, trabas })
   }
+  const empezar = (escucha) => {
+    const t = Date.now()
+    setAhora(t)
+    if (escucha) voz.empezar()
+    setValor({ ...v, fase: 'leyendo', inicio: t, escucha })
+  }
+  // Al terminar con el micrófono, las palabras que no oyó quedan marcadas y el
+  // texto se queda a la vista para que el adulto las revise antes de las
+  // preguntas: el celular propone, el adulto decide.
+  const terminar = () => {
+    const segundos = Math.max(1, Math.round((Date.now() - v.inicio) / 1000))
+    if (!v.escucha) {
+      setValor({ ...v, fase: 'listo', segundos })
+      return
+    }
+    voz.parar()
+    const propuestas = ES.trabasPropuestas(reto.palabras, voz.oido)
+    const trabas = [...new Set([...v.trabas, ...propuestas])].sort((a, b) => a - b)
+    setValor({ ...v, fase: 'listo', segundos, trabas, revisarVoz: true })
+  }
+  // Se oyó el final del texto: el reloj para solo.
+  useEffect(() => {
+    if (oyendo && voz.oido && ES.terminoDeLeer(reto.palabras, voz.oido)) terminar()
+  }, [voz.oido]) // eslint-disable-line react-hooks/exhaustive-deps -- sólo cuando entiende algo nuevo
+  const leidas = oyendo ? new Set(ES.palabrasLeidas(reto.palabras, voz.oido)) : null
   // Terminó de leer: el texto se tapa para las preguntas (dueño, 19-11-2026).
   const conPreguntas = v.fase === 'listo' && (reto.preguntas ?? []).length > 0
-  const oculto = conPreguntas && !v.miro && !listo
+  const oculto = conPreguntas && !v.miro && !listo && !v.revisarVoz
   return (
     <div className="pt-area">
       {oculto ? (
@@ -934,7 +963,7 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
             <button
               key={k}
               type="button"
-              className={`pt-pal ${v.trabas.includes(k) ? 'traba' : ''}`}
+              className={`pt-pal ${v.trabas.includes(k) ? 'traba' : leidas?.has(k) ? 'oida' : ''}`}
               disabled={listo || v.fase === 'antes'}
               onClick={() => marcar(k)}
             >
@@ -943,39 +972,59 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
           ))}
         </div>
       )}
+      {oyendo ? (
+        <p className="pt-escucha" aria-live="polite">
+          {voz.escuchando
+            ? '🎤 Escuchando… lee en voz alta, con calma.'
+            : voz.error === 'permiso'
+              ? '🎤 El celular no tiene permiso para el micrófono. Mamá o papá: toque las palabras donde se trabó y luego «Terminó».'
+              : '🎤 El micrófono se cortó. Sigan leyendo: mamá o papá toca las trabas y luego «Terminó».'}
+        </p>
+      ) : null}
+      {v.revisarVoz && !listo ? (
+        <div className="pt-escucha">
+          <p>
+            🎤 En rojo están las palabras que el celular no escuchó bien. Si alguna sí la leyó bien,
+            tóquela para quitar la marca.
+          </p>
+          <button
+            type="button"
+            className="pt-btn"
+            onClick={() => setValor({ ...v, revisarVoz: false })}
+          >
+            ✓ Ya revisé
+          </button>
+        </div>
+      ) : null}
       <div className="pt-reloj">
         <span className="pt-seg" aria-live="off">
           ⏱️ {Math.floor(seg / 60)}:{String(seg % 60).padStart(2, '0')}
         </span>
         {v.fase === 'antes' ? (
-          <button
-            type="button"
-            className="pt-btn"
-            onClick={() => {
-              const t = Date.now()
-              setAhora(t)
-              setValor({ ...v, fase: 'leyendo', inicio: t })
-            }}
-          >
-            ▶ Empezar
-          </button>
+          <div className="pt-empezar">
+            <button type="button" className="pt-btn" onClick={() => empezar(false)}>
+              ▶ Empezar
+            </button>
+            {voz.disponible ? (
+              <button type="button" className="pt-btn sec" onClick={() => empezar(true)}>
+                🎤 Empezar y que el celular escuche
+              </button>
+            ) : null}
+          </div>
         ) : v.fase === 'leyendo' ? (
-          <button
-            type="button"
-            className="pt-btn pt-parar"
-            onClick={() =>
-              setValor({
-                ...v,
-                fase: 'listo',
-                segundos: Math.max(1, Math.round((Date.now() - v.inicio) / 1000)),
-              })
-            }
-          >
+          <button type="button" className="pt-btn pt-parar" onClick={terminar}>
             ⏹ Terminó
           </button>
         ) : null}
       </div>
-      {m ? (
+      {v.fase === 'antes' && voz.disponible ? (
+        <small className="pt-escucha-nota">
+          Con 🎤 el celular escucha, marca solo las palabras y para el reloj al final. Puede
+          equivocarse: usted revisa al terminar. La voz la procesa el servicio de voz del celular y
+          pdcfaster no la guarda.
+        </small>
+      ) : null}
+      {m && !v.revisarVoz ? (
         <div className="pt-medida">
           <div>
             <b>{m.ppm}</b>
@@ -995,7 +1044,7 @@ function AreaLector({ reto, valor, setValor, listo, hijo, grado }) {
           ) : null}
         </div>
       ) : null}
-      {conPreguntas ? (
+      {conPreguntas && !v.revisarVoz ? (
         <PreguntasLector reto={reto} v={v} setValor={setValor} listo={listo} grado={grado} />
       ) : null}
     </div>
@@ -1244,8 +1293,7 @@ function AreaHistorieta({ reto, valor, setValor, listo, nivel }) {
   const decirPalabra = (w) => hablar(w.replace(/[¡!¿?.,;:«»…]/g, ''))
   const h = reto.h
   const v = reto.tipo === 'leer' ? (valor?.v ?? 0) : null
-  const leer = (textos) =>
-    leerEnVoz(textos, (x) => vivo.current && setLuz(x), null)
+  const leer = (textos) => leerEnVoz(textos, (x) => vivo.current && setLuz(x), null)
   // 🌱: Kusi lee cada viñeta al abrirla; en las preguntas, la pregunta y las respuestas.
   useEffect(() => {
     if (nivel !== 'N' || pensar) return
@@ -1258,7 +1306,11 @@ function AreaHistorieta({ reto, valor, setValor, listo, nivel }) {
     return (
       <div className="pt-area hc-preg">
         {nivel !== 'L' ? (
-          <button type="button" className="pt-btn sec" onClick={() => leer([reto.q, ...reto.opciones])}>
+          <button
+            type="button"
+            className="pt-btn sec"
+            onClick={() => leer([reto.q, ...reto.opciones])}
+          >
             🔊 Escuchar la pregunta
           </button>
         ) : null}
@@ -1315,7 +1367,11 @@ function AreaHistorieta({ reto, valor, setValor, listo, nivel }) {
           ◀
         </button>
         {nivel === 'N' ? (
-          <button type="button" className="pt-btn sec" onClick={() => leer(HI.textosVineta(h.V[v]))}>
+          <button
+            type="button"
+            className="pt-btn sec"
+            onClick={() => leer(HI.textosVineta(h.V[v]))}
+          >
             🔊 Otra vez
           </button>
         ) : nivel === 'P' ? (

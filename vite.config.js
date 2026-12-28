@@ -115,6 +115,9 @@ const swDeChispa = () => {
           globPatterns: [...archivos, 'index.html', 'chispa.html', 'icons/*.png'],
           globIgnores: WORKBOX.globIgnores,
           swDest: 'dist/sw-chispa.js',
+          // Los avisos al celular («¿10 minutos de CHISPA hoy?», 28-12-2026):
+          // el service worker es quien los recibe aunque la app esté cerrada.
+          importScripts: ['/push-chispa.js'],
           navigateFallback: 'index.html',
           dontCacheBustURLsMatching: /^assets\//,
           mode: 'production',
@@ -252,15 +255,21 @@ const WORKBOX = {
 export default defineConfig({
   define: { __VERSION_APP__: JSON.stringify(versionApp) },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Separa las librerías del código de la app. Antes viajaban en un mismo
         // chunk: al cambiar una línea propia, el usuario volvía a descargar
         // React + Supabase enteros. Ahora esos archivos conservan su hash entre
-        // despliegues y se sirven desde la caché del navegador.
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-supabase': ['@supabase/supabase-js'],
+        // despliegues y se sirven desde la caché del navegador. (Vite 8 arma con
+        // Rolldown, que ya no acepta `manualChunks` como objeto.)
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+            },
+            { name: 'vendor-supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+          ],
         },
       },
     },
@@ -269,6 +278,12 @@ export default defineConfig({
     paginaChispa(),
     archivosOcr(),
     react(),
+    // SIN React Compiler (28-12-2026). Se probó junto con Vite 8 y rompió el
+    // editor del PDC en las pruebas E2E: en ModalTemas (PanelMaterias.jsx) el
+    // compilador sacó `area.area` de dentro de una función a la comprobación de
+    // su caché, que corre en cada render, y con el modal cerrado (`area` null)
+    // la pantalla se caía. Con 300+ componentes no hay cómo revisar a mano
+    // dónde más pasa; no vale el riesgo para lo que gana.
     tailwindcss(),
     VitePWA({
       // 'prompt' y no 'autoUpdate': con autoUpdate la versión nueva recargaba la
