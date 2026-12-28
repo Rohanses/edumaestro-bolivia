@@ -39,6 +39,7 @@ import { EVENTO_SESION } from '../lib/peru/metricas.js'
 import { COBRO_ACTIVO } from '../lib/peru/oferta.js'
 import { useNavigate } from 'react-router-dom'
 import { proponerParaProposito } from '../lib/peru/proponerCriterios.js'
+import { proponerMomentos } from '../lib/peru/proponerMomentos.js'
 import {
   GRUPOS,
   LENGUAS,
@@ -616,6 +617,28 @@ export default function SesionPeru() {
       </Seccion>
 
       <Seccion numero="VI" titulo="Momentos de la sesión">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            const { momentos, propuestos } = proponerMomentos(s)
+            if (!propuestos.length) {
+              toast(
+                'Los tres momentos ya tienen actividades. Borra uno para que lo proponga.',
+                'info',
+              )
+              return
+            }
+            setS((x) => ({ ...x, momentos }))
+            toast('Listo: revísalo y ajústalo a tu aula.', 'success')
+          }}
+        >
+          ✨ Proponer actividades para los momentos vacíos
+        </Button>
+        <p className="text-xs text-slate-500">
+          Parte de la situación, el propósito, los criterios y la lengua que elegiste. No borra lo
+          que ya escribiste.
+        </p>
         {[
           ['inicio', 'Inicio', 'Saberes previos, problematización, propósito y criterios.'],
           ['desarrollo', 'Desarrollo', 'Actividades, acompañamiento y retroalimentación.'],
