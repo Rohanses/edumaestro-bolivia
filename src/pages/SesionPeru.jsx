@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import Input from '../components/ui/Input.jsx'
@@ -22,6 +22,18 @@ import {
   sesionVacia,
 } from '../lib/peru/sesionPeru.js'
 import { descargarArchivo } from '../lib/descargarArchivo.js'
+import {
+  borrarSesion,
+  completar as completarSesion,
+  copiaDe,
+  guardarBorrador,
+  guardarSesion,
+  leerBorrador,
+  listarSesiones,
+  nuevoId,
+  recordarDocente,
+  sesionNueva,
+} from '../lib/peru/misSesiones.js'
 import { track } from '../lib/analytics.js'
 import { EVENTO_SESION } from '../lib/peru/metricas.js'
 import { COBRO_ACTIVO } from '../lib/peru/oferta.js'
@@ -253,10 +265,79 @@ function Proposito({ area, grado, valor, onChange, onQuitar, indice }) {
   )
 }
 
+function MisSesiones({ guardadas, idActual, onGuardar, onAbrir, onCopiar, onBorrar }) {
+  return (
+    <Card className="space-y-2 p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-slate-700">Mis sesiones</p>
+        <Button variant="secondary" size="sm" onClick={onGuardar}>
+          Guardar esta sesión
+        </Button>
+      </div>
+      {guardadas.length === 0 ? (
+        <p className="text-xs text-slate-500">
+          Lo que escribes se guarda solo en este equipo mientras trabajas. Al descargar el Word, la
+          sesión queda aquí para abrirla o copiarla otro día.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {guardadas.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium text-slate-700">
+                  {e.id === idActual ? '✏️ ' : ''}
+                  {e.titulo}
+                </span>
+                <span className="text-xs text-slate-500">
+                  {e.area} · {e.grado} grado de Primaria ·{' '}
+                  {new Date(e.guardada).toLocaleDateString('es-PE')}
+                </span>
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => onAbrir(e)}>
+                Abrir
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => onCopiar(e)}>
+                Copiar
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => onBorrar(e)}>
+                Borrar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-slate-400">
+        Se guardan en este celular o computadora, no en tu cuenta.
+      </p>
+    </Card>
+  )
+}
+
 export default function SesionPeru() {
   const { toast } = useToast()
   const navigar = useNavigate()
-  const [s, setS] = useState(sesionVacia)
+  // Al entrar se recupera lo que quedó escrito (o una sesión nueva con los datos del docente).
+  const [inicial] = useState(() => leerBorrador() ?? { id: nuevoId(), sesion: sesionNueva() })
+  const [idActual, setIdActual] = useState(inicial.id)
+  const [s, setS] = useState(inicial.sesion)
+  const [guardadas, setGuardadas] = useState(listarSesiones)
+  useEffect(() => {
+    const t = setTimeout(() => guardarBorrador(idActual, s), 500)
+    return () => clearTimeout(t)
+  }, [idActual, s])
+  const empezar = (sesion) => {
+    setIdActual(nuevoId())
+    setS(sesion)
+    window.scrollTo?.({ top: 0, behavior: 'smooth' })
+  }
+  const guardarAhora = () => {
+    setGuardadas(guardarSesion(idActual, s))
+    recordarDocente(s)
+  }
+  const abrir = (e) => {
+    setIdActual(e.id)
+    setS(completarSesion(e.sesion))
+  }
   const [bajando, setBajando] = useState(false)
   const [region, setRegion] = useState('Puno')
   const situaciones = situacionesPara({ region, area: s.datos.area, grado: s.datos.grado })
@@ -287,7 +368,7 @@ export default function SesionPeru() {
 
   const usarEjemplo = (id) => {
     const e = cargarEjemplo(id)
-    if (e) setS(e)
+    if (e) empezar(sesionNueva(undefined, e))
   }
 
   const descargar = async () => {
@@ -308,6 +389,7 @@ export default function SesionPeru() {
       const { generarDocxSesionPeruBlob } = await import('../lib/peru/docxSesionPeru.js')
       const { blob, nombre } = await generarDocxSesionPeruBlob(s)
       descargarArchivo(blob, nombre)
+      guardarAhora() // lo que se descarga queda en «Mis sesiones»
       // Meta 1 y 2 de la prueba: quién crea una sesión y quién vuelve (lib/peru/metricas.js).
       track(EVENTO_SESION, {
         area: s.datos.area,
@@ -328,7 +410,7 @@ export default function SesionPeru() {
         <h1 className="text-xl font-bold text-slate-800">🇵🇪 Sesión de aprendizaje (Perú)</h1>
         <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
           Prueba piloto: sólo la ve el administrador. Primaria, Comunicación y Matemática, con el
-          CNEB. No se guarda en la cuenta ni gasta créditos.
+          CNEB. Se guarda en este equipo, no en la cuenta, y no gasta créditos.
         </p>
         <ElegirPais actual="peru" />
       </div>
@@ -341,11 +423,26 @@ export default function SesionPeru() {
               {e.etiqueta}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" onClick={() => setS(sesionVacia())}>
+          <Button variant="ghost" size="sm" onClick={() => empezar(sesionNueva())}>
             En blanco
           </Button>
         </div>
       </Card>
+
+      <MisSesiones
+        guardadas={guardadas}
+        idActual={idActual}
+        onGuardar={() => {
+          guardarAhora()
+          toast('Sesión guardada en Mis sesiones.', 'success')
+        }}
+        onAbrir={abrir}
+        onCopiar={(e) => {
+          empezar(copiaDe(e.sesion))
+          toast('Copia lista: cambia la fecha y lo que necesites.', 'info')
+        }}
+        onBorrar={(e) => setGuardadas(borrarSesion(e.id))}
+      />
 
       <Seccion numero="I" titulo="Datos informativos">
         <div className="grid gap-3 sm:grid-cols-2">
