@@ -12,6 +12,15 @@ export const PRECIOS_CONFIRMADOS = false
 
 export const SESIONES_GRATIS = 3
 
+// Enlaces de pago de Hotmart (uno por plan). Los crea el dueño en su cuenta de
+// productor; mientras estén vacíos, la página no ofrece pagar.
+export const CHECKOUT_HOTMART = { mensual: '', anual: '' }
+
+/** El enlace para pagar un plan, sólo si el cobro está activo y el enlace existe. */
+export function enlaceDePago(planId, activo = COBRO_ACTIVO, enlaces = CHECKOUT_HOTMART) {
+  return activo && enlaces[planId] ? enlaces[planId] : null
+}
+
 export const PLANES = [
   {
     id: 'mensual',

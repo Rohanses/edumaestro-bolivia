@@ -24,6 +24,8 @@ import {
 import { descargarArchivo } from '../lib/descargarArchivo.js'
 import { track } from '../lib/analytics.js'
 import { EVENTO_SESION } from '../lib/peru/metricas.js'
+import { COBRO_ACTIVO } from '../lib/peru/oferta.js'
+import { useNavigate } from 'react-router-dom'
 import { proponerParaProposito } from '../lib/peru/proponerCriterios.js'
 import {
   GRUPOS,
@@ -243,6 +245,7 @@ function Proposito({ area, grado, valor, onChange, onQuitar, indice }) {
 
 export default function SesionPeru() {
   const { toast } = useToast()
+  const navigar = useNavigate()
   const [s, setS] = useState(sesionVacia)
   const [bajando, setBajando] = useState(false)
   const [region, setRegion] = useState('Puno')
@@ -280,6 +283,18 @@ export default function SesionPeru() {
   const descargar = async () => {
     setBajando(true)
     try {
+      // Con el cobro activo: 3 sesiones gratis y después, pago por Hotmart.
+      if (COBRO_ACTIVO) {
+        const { usarSesionPeru } = await import('../lib/peru/accesoQueries.js')
+        const permiso = await usarSesionPeru()
+        if (!permiso?.permitido) {
+          toast('Ya usaste tus sesiones gratis. Elige un plan para seguir.', 'info')
+          navigar('/peru')
+          return
+        }
+        if (permiso.gratis_restantes != null)
+          toast(`Te quedan ${permiso.gratis_restantes} sesiones gratis.`, 'info')
+      }
       const { generarDocxSesionPeruBlob } = await import('../lib/peru/docxSesionPeru.js')
       const { blob, nombre } = await generarDocxSesionPeruBlob(s)
       descargarArchivo(blob, nombre)
