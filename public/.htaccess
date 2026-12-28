@@ -44,6 +44,12 @@ DirectoryIndex index.html index.php
   # (sólo su portada), y lo que es del maestro —las guías del PDC, los packs,
   # la promo— no se publica bajo chispa.*: se manda con un 301 a pdcfaster.com,
   # para que Google no muestre una guía del PDC con la dirección de CHISPA.
+  # La app de CHISPA en Google Play (Bubblewrap/PWABuilder, 28-12-2026): Android
+  # sólo la abre a pantalla completa, sin barra de dirección, si este archivo
+  # dice que la app con esa firma es de este sitio. Se llena con la huella SHA-256
+  # que da Play Console al subir la app (docs/google-play-chispa.md).
+  RewriteCond %{HTTP_HOST} ^chispa\. [NC]
+  RewriteRule ^\.well-known/assetlinks\.json$ /chispa-assetlinks.json [L]
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]
   RewriteRule ^robots\.txt$ /chispa-robots.txt [L]
   RewriteCond %{HTTP_HOST} ^chispa\. [NC]
