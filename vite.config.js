@@ -3,9 +3,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, createReadStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { htmlDeChispa } from './src/lib/marcaChispa.js'
 import { archivosDeChispa } from './src/lib/swChispa.js'
+import { ARCHIVOS_OCR } from './src/lib/archivosOcr.js'
 
 // CHISPA (chispa.pdcfaster.com) se sirve desde dist/chispa.html: el mismo
 // index.html con el título y la imagen de CHISPA para quien comparte el enlace.
@@ -16,6 +18,32 @@ const paginaChispa = () => ({
   closeBundle() {
     const html = readFileSync('dist/index.html', 'utf8')
     writeFileSync('dist/chispa.html', htmlDeChispa(html))
+  },
+})
+
+// LEER LA LISTA DESDE UNA FOTO (src/lib/listaDesdeFoto.js): Tesseract necesita
+// su worker, el motor en WebAssembly y el idioma, servidos desde el sitio. Se
+// copian de node_modules en cada build en vez de versionarlos (~14 MB) y en
+// desarrollo se sirven de ahí mismo. No van en ningún precaché (ver WORKBOX):
+// se bajan sólo cuando un maestro toca «Leer de una foto».
+const archivosOcr = () => ({
+  name: 'archivos-ocr',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const ruta = req.url?.split('?')[0].replace(/^\/ocr\//, '')
+      const par = ARCHIVOS_OCR.find(([, destino]) => destino === ruta)
+      if (!req.url?.startsWith('/ocr/') || !par) return next()
+      res.setHeader('Content-Type', ruta.endsWith('.js') ? 'text/javascript' : 'application/octet-stream')
+      createReadStream(`node_modules/${par[0]}`).pipe(res)
+    })
+  },
+  closeBundle() {
+    if (this.meta?.watchMode) return
+    for (const [origen, destino] of ARCHIVOS_OCR) {
+      const a = `dist/ocr/${destino}`
+      mkdirSync(dirname(a), { recursive: true })
+      copyFileSync(`node_modules/${origen}`, a)
+    }
   },
 })
 
@@ -107,7 +135,7 @@ const WORKBOX = {
   globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,woff2}'],
   // La imagen que muestran WhatsApp y Facebook al compartir el enlace: la
   // app nunca la pinta, así que no vale 242 KB de datos en la primera visita.
-  globIgnores: ['**/og-imagen.png', '**/marca-chispa/**'],
+  globIgnores: ['**/og-imagen.png', '**/marca-chispa/**', 'ocr/**'],
   cleanupOutdatedCaches: true, // elimina precachés de versiones anteriores
   // LOS ARCHIVOS DEL SITIO NO SON PANTALLAS DE LA APP (17-11-2026). Sin esto,
   // con la app instalada, abrir /aldea/01-casa-navidena.pdf (o un PDF de los
@@ -248,6 +276,7 @@ export default defineConfig({
   },
   plugins: [
     paginaChispa(),
+    archivosOcr(),
     react(),
     // SIN React Compiler (28-12-2026). Se probó junto con Vite 8 y rompió el
     // editor del PDC en las pruebas E2E: en ModalTemas (PanelMaterias.jsx) el

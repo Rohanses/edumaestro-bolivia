@@ -67,6 +67,7 @@ const DiaSinClases = diferido(() => import("../components/DiaSinClases.jsx"));
 import ClasesExtra, { ClaseExtraHoy } from "../components/ClasesExtra.jsx";
 import { LEYENDA_EXTRA, clasesExtraDelCurso, faltaComoFue, fechaLargaExtra, marcaImpresaExtra, observacionesDeClasesExtra, resumenClaseExtra, textoComoFue, textoHora, textoMotivoExtra, unirObservaciones } from "../lib/clasesExtra.js";
 const EditorLista = diferido(() => import("../components/EditorLista.jsx"));
+import LeerListaDeFoto from "../components/LeerListaDeFoto.jsx";
 import SelectorUnidad from "../components/SelectorUnidad.jsx";
 import NuevaGestion, { AvisoNuevaGestion } from "../components/NuevaGestion.jsx";
 import { abrirCopiaComoUnidad, copiaDeGestion, cuadernoDeNuevaGestion, hayGestionMasNueva, leerCopia, mostrarAvisoNuevaGestion, nombreCopia, siguienteGestion } from "../lib/nuevaGestion.js";
@@ -2756,9 +2757,21 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // Lo leído de la foto va al mismo cuadro, después de lo que ya hubiera: el
+  // maestro lo revisa y recién ahí agrega (ver lib/listaDesdeFoto.js).
+  const [avisoFoto, setAvisoFoto] = useState("");
+  function ponerListaDeFoto(texto, nombres) {
+    setError("");
+    setPegado((p) => ({ ...p, texto: p.texto.trim() ? `${p.texto.trimEnd()}\n${texto}` : texto }));
+    setAvisoFoto(
+      `Leí ${nombres} ${nombres === 1 ? "nombre" : "nombres"} de la foto. Revísalos en el cuadro antes de agregar: la foto puede cambiar alguna letra o saltar un nombre.`,
+    );
+  }
+
   // `siguiente`: desde la tarjeta de bienvenida se sigue de una vez a «Mis clases»
   // (marcar los días y pasar la lista de hoy); el PDC y los datos van después.
   function agregarListaPegada({ siguiente = false } = {}) {
+    setAvisoFoto("");
     const { grupo, descartadas } = cursoDesdeTexto(pegado.texto, pegado);
     if (!grupo.students.length) {
       setError("No encontramos nombres en lo que pegaste. Pon un estudiante por línea.");
@@ -4756,16 +4769,24 @@ function CuadernoEditor({ userId }) {
             <div className="flex flex-col gap-1.5 text-sm text-slate-700">
               <span className="flex items-center justify-between gap-2">
                 <label htmlFor="lista-pegada" className="font-medium">Estudiantes (uno por línea)</label>
-                {puedeLeerPortapapeles ? (
-                  <button
-                    type="button"
-                    onClick={pegarDelPortapapeles}
-                    className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
-                  >
-                    📋 Pegar lo que copié
-                  </button>
-                ) : null}
+                <span className="flex flex-wrap justify-end gap-2">
+                  <LeerListaDeFoto alLeer={ponerListaDeFoto} alError={setError} />
+                  {puedeLeerPortapapeles ? (
+                    <button
+                      type="button"
+                      onClick={pegarDelPortapapeles}
+                      className="rounded-lg border border-primary/40 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:border-primary"
+                    >
+                      📋 Pegar lo que copié
+                    </button>
+                  ) : null}
+                </span>
               </span>
+              {avisoFoto ? (
+                <p role="status" className="rounded-lg border border-accent/50 bg-accent/10 px-3 py-2 text-xs text-slate-700">
+                  {avisoFoto}
+                </p>
+              ) : null}
               <textarea
                 id="lista-pegada"
                 rows={8}
