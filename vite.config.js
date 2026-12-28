@@ -87,6 +87,9 @@ const swDeChispa = () => {
           globPatterns: [...archivos, 'index.html', 'chispa.html', 'icons/*.png'],
           globIgnores: WORKBOX.globIgnores,
           swDest: 'dist/sw-chispa.js',
+          // Los avisos al celular («¿10 minutos de CHISPA hoy?», 28-12-2026):
+          // el service worker es quien los recibe aunque la app esté cerrada.
+          importScripts: ['/push-chispa.js'],
           navigateFallback: 'index.html',
           dontCacheBustURLsMatching: /^assets\//,
           mode: 'production',
