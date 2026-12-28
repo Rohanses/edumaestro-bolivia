@@ -5,6 +5,8 @@ import { useRecarga } from '../hooks/recargaContext.js'
 import Logo from '../components/Logo.jsx'
 import MarcaChispa from '../components/MarcaChispa.jsx'
 import { esChispa } from '../lib/sitio.js'
+import AvisosFamilia from '../components/familia/AvisosFamilia.jsx'
+import { juntarNombres } from '../../supabase/functions/avisos-familia/reglas.js'
 import Button from '../components/ui/Button.jsx'
 // CADA NIVEL BAJA SÓLO LO SUYO (dueño, 22-12-2026: «haz crecer la base de
 // CHISPA evitando costos»). Antes un niño de 1.° de Primaria descargaba también
@@ -658,6 +660,10 @@ export default function Familia() {
               />
             ))}
           </div>
+          {/* Los avisos llegan por el service worker de CHISPA (push-chispa.js). */}
+          {esChispa() ? (
+            <AvisosFamilia nombres={juntarNombres(jugadores.map((h) => h.apodo))} />
+          ) : null}
           <TodoParaTuFamilia
             hijos={jugadores}
             estadoDe={estadoDeHijo}
