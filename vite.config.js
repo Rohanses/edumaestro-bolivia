@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -224,15 +225,21 @@ const WORKBOX = {
 export default defineConfig({
   define: { __VERSION_APP__: JSON.stringify(versionApp) },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Separa las librerías del código de la app. Antes viajaban en un mismo
         // chunk: al cambiar una línea propia, el usuario volvía a descargar
         // React + Supabase enteros. Ahora esos archivos conservan su hash entre
-        // despliegues y se sirven desde la caché del navegador.
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-supabase': ['@supabase/supabase-js'],
+        // despliegues y se sirven desde la caché del navegador. (Vite 8 arma con
+        // Rolldown, que ya no acepta `manualChunks` como objeto.)
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+            },
+            { name: 'vendor-supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+          ],
         },
       },
     },
@@ -240,6 +247,17 @@ export default defineConfig({
   plugins: [
     paginaChispa(),
     react(),
+    // React Compiler (28-12-2026): memoriza solo componentes y valores, así una
+    // pantalla no se vuelve a dibujar entera por cada tecla. En celulares
+    // baratos es donde más se nota (Cuaderno, Nuevo PDC, juegos).
+    // Sólo componentes (.jsx) y hooks (use*.js): los .js de datos (bancos de
+    // juegos, catálogos) no tienen nada que memorizar y pasarlos por Babel
+    // triplicaba el tiempo del build.
+    babel({
+      include: [/\.jsx$/, /[\\/]use[A-Z][^\\/]*\.js$/],
+      presets: [reactCompilerPreset()],
+      parallel: true,
+    }),
     tailwindcss(),
     VitePWA({
       // 'prompt' y no 'autoUpdate': con autoUpdate la versión nueva recargaba la
