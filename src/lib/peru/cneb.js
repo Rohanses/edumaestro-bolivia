@@ -149,8 +149,8 @@ export const INSTRUMENTOS = [
 ]
 
 // ── Estándares y desempeños por grado (pieza 3 del plan) ─────────────────────
-// Vienen del CSV del plan (scripts/peru/). Casi todos son RESÚMENES fieles, no
-// el texto literal del Programa curricular: la pantalla lo dice y pide verificar.
+// Texto LITERAL del Programa curricular de Educación Primaria (Minedu), extraído
+// con scripts/peru/extraer-programa-primaria.py. Cada fila lleva su página impresa.
 
 const numeroDeGrado = (grado) => String(grado ?? '').match(/\d/)?.[0] ?? ''
 

@@ -6,6 +6,10 @@ POR QUÉ un script y no editar el .js a mano: el CSV es la fuente que se va a
 corregir (verificar cada fila contra el Programa curricular de Primaria del
 Minedu). Se corrige el CSV y se vuelve a generar; el .js no se toca.
 
+Si existe scripts/peru/cneb-primaria-literal.csv (texto LITERAL del Programa
+curricular, extraído con extraer-programa-primaria.py), sus filas REEMPLAZAN a
+las del plan para esa competencia y grado (o ciclo, en los estándares).
+
 Estados del CSV → estado en la app:
   «literal»                                → 'literal'
   «resumen fiel…» / «…confirmar contra…»   → 'resumen'  (texto por verificar)
@@ -17,6 +21,7 @@ import pathlib
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 CSV = RAIZ / 'scripts/peru/cneb-primaria-comunicacion-matematica.csv'
+LITERAL = RAIZ / 'scripts/peru/cneb-primaria-literal.csv'
 SALIDA = RAIZ / 'src/lib/peru/cnebDesempenosDatos.js'
 
 IDS = {
@@ -41,10 +46,22 @@ def estado(e):
 
 def main():
     estandares, desempenos, pendientes = {}, {}, {}
+    literal = set()
+    if LITERAL.exists():
+        for f in csv.DictReader(LITERAL.open(encoding='utf-8')):
+            cid, fila = f['competencia_id'], {'texto': f['texto'], 'estado': 'literal', 'pagina': int(f['pagina_impresa'])}
+            if f['tipo'] == 'estandar':
+                estandares.setdefault(cid, {})[f['ciclo']] = fila
+                literal.add((cid, 'estandar', f['ciclo']))
+            else:
+                desempenos.setdefault(cid, {}).setdefault(f['grado'], []).append(fila)
+                literal.add((cid, 'desempeno', f['grado']))
     for f in csv.DictReader(CSV.open(encoding='utf-8')):
         cid = IDS[f['competencia']]
         est = estado(f['estado'])
         texto = f['texto'].strip()
+        if (cid, f['tipo'], f['ciclo'] if f['tipo'] == 'estandar' else f['grado']) in literal:
+            continue  # ya está el texto literal del Programa curricular
         if f['tipo'] == 'capacidad':
             continue  # las capacidades viven en cneb.js (y coinciden: lo fija un test)
         if est == 'pendiente' or not texto:
