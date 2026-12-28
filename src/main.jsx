@@ -12,6 +12,22 @@ import './index.css'
 import { esChispa } from './lib/sitio.js'
 import { aplicarMarcaChispa } from './lib/marcaChispa.js'
 import { escucharInstalacion } from './lib/appChispa.js'
+import { escucharErrores } from './lib/registroErrores.js'
+import { supabase } from './lib/supabase.js'
+
+// Los errores de JavaScript quedan en /admin → Errores (28-12-2026), sin datos
+// del maestro ni de estudiantes. En la computadora del programador, no.
+if (import.meta.env.PROD) {
+  escucharErrores({
+    enviar: (r) => supabase.rpc('registrar_error', r),
+    contexto: () => ({
+      ruta: window.location.pathname,
+      sitio: esChispa() ? 'chispa' : 'pdcfaster',
+      version: __VERSION_APP__,
+      navegador: navigator.userAgent,
+    }),
+  })
+}
 
 // chispa.pdcfaster.com: la misma app con la cara de CHISPA (ver lib/sitio.js),
 // instalable aparte y sin recargas sorpresa a mitad de un juego.
