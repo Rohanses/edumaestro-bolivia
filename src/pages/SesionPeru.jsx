@@ -147,13 +147,18 @@ function Proposito({ area, grado, valor, onChange, onQuitar, indice }) {
                   {d.texto}
                 </button>
               ))}
-              <p className="text-xs text-amber-800">
-                Son resúmenes del desempeño oficial
-                {desempenos[0].pagina
-                  ? ` (Programa curricular de Primaria, pág. ${desempenos[0].pagina})`
-                  : ''}
-                : tócalo para usarlo y precísalo a tu contexto.
-              </p>
+              {desempenos.every((d) => d.estado === 'literal') ? (
+                <p className="text-xs text-slate-500">
+                  Texto oficial del Programa curricular de Educación Primaria (Minedu), pág.{' '}
+                  {[...new Set(desempenos.map((d) => d.pagina))].join(', ')}: tócalo para usarlo y
+                  precísalo a tu contexto.
+                </p>
+              ) : (
+                <p className="text-xs text-amber-800">
+                  Algunos son resúmenes del desempeño oficial: verifícalos en el Programa curricular
+                  antes de entregar la sesión.
+                </p>
+              )}
             </>
           ) : (
             <p className="text-xs text-slate-500">
@@ -167,6 +172,11 @@ function Proposito({ area, grado, valor, onChange, onQuitar, indice }) {
                 Estándar del ciclo (lo que se espera al terminarlo)
               </summary>
               <p className="mt-1">{estandar.texto}</p>
+              {estandar.estado === 'literal' && (
+                <p className="mt-1 text-slate-400">
+                  Programa curricular de Educación Primaria, pág. {estandar.pagina}
+                </p>
+              )}
             </details>
           )}
         </div>

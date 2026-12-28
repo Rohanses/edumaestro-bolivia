@@ -34,25 +34,47 @@ describe('CNEB del plan', () => {
       }
   })
 
-  it('Matemática tiene desempeños de 1.º a 6.º en regularidad, forma y datos', () => {
-    for (const id of ['regularidad', 'forma', 'datos'])
-      for (const g of GRADOS_PRIMARIA) expect(desempenosDe(id, g).length).toBeGreaterThan(0)
+  it('las 7 competencias tienen desempeños literales de 1.º a 6.º y estándar por ciclo', () => {
+    for (const area of Object.keys(AREAS))
+      for (const c of competenciasDe(area))
+        for (const g of GRADOS_PRIMARIA) {
+          const ds = desempenosDe(c.id, g)
+          expect(ds.length, `${c.id} ${g}`).toBeGreaterThanOrEqual(3)
+          for (const d of ds) {
+            expect(d.estado).toBe('literal')
+            expect(d.pagina).toBeGreaterThan(140)
+            // Sin restos de maquetación: viñetas, pies de página ni palabras cortadas.
+            expect(d.texto).not.toMatch(/•|Ministerio|Currículo Nacional|\w- \w|\s\d{3}$/)
+          }
+          expect(estandarDe(c.id, g)?.estado).toBe('literal')
+        }
+  })
+
+  it('los desempeños de un grado no son copia del grado siguiente', () => {
+    for (const area of Object.keys(AREAS))
+      for (const c of competenciasDe(area)) {
+        const uno = desempenosDe(c.id, '1.º').map((d) => d.texto)
+        const seis = desempenosDe(c.id, '6.º').map((d) => d.texto)
+        expect(uno).not.toEqual(seis)
+      }
+  })
+
+  it('texto literal verificado a mano contra el PDF (1.º, oral, pág. 151)', () => {
+    expect(desempenosDe('oral', '1.º')[0].texto).toBe(
+      'Recupera información explícita de los textos orales que escucha (nombres de personas y personajes, hechos y lugares) y que presentan vocabulario de uso frecuente.',
+    )
+    expect(desempenosDe('oral', '1.º')[0].pagina).toBe(151)
+    expect(desempenosDe('escribe', '1.º')).toHaveLength(3)
   })
 
   it('el desempeño del ejemplo de Puno (pictograma, 3.º) está en la base', () => {
     expect(desempenosDe('datos', '3.º').some((d) => /pictograma/i.test(d.texto))).toBe(true)
   })
 
-  it('lo que falta en el plan queda marcado como pendiente, no inventado', () => {
-    expect(desempenosDe('cantidad', '3.º')).toEqual([])
-    expect(desempenosPendientes('cantidad', '3.º')).toBe(true)
-    expect(desempenosPendientes('datos', '3.º')).toBe(false)
-  })
-
-  it('ningún texto se presenta como literal salvo lo que el CSV marca así', () => {
-    for (const c of competenciasDe('Matemática'))
-      for (const g of GRADOS_PRIMARIA)
-        for (const d of desempenosDe(c.id, g)) expect(d.estado).toBe('resumen')
+  it('ya no queda nada pendiente', () => {
+    for (const area of Object.keys(AREAS))
+      for (const c of competenciasDe(area))
+        for (const g of GRADOS_PRIMARIA) expect(desempenosPendientes(c.id, g)).toBe(false)
   })
 
   it('el estándar sale del ciclo del grado', () => {
