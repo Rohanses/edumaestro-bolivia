@@ -16,10 +16,9 @@ import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
  * funciona también en un PDC reabierto y un arreglo del banco llega a todos.
  */
 
-export const PREFIJO_SITUACION = '¿Para qué me sirve? '
-export const PREFIJO_OFICIOS = 'Lo usan en su trabajo:'
-export const PREFIJO_RETO = 'Pregunta reto para abrir la clase:'
-export const PREFIJO_CIERRE = 'Y a mí, ¿para qué me sirve?'
+import { PREFIJO_CIERRE, PREFIJO_OFICIOS, PREFIJO_RETO, PREFIJO_SITUACION } from './prefijos.js'
+
+export { PREFIJO_CIERRE, PREFIJO_OFICIOS, PREFIJO_RETO, PREFIJO_SITUACION }
 
 const PREFIJOS = [PREFIJO_SITUACION, PREFIJO_OFICIOS, PREFIJO_RETO, PREFIJO_CIERRE]
 

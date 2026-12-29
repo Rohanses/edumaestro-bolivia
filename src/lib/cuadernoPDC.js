@@ -1,6 +1,7 @@
 import { areasDelPlan } from './areasDelPlan.js'
 import { aISO, desdeISO } from './calendarioEscolar.js'
 import { normalizeText } from './sieParser.js'
+import { cierreDeMomentos } from './sentido/cierreEnCuaderno.js'
 
 /**
  * El cuaderno pedagógico conectado a los PDC del maestro.
@@ -332,6 +333,9 @@ export function planDelTrimestre({ pdcs, curso, periodoId, rango, fechas = [], a
       descripcion: pdc ? descripcionContenido(sem?.contenido) : '',
       objetivo: primeraOracion(a?.objetivoAprendizaje ?? pdc?.objetivo_aprendizaje, 160),
       actividad: pdc ? primeraOracion(sem?.momentos, 180) : '',
+      // La escritura «Y a mí, ¿para qué me sirve?» de esa semana, si la trae
+      // (lib/sentido/cierreEnCuaderno.js): el Cuaderno ofrece registrarla.
+      cierre: pdc ? cierreDeMomentos(sem?.momentos) : null,
     }
   })
 

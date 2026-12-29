@@ -14,6 +14,7 @@ import {
   recordatoriosDe,
 } from '../lib/trabajosCuaderno.js'
 import { crearPrueba, quitarLecturas } from '../lib/pruebasBurbujas.js'
+import { datosEscritura, escrituraRegistrada } from '../lib/sentido/cierreEnCuaderno.js'
 
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
@@ -48,6 +49,7 @@ export default function TrabajosCuaderno({
   onNotas,
   onCalificar,
   fechaConPdc,
+  cierreDe,
   userId = null,
   fotosPorTrabajo = {},
   onFotos,
@@ -88,6 +90,17 @@ export default function TrabajosCuaderno({
     onTrabajos(r.trabajos)
     setForm((f) => ({ ...f, titulo: '', fecha: '' }))
     setMasOpciones(false)
+    setFotosDe(r.id)
+  }
+
+  // La escritura «Y a mí, ¿para qué me sirve?» del PDC de esa clase: un
+  // trabajo de Ser «entregó o no», con un toque (lib/sentido/cierreEnCuaderno.js).
+  const cierre = fecha && cierreDe ? cierreDe(curso, fecha) : null
+  const ofrecerEscritura = cierre && !escrituraRegistrada(trabajos, curso.id, fecha)
+  const registrarEscritura = () => {
+    const r = agregarTrabajo(trabajos, curso.id, datosEscritura({ fecha, tema: cierre.tema }))
+    if (!r) return
+    onTrabajos(r.trabajos)
     setFotosDe(r.id)
   }
 
@@ -185,6 +198,24 @@ export default function TrabajosCuaderno({
       ) : (
         <p className="mt-3 text-sm font-semibold text-slate-800">{curso.label}</p>
       )}
+
+      {ofrecerEscritura ? (
+        <div className="mt-3 space-y-2 rounded-xl border border-primary/30 bg-accent-soft p-3">
+          <p className="text-sm font-bold text-slate-800">
+            💡 El PDC de esta clase cierra con «Y a mí, ¿para qué me sirve?»
+          </p>
+          <p className="text-xs text-slate-600">
+            Cada estudiante escribe 5 minutos en su cuaderno: {cierre.pregunta}
+          </p>
+          <button
+            type="button"
+            onClick={registrarEscritura}
+            className="w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            Registrar la escritura (SER · entregó Sí · En proceso · No) →
+          </button>
+        </div>
+      ) : null}
 
       <div className="mt-3 space-y-2 rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 p-3">
         <p className="text-sm font-bold text-primary">
