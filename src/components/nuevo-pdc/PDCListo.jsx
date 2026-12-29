@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import Logo from '../Logo.jsx'
+import { BuhoDice } from '../buho/Buho.jsx'
+import { gradoLegible, lineaDelBuho } from '../../lib/chatBuho.js'
 import { extrasDelPDC, resumenDelPlan } from '../../lib/terminarPDC.js'
 
 /**
@@ -15,6 +17,7 @@ export default function PDCListo({
   datos,
   pdc,
   titulo,
+  numero,
   lineaCosto,
   descargando,
   yaDescargado,
@@ -32,17 +35,22 @@ export default function PDCListo({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-        <p className="text-sm font-semibold text-success">✓ Armamos tu plan</p>
-        <h2 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900">
-          {yaDescargado ? 'Tu PDC ya está descargado' : 'Tu PDC está listo'}
+      <BuhoDice key={yaDescargado ? 'bajado' : 'listo'}>
+        <h2 className="text-[19px] font-extrabold leading-tight">
+          {yaDescargado ? '¡Listo! Ya tienes tu Word.' : lineaDelBuho('listo', { numero })}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {titulo} · {datos.grado}
+        <p className="buho-suave mt-1 text-sm font-semibold">
+          {yaDescargado ? 'Si lo pierdes, bájalo otra vez aquí.' : 'Así quedan tus semanas:'}
+        </p>
+      </BuhoDice>
+
+      <section className="tarjeta-buho p-5">
+        <p className="buho-tinta text-sm font-extrabold">
+          {titulo} · {gradoLegible(datos.grado)}
           {datos.paralelo ? ` ${datos.paralelo}` : ''} de {datos.nivel}
         </p>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-3 space-y-3">
           {plan.map((a) => (
             <div key={a.area}>
               {variasAreas && <p className="text-sm font-bold text-slate-800">{a.area}</p>}
@@ -66,7 +74,7 @@ export default function PDCListo({
         </div>
 
         {extras.length > 0 && (
-          <p className="mt-3 rounded-xl bg-primary/5 px-3 py-2 text-sm text-slate-700">
+          <p className="mt-3 rounded-2xl bg-[var(--buho-nota)] px-3 py-2 text-sm text-slate-700">
             <span className="font-semibold">Además:</span> {extras.join(' · ')}.
           </p>
         )}
@@ -74,7 +82,7 @@ export default function PDCListo({
 
       {queSigue}
 
-      <div className="sticky bottom-20 z-10 space-y-2 rounded-2xl border border-border bg-card p-2.5 shadow-lg md:bottom-4">
+      <div className="tarjeta-buho sticky bottom-20 z-10 space-y-2 p-2.5 md:bottom-4">
         {lineaCosto && (
           <p className="text-center text-[11px] leading-snug text-slate-500">{lineaCosto}</p>
         )}
@@ -84,7 +92,7 @@ export default function PDCListo({
             onClick={onAtras}
             disabled={descargando}
             aria-label="Atrás"
-            className="rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-semibold text-slate-700 disabled:opacity-50"
+            className="arcilla px-4 text-base"
           >
             ‹
           </button>
@@ -94,10 +102,8 @@ export default function PDCListo({
             disabled={descargando}
             data-tour="descargar"
             // Ya descargado, lo principal pasa a «¿Qué sigue?»: este botón queda de apoyo.
-            className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-3 py-3.5 text-center text-base font-bold transition-colors active:scale-[0.98] disabled:opacity-60 ${
-              yaDescargado
-                ? 'border-2 border-primary bg-card text-primary'
-                : 'bg-primary text-white hover:bg-primary-dark'
+            className={`flex flex-1 items-center justify-center gap-2 px-3 text-center text-base ${
+              yaDescargado ? 'arcilla' : 'arcilla-principal'
             }`}
           >
             {descargando ? (
@@ -116,7 +122,7 @@ export default function PDCListo({
             onClick={onVistaPrevia}
             aria-label="Ver cómo queda"
             data-tour="vista-previa"
-            className="shrink-0 rounded-2xl border border-border bg-card px-3.5 py-3.5 text-base font-semibold text-slate-700"
+            className="arcilla shrink-0 px-4 text-base"
           >
             👁 Ver
           </button>
@@ -127,7 +133,7 @@ export default function PDCListo({
         <button
           type="button"
           onClick={onTabla}
-          className="block w-full text-sm font-semibold text-primary underline-offset-2 hover:underline"
+          className="buho-suave block w-full text-sm font-bold underline underline-offset-2"
         >
           Quiero revisar y cambiar la tabla
         </button>
@@ -137,7 +143,7 @@ export default function PDCListo({
               type="button"
               onClick={() => setVerOpciones(!verOpciones)}
               aria-expanded={verOpciones}
-              className="text-sm text-slate-500 underline underline-offset-2"
+              className="buho-suave text-sm underline underline-offset-2"
             >
               {verOpciones
                 ? 'Ocultar opciones del Word'

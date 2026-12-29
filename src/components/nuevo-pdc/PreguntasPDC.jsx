@@ -3,12 +3,14 @@ import { useArribaAlCambiarPaso } from '../../hooks/useArribaAlCambiarPaso.js'
 import SelectorFormatoPDC from '../SelectorFormatoPDC.jsx'
 import { ordinalTrimestre } from '../../lib/asistentePDC.js'
 import { DESTINO_OTRO } from '../../lib/pdcsDelCuaderno.js'
+import { gradoLegible, historialDelChat } from '../../lib/chatBuho.js'
+import { BuhoDice, MiRespuesta } from '../buho/Buho.jsx'
 
 const ICONO_NIVEL = { Inicial: '🧸', Primaria: '✏️', Secundaria: '🎓' }
-const opcion =
-  'flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-base font-semibold transition-colors active:scale-[0.99]'
-const elegida = 'border-primary bg-primary/10 text-primary'
-const libre = 'border-border bg-card text-slate-800 hover:border-primary/50'
+// Respuestas «de arcilla» (index.css): lo elegido lo marca `aria-pressed`, no
+// una clase aparte, para que el estado que ve el lector de pantalla y el que
+// se ve en la pantalla sean el mismo.
+const opcion = 'arcilla flex w-full items-center gap-3 px-5 py-3 text-left text-base'
 
 /**
  * «Nuevo PDC» con preguntas, una por pantalla (lib/asistentePDC.js). Tocar una
@@ -16,6 +18,10 @@ const libre = 'border-border bg-card text-slate-800 hover:border-primary/50'
  * (las áreas de Primaria) o de escribir llevan «Siguiente». Lo que se responde
  * va a los mismos `datos` del formulario de siempre, así que el editor, los
  * créditos y el documento no cambian en nada.
+ *
+ * Se ve como una conversación con el búho (29-12-2026): él pregunta en su
+ * burbuja, la respuesta anterior queda en violeta y tocarla vuelve a esa
+ * pregunta.
  */
 export default function PreguntasPDC({
   pasos,
@@ -77,7 +83,7 @@ export default function PreguntasPDC({
               poner({ destino: o.valor })
               seguir()
             }}
-            className={`${opcion} ${datos.destino === o.valor ? elegida : libre}`}
+            className={opcion}
           >
             <span className="min-w-0">
               <span className="block">{o.texto}</span>
@@ -101,7 +107,7 @@ export default function PreguntasPDC({
               setBuscar('')
               seguir()
             }}
-            className={`${opcion} ${datos.nivel === n ? elegida : libre}`}
+            className={opcion}
           >
             <span aria-hidden="true">{ICONO_NIVEL[n]}</span>
             {n}
@@ -110,7 +116,7 @@ export default function PreguntasPDC({
         <button
           type="button"
           onClick={onOtrasModalidades}
-          className="block w-full pt-1 text-center text-sm font-semibold text-primary"
+          className="buho-suave block w-full pt-1 text-center text-sm font-bold underline underline-offset-2"
         >
           Otras: BTH, CEA, multigrado, modular o especial
         </button>
@@ -161,13 +167,15 @@ export default function PreguntasPDC({
               type="button"
               aria-pressed={sel}
               onClick={() => tocar(a)}
-              className={`${opcion} ${sel ? elegida : libre}`}
+              className={opcion}
             >
               {areas.multiarea && (
                 <span
                   aria-hidden="true"
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 text-sm ${
-                    sel ? 'border-primary bg-primary text-white' : 'border-slate-300'
+                    sel
+                      ? 'border-[color:var(--buho-violeta)] bg-[var(--buho-violeta)] text-white'
+                      : 'border-slate-300'
                   }`}
                 >
                   {sel ? '✓' : ''}
@@ -194,9 +202,7 @@ export default function PreguntasPDC({
                 poner({ grado: g })
                 seguir()
               }}
-              className={`rounded-2xl border-2 py-4 text-center text-xl font-bold transition-colors active:scale-95 ${
-                datos.grado === g ? elegida : libre
-              }`}
+              className="arcilla py-3 text-center text-xl"
             >
               {g}
             </button>
@@ -223,17 +229,17 @@ export default function PreguntasPDC({
     titulo = '¿Qué PDC te toca?'
     cuerpo = (
       <div className="space-y-3">
-        <div className="rounded-2xl border-2 border-primary bg-primary/5 p-4">
+        <div className="tarjeta-buho p-4">
           <p className="text-sm text-slate-500">
             {sugeridoPorHistorial ? 'Según tus PDC guardados' : 'Te sugerimos'}
           </p>
-          <p className="mt-0.5 text-2xl font-extrabold text-slate-900">
+          <p className="buho-tinta mt-0.5 text-2xl font-extrabold">
             PDC {datos.num_pdc} · {ordinalTrimestre(datos.trimestre)} trimestre
           </p>
           <p className="mt-1 text-sm text-slate-600">
             {[
               datos.areas_iniciales.join(', '),
-              `${datos.grado}${datos.paralelo ? ` ${datos.paralelo}` : ''}`,
+              `${gradoLegible(datos.grado)}${datos.paralelo ? ` ${datos.paralelo}` : ''}`,
               datos.nivel,
             ]
               .filter(Boolean)
@@ -241,7 +247,7 @@ export default function PreguntasPDC({
           </p>
         </div>
         {cambiarPdc ? (
-          <div className="space-y-3 rounded-2xl border border-border p-3">
+          <div className="tarjeta-buho space-y-3 p-3">
             <div>
               <p className="mb-1.5 text-sm font-semibold text-slate-700">Trimestre</p>
               <div className="flex gap-2">
@@ -251,9 +257,7 @@ export default function PreguntasPDC({
                     type="button"
                     aria-pressed={Number(datos.trimestre) === Number(t)}
                     onClick={() => poner({ trimestre: t })}
-                    className={`flex-1 rounded-xl border-2 py-2.5 font-bold ${
-                      Number(datos.trimestre) === Number(t) ? elegida : libre
-                    }`}
+                    className="arcilla flex-1 py-2"
                   >
                     {ordinalTrimestre(t)}
                   </button>
@@ -269,9 +273,7 @@ export default function PreguntasPDC({
                     type="button"
                     aria-pressed={Number(datos.num_pdc) === Number(n)}
                     onClick={() => alElegirNumero(n)}
-                    className={`flex-1 rounded-xl border-2 py-2.5 font-bold ${
-                      Number(datos.num_pdc) === Number(n) ? elegida : libre
-                    }`}
+                    className="arcilla flex-1 py-2"
                   >
                     PDC {n}
                   </button>
@@ -283,7 +285,7 @@ export default function PreguntasPDC({
           <button
             type="button"
             onClick={() => setCambiarPdc(true)}
-            className="block w-full text-center text-sm font-semibold text-primary"
+            className="buho-suave block w-full text-center text-sm font-bold underline underline-offset-2"
           >
             Cambiar trimestre o número
           </button>
@@ -334,34 +336,48 @@ export default function PreguntasPDC({
     (paso === 'grado' && datos.grado)
   const multiplesEnAreas = paso === 'areas' && !areas.multiarea
 
+  const historial = historialDelChat(pasos, indice, datos, 1)
+
   return (
-    <div className="space-y-4">
-      <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-        <div className="flex gap-1.5" aria-hidden="true">
-          {pasos.map((p, i) => (
-            <span
-              key={p}
-              className={`h-1.5 flex-1 rounded-full ${i <= indice ? 'bg-primary' : 'bg-slate-200'}`}
-            />
-          ))}
+    <div className="space-y-3">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {pasos.map((p, i) => (
+          <span
+            key={p}
+            className={`h-1.5 flex-1 rounded-full ${
+              i <= indice ? 'bg-[var(--buho-violeta)]' : 'bg-[var(--buho-arcilla-sombra)]'
+            }`}
+          />
+        ))}
+      </div>
+      <p className="sr-only">
+        Pregunta {indice + 1} de {pasos.length}
+      </p>
+
+      {historial.map((h) => (
+        <div key={h.paso} className="space-y-2">
+          <BuhoDice nueva={false} flota={false} className="opacity-70">
+            <span className="text-[15px]">{h.pregunta}</span>
+          </BuhoDice>
+          <MiRespuesta onCambiar={() => setIndice(pasos.indexOf(h.paso))}>
+            {h.respuesta}
+          </MiRespuesta>
         </div>
-        <p className="mt-2 text-sm font-semibold text-slate-500">
-          Paso {indice + 1} de {pasos.length}
-        </p>
-        <h2 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900">{titulo}</h2>
-        <div className="mt-4">{cuerpo}</div>
-      </section>
+      ))}
+
+      <BuhoDice key={paso}>
+        <h2 className="text-[19px] font-extrabold leading-tight">{titulo}</h2>
+      </BuhoDice>
+      <div key={`r-${paso}`} className="entra-burbuja pt-1">
+        {cuerpo}
+      </div>
 
       {error && <p className="px-1 text-sm text-danger">{error}</p>}
 
       {/* Pegados abajo: con muchas áreas, «Siguiente» quedaba fuera de la pantalla. */}
       <div className="sticky bottom-20 z-10 flex gap-3 md:bottom-4">
         {indice > 0 && (
-          <button
-            type="button"
-            onClick={atras}
-            className="rounded-2xl border border-border bg-card px-5 py-3.5 text-base font-semibold text-slate-700"
-          >
+          <button type="button" onClick={atras} className="arcilla px-5 text-base">
             ‹ Atrás
           </button>
         )}
@@ -371,7 +387,7 @@ export default function PreguntasPDC({
             disabled={!puedeSeguir || armando}
             onClick={seguir}
             data-tour="continuar"
-            className="flex-1 rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+            className="arcilla-principal flex-1 px-4 text-center text-base"
           >
             {armando ? 'Buscando tus temas…' : ultimo ? 'Ver mis temas ›' : 'Siguiente ›'}
           </button>
@@ -381,7 +397,7 @@ export default function PreguntasPDC({
       <button
         type="button"
         onClick={onFormulario}
-        className="block w-full text-center text-sm text-slate-500 underline underline-offset-2"
+        className="buho-suave block w-full text-center text-sm underline underline-offset-2"
       >
         Prefiero ver todo en una sola pantalla
       </button>

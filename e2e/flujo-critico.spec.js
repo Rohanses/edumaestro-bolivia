@@ -191,7 +191,7 @@ test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   await expect(page.getByText('¿Qué PDC te toca?')).toBeVisible()
   // Lo que venga después (formato o encabezado, sólo la primera vez) también
   // se pasa con el botón grande.
-  const temas = page.getByText('Estos temas te tocan')
+  const temas = page.getByText(/Te sugiero estos temas/)
   // Si el cuaderno de la cuenta llegó tarde, «para quién es» se pregunta al
   // final en vez de saltar de pregunta (24-11-2026).
   for (let i = 0; i < 5 && !(await temas.isVisible()); i++) {
@@ -207,7 +207,7 @@ test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   await page.getByRole('button', { name: /Sí, armar con estos/ }).click()
   await expect(page.getByText('¿Quieres sumar algo?')).toBeVisible({ timeout: 45_000 })
   await page.getByRole('button', { name: /ver mi PDC/ }).click()
-  await expect(page.getByText('Tu PDC está listo')).toBeVisible()
+  await expect(page.getByText(/está armado/)).toBeVisible()
   await expect(page.getByText(/Semana 1/).first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Descargar mi PDC/ })).toBeVisible()
   // La tabla de siempre, con el plan ya armado.

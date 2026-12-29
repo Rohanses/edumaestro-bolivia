@@ -531,11 +531,11 @@ export default function EditorPDCTabla({
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card p-3">
+          <div className="tarjeta-buho p-3">
             <button
               type="button"
               onClick={() => setVerAdaptaciones(true)}
-              className="w-full rounded-xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/10"
+              className="arcilla w-full px-4 text-sm"
             >
               🤝 Adaptaciones para estudiantes con NEE
             </button>
@@ -545,17 +545,13 @@ export default function EditorPDCTabla({
           </div>
         )}
         <div className="sticky bottom-20 z-10 flex gap-3 md:bottom-4">
-          <button
-            type="button"
-            onClick={guiado.onAtras}
-            className="rounded-2xl border border-border bg-card px-5 py-3.5 text-base font-semibold text-slate-700"
-          >
+          <button type="button" onClick={guiado.onAtras} className="arcilla px-5 text-base">
             ‹ Atrás
           </button>
           <button
             type="button"
             onClick={guiado.onSeguir}
-            className="flex-1 rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98]"
+            className="arcilla-principal flex-1 px-4 text-center text-base"
           >
             {extrasDelPDC(pdc).length ? 'Listo, ver mi PDC ›' : 'Nada más, ver mi PDC ›'}
           </button>

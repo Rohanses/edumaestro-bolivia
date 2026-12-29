@@ -136,6 +136,8 @@ import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
 import { CabeceraAzul } from '../components/DisenoH.jsx'
+import { BuhoDice } from '../components/buho/Buho.jsx'
+import { lineaDelBuho } from '../lib/chatBuho.js'
 import { traducirError } from '../lib/traducirError.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
@@ -1500,6 +1502,39 @@ export default function NuevoPDC() {
     </div>
   )
 
+  // Lo mismo, como respuestas al búho: tras descargar, lo que sigue es otra
+  // pregunta del chat y no un aviso aparte.
+  const queSigueEnChat = () => (
+    <div className="space-y-2.5">
+      <BuhoDice flota={false}>
+        <span className="text-[17px] font-extrabold">¿Qué hacemos ahora?</span>
+      </BuhoDice>
+      <div className="entra-burbuja space-y-2.5">
+        {numSiguiente && (
+          <button
+            type="button"
+            onClick={irAlSiguiente}
+            className="arcilla-principal w-full px-5 text-base"
+          >
+            {ceaPorModulo
+              ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+              : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+            {numSiguiente.trimestre !== Number(datos.trimestre)
+              ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+              : ''}{' '}
+            ›
+          </button>
+        )}
+        <button type="button" onClick={irAlCuaderno} className="arcilla w-full px-5 text-base">
+          📒 Sigue en tu Cuaderno
+        </button>
+        <p className="buho-suave px-2 text-center text-xs">
+          Ahí pegas la lista de tu curso y pasas lista con este PDC.
+        </p>
+      </div>
+    </div>
+  )
+
   // ── PDC con preguntas hasta el Word (lib/terminarPDC.js) ──
   const pasoTerminar = paso === 2 && terminar ? terminar : null
   const irAPasoTerminar = (p) => {
@@ -1521,14 +1556,8 @@ export default function NuevoPDC() {
     onDescargarDesdePrevia()
   }
   const TITULOS_TERMINAR = {
-    temas: {
-      titulo: 'Estos temas te tocan',
-      detalle: 'Son los sugeridos para este PDC. Si te sirven, armamos tu plan con ellos.',
-    },
-    sumar: {
-      titulo: '¿Quieres sumar algo?',
-      detalle: 'Es opcional. Solo ves lo que va con tu curso.',
-    },
+    temas: { detalle: 'Si te sirven, toca «Sí» y armo tu plan con ellos.' },
+    sumar: { detalle: 'Es opcional. Sólo te muestro lo que va con tu curso.' },
   }
 
   // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
@@ -1552,32 +1581,46 @@ export default function NuevoPDC() {
     return partes.filter(Boolean).join(' · ')
   }
 
+  // Con preguntas, la pantalla entera es la conversación con el búho: sin la
+  // cabecera azul, que le quitaba medio celular a la primera pregunta.
+  const enChat = conPreguntas || Boolean(pasoTerminar)
+
   return (
-    <div className="max-w-4xl space-y-5">
-      <CabeceraAzul
-        titulo="Nuevo PDC"
-        subtitulo={
-          conPreguntas || (paso === 2 && terminar)
-            ? 'Te pregunto una cosa a la vez.'
-            : paso === 1
-              ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
-              : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
-        }
-        accion={
-          // En el editor (paso 2) queda un acceso discreto para descartar; en el
-          // paso 1 la decisión se toma en el banner de abajo con dos botones.
-          borradorRestaurado &&
-          paso === 2 && (
-            <button
-              type="button"
-              onClick={limpiarBorrador}
-              className="shrink-0 text-xs text-white/80 underline hover:text-white"
-            >
-              Descartar borrador
-            </button>
-          )
-        }
-      />
+    <div
+      className={
+        enChat
+          ? 'chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] max-w-4xl space-y-4 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6'
+          : 'max-w-4xl space-y-5'
+      }
+    >
+      {enChat ? (
+        <p className="buho-suave text-sm font-extrabold uppercase tracking-wide">Nuevo PDC</p>
+      ) : (
+        <CabeceraAzul
+          titulo="Nuevo PDC"
+          subtitulo={
+            conPreguntas || (paso === 2 && terminar)
+              ? 'Te pregunto una cosa a la vez.'
+              : paso === 1
+                ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
+                : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+          }
+          accion={
+            // En el editor (paso 2) queda un acceso discreto para descartar; en el
+            // paso 1 la decisión se toma en el banner de abajo con dos botones.
+            borradorRestaurado &&
+            paso === 2 && (
+              <button
+                type="button"
+                onClick={limpiarBorrador}
+                className="shrink-0 text-xs text-white/80 underline hover:text-white"
+              >
+                Descartar borrador
+              </button>
+            )
+          }
+        />
+      )}
 
       {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
       {!conPreguntas && !(paso === 2 && terminar) && (
@@ -1590,7 +1633,7 @@ export default function NuevoPDC() {
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
-        <div className={`space-y-4 ${conPreguntas ? 'relative -mt-14' : ''}`}>
+        <div className="space-y-4">
           {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
               siempre en Primaria y con todo en blanco, aunque la maestra hiciera
               siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
@@ -2358,29 +2401,34 @@ export default function NuevoPDC() {
 
       {/* ── PASO 2 con preguntas: temas → ¿sumar algo? → listo ───── */}
       {pasoTerminar && pasoTerminar !== 'listo' && (
-        <div className="relative -mt-14 space-y-4">
-          <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex gap-1.5" aria-hidden="true">
-              {PASOS_TERMINAR.map((p) => (
-                <span
-                  key={p}
-                  className={`h-1.5 flex-1 rounded-full ${
-                    numeroDePaso(p) <= numeroDePaso(pasoTerminar) ? 'bg-primary' : 'bg-slate-200'
-                  }`}
-                />
-              ))}
-            </div>
-            <p className="mt-2 text-sm font-semibold text-slate-500">
-              Para terminar: {numeroDePaso(pasoTerminar)} de {PASOS_TERMINAR.length}
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900">
-              {TITULOS_TERMINAR[pasoTerminar].titulo}
+        <div className="space-y-4">
+          <div className="flex gap-1.5" aria-hidden="true">
+            {PASOS_TERMINAR.map((p) => (
+              <span
+                key={p}
+                className={`h-1.5 flex-1 rounded-full ${
+                  numeroDePaso(p) <= numeroDePaso(pasoTerminar)
+                    ? 'bg-[var(--buho-violeta)]'
+                    : 'bg-[var(--buho-arcilla-sombra)]'
+                }`}
+              />
+            ))}
+          </div>
+          <BuhoDice key={pasoTerminar}>
+            <h2 className="text-[19px] font-extrabold leading-tight">
+              {lineaDelBuho(pasoTerminar, {
+                numero: ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`,
+                area: pdc.areas[0]?.area,
+                variasAreas: pdc.areas.length > 1,
+                grado: datos.grado,
+                paralelo: datos.paralelo,
+                nivel: datos.nivel,
+              })}
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`} ·{' '}
-              {rotuloPeriodo(datos)} · {TITULOS_TERMINAR[pasoTerminar].detalle}
+            <p className="buho-suave mt-1 text-sm font-semibold">
+              {TITULOS_TERMINAR[pasoTerminar].detalle}
             </p>
-          </section>
+          </BuhoDice>
           <EditorPDCTabla
             datos={datos}
             pdc={pdc}
@@ -2409,7 +2457,7 @@ export default function NuevoPDC() {
         </div>
       )}
       {pasoTerminar === 'listo' && (
-        <div className="relative -mt-14">
+        <div>
           <PDCListo
             datos={datos}
             pdc={pdc}
@@ -2420,6 +2468,7 @@ export default function NuevoPDC() {
             ]
               .filter(Boolean)
               .join(' · ')}
+            numero={ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`}
             lineaCosto={lineaGuardado}
             descargando={descargando}
             yaDescargado={yaDescargado}
@@ -2427,7 +2476,7 @@ export default function NuevoPDC() {
             onVistaPrevia={onAbrirVistaPrevia}
             onTabla={verLaTabla}
             onAtras={() => irAPasoTerminar('sumar')}
-            queSigue={yaDescargado ? queSigue('¿Qué sigue?') : null}
+            queSigue={yaDescargado ? queSigueEnChat() : null}
             opcionesWord={
               <>
                 {puedeElegirOrientacion(datos.nivel) && (

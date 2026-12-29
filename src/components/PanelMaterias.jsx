@@ -290,7 +290,7 @@ export default function PanelMaterias({
           const contenidos = catalogo[a.area] ?? []
           const { temas } = temasDeArea(a, contenidos, cuantos, numVentana, usadosPorArea[a.area])
           return (
-            <div key={`${a.area}-${i}`} className="rounded-2xl border border-border bg-card p-4">
+            <div key={`${a.area}-${i}`} className="tarjeta-buho entra-burbuja p-4">
               <div className="flex items-start justify-between gap-3">
                 <p className="flex items-center gap-1.5 text-base font-bold leading-tight text-slate-900">
                   {tienePlan(a) && (
@@ -304,7 +304,7 @@ export default function PanelMaterias({
                   type="button"
                   onClick={() => abrirTemas(i)}
                   disabled={loading || contenidos.length === 0}
-                  className="shrink-0 rounded-lg border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="arcilla shrink-0 px-4 text-sm"
                 >
                   Cambiar
                 </button>
@@ -325,7 +325,7 @@ export default function PanelMaterias({
                       key={t.id ?? k}
                       className="flex gap-2.5 text-[15px] leading-snug text-slate-700"
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--buho-violeta)] text-xs font-bold text-white">
                         {k + 1}
                       </span>
                       <span className="min-w-0">{t.titulo}</span>
@@ -342,7 +342,7 @@ export default function PanelMaterias({
             type="button"
             onClick={guiado.onAtras}
             disabled={generando}
-            className="rounded-2xl border border-border bg-card px-5 py-3.5 text-base font-semibold text-slate-700 disabled:opacity-50"
+            className="arcilla px-5 text-base"
           >
             ‹ Atrás
           </button>
@@ -354,7 +354,7 @@ export default function PanelMaterias({
               else armar({ automatico: !areas.some((a) => a.temasElegidos) })
             }}
             data-tour="autocompletar"
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+            className="arcilla-principal flex flex-1 items-center justify-center gap-2 px-4 text-center text-base"
           >
             {generando ? (
               <>
@@ -374,7 +374,7 @@ export default function PanelMaterias({
           <button
             type="button"
             onClick={guiado.onTabla}
-            className="block w-full text-center text-sm font-semibold text-primary"
+            className="buho-suave block w-full text-center text-sm font-bold underline underline-offset-2"
           >
             Llenarlo a mano en la tabla
           </button>
