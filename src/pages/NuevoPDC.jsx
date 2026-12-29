@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { objetivoParaPdc } from '../lib/poa/poa.js'
 import { TourContext } from '../hooks/tourContext.js'
 import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
 import {
@@ -189,8 +190,9 @@ const DATOS_INICIALES = {
   // 2026-07-21 no afecta la carga horaria de Inicial (25 h/sem en ambas zonas).
   zona: 'urbana',
   periodos_semana: 4,
-  // Objetivo General del POA del centro. Sólo lo usa CEA, donde encabeza la
-  // planificación modular junto al objetivo holístico del módulo.
+  // Objetivo General del POA del centro. En CEA encabeza la planificación
+  // modular junto al objetivo holístico del módulo; en Regular va sólo si el
+  // maestro recibió el del director (lib/poa/poa.js).
   objetivo_poa: '',
   // Los que pide la planificación SEMESTRAL POR MÓDULOS de la Guía Metodológica
   // y que no existen en el PDC de Regular. Los escribe el facilitador: salen del
@@ -492,6 +494,9 @@ export default function NuevoPDC() {
       distrito: prev.distrito || profile.distrito || '',
       unidad_educativa: prev.unidad_educativa || profile.unidad_educativa || '',
       maestro: prev.maestro || profile.nombre_completo || '',
+      // El objetivo del POA que mandó el director (lib/poa/poa.js): sólo si
+      // el campo está vacío, para no pisar lo que el maestro ya escribió.
+      objetivo_poa: prev.objetivo_poa || objetivoParaPdc(profile.id),
     }))
   }
 
@@ -873,7 +878,8 @@ export default function NuevoPDC() {
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       // Las actividades de fortalecimiento van en su propio apartado del documento.
       fortalecimiento: pdc.fortalecimiento ?? [],
-      // El objetivo del POA sólo lo lleva la planificación modular de CEA.
+      // El objetivo del POA: siempre en la planificación de CEA; en Regular sólo
+      // si el maestro lo tiene (llega con el enlace del director, lib/poa/poa.js).
       objetivoPOA: datos.objetivo_poa || '',
       objetivoHolisticoAnual: datos.objetivo_holistico_anual || '',
       actividadesPSP: datos.actividades_psp || '',
@@ -2095,6 +2101,34 @@ export default function NuevoPDC() {
                 />
                 <Input label="Director/a" value={datos.director} onChange={setDato('director')} />
                 <Input label="Maestra/o" value={datos.maestro} onChange={setDato('maestro')} />
+                {/* En Regular el campo sólo aparece si llegó el objetivo del POA del
+                    colegio (enlace del director, lib/poa/poa.js): a quien no lo
+                    tiene, la pantalla y el PDC le quedan como siempre. */}
+                {datos.nivel !== 'CEA' && datos.objetivo_poa?.trim() && (
+                  <div>
+                    <p className="mb-1 text-sm font-medium text-slate-700">
+                      📋 Objetivo del POA de tu colegio
+                    </p>
+                    <textarea
+                      rows={3}
+                      value={datos.objetivo_poa}
+                      onChange={setDato('objetivo_poa')}
+                      className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-slate-700"
+                    />
+                    <div className="mt-1 flex items-start justify-between gap-2">
+                      <p className="text-xs text-slate-500">
+                        Te lo mandó tu director. Va en tu PDC antes del objetivo holístico.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setDatos({ ...datos, objetivo_poa: '' })}
+                        className="shrink-0 text-xs text-primary underline"
+                      >
+                        Quitar de este PDC
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {datos.nivel === 'CEA' && (
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">

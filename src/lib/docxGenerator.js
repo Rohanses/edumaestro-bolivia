@@ -1329,6 +1329,17 @@ async function armarDocxPDC(datos, orientacion) {
     parrafo('2. DESARROLLO', { bold: true, size: 20, font: SERIFA, espacio: 10 }),
   ]
 
+  // El objetivo del POA del colegio, SÓLO si el maestro lo tiene (le llega por
+  // el enlace del director, lib/poa/poa.js). La RM 0001/2026 (Art. 5) pide que
+  // POA y PDC sean coherentes; sin objetivo el PDC sale idéntico a antes.
+  if (d.objetivoPOA?.trim()) {
+    hijos.push(
+      parrafo('Objetivo general del POA de la unidad educativa', { bold: true }),
+      ...parrafosMulti(d.objetivoPOA.trim(), { size: 18 }),
+      parrafo(''),
+    )
+  }
+
   if (d.esGlobalizado) {
     // Inicial GLOBALIZADO: holístico integrado + objetivo del periodo, y una sola
     // tabla con una fila por semana (por campo o por componente de desarrollo).

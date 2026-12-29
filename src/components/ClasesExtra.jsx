@@ -51,7 +51,7 @@ function Boton({ children, onClick, principal = false, className = '', ...resto 
   )
 }
 
-function Editar({ clase, cursos, hoy, maestro, area, onGuardar, onBorrar }) {
+function Editar({ clase, cursos, hoy, maestro, area, eventosPoa = [], onGuardar, onBorrar }) {
   const [fecha, setFecha] = useState(clase?.fecha ?? hoy)
   const [desde, setDesde] = useState(clase?.desde ?? '')
   const [hasta, setHasta] = useState(clase?.hasta ?? '')
@@ -107,6 +107,31 @@ function Editar({ clase, cursos, hoy, maestro, area, onGuardar, onBorrar }) {
           ))}
         </div>
       </fieldset>
+
+      {!clase && eventosPoa.length ? (
+        <fieldset className="space-y-2">
+          <legend className="mb-1 font-semibold text-slate-800">📋 ¿Es un evento del POA de tu colegio?</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {eventosPoa.map((ev) => (
+              <button
+                key={ev.nombre}
+                type="button"
+                aria-pressed={motivo === 'evento' && detalle === ev.nombre}
+                onClick={() => {
+                  // Lo manda el director con el enlace del POA (lib/poa/poa.js):
+                  // estar en el POA es lo que autoriza la actividad (Art. 53).
+                  setMotivo('evento')
+                  setDetalle(ev.nombre)
+                  setPoa(true)
+                }}
+                className={chip(motivo === 'evento' && detalle === ev.nombre)}
+              >
+                {ev.nombre}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <fieldset className="space-y-2">
         <legend className="mb-1 font-semibold text-slate-800">¿Para qué?</legend>
@@ -328,6 +353,7 @@ export default function ClasesExtra({
   maestro = '',
   area = '',
   inicial = null,
+  eventosPoa = [],
   toast = () => {},
 }) {
   const [vista, setVista] = useState(inicial?.vista ?? (Object.keys(clasesExtra ?? {}).length ? 'lista' : 'editar'))
@@ -424,6 +450,7 @@ export default function ClasesExtra({
             hoy={hoy}
             maestro={maestro}
             area={area}
+            eventosPoa={eventosPoa}
             onGuardar={(datos) => {
               const r = guardarClaseExtra(clasesExtra, datos)
               if (!r.id) return
