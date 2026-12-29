@@ -17,6 +17,8 @@ import {
   opcionesDe,
   proponerSesiones,
 } from '../lib/estrategiaSecundaria.js'
+import { useDiagnosticoDelPdc } from '../hooks/useDiagnosticoDelPdc.js'
+import { GESTION_DIAG, etiquetaNivel, nivelacionSugerida, nombreParte } from '../lib/diagnosticoInicio.js'
 
 // Inicio, desarrollo o cierre de la clase, como dice el documento, puestos en
 // los momentos del PDC.
@@ -47,8 +49,18 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
   const [sesiones, setSesiones] = useState([])
   const [momento, setMomento] = useState('practica')
   const [minutos, setMinutos] = useState(20)
+  // El diagnóstico de inicio del curso (lib/diagnosticoInicio.js): la capacidad
+  // que más lo necesita va primero al abrir.
+  const diagnostico = useDiagnosticoDelPdc(datos)
+  const nivelar = secundaria && diagnostico?.escolar === 'secundaria' ? nivelacionSugerida(diagnostico) : []
 
   if (!materias.length) return null
+
+  // La capacidad del diagnóstico si el área la trabaja; si no, la sugerida del área.
+  const primeraCapacidad = (clave) => {
+    const delArea = capacidadesDelArea(clave, datos?.grado).map((c) => c.k)
+    return nivelar.map((x) => x.capacidad).find((k) => delArea.includes(k)) ?? capacidadesSugeridas(clave)[0]
+  }
 
   const elegirCapacidad = (clave, k, semanas = SEMANAS_POR_DEFECTO) => {
     setCap(k)
@@ -64,7 +76,7 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
       setMomento(est.momento ?? 'practica')
       setMinutos(MINUTOS.includes(Number(est.minutos)) ? Number(est.minutos) : 20)
     } else {
-      elegirCapacidad(m.clave, capacidadesSugeridas(m.clave)[0])
+      elegirCapacidad(m.clave, primeraCapacidad(m.clave))
       setMomento('practica')
       setMinutos(20)
     }
@@ -124,6 +136,15 @@ export default function EstrategiaSecundariaPdc({ datos, areas = [], onChangeAre
         Una actividad de 15 a 30 minutos del documento del Ministerio para tu área, que fortalece
         lectura, escritura, oralidad, lógico-matemático o indagación desde tu tema.
       </p>
+      {nivelar.length ? (
+        <p className="mt-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs text-slate-700">
+          🧪 Tu diagnóstico de inicio {GESTION_DIAG} pide nivelar{' '}
+          {nivelar
+            .map((x) => `${nombreParte(x.parte)} (${x.n} de ${x.de} en ${etiquetaNivel('secundaria', 'N')} o ${etiquetaNivel('secundaria', 'P')})`)
+            .join(', ')}
+          . Al abrir, la capacidad que más lo necesita ya viene elegida.
+        </p>
+      ) : null}
 
       {conEstrategia.length ? (
         <ul className="mt-2 space-y-1.5">

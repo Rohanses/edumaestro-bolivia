@@ -1119,6 +1119,10 @@ function tablasFortalecimiento(lista) {
             ...(f.fuente
               ? [new Paragraph({ children: [run('Fuente: ', { bold: true }), run(f.fuente, { size: 16 })] })]
               : []),
+            // La nivelación que salió del diagnóstico de inicio (lib/diagnosticoInicio.js).
+            ...(f.diagnostico
+              ? [new Paragraph({ children: [run('Por qué: ', { bold: true }), run(f.diagnostico, { size: 16 })] })]
+              : []),
           ]),
           new TableRow({
             children: claves.map((k, i) =>
