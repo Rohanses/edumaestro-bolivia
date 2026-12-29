@@ -488,6 +488,15 @@ export default function VistaPreviaPDC({
 
                 <p className="font-bold mb-1">2. Desarrollo</p>
 
+                {/* Sólo si el maestro tiene el objetivo del POA de su colegio
+                    (lib/poa/poa.js): sin él, el PDC sale igual que siempre. */}
+                {datos.objetivoPOA?.trim() && (
+                  <>
+                    <p className="font-semibold mb-1">Objetivo general del POA de la unidad educativa</p>
+                    <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPOA}</p>
+                  </>
+                )}
+
                 {datos.esGlobalizado ? (
                   <>
                     <p className="font-semibold mb-1">Objetivo holístico de nivel</p>

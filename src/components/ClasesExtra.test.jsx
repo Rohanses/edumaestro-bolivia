@@ -71,3 +71,41 @@ describe('clase extra fuera de horario', () => {
     expect(ultimo.x.comoFue).toMatchObject({ salio: 'muy-bien', hecho: ['Ensayo general'] })
   })
 })
+
+describe('eventos del POA del colegio', () => {
+  it('elegir un evento del POA lo marca como evento autorizado (Art. 53)', () => {
+    let ultimo = {}
+    function ConPoa() {
+      const [todas, setTodas] = useState({})
+      return (
+        <ClasesExtra
+          abierto
+          cursos={cursos}
+          clasesExtra={todas}
+          claveDe={claveDe}
+          hoy="2027-08-14"
+          eventosPoa={[{ nombre: 'Feria de matemática', desde: 8, hasta: 8 }]}
+          onCambiar={(f) =>
+            setTodas((t) => {
+              ultimo = f(t)
+              return ultimo
+            })
+          }
+        />
+      )
+    }
+    render(<ConPoa />)
+    fireEvent.click(screen.getByRole('button', { name: '6.º A' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Feria de matemática' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    const [clase] = Object.values(ultimo)
+    expect(clase.motivo).toBe('evento')
+    expect(clase.detalle).toBe('Feria de matemática')
+    expect(clase.poa).toBe(true)
+  })
+
+  it('sin POA no aparece la pregunta', () => {
+    render(<ConEstado />)
+    expect(screen.queryByText(/evento del POA de tu colegio/)).toBeNull()
+  })
+})

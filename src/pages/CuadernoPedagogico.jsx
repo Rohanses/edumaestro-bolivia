@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { leerDelColegio } from "../lib/poa/poa.js";
 import { obtenerIdentidad } from "../lib/identidadInstitucional.js";
 import { siEsVersionVieja } from "../lib/recargaPorVersion.js";
 import { useAuth } from "../hooks/useAuth.js";
@@ -6601,6 +6602,7 @@ function CuadernoEditor({ userId }) {
           maestro={config.maestro}
           area={config.area}
           inicial={claseExtraAbierta}
+          eventosPoa={leerDelColegio(userId)?.eventos ?? []}
           toast={toast}
         />
       ) : null}

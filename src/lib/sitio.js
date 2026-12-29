@@ -65,6 +65,7 @@ export const RUTAS_MAESTRO = [
   '/suscripcion',
   '/ayuda',
   '/admin',
+  '/poa',
 ]
 
 export const esRutaDeMaestro = (ruta) =>

@@ -15,6 +15,7 @@ import IrAChispa, { CuentaDeMaestro, IrAMaestros } from './components/IrAChispa.
 import { marcarCuentaFamilia } from './lib/familiaQueries.js'
 import AvisosChispa from './components/AvisosChispa.jsx'
 import { CHISPA_ACTIVA, URL_MAESTROS, esChispa, esRutaDeMaestro } from './lib/sitio.js'
+import { POA_ABIERTO } from './lib/poa/poa.js'
 
 // ¿pdcfaster.com (maestros) o chispa.pdcfaster.com (niños y familias)? Se
 // decide una vez, al abrir: la dirección no cambia sin recargar la página.
@@ -43,6 +44,8 @@ const CentroAyuda = lazy(() => import('./pages/CentroAyuda.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Direccion = lazy(() => import('./pages/Direccion.jsx'))
 const MiColegio = lazy(() => import('./pages/MiColegio.jsx'))
+const Poa = lazy(() => import('./pages/Poa.jsx'))
+const PoaRecibir = lazy(() => import('./pages/PoaRecibir.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
 const Privacidad = lazy(() => import('./pages/Privacidad.jsx'))
 const Familia = lazy(() => import('./pages/Familia.jsx'))
@@ -271,6 +274,9 @@ export default function App() {
                     {/* Páginas legales: accesibles con o sin sesión. */}
                     <Route path="/terminos" element={<Terminos />} />
                     <Route path="/privacidad" element={<Privacidad />} />
+                    {/* El enlace del POA que el director manda a sus maestros: con o sin sesión,
+                        porque el paso por /login perdería lo que va después del «#». */}
+                    <Route path="/poa/recibir" element={<PoaRecibir />} />
                     <Route
                       element={
                         <RutaProtegida conBienvenida>
@@ -308,6 +314,19 @@ export default function App() {
                           <RutaAdmin>
                             <MiColegio />
                           </RutaAdmin>
+                        }
+                      />
+                      {/* POA del colegio: sólo el administrador hasta que el dueño lo abra (POA_ABIERTO). */}
+                      <Route
+                        path="/poa"
+                        element={
+                          POA_ABIERTO ? (
+                            <Poa />
+                          ) : (
+                            <RutaAdmin>
+                              <Poa />
+                            </RutaAdmin>
+                          )
                         }
                       />
                       <Route
