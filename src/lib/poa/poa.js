@@ -28,11 +28,11 @@
 export const GESTION_POR_DEFECTO = 2027
 
 /**
- * Cerrado hasta el «sí» del dueño: con `false` sólo el administrador abre el
- * asistente (/poa). El enlace que recibe el maestro (/poa/recibir) funciona
- * igual, porque sin él no se puede probar con un maestro de verdad.
+ * Abierto a todas las cuentas de maestro desde el 29-12-2026 (sí del dueño:
+ * «abrir el POA a los directores»). Con `false` vuelve a ser sólo del
+ * administrador; el enlace del maestro (/poa/recibir) funciona igual.
  */
-export const POA_ABIERTO = false
+export const POA_ABIERTO = true
 
 export const AMBITOS = [
   { valor: 'pedagogico', etiqueta: 'Pedagógico' },
