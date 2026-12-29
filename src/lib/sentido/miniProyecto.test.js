@@ -5,6 +5,7 @@ import {
   agregarMiniProyecto,
   lineaMiniProyecto,
   proyectoDelArea,
+  proyectosDelArea,
   puedeLlevarMiniProyecto,
 } from './miniProyecto.js'
 import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
@@ -70,6 +71,20 @@ describe('el mini proyecto comunitario del trimestre', () => {
     expect(textos[3]).toContain('armamos')
     // Art. 5, RM 0001/2026: el PDC ya no lleva PSP.
     expect(textos.join(' ')).not.toMatch(/socioproductivo|\bPSP\b/i)
+  })
+
+  it('el maestro elige el proyecto: el sugerido va primero y se puede cambiar', () => {
+    const a = area('Física', ['Ley de Ohm', 'Potencia eléctrica'])
+    const opciones = proyectosDelArea(a, sec)
+    expect(opciones[0].id).toBe('energia')
+    expect(new Set(opciones.map((p) => p.id)).size).toBe(opciones.length)
+    expect(opciones.map((p) => p.id)).toContain('oficios')
+    const otro = agregarMiniProyecto(a, { ...sec, numPdc: 1, proyectoId: 'agua' })
+    expect(produccion(otro).at(-1)).toContain('«El agua del colegio: caudal y fugas»')
+    // Un id de otra área no cuela: queda el sugerido.
+    const ajeno = agregarMiniProyecto(a, { ...sec, numPdc: 1, proyectoId: 'plastico' })
+    expect(produccion(ajeno).at(-1)).toContain('«Ahorro de energía en el colegio»')
+    expect(proyectosDelArea(area('Biología-Geografía', ['La célula']), sec)).toEqual([])
   })
 
   it('no se pone dos veces', () => {

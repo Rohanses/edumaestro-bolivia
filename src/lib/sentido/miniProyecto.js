@@ -319,6 +319,18 @@ const sinTildes = (t) =>
     .toLowerCase()
     .trim()
 
+/**
+ * Los proyectos del área para que el maestro elija (decisión del usuario,
+ * 29-12-2026: «ambos y elegible»): primero el que proponen sus temas, después
+ * los demás del área y el general. [] si el área no tiene proyectos.
+ */
+export function proyectosDelArea(areaObj, { nivel } = {}) {
+  const sugerido = proyectoDelArea(areaObj, { nivel })
+  if (!sugerido) return []
+  const grupo = PROYECTOS.find((p) => p.area.test(sinTildes(areaObj?.area)))
+  return [sugerido, ...[...grupo.lista, grupo.general].filter((p) => p !== sugerido)]
+}
+
 /** El proyecto que corresponde a los temas del área, o null si el área no tiene. */
 export function proyectoDelArea(areaObj, { nivel } = {}) {
   const banco = bancoSentido({ nivel, area: areaObj?.area })
@@ -355,11 +367,16 @@ export function puedeLlevarMiniProyecto(areaObj, { nivel } = {}) {
   )
 }
 
-/** Suma la fase del proyecto a la Producción de la última semana con plan. */
-export function agregarMiniProyecto(areaObj, { nivel, numPdc } = {}) {
+/**
+ * Suma la fase del proyecto a la Producción de la última semana con plan.
+ * `proyectoId`: el que eligió el maestro; sin él (o si no es del área), el sugerido.
+ */
+export function agregarMiniProyecto(areaObj, { nivel, numPdc, proyectoId } = {}) {
   if (!puedeLlevarMiniProyecto(areaObj, { nivel })) return areaObj
   const idx = indiceUltima(areaObj)
-  const linea = lineaMiniProyecto(proyectoDelArea(areaObj, { nivel }), numPdc)
+  const opciones = proyectosDelArea(areaObj, { nivel })
+  const elegido = opciones.find((p) => p.id === proyectoId) ?? opciones[0]
+  const linea = lineaMiniProyecto(elegido, numPdc)
   return {
     ...areaObj,
     semanas: areaObj.semanas.map((s, i) => {

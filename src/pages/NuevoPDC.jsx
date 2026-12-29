@@ -72,7 +72,7 @@ import {
 } from '../lib/arreglosPDC.js'
 import {
   agregarMiniProyecto,
-  proyectoDelArea,
+  proyectosDelArea,
   puedeLlevarMiniProyecto,
 } from '../lib/sentido/miniProyecto.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -2480,27 +2480,37 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
-        miniProyecto={
+        miniProyectos={
           vistaPreviaAbierta
             ? (() => {
-                const a = pdc.areas.find((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
-                return a ? proyectoDelArea(a, { nivel: datos.nivel }) : null
+                const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+                return a ? proyectosDelArea(a, { nivel: datos.nivel }) : []
               })()
+            : []
+        }
+        // Ya puesto en la Producción, no se ofrece de nuevo; la hoja aparte sí.
+        onMiniProyecto={
+          vistaPreviaAbierta &&
+          pdc.areas.some((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
+            ? (proyectoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) =>
+                    agregarMiniProyecto(a, {
+                      nivel: datos.nivel,
+                      numPdc: datos.num_pdc,
+                      proyectoId,
+                    }),
+                  ),
+                }))
             : null
         }
-        onMiniProyecto={() =>
-          setPdc((prev) => ({
-            ...prev,
-            areas: prev.areas.map((a) =>
-              agregarMiniProyecto(a, { nivel: datos.nivel, numPdc: datos.num_pdc }),
-            ),
-          }))
-        }
-        onFichaMiniProyecto={async () => {
-          const a = pdc.areas.find((x) => proyectoDelArea(x, { nivel: datos.nivel }))
+        onFichaMiniProyecto={async (proyectoId) => {
+          const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
           if (!a) return
+          const opciones = proyectosDelArea(a, { nivel: datos.nivel })
+          const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
           const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
-          const p = proyectoDelArea(a, { nivel: datos.nivel })
           fichaMiniProyectoPdf(p, {
             area: a.area,
             curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
