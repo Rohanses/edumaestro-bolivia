@@ -16,14 +16,14 @@ import { ICONOS } from '../components/iconosH.jsx'
 import { Icono } from '../components/DisenoH.jsx'
 import { contarRespuestasSinLeer } from '../lib/sugerenciasQueries.js'
 import AvisoActivar from '../components/AvisoActivar.jsx'
-import TarjetaProducto, { AccionesChicas } from '../components/inicio/TarjetaProducto.jsx'
-import TarjetaCuaderno from '../components/inicio/TarjetaCuaderno.jsx'
+import { AccionesChicas } from '../components/inicio/TarjetaProducto.jsx'
+import { Buho } from '../components/buho/Buho.jsx'
+import { botonesDelInicio, saludoDelBuho } from '../lib/inicioBuho.js'
 import TarjetaHoy from '../components/inicio/TarjetaHoy.jsx'
 import PendientesInicio from '../components/inicio/PendientesInicio.jsx'
 import { leerPendientes } from '../lib/pendientesInicio.js'
 import MasHerramientas from '../components/inicio/MasHerramientas.jsx'
 import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
-import { cuadernoPrimero } from '../lib/ordenInicio.js'
 import useAhora from '../hooks/useAhora.js'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
 import { areasDePDC, proximoPDC } from '../lib/misPDC.js'
@@ -139,154 +139,182 @@ export default function Dashboard() {
   const otrosPendientes = pendientes.slice(1)
   const sinPDC = !loading && pdcs.length === 0 && aMedias.length === 0
   const accionPDC = principalPDC ? principalPDC.abrir : () => navigate('/nuevo-pdc')
-  const textoPDC = aMedias[0]
-    ? 'Seguir mi PDC ›'
+  const enlaceChico = 'buho-suave font-bold underline underline-offset-2'
+
+  // «¿Qué necesitas hoy?» como conversación con el búho (dueño, 29-12-2026):
+  // las mismas decisiones de antes (lo urgente primero, UN botón por tarea),
+  // ahora como cuatro respuestas grandes que se reconocen por el dibujo.
+  const saludo = saludoDelBuho({
+    nombre,
+    hoy,
+    aMedias: aMedias.length,
+    tocaNum: toca?.siguiente?.datos?.num_pdc ?? null,
+    ue: identidad?.unidad_educativa,
+  })
+  const detalleCorto = aMedias[0]
+    ? 'Sigue el que dejaste'
     : toca
-      ? `Crear el PDC ${toca.siguiente.datos.num_pdc} ›`
+      ? `Te toca el PDC ${toca.siguiente.datos.num_pdc}`
       : sinPDC
-        ? 'Crear mi primer PDC ›'
-        : 'Crear un PDC ›'
-  const detallePDC = aMedias[0] ? (
-    <>
-      A medias: <b>{tituloBorrador(aMedias[0])}</b>
-    </>
-  ) : toca ? (
-    <>
-      Te toca: <b>{tituloToca}</b> · {toca.fila.grado}
-    </>
-  ) : sinPDC ? (
-    'Elige nivel, grado y área: la app arma el plan y lo bajas en Word.'
-  ) : loading ? (
-    'Revisando tus PDC…'
-  ) : (
-    'Estás al día con tus PDC.'
-  )
-  const enlaceChico = 'font-semibold text-slate-600 underline underline-offset-2 hover:text-primary'
+        ? 'Yo lo armo contigo'
+        : 'Un PDC nuevo'
+  const botones = botonesDelInicio({
+    hoy,
+    cursos: resumenCuaderno?.cursos?.length ?? 0,
+    detallePDC: detalleCorto,
+  })
+  const FONDO = {
+    pdc: 'bg-[var(--buho-burbuja)]',
+    clase: 'bg-[var(--buho-azul)]',
+    notas: 'bg-[var(--buho-naranja)]',
+    imprimir: 'bg-[var(--buho-verde)]',
+  }
+  const tocar = (b) => {
+    if (b.id === 'pdc') return accionPDC()
+    if (b.id === 'clase')
+      return navigate('/cuaderno', {
+        state: b.cursoId ? { pasarLista: b.cursoId } : { herramienta: 'lista' },
+      })
+    if (b.id === 'notas') return navigate('/cuaderno', { state: { herramienta: 'notas' } })
+    return navigate('/cuaderno', { state: { herramienta: 'descargar' } })
+  }
+  // «Martes 29»: con el mes, la fecha se cortaba en el celular.
+  const fechaHoy = `${ahora.toLocaleDateString('es-BO', { weekday: 'long' })} ${ahora.getDate()}`
 
   return (
-    <div className="space-y-5">
-      {/* Cabecera azul: quién soy y cuánto tengo, como en la app del banco. En
-          el celular llega de borde a borde; en la computadora es una tarjeta. */}
-      <header className="cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pb-6 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/perfil"
-            title="Mi perfil"
-            className="shrink-0 rounded-full ring-2 ring-white/30"
-          >
-            <Avatar
-              url={identidad?.avatar_url}
-              nombre={identidad?.nombre_completo}
-              email={identidad?.email}
-              size={44}
-            />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold text-white">Hola, {nombre}</h1>
-            <p className="truncate text-xs text-white/80">
-              {identidad?.unidad_educativa || 'Este es tu espacio de trabajo'}
-            </p>
-          </div>
-          <Link
-            to="/ayuda"
-            title={sinLeer ? 'Te respondimos en Ayuda' : 'Avisos'}
-            aria-label={
-              sinLeer
-                ? `${sinLeer} respuesta${sinLeer === 1 ? '' : 's'} de soporte sin leer`
-                : 'Avisos'
-            }
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
-          >
-            <Icono d={ICONOS.campana} />
-            {sinLeer > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
-                {sinLeer}
-              </span>
-            )}
-          </Link>
-        </div>
-
-        {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). El
-            saldo era un ⚡ gigante que ocupaba un tercio de la pantalla del
-            celular; ahora es una etiqueta que abre la recarga (21-11-2026). */}
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-8">
+      {/* Arriba, lo de la cuenta en chico: quién soy, el saldo y los avisos. */}
+      <div className="flex items-center gap-2.5">
+        <Link to="/perfil" title="Mi perfil" className="shrink-0 rounded-full">
+          <Avatar
+            url={identidad?.avatar_url}
+            nombre={identidad?.nombre_completo}
+            email={identidad?.email}
+            size={40}
+          />
+        </Link>
+        <span className="buho-suave min-w-0 flex-1 truncate text-sm font-bold first-letter:uppercase">
+          {fechaHoy}
+        </span>
+        {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). */}
         {profile && (
           <button
             type="button"
             onClick={() => abrirRecarga('inicio')}
-            className="mt-4 rounded-full bg-white/15 px-3.5 py-1.5 text-left text-xs font-semibold text-white transition-colors hover:bg-white/25"
+            title={alcance}
+            // En el celular el saldo ya está en la barra de arriba (Layout).
+            className="arcilla hidden max-w-[45%] truncate px-3.5 text-xs text-[color:var(--buho-violeta)] md:block"
+            style={{ minHeight: 36 }}
           >
             <span aria-hidden="true">⚡ </span>
-            {alcance}
+            {ilimitado ? 'Ilimitado' : `${creditos} de saldo`}
           </button>
         )}
-      </header>
+        <Link
+          to="/ayuda"
+          title={sinLeer ? 'Te respondimos en Ayuda' : 'Avisos'}
+          aria-label={
+            sinLeer
+              ? `${sinLeer} respuesta${sinLeer === 1 ? '' : 's'} de soporte sin leer`
+              : 'Avisos'
+          }
+          className="arcilla relative flex h-10 w-10 shrink-0 items-center justify-center"
+          style={{ minHeight: 40 }}
+        >
+          <Icono d={ICONOS.campana} />
+          {sinLeer > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
+              {sinLeer}
+            </span>
+          )}
+        </Link>
+      </div>
+
+      <div className="flex flex-col items-center gap-1.5">
+        <Buho tamano={96} flota />
+        <div className="burbuja-del-buho entra-burbuja buho-tinta px-5 py-4 text-center">
+          <p className="buho-suave text-[15px] font-bold">
+            {saludo.hola}
+            {saludo.linea ? ` ${saludo.linea}` : ''}
+            {saludo.curso ? (
+              <>
+                {' '}
+                <span className="whitespace-nowrap">{saludo.curso}</span>.
+              </>
+            ) : null}
+          </p>
+          <h1 className="mt-1 font-display text-[26px] font-extrabold leading-tight">
+            ¿Qué necesitas hoy?
+          </h1>
+        </div>
+      </div>
 
       <AvisoGraciasFundador profile={profile} />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}
 
-      {/* «¿Qué necesitas hoy?» (dueño, 21-11-2026: «con demasiadas opciones se
-          atrofian»). Inicio tenía 28 botones y «Crear PDC» repetido cuatro
-          veces; ahora son los dos productos, cada uno con UN botón que ya sabe
-          qué toca. Si hoy queda una lista por pasar, el Cuaderno sube solo. */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {botones.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            data-tour={b.id === 'pdc' ? 'crear-pdc' : undefined}
+            disabled={b.id === 'pdc' && Boolean(abriendoBorrador)}
+            onClick={() => tocar(b)}
+            className={`tarjeta-respuesta buho-tinta flex flex-col items-center justify-center gap-2 px-3 pb-4 pt-3.5 text-center disabled:opacity-60 ${FONDO[b.id]}`}
+          >
+            <img
+              src={b.icono}
+              alt=""
+              width="64"
+              height="64"
+              decoding="async"
+              className="h-16 w-16"
+            />
+            <span className="font-display text-lg font-extrabold leading-tight">
+              {b.id === 'pdc' && abriendoBorrador ? 'Abriendo…' : b.titulo}
+            </span>
+            {b.detalle ? (
+              <span className="buho-suave text-xs font-bold leading-snug">{b.detalle}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+
+      {/* Con clases hoy, la línea de tiempo y lo pendiente van debajo de las
+          respuestas: el botón para pasar lista ya está arriba. */}
       {conClasesHoy && <TarjetaHoy hoy={hoy} resumen={resumenCuaderno} ahora={ahora} />}
       <PendientesInicio pendientes={pendientesCuaderno} />
-      <h2 className="px-1 pt-1 text-xl font-extrabold text-slate-900">
-        {conClasesHoy || pendientesCuaderno.length ? '¿Qué más necesitas?' : '¿Qué necesitas hoy?'}
-      </h2>
-      <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:items-start">
-        {!conClasesHoy && cuadernoPrimero(hoy) && (
-          <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />
-        )}
-        <TarjetaProducto
-          imagen="/familia/3d/ic-escribir.webp"
-          eyebrow="Planificar"
-          tono="text-primary"
-          titulo="Mi PDC"
-          detalle={detallePDC}
+
+      {otrosPendientes.map((p) => (
+        <button
+          key={p.clave}
+          type="button"
+          onClick={p.abrir}
+          className="tarjeta-buho buho-tinta flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-sm"
         >
-          <button
-            type="button"
-            data-tour="crear-pdc"
-            disabled={Boolean(abriendoBorrador)}
-            onClick={accionPDC}
-            className="block w-full rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-60"
-          >
-            {abriendoBorrador ? 'Abriendo…' : textoPDC}
-          </button>
-          {otrosPendientes.map((p) => (
-            <button
-              key={p.clave}
-              type="button"
-              onClick={p.abrir}
-              className="mt-2 flex w-full items-center justify-between gap-2 rounded-xl bg-primary/5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-primary/10"
-            >
-              <span className="min-w-0 truncate">{p.texto}</span>
-              <span className="shrink-0 font-bold text-primary">{p.boton} ›</span>
-            </button>
-          ))}
-          {(principalPDC || pdcs.length > 0) && (
-            <AccionesChicas>
-              o
-              {principalPDC && (
-                <Link to="/nuevo-pdc" className={enlaceChico}>
-                  hacer otro PDC
-                </Link>
-              )}
-              {principalPDC && pdcs.length > 0 && '·'}
-              {pdcs.length > 0 && (
-                <Link to="/historial" className={enlaceChico}>
-                  ver mis PDC
-                </Link>
-              )}
-            </AccionesChicas>
+          <span className="min-w-0 truncate">{p.texto}</span>
+          <span className="shrink-0 font-extrabold text-[color:var(--buho-violeta)]">
+            {p.boton} ›
+          </span>
+        </button>
+      ))}
+      {(principalPDC || pdcs.length > 0) && (
+        <AccionesChicas>
+          {principalPDC && (
+            <Link to="/nuevo-pdc" className={enlaceChico}>
+              Hacer otro PDC
+            </Link>
           )}
-        </TarjetaProducto>
-        {!conClasesHoy && !cuadernoPrimero(hoy) && (
-          <TarjetaCuaderno resumen={resumenCuaderno} hoy={hoy} />
-        )}
-      </div>
+          {principalPDC && pdcs.length > 0 && '·'}
+          {pdcs.length > 0 && (
+            <Link to="/historial" className={enlaceChico}>
+              Ver mis PDC
+            </Link>
+          )}
+        </AccionesChicas>
+      )}
 
       <MasHerramientas />
 

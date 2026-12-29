@@ -560,3 +560,24 @@ body::before {
     animation: none;
   }
 }
+/* Las cuatro respuestas del Inicio: un color suave por tarea, como en el
+   boceto, para reconocerlas sin leer. */
+.chat-buho {
+  --buho-azul: #dff3ff;
+  --buho-naranja: #ffe9d6;
+  --buho-verde: #e4f7ea;
+}
+:root[data-tema='oscuro'] .chat-buho {
+  --buho-azul: #17324a;
+  --buho-naranja: #3d2817;
+  --buho-verde: #173a26;
+}
+.tarjeta-respuesta {
+  border-radius: 28px;
+  min-height: 150px;
+  box-shadow: inset 0 -6px 0 var(--buho-arcilla-sombra);
+  transition: transform 0.08s ease-out;
+}
+.tarjeta-respuesta:active {
+  transform: translateY(3px);
+}
