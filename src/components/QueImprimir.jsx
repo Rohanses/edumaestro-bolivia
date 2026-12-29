@@ -131,7 +131,13 @@ export default function QueImprimir({
                       {/* En 0: con estos datos no sale (un solo trimestre, sin proyecto…). */}
                       {conteo ? (
                         <span className="ml-1 whitespace-nowrap text-xs text-slate-400">
-                          · {conteo[p.clave] ? `${conteo[p.clave]} pág.` : 'no sale'}
+                          ·{' '}
+                          {conteo[p.clave]
+                            ? `${conteo[p.clave]} pág.`
+                            : // Desde el 29-12-2026 la autoevaluación va dentro de la hoja del registro.
+                              p.clave === 'conAutoevaluacion' && elegido(config, 'conRegistro')
+                              ? 'en la hoja del registro'
+                              : 'no sale'}
                         </span>
                       ) : null}
                     </span>
