@@ -2517,6 +2517,27 @@ export default function NuevoPDC() {
             unidadEducativa: datos.unidad_educativa,
           }).save(`mini-proyecto-${p.id}.pdf`)
         }}
+        // Las fichas pesan: se bajan recién al pedir una. La lista sólo filtra el nivel.
+        areasConOficios={
+          vistaPreviaAbierta && /secundaria/i.test(String(datos.nivel ?? ''))
+            ? [...new Set(pdc.areas.map((a) => a.area).filter(Boolean))]
+            : []
+        }
+        onFichaOficios={async (area) => {
+          const [{ fichaDeOficios }, { fichaOficiosPdf }] = await Promise.all([
+            import('../lib/sentido/oficiosPorArea.js'),
+            import('../lib/sentido/fichaOficiosPdf.js'),
+          ])
+          const ficha = fichaDeOficios({ nivel: datos.nivel, area })
+          if (!ficha) {
+            toast('Esta área todavía no tiene ficha de oficios y carreras.', 'info')
+            return
+          }
+          fichaOficiosPdf(ficha, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`oficios-y-carreras-${ficha.id}.pdf`)
+        }}
       />
       <EvaluacionModal
         open={evaluacionAbierta}
