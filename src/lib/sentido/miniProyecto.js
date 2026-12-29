@@ -1,0 +1,377 @@
+import { bancoSentido, temaConSentido } from './index.js'
+
+/**
+ * Función 3 del plan «¿Para qué me sirve?» (29-12-2026): un mini proyecto
+ * comunitario por trimestre, que se arma en la Producción de los tres PDC del
+ * trimestre, una fase por PDC.
+ *
+ * POR QUÉ ASÍ. El Art. 5 de la RM 0001/2026 hizo que el PDC «sustituya y unifique»
+ * la intencionalidad del PSP, y a nivel de unidad educativa esas actividades
+ * pasaron al POA. Por eso el proyecto NO es una sección nueva del PDC (sería
+ * volver a meter el PSP, el error ya cometido una vez): es una línea más en la
+ * Producción de la última semana, como el «Producto integrador» de
+ * arreglosPDC.js, rotulada «articulado al POA de la unidad educativa».
+ *
+ * El proyecto sale de los temas del PDC: cada tema del banco de su área cae en
+ * una familia de proyectos (el agua, la energía, la seguridad vial…) y gana la
+ * familia con más semanas. La fase es el número del PDC en el trimestre.
+ */
+
+export const MARCA_MINI_PROYECTO = 'Mini proyecto comunitario del trimestre'
+
+const FASES = [
+  (p) => `investigamos ${p.problema} y juntamos ${p.datos}`,
+  (p) => `analizamos los datos con lo aprendido y armamos ${p.producto}`,
+  (p) => `presentamos ${p.producto} a ${p.publico} y recogemos sus opiniones`,
+]
+
+const P = (id, temas, titulo, problema, datos, producto, publico) => ({
+  id,
+  temas,
+  titulo,
+  problema,
+  datos,
+  producto,
+  publico,
+})
+
+const MATEMATICA = [
+  P(
+    'prestamos',
+    ['interes-compuesto', 'interes-simple', 'porcentaje', 'proporcionalidad', 'sucesiones'],
+    'Antes de firmar un préstamo',
+    'cuánto termina pagando una familia por un préstamo o una compra a plazos',
+    'las condiciones de tres préstamos o créditos reales del barrio (monto, interés, plazo)',
+    'una guía de una página con la cuenta hecha para tres montos',
+    'las familias del curso',
+  ),
+  P(
+    'tarifas',
+    [
+      'funcion-lineal',
+      'recta-analitica',
+      'sistemas-ecuaciones',
+      'inecuaciones',
+      'ecuaciones',
+      'programacion-lineal',
+      'matrices',
+    ],
+    '¿Qué tarifa nos conviene?',
+    'qué plan de datos, de transporte o de servicio le conviene a cada familia',
+    'las tarifas de dos o tres opciones y el consumo de diez familias',
+    'gráficas que muestran desde cuánto consumo conviene cada opción',
+    'las familias en la reunión de curso',
+  ),
+  P(
+    'encuesta',
+    ['estadistica', 'inferencial', 'probabilidad', 'combinatoria'],
+    'La encuesta del barrio',
+    'un problema que preocupa a los vecinos (basura, agua, transporte, seguridad)',
+    'las respuestas de una encuesta corta a por lo menos 30 vecinos',
+    'un informe con tablas, gráficos y lo que concluimos',
+    'la junta vecinal o la dirección del colegio',
+  ),
+  P(
+    'espacio',
+    [
+      'perimetro-area',
+      'cuerpos-volumen',
+      'pitagoras',
+      'triangulos',
+      'angulos',
+      'trigonometria-rectangulos',
+      'oblicuangulos',
+      'segmentos-rectas',
+      'medida-angulos',
+      'plano-cartesiano',
+      'distancia-coordenadas',
+      'vectores',
+    ],
+    'Medimos y mejoramos un espacio del colegio',
+    'un espacio del colegio que hace falta arreglar (patio, huerto, rampa, tanque)',
+    'las medidas reales del lugar y los precios de los materiales',
+    'un plano a escala con el presupuesto del arreglo',
+    'la dirección y la junta escolar',
+  ),
+  P(
+    'modelo',
+    [
+      'exponencial',
+      'logaritmos',
+      'funciones',
+      'derivadas',
+      'integrales',
+      'limites',
+      'cuadratica',
+      'parabola',
+      'funciones-trigonometricas',
+    ],
+    'Un cambio de mi comunidad en una gráfica',
+    'algo de la comunidad que crece, baja o se repite (la población, el agua del tanque, la temperatura)',
+    'datos de varios días, meses o años, medidos o pedidos a una institución',
+    'una gráfica con la fórmula que mejor la describe y una predicción',
+    'el curso y las familias en la feria del colegio',
+  ),
+]
+const MATEMATICA_GENERAL = P(
+  'tienda',
+  [],
+  'La tienda del curso',
+  'cuánto hay que invertir y cobrar para que un emprendimiento del curso no pierda',
+  'los costos de los insumos y lo que pagarían los compañeros',
+  'un plan de negocio de una página con precios, costos y ganancia',
+  'la dirección y las familias en la feria productiva',
+)
+
+const FISICA = [
+  P(
+    'energia',
+    [
+      'circuitos',
+      'potencia-electrica',
+      'kirchhoff',
+      'capacitores',
+      'electrostatica',
+      'magnetismo',
+      'induccion-motores',
+      'energia-renovable',
+    ],
+    'Ahorro de energía en el colegio',
+    'cuánta electricidad se gasta en el colegio y dónde se desperdicia',
+    'la potencia de focos y aparatos y las horas que pasan prendidos',
+    'un informe con el consumo calculado y tres medidas de ahorro',
+    'la dirección y la junta escolar',
+  ),
+  P(
+    'vial',
+    [
+      'mru',
+      'mruv',
+      'caida-libre',
+      'tiro-parabolico',
+      'movimiento',
+      'vectores',
+      'newton',
+      'rozamiento',
+      'cantidad-movimiento',
+      'fuerzas',
+      'dinamica-circular',
+      'movimiento-circular',
+      'gravitacion',
+    ],
+    'Seguridad vial frente al colegio',
+    'qué tan rápido pasan los vehículos frente al colegio y cuánto tardan en frenar',
+    'tiempos y distancias medidos con cronómetro y cinta métrica, sin bajar a la calzada',
+    'afiches que explican con la física por qué hay que bajar la velocidad y usar casco',
+    'los vecinos, los choferes y la policía de tránsito',
+  ),
+  P(
+    'agua',
+    ['presion', 'pascal', 'arquimedes', 'densidad', 'hidrodinamica'],
+    'El agua del colegio: caudal y fugas',
+    'cuánta agua llega al colegio y cuánta se pierde en grifos y tanques',
+    'el caudal de los grifos medido con un balde y un cronómetro, y las fugas encontradas',
+    'un mapa de fugas con los litros que se pierden por día',
+    'la dirección y el personal de mantenimiento',
+  ),
+  P(
+    'calor',
+    ['temperatura', 'dilatacion', 'calorimetria', 'transmision-calor', 'termodinamica'],
+    'Una casa más abrigada',
+    'por qué algunas aulas o casas se enfrían tanto en invierno',
+    'temperaturas medidas dentro y fuera, y materiales que aíslan (adobe, paja, plastoformo)',
+    'una propuesta de aislamiento con materiales del lugar y su costo',
+    'las familias y la dirección del colegio',
+  ),
+  P(
+    'ruido',
+    [
+      'sonido',
+      'ondas',
+      'luz',
+      'espejos',
+      'lentes-refraccion',
+      'ondas-electromagneticas',
+      'telecomunicaciones',
+    ],
+    'El mapa del ruido y la luz del barrio',
+    'dónde hay demasiado ruido o poca luz en el barrio y cómo afecta',
+    'mediciones de sonido con una aplicación del celular y de luz en varios puntos y horas',
+    'un mapa del barrio con los puntos medidos y recomendaciones',
+    'la junta vecinal',
+  ),
+  P(
+    'maquinas',
+    ['maquinas-simples', 'equilibrio', 'hooke', 'trabajo-energia'],
+    'Una herramienta mejor para la comunidad',
+    'un trabajo pesado de la casa, el campo o el mercado que se podría aliviar',
+    'cuánta fuerza y tiempo pide hoy ese trabajo',
+    'un prototipo con palancas, poleas o planos inclinados y la ventaja calculada',
+    'las familias en la feria productiva',
+  ),
+]
+const FISICA_GENERAL = P(
+  'oficios',
+  [],
+  'La física en los oficios de mi barrio',
+  'dónde usan la física los trabajadores del barrio (mecánico, electricista, albañil)',
+  'entrevistas cortas a tres trabajadores y fotos de sus herramientas',
+  'una muestra con lo que cada oficio hace y la física que hay detrás',
+  'el curso y las familias en la feria del colegio',
+)
+
+const QUIMICA = [
+  P(
+    'agua-suelo',
+    ['agua', 'soluciones', 'ph-acidos-bases', 'coligativas', 'mezclas', 'analitica'],
+    'Cómo están el agua y la tierra del barrio',
+    'si el agua y la tierra de los huertos del barrio son aptas para beber o sembrar',
+    'el pH medido con un indicador de repollo morado en muestras de agua y suelo',
+    'una tabla de resultados con recomendaciones para cada dueño',
+    'las familias dueñas de los huertos y la junta vecinal',
+  ),
+  P(
+    'plastico',
+    [
+      'plasticos-polimeros',
+      'carbono-organica',
+      'hidrocarburos',
+      'organica-oxigenada',
+      'organica-nitrogenada',
+      'petroleo',
+      'ambiental',
+    ],
+    'Menos plástico en el colegio',
+    'cuánto plástico se bota en el colegio y qué se podría reciclar',
+    'el peso y el tipo de plástico juntado en una semana',
+    'una campaña con puntos de acopio y una idea de reutilización',
+    'todo el colegio en la formación',
+  ),
+  P(
+    'alimentos',
+    ['alimentos', 'biomoleculas', 'farmaceutica', 'cinetica', 'termoquimica', 'equilibrio'],
+    'Conservamos los alimentos de la comunidad',
+    'cómo se conservan los alimentos en las casas sin refrigerador',
+    'qué métodos usan diez familias (sal, secado, chuño, encurtido) y cuánto duran',
+    'un recetario explicado con la química de cada método',
+    'las familias en la feria productiva',
+  ),
+  P(
+    'limpieza',
+    [
+      'hidruros',
+      'hidroxidos',
+      'oxacidos',
+      'sales',
+      'nomenclatura',
+      'oxidos',
+      'redox',
+      'electrolisis',
+    ],
+    'Productos de limpieza seguros en casa',
+    'qué productos químicos hay en las casas y cuáles son peligrosos juntos',
+    'las fórmulas y advertencias de las etiquetas de diez productos',
+    'una cartilla de uso seguro con lo que nunca se mezcla',
+    'las familias del curso',
+  ),
+  P(
+    'compost',
+    ['urea-fertilizantes', 'estequiometria', 'cambios-quimicos'],
+    'Abono para el huerto',
+    'cómo abonar el huerto del colegio o de casa sin gastar ni dañar la tierra',
+    'la cantidad de restos de comida del colegio y cuánto abono necesita el huerto',
+    'una compostera funcionando con su registro de temperatura y peso',
+    'la dirección y las familias',
+  ),
+  P(
+    'pilas',
+    ['litio-pilas', 'combustibles', 'nuclear', 'gases'],
+    'Pilas y combustibles: dónde van a parar',
+    'qué pasa con las pilas usadas y el humo de los combustibles en el barrio',
+    'cuántas pilas usan las familias al año y qué combustibles usan para cocinar',
+    'un punto de acopio de pilas y una cartilla sobre ventilación al cocinar',
+    'todo el colegio y los vecinos',
+  ),
+]
+const QUIMICA_GENERAL = P(
+  'region',
+  [],
+  'La química de mi región',
+  'qué minerales y productos químicos se sacan o se fabrican en la región',
+  'información de dos industrias, minas o productores cercanos',
+  'una muestra con cada producto, su fórmula y su uso',
+  'el curso y las familias en la feria del colegio',
+)
+
+const PROYECTOS = [
+  { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
+  { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
+  { area: /^quimica/, lista: QUIMICA, general: QUIMICA_GENERAL },
+]
+
+/** Todos los proyectos, para las pruebas. */
+export const TODOS_LOS_PROYECTOS = PROYECTOS.flatMap((p) => [...p.lista, p.general])
+
+const sinTildes = (t) =>
+  String(t ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+
+/** El proyecto que corresponde a los temas del área, o null si el área no tiene. */
+export function proyectoDelArea(areaObj, { nivel } = {}) {
+  const banco = bancoSentido({ nivel, area: areaObj?.area })
+  const grupo = banco && PROYECTOS.find((p) => p.area.test(sinTildes(areaObj?.area)))
+  if (!grupo) return null
+  const votos = new Map()
+  for (const s of areaObj?.semanas ?? []) {
+    const id = temaConSentido(s?.contenido, banco)?.id
+    const p = id && grupo.lista.find((x) => x.temas.includes(id))
+    if (p) votos.set(p, (votos.get(p) ?? 0) + 1)
+  }
+  let mejor = null
+  for (const [p, n] of votos) if (!mejor || n > votos.get(mejor)) mejor = p
+  return mejor ?? grupo.general
+}
+
+const faseDe = (numPdc) => Math.min(3, Math.max(1, Number(numPdc) || 1))
+
+/** La línea para la Producción. */
+export function lineaMiniProyecto(proyecto, numPdc) {
+  const f = faseDe(numPdc)
+  return `${MARCA_MINI_PROYECTO} (articulado al POA de la unidad educativa), fase ${f} de 3: «${proyecto.titulo}». En este PDC ${FASES[f - 1](proyecto)}.`
+}
+
+const indiceUltima = (areaObj) =>
+  (areaObj?.semanas ?? []).flatMap((s, i) => (s?.secuencia ? [i] : [])).at(-1)
+
+/** ¿Se puede ofrecer? Área con proyectos, con semanas armadas y sin la línea puesta. */
+export function puedeLlevarMiniProyecto(areaObj, { nivel } = {}) {
+  if (indiceUltima(areaObj) === undefined) return false
+  if (!proyectoDelArea(areaObj, { nivel })) return false
+  return !(areaObj.semanas ?? []).some((s) =>
+    String(s?.secuencia?.produccion?.texto ?? '').includes(MARCA_MINI_PROYECTO),
+  )
+}
+
+/** Suma la fase del proyecto a la Producción de la última semana con plan. */
+export function agregarMiniProyecto(areaObj, { nivel, numPdc } = {}) {
+  if (!puedeLlevarMiniProyecto(areaObj, { nivel })) return areaObj
+  const idx = indiceUltima(areaObj)
+  const linea = lineaMiniProyecto(proyectoDelArea(areaObj, { nivel }), numPdc)
+  return {
+    ...areaObj,
+    semanas: areaObj.semanas.map((s, i) => {
+      if (i !== idx) return s
+      const previo = String(s.secuencia.produccion?.texto ?? '').trim()
+      return {
+        ...s,
+        secuencia: {
+          ...s.secuencia,
+          produccion: { ...s.secuencia.produccion, texto: previo ? `${previo}\n${linea}` : linea },
+        },
+      }
+    }),
+  }
+}

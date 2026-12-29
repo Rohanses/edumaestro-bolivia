@@ -36,6 +36,9 @@ import {
  *    ofrece cambiarlos por material impreso (aula sin conexión)
  *  - conIntegrador: cuántas áreas pueden cerrar con un producto que une sus temas;
  *    con onIntegrador, se ofrece agregarlo a la Producción de la última semana
+ *  - miniProyecto: el mini proyecto comunitario que se puede sumar
+ *    ({ titulo } o null, ver lib/sentido/miniProyecto.js); con onMiniProyecto se
+ *    agrega su fase a la Producción y con onFichaMiniProyecto se baja la hoja
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -65,6 +68,9 @@ export default function VistaPreviaPDC({
   onSinInternet = null,
   conIntegrador = 0,
   onIntegrador = null,
+  miniProyecto = null,
+  onMiniProyecto = null,
+  onFichaMiniProyecto = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -385,6 +391,36 @@ export default function VistaPreviaPDC({
         </div>
       )}
 
+      {/* Mini proyecto comunitario del trimestre: una fase por PDC, en la
+          Producción y no en un apartado (Art. 5, RM 0001/2026: el PSP pasó al POA). */}
+      {miniProyecto && onMiniProyecto && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <span className="flex-1 text-slate-700">
+            <span aria-hidden="true">🏘️ </span>
+            ¿Sumar el mini proyecto comunitario del trimestre, «{miniProyecto.titulo}»? Va la fase
+            de este PDC en la Producción de la última semana, articulado al POA.
+          </span>
+          <span className="flex shrink-0 gap-1">
+            <button
+              type="button"
+              onClick={onMiniProyecto}
+              className="rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+            >
+              Agregar proyecto
+            </button>
+            {onFichaMiniProyecto && (
+              <button
+                type="button"
+                onClick={onFichaMiniProyecto}
+                className="rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Hoja para el curso
+              </button>
+            )}
+          </span>
+        </div>
+      )}
+
       {/* ── La hoja ─────────────────────────────────────────────
           El documento se dibuja sobre una hoja del ancho real del papel y se
           escala con el zoom. A ancho de pantalla la tabla se veía más holgada
@@ -492,7 +528,9 @@ export default function VistaPreviaPDC({
                     (lib/poa/poa.js): sin él, el PDC sale igual que siempre. */}
                 {datos.objetivoPOA?.trim() && (
                   <>
-                    <p className="font-semibold mb-1">Objetivo general del POA de la unidad educativa</p>
+                    <p className="font-semibold mb-1">
+                      Objetivo general del POA de la unidad educativa
+                    </p>
                     <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPOA}</p>
                   </>
                 )}

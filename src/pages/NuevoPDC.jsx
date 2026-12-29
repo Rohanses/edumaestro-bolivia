@@ -70,6 +70,11 @@ import {
   puedeLlevarIntegrador,
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
+import {
+  agregarMiniProyecto,
+  proyectoDelArea,
+  puedeLlevarMiniProyecto,
+} from '../lib/sentido/miniProyecto.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -2475,6 +2480,33 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
+        miniProyecto={
+          vistaPreviaAbierta
+            ? (() => {
+                const a = pdc.areas.find((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
+                return a ? proyectoDelArea(a, { nivel: datos.nivel }) : null
+              })()
+            : null
+        }
+        onMiniProyecto={() =>
+          setPdc((prev) => ({
+            ...prev,
+            areas: prev.areas.map((a) =>
+              agregarMiniProyecto(a, { nivel: datos.nivel, numPdc: datos.num_pdc }),
+            ),
+          }))
+        }
+        onFichaMiniProyecto={async () => {
+          const a = pdc.areas.find((x) => proyectoDelArea(x, { nivel: datos.nivel }))
+          if (!a) return
+          const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
+          const p = proyectoDelArea(a, { nivel: datos.nivel })
+          fichaMiniProyectoPdf(p, {
+            area: a.area,
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`mini-proyecto-${p.id}.pdf`)
+        }}
       />
       <EvaluacionModal
         open={evaluacionAbierta}
