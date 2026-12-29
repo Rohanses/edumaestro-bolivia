@@ -106,6 +106,9 @@ export default function PanelMaterias({
   // Cuántos temas se SUGIEREN por PDC (lib/temasPorPdc.js); a mano, hasta 4.
   cuantos = MAX_TEMAS,
   onCuantos = null,
+  // PDC con preguntas (lib/terminarPDC.js): «Estos temas te tocan» con un botón
+  // grande, «Atrás» y nada más. `{ onAtras, onSeguir }`.
+  guiado = null,
 }) {
   const { confirmar } = useToast()
   const [temasAbiertos, setTemasAbiertos] = useState(null) // índice del área en la ventana
@@ -248,6 +251,138 @@ export default function PanelMaterias({
   if (areas.length === 0) return null
 
   const areaAbierta = temasAbiertos != null ? areas[temasAbiertos] : null
+
+  const modal = (
+    <ModalTemas
+      key={areaAbierta?.area ?? 'ninguna'}
+      area={areaAbierta}
+      indice={temasAbiertos}
+      numPdc={numVentana}
+      contenidos={areaAbierta ? (catalogo[areaAbierta.area] ?? []) : []}
+      onTemas={onTemas}
+      onRehacer={onRehacerArea}
+      generando={generando}
+      onClose={guiado ? () => setTemasAbiertos(null) : cerrarTemas}
+      trimestrePdc={datos.trimestre}
+      datos={datos}
+      trimestresExtra={trimestresExtra}
+      onTrimestresExtra={setTrimestresExtra}
+      cargandoExtra={loading}
+      usados={areaAbierta ? usadosPorArea[areaAbierta.area] : null}
+      cuantos={cuantos}
+    />
+  )
+
+  if (guiado) {
+    // Con preguntas: «Sí, estos» arma el plan de una vez; «Cambiar» abre la misma
+    // ventana de temas de siempre. Si el plan ya está armado (volvió con «Atrás»),
+    // el botón sólo sigue: armarlo otra vez pisaría las semanas sin cambiar nada.
+    const yaArmado = algunPlan && !guiado.temasCambiados
+    const todasSinTemas = !loading && data && sinTemas.length === areas.length
+    return (
+      <div id="sec-temas" className="space-y-3">
+        {error && (
+          <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            No pudimos cargar los temas del catálogo. Revisa tu conexión e inténtalo de nuevo.
+          </p>
+        )}
+        {areas.map((a, i) => {
+          const contenidos = catalogo[a.area] ?? []
+          const { temas } = temasDeArea(a, contenidos, cuantos, numVentana, usadosPorArea[a.area])
+          return (
+            <div key={`${a.area}-${i}`} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <p className="flex items-center gap-1.5 text-base font-bold leading-tight text-slate-900">
+                  {tienePlan(a) && (
+                    <span className="text-success" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                  {a.area}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => abrirTemas(i)}
+                  disabled={loading || contenidos.length === 0}
+                  className="shrink-0 rounded-lg border border-primary/40 px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Cambiar
+                </button>
+              </div>
+              {loading ? (
+                <div className="mt-3 space-y-2" aria-hidden="true">
+                  <span className="block h-4 w-3/4 animate-pulse rounded bg-slate-200" />
+                  <span className="block h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+                </div>
+              ) : temas.length === 0 ? (
+                <p className="mt-2 text-sm italic text-slate-500">
+                  Sin temas en el catálogo: la llenarás a mano en la tabla.
+                </p>
+              ) : (
+                <ol className="mt-2.5 space-y-1.5">
+                  {temas.map((t, k) => (
+                    <li
+                      key={t.id ?? k}
+                      className="flex gap-2.5 text-[15px] leading-snug text-slate-700"
+                    >
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                        {k + 1}
+                      </span>
+                      <span className="min-w-0">{t.titulo}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )
+        })}
+
+        <div className="sticky bottom-20 z-10 flex gap-3 md:bottom-4">
+          <button
+            type="button"
+            onClick={guiado.onAtras}
+            disabled={generando}
+            className="rounded-2xl border border-border bg-card px-5 py-3.5 text-base font-semibold text-slate-700 disabled:opacity-50"
+          >
+            ‹ Atrás
+          </button>
+          <button
+            type="button"
+            disabled={generando || loading || todasSinTemas}
+            onClick={() => {
+              if (yaArmado) guiado.onSeguir()
+              else armar({ automatico: !areas.some((a) => a.temasElegidos) })
+            }}
+            data-tour="autocompletar"
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+          >
+            {generando ? (
+              <>
+                <Logo size={17} girando />
+                Armando tu plan…
+              </>
+            ) : yaArmado ? (
+              'Sí, seguir ›'
+            ) : algunPlan ? (
+              'Armar con estos temas ›'
+            ) : (
+              'Sí, armar con estos ›'
+            )}
+          </button>
+        </div>
+        {todasSinTemas && (
+          <button
+            type="button"
+            onClick={guiado.onTabla}
+            className="block w-full text-center text-sm font-semibold text-primary"
+          >
+            Llenarlo a mano en la tabla
+          </button>
+        )}
+        {modal}
+      </div>
+    )
+  }
 
   return (
     <div id="sec-temas" className="space-y-3">
@@ -443,24 +578,7 @@ export default function PanelMaterias({
         </div>
       )}
 
-      <ModalTemas
-        key={areaAbierta?.area ?? 'ninguna'}
-        area={areaAbierta}
-        indice={temasAbiertos}
-        numPdc={numVentana}
-        contenidos={areaAbierta ? (catalogo[areaAbierta.area] ?? []) : []}
-        onTemas={onTemas}
-        onRehacer={onRehacerArea}
-        generando={generando}
-        onClose={cerrarTemas}
-        trimestrePdc={datos.trimestre}
-        datos={datos}
-        trimestresExtra={trimestresExtra}
-        onTrimestresExtra={setTrimestresExtra}
-        cargandoExtra={loading}
-        usados={areaAbierta ? usadosPorArea[areaAbierta.area] : null}
-        cuantos={cuantos}
-      />
+      {modal}
     </div>
   )
 }

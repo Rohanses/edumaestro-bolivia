@@ -373,7 +373,7 @@ export default function PreguntasPDC({
             data-tour="continuar"
             className="flex-1 rounded-2xl bg-primary px-4 py-3.5 text-center text-base font-bold text-white transition-colors hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
           >
-            {armando ? 'Armando…' : ultimo ? 'Armar mi plan ›' : 'Siguiente ›'}
+            {armando ? 'Buscando tus temas…' : ultimo ? 'Ver mis temas ›' : 'Siguiente ›'}
           </button>
         )}
       </div>

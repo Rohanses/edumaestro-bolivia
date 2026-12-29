@@ -52,7 +52,10 @@ test('crea un PDC, lo guarda, descarga el Word y lo elimina', async ({ page }) =
   // flujo crítico termina en el botón grande del editor, no en el historial.
   const descarga = page.waitForEvent('download', { timeout: 45_000 })
   await page.getByRole('button', { name: /Descargar mi PDC/i }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Sí, descargar/ })
+    .click()
   const archivo = await descarga
   expect(archivo.suggestedFilename()).toMatch(/\.docx$/)
 
@@ -167,15 +170,18 @@ test.describe('vista previa en celular', () => {
 })
 
 // «Nuevo PDC» con preguntas (dueño, 21-11-2026): una por pantalla, tocar una
-// respuesta pasa sola a la siguiente, y al final llega al MISMO editor.
-test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
+// respuesta pasa sola a la siguiente. Desde el 29-12-2026 las preguntas siguen
+// hasta el Word (temas → ¿sumar algo? → listo) y la tabla de siempre queda a un
+// enlace, con el mismo plan.
+test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   await login(page, { conPreguntas: true })
   await page.goto('/nuevo-pdc')
   // La cuenta de pruebas tiene cuaderno: primero pregunta para quién es.
   const nivel = page.getByText('¿En qué nivel das clases?')
   const destino = page.getByText('¿Para quién es este PDC?')
   await expect(nivel.or(destino)).toBeVisible()
-  if (await destino.isVisible()) await page.getByRole('button', { name: /Para otra persona/ }).click()
+  if (await destino.isVisible())
+    await page.getByRole('button', { name: /Para otra persona/ }).click()
   await expect(nivel).toBeVisible()
   await page.getByRole('button', { name: /Secundaria/ }).click()
   await expect(page.getByText('¿Qué área vas a planificar?')).toBeVisible()
@@ -185,17 +191,29 @@ test('con preguntas, una a la vez, llega al editor', async ({ page }) => {
   await expect(page.getByText('¿Qué PDC te toca?')).toBeVisible()
   // Lo que venga después (formato o encabezado, sólo la primera vez) también
   // se pasa con el botón grande.
-  const elegirTemas = page.getByRole('button', { name: 'Elegir temas', exact: true }).first()
+  const temas = page.getByText('Estos temas te tocan')
   // Si el cuaderno de la cuenta llegó tarde, «para quién es» se pregunta al
   // final en vez de saltar de pregunta (24-11-2026).
-  for (let i = 0; i < 5 && !(await elegirTemas.isVisible()); i++) {
+  for (let i = 0; i < 5 && !(await temas.isVisible()); i++) {
     if (await destino.isVisible()) {
       await page.getByRole('button', { name: /Para otra persona/ }).click()
       await page.waitForTimeout(400)
       continue
     }
-    await page.getByRole('button', { name: /Siguiente|Armar mi plan/ }).click()
+    await page.getByRole('button', { name: /Siguiente|Ver mis temas/ }).click()
     await page.waitForTimeout(800)
   }
-  await expect(elegirTemas).toBeVisible({ timeout: 20_000 })
+  await expect(temas).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: /Sí, armar con estos/ }).click()
+  await expect(page.getByText('¿Quieres sumar algo?')).toBeVisible({ timeout: 45_000 })
+  await page.getByRole('button', { name: /ver mi PDC/ }).click()
+  await expect(page.getByText('Tu PDC está listo')).toBeVisible()
+  await expect(page.getByText(/Semana 1/).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /Descargar mi PDC/ })).toBeVisible()
+  // La tabla de siempre, con el plan ya armado.
+  await page.getByRole('button', { name: 'Quiero revisar y cambiar la tabla' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Elegir temas', exact: true }).first(),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: /Volver a armar el plan/ })).toBeVisible()
 })

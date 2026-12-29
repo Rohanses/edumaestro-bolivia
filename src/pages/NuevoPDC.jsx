@@ -2,6 +2,13 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { objetivoParaPdc } from '../lib/poa/poa.js'
 import { TourContext } from '../hooks/tourContext.js'
 import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
+import PDCListo from '../components/nuevo-pdc/PDCListo.jsx'
+import {
+  numeroDePaso,
+  pasoAnterior,
+  PASOS_TERMINAR,
+  terminarConPreguntas,
+} from '../lib/terminarPDC.js'
 import {
   abrirConPreguntas,
   indicePregunta,
@@ -402,6 +409,9 @@ export default function NuevoPDC() {
     }),
   )
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
+  // El PDC con preguntas sigue después de «¿Qué PDC te toca?» (lib/terminarPDC.js):
+  // 'temas' → 'sumar' → 'listo'. `null` = el editor entero, como siempre.
+  const [terminar, setTerminar] = useState(null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
 
@@ -663,7 +673,7 @@ export default function NuevoPDC() {
     setPdcGuardadoId(null) // cambiar de nivel = PDC nuevo → vuelve a contar
   }
 
-  const irAPaso2 = async () => {
+  const irAPaso2 = async ({ guiado = false } = {}) => {
     // Solo lo esencial es obligatorio. Las fechas son opcionales (se pueden
     // completar después o a mano en el documento).
     if (!datos.nivel || !datos.grado) {
@@ -709,8 +719,16 @@ export default function NuevoPDC() {
     setAreaActiva(0)
     setEntrandoEditor(false)
     setSiguienteDe(null)
+    const conPreguntasHastaElWord =
+      guiado === true &&
+      terminarConPreguntas({
+        modoPreguntas,
+        guiaActiva: guiaEnVivo?.activo,
+        pdcGuardado: idGuardado,
+      })
+    setTerminar(conPreguntasHastaElWord ? 'temas' : null)
     setPaso(2)
-    track('pdc_paso2', { nivel: datos.nivel })
+    track('pdc_paso2', { nivel: datos.nivel, con_preguntas: conPreguntasHastaElWord })
   }
 
   const limpiarBorrador = async () => {
@@ -1405,7 +1423,7 @@ export default function NuevoPDC() {
       setPregunta({ nombre: falta, i: pasosPreguntas.indexOf(falta) })
       return
     }
-    irAPaso2()
+    irAPaso2({ guiado: true })
   }
   const soloArmarSiguiente =
     modoPreguntas &&
@@ -1420,6 +1438,98 @@ export default function NuevoPDC() {
     setError('')
   }
   const ilimitado = esIlimitado(profile)
+
+  // Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
+  // eran dos renglones más el selector de hoja, y en el celular el panel
+  // se comía media pantalla.
+  const lineaGuardado = !profile
+    ? ''
+    : pdcGuardadoId
+      ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
+      : [
+          guardandoBorrador
+            ? 'Guardando…'
+            : borradorId
+              ? 'Guardado en tu cuenta'
+              : 'Se guarda solo',
+          !ilimitado &&
+            `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
+              materiasEnPlan === 1 ? 'materia' : 'materias'
+            }) · tienes ${creditosDe(profile)}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+  // Después de descargar: el PDC que sigue y el puente al Cuaderno.
+  const queSigue = (titulo = '✓ Tu PDC ya está descargado.') => (
+    <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-slate-700">{titulo}</span>
+        {numSiguiente && (
+          <Button size="sm" onClick={irAlSiguiente}>
+            {ceaPorModulo
+              ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+              : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+            {numSiguiente.trimestre !== Number(datos.trimestre)
+              ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+              : ''}{' '}
+            →
+          </Button>
+        )}
+      </div>
+      {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
+                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
+                    les decía que el paso siguiente era ése. */}
+      <button
+        type="button"
+        onClick={irAlCuaderno}
+        className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+      >
+        <span className="text-xl" aria-hidden="true">
+          📒
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-800">Sigue en tu Cuaderno</span>
+          <span className="block text-xs text-slate-500">
+            Pega la lista de tu curso y pasa lista con este PDC.
+          </span>
+        </span>
+        <span className="text-slate-400" aria-hidden="true">
+          ›
+        </span>
+      </button>
+    </div>
+  )
+
+  // ── PDC con preguntas hasta el Word (lib/terminarPDC.js) ──
+  const pasoTerminar = paso === 2 && terminar ? terminar : null
+  const irAPasoTerminar = (p) => {
+    track('pdc_preguntas_paso', { paso: p ?? 'datos', nivel: datos.nivel })
+    window.scrollTo({ top: 0 })
+    if (p) setTerminar(p)
+    else setPaso(1)
+  }
+  const verLaTabla = () => {
+    track('pdc_preguntas_a_tabla', { desde: terminar, nivel: datos.nivel })
+    setTerminar(null)
+    window.scrollTo({ top: 0 })
+  }
+  // Si lo que impide descargar es el plan (no el saldo), se abre la tabla: ahí
+  // está lo que falta y la validación lleva a ello.
+  const descargarDesdeListo = () => {
+    const sinSaldo = profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId
+    if (!sinSaldo && (sinArmar || areasSinObjetivo.length > 0)) setTerminar(null)
+    onDescargarDesdePrevia()
+  }
+  const TITULOS_TERMINAR = {
+    temas: {
+      titulo: 'Estos temas te tocan',
+      detalle: 'Son los sugeridos para este PDC. Si te sirven, armamos tu plan con ellos.',
+    },
+    sumar: {
+      titulo: '¿Quieres sumar algo?',
+      detalle: 'Es opcional. Solo ves lo que va con tu curso.',
+    },
+  }
 
   // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
   // para el banner de «tienes un PDC sin terminar».
@@ -1447,7 +1557,7 @@ export default function NuevoPDC() {
       <CabeceraAzul
         titulo="Nuevo PDC"
         subtitulo={
-          conPreguntas
+          conPreguntas || (paso === 2 && terminar)
             ? 'Te pregunto una cosa a la vez.'
             : paso === 1
               ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
@@ -1470,7 +1580,7 @@ export default function NuevoPDC() {
       />
 
       {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
-      {!conPreguntas && (
+      {!conPreguntas && !(paso === 2 && terminar) && (
         <Card className="relative -mt-14 px-5 pt-5">
           <StepIndicator paso={paso} />
         </Card>
@@ -1598,7 +1708,12 @@ export default function NuevoPDC() {
           ) : soloArmarSiguiente ? (
             <div className="space-y-3">
               {error && <p className="text-sm text-danger">{error}</p>}
-              <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={() => irAPaso2({ guiado: true })}
+                loading={entrandoEditor}
+              >
                 Armar mi plan →
               </Button>
               <button
@@ -2241,8 +2356,100 @@ export default function NuevoPDC() {
         </div>
       )}
 
+      {/* ── PASO 2 con preguntas: temas → ¿sumar algo? → listo ───── */}
+      {pasoTerminar && pasoTerminar !== 'listo' && (
+        <div className="relative -mt-14 space-y-4">
+          <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex gap-1.5" aria-hidden="true">
+              {PASOS_TERMINAR.map((p) => (
+                <span
+                  key={p}
+                  className={`h-1.5 flex-1 rounded-full ${
+                    numeroDePaso(p) <= numeroDePaso(pasoTerminar) ? 'bg-primary' : 'bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="mt-2 text-sm font-semibold text-slate-500">
+              Para terminar: {numeroDePaso(pasoTerminar)} de {PASOS_TERMINAR.length}
+            </p>
+            <h2 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900">
+              {TITULOS_TERMINAR[pasoTerminar].titulo}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`} ·{' '}
+              {rotuloPeriodo(datos)} · {TITULOS_TERMINAR[pasoTerminar].detalle}
+            </p>
+          </section>
+          <EditorPDCTabla
+            datos={datos}
+            pdc={pdc}
+            onChange={setPdc}
+            pdcsDelMaestro={pdcs}
+            pdcGuardadoId={pdcGuardadoId}
+            areaActiva={areaActiva}
+            onAreaActiva={setAreaActiva}
+            necesidadesCuaderno={necesidadesCuaderno}
+            guiado={{
+              paso: pasoTerminar,
+              onAtras: () => irAPasoTerminar(pasoAnterior(pasoTerminar)),
+              onSeguir: () =>
+                irAPasoTerminar(PASOS_TERMINAR[PASOS_TERMINAR.indexOf(pasoTerminar) + 1]),
+              onTabla: verLaTabla,
+            }}
+          />
+          {error && <p className="px-1 text-sm text-danger">{error}</p>}
+          <button
+            type="button"
+            onClick={verLaTabla}
+            className="block w-full text-center text-sm text-slate-500 underline underline-offset-2"
+          >
+            Prefiero ver todo en una sola pantalla
+          </button>
+        </div>
+      )}
+      {pasoTerminar === 'listo' && (
+        <div className="relative -mt-14">
+          <PDCListo
+            datos={datos}
+            pdc={pdc}
+            titulo={[
+              ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`,
+              pdc.areas.length === 1 ? pdc.areas[0].area : null,
+              rotuloPeriodo(datos),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            lineaCosto={lineaGuardado}
+            descargando={descargando}
+            yaDescargado={yaDescargado}
+            onDescargar={descargarDesdeListo}
+            onVistaPrevia={onAbrirVistaPrevia}
+            onTabla={verLaTabla}
+            onAtras={() => irAPasoTerminar('sumar')}
+            queSigue={yaDescargado ? queSigue('¿Qué sigue?') : null}
+            opcionesWord={
+              <>
+                {puedeElegirOrientacion(datos.nivel) && (
+                  <div className="flex justify-center">
+                    <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
+                  </div>
+                )}
+                <MembreteDelPDC
+                  sinMembrete={sinMembrete}
+                  onCambiar={setSinMembrete}
+                  documentos={colorPdc}
+                  onDocumentos={setColorPdc}
+                />
+              </>
+            }
+          />
+          {error && <p className="mt-2 px-1 text-sm text-danger">{error}</p>}
+        </div>
+      )}
+
       {/* ── PASO 2: Editor tabla viva multi-área ─────────────────── */}
-      {paso === 2 && (
+      {paso === 2 && !pasoTerminar && (
         <div className="space-y-4">
           <EditorPDCTabla
             datos={datos}
@@ -2323,68 +2530,14 @@ export default function NuevoPDC() {
               {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
                 eran dos renglones más el selector de hoja, y en el celular el panel
                 se comía media pantalla. */}
-              {profile && (
+              {lineaGuardado && (
                 <p className="text-center text-[11px] leading-snug text-slate-500">
-                  {pdcGuardadoId
-                    ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
-                    : [
-                        guardandoBorrador
-                          ? 'Guardando…'
-                          : borradorId
-                            ? 'Guardado en tu cuenta'
-                            : 'Se guarda solo',
-                        !ilimitado &&
-                          `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
-                            materiasEnPlan === 1 ? 'materia' : 'materias'
-                          }) · tienes ${creditosDe(profile)}`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                  {lineaGuardado}
                 </p>
               )}
               {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-              {yaDescargado && (
-                <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
-                    {numSiguiente && (
-                      <Button size="sm" onClick={irAlSiguiente}>
-                        {ceaPorModulo
-                          ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
-                          : `Crear el PDC N° ${numSiguiente.num_pdc}`}
-                        {numSiguiente.trimestre !== Number(datos.trimestre)
-                          ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
-                          : ''}{' '}
-                        →
-                      </Button>
-                    )}
-                  </div>
-                  {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
-                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
-                    les decía que el paso siguiente era ése. */}
-                  <button
-                    type="button"
-                    onClick={irAlCuaderno}
-                    className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
-                  >
-                    <span className="text-xl" aria-hidden="true">
-                      📒
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-slate-800">
-                        Sigue en tu Cuaderno
-                      </span>
-                      <span className="block text-xs text-slate-500">
-                        Pega la lista de tu curso y pasa lista con este PDC.
-                      </span>
-                    </span>
-                    <span className="text-slate-400" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
-                </div>
-              )}
+              {yaDescargado && queSigue()}
               {/* En el celular la hoja se elige dentro de la vista previa (también
                 tiene el selector): aquí era otro renglón tapando el plan. */}
               {puedeElegirOrientacion(datos.nivel) && (
