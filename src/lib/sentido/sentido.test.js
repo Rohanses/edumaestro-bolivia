@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SENTIDO_MATEMATICA_SECUNDARIA as BANCO } from './matematicaSecundaria.js'
+import { SENTIDO_FISICA_SECUNDARIA as BANCO_FISICA } from './fisicaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -13,8 +14,12 @@ import { areaAFormato, semanaAFormato } from '../pdcFormato.js'
 import { clonarPDCComoBorrador } from '../clonarPDC.js'
 
 const id = (titulo, descripcion) => temaConSentido({ titulo, descripcion })?.id ?? null
+const idFisica = (titulo) => temaConSentido({ titulo }, BANCO_FISICA)?.id ?? null
 
-describe('el banco «¿Para qué me sirve?» de Matemática de Secundaria', () => {
+describe.each([
+  ['Matemática', BANCO],
+  ['Física', BANCO_FISICA],
+])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
       expect(t.situacion.length).toBeGreaterThan(60)
@@ -74,6 +79,39 @@ describe('qué tema reconoce cada contenido del catálogo', () => {
     expect(id(titulo)).toBe(esperado)
   })
 
+  it.each([
+    ['Las leyes de Kirchhoff y el análisis de circuitos', 'kirchhoff'],
+    ['Ley de Ohm', 'circuitos'],
+    ['La inducción electromagnética', 'induccion-motores'],
+    ['Espectro electromagnético', 'ondas-electromagneticas'],
+    ['El electroimán y el electromagnetismo', 'magnetismo'],
+    ['El principio de Pascal y la prensa hidráulica', 'pascal'],
+    ['Principio de Arquímedes', 'arquimedes'],
+    ['La ecuación de Bernoulli y el teorema de Torricelli', 'hidrodinamica'],
+    ['Las gráficas del MRUV y la seguridad vial', 'mruv'],
+    ['El movimiento rectilíneo uniforme (MRU)', 'mru'],
+    ['El lanzamiento vertical hacia arriba', 'caida-libre'],
+    ['El tiro parabólico y el movimiento de proyectiles', 'tiro-parabolico'],
+    ['Las curvas peraltadas y el peralte de las vías', 'dinamica-circular'],
+    ['La tercera ley de Newton: acción y reacción', 'newton'],
+    [
+      'Producción de energía Eólica y Fotovoltaica en Bolivia: Parques y Plantas',
+      'energia-renovable',
+    ],
+    ['Conservación de la energía mecánica', 'trabajo-energia'],
+    ['La palanca y sus géneros', 'maquinas-simples'],
+    ['Escalas termométricas y dilatación', 'dilatacion'],
+    ['Las escalas termométricas y sus conversiones', 'temperatura'],
+    ['La transmisión del calor: conducción, convección y radiación', 'transmision-calor'],
+    [
+      'El satélite TKSAT-1 (Túpac Katari) y las telecomunicaciones en Bolivia',
+      'telecomunicaciones',
+    ],
+    ['Las cifras significativas y el redondeo en la medición', 'medicion'],
+  ])('Física: «%s» → %s', (titulo, esperado) => {
+    expect(idFisica(titulo)).toBe(esperado)
+  })
+
   it('un título vago usa la descripción, y uno sin tema no trae nada', () => {
     expect(id('Propiedades', 'Propiedades de los logaritmos y cambio de base')).toBe('logaritmos')
     expect(id('Problemas aplicados al contexto y la tecnología')).toBeNull()
@@ -98,12 +136,16 @@ const area = (semanas, a = 'Matemática') => ({ area: a, semanas })
 const sec = { nivel: 'Secundaria Comunitaria Productiva', grado: '3°' }
 
 describe('el bloque en el PDC', () => {
-  it('sólo en Matemática de Secundaria', () => {
+  it('sólo en Matemática y Física de Secundaria', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Matemática' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Matemática' })).toBe(
       false,
     )
-    expect(llevaSentido({ nivel: 'Secundaria', area: 'Física' })).toBe(false)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Física' })).toBe(true)
+    // «Educación Física» es otra área: no debe tomar el banco de Física.
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(false)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(false)
+    expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
 
@@ -175,6 +217,13 @@ describe('el bloque en el PDC', () => {
 
   it('sinLineasSentido quita también las líneas con viñeta del documento', () => {
     expect(sinLineasSentido(`• ${PREFIJO_RETO} x\nOtra cosa`)).toBe('Otra cosa')
+  })
+
+  it('en Física toma el banco de Física, no el de Matemática', () => {
+    const { momentos } = areaAFormato(area([semana('Ley de Ohm')], 'Física'), sec).semanas[0]
+    expect(momentos).toContain(BANCO_FISICA.find((t) => t.id === 'circuitos').situacion)
+    expect(momentos).toContain(PREFIJO_RETO)
+    expect(momentos).toContain(PREFIJO_CIERRE)
   })
 
   it('las demás semanas y áreas quedan como estaban', () => {

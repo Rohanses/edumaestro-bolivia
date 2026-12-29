@@ -1,3 +1,4 @@
+import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
 import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
 
 /**
@@ -5,8 +6,8 @@ import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
  * real de Bolivia, oficios que usan el tema y una pregunta reto) y la escritura
  * de cierre de 5 minutos al final de la Valoración («Y a mí, ¿para qué me sirve?»).
  *
- * Hoy sólo Matemática de 1.° a 6.° de Secundaria (plan del 29-12-2026: empezar
- * donde más se oye «¿y esto para qué?» y seguir área por área).
+ * Va área por área (plan del 29-12-2026): Matemática y Física de 1.° a 6.° de
+ * Secundaria. Un área nueva es un banco más en BANCOS.
  *
  * Se suma solo, como la Estrategia Nacional, y no queda guardado en la
  * secuencia: las líneas se arman cada vez desde el banco y las que ya traiga el
@@ -27,10 +28,22 @@ const sinTildes = (texto) =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
 
-/** ¿El área del curso lleva el bloque? */
-export function llevaSentido({ nivel, area }) {
-  return sinTildes(nivel).includes('secundaria') && /matematica/.test(sinTildes(area))
+// El área se compara desde el inicio del nombre: «Educación Física» también
+// trae «física» adentro y no es Física.
+const BANCOS = [
+  { area: /^matematica/, temas: SENTIDO_MATEMATICA_SECUNDARIA },
+  { area: /^fisica/, temas: SENTIDO_FISICA_SECUNDARIA },
+]
+
+/** Los temas del banco del área del curso, o null si el área no lo lleva. */
+export function bancoSentido({ nivel, area }) {
+  if (!sinTildes(nivel).includes('secundaria')) return null
+  const a = sinTildes(area).trim()
+  return BANCOS.find((b) => b.area.test(a))?.temas ?? null
 }
+
+/** ¿El área del curso lleva el bloque? */
+export const llevaSentido = (curso) => !!bancoSentido(curso)
 
 const claveContenido = (contenido) => contenido?.id ?? contenido?.titulo ?? null
 
@@ -105,10 +118,11 @@ export const sinLineasSentido = (texto) =>
  * la escritura cierra el tema, no cada semana, y repetida sólo alarga el PDC.
  */
 export function sentidoDeArea(areaObj, { nivel } = {}) {
-  if (!llevaSentido({ nivel, area: areaObj?.area })) return null
+  const banco = bancoSentido({ nivel, area: areaObj?.area })
+  if (!banco) return null
   const semanas = areaObj?.semanas ?? []
   const temas = semanas.map((s) =>
-    s?.contenido && !quitoSentido(s) ? temaConSentido(s.contenido) : null,
+    s?.contenido && !quitoSentido(s) ? temaConSentido(s.contenido, banco) : null,
   )
   if (!temas.some(Boolean)) return null
   return temas.map((tema, i) => {
