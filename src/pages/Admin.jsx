@@ -73,6 +73,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import AdminBiblioteca from '../components/AdminBiblioteca.jsx'
 import AdminTutoriales from '../components/AdminTutoriales.jsx'
 import AdminTablero from '../components/AdminTablero.jsx'
+import AdminRecuperar from '../components/AdminRecuperar.jsx'
 import AdminVentas from '../components/AdminVentas.jsx'
 import AdminCompras from '../components/AdminCompras.jsx'
 import AdminPagosFamilia from '../components/AdminPagosFamilia.jsx'
@@ -92,6 +93,7 @@ const TABS = [
   { id: 'ventas', label: '💰 Ventas' },
   { id: 'metricas', label: '📊 Métricas' },
   { id: 'usuarios', label: '👥 Usuarios' },
+  { id: 'recuperar', label: '🔁 Recuperar' },
   { id: 'pagos', label: '💳 Pagos' },
   { id: 'importar', label: '📥 Importar familias' },
   { id: 'talleres', label: '🎨 Talleres' },
@@ -185,6 +187,7 @@ export default function Admin() {
 
       {tab === 'metricas' && <Metricas pendientes={pendientes} />}
       {tab === 'usuarios' && <Usuarios />}
+      {tab === 'recuperar' && <AdminRecuperar />}
       {tab === 'pagos' && <Pagos pendientes={pendientes} onRevisado={recontarPagos} />}
       {tab === 'importar' && <AdminImportarFamilias />}
       {tab === 'talleres' && <AdminTalleres />}
