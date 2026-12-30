@@ -128,6 +128,19 @@ function opciones(buena, otras, rnd) {
 
 const llenar = (plantilla, a) => plantilla.replace('{a}', a)
 
+/** Hasta dos tarjetas de cada grupo, sin la que se pregunta: «ahí van…». */
+function ejemplosDe(tarjetas, grupos, sin) {
+  return Object.fromEntries(
+    grupos.map((g) => [
+      g,
+      tarjetas
+        .filter(([x, gg]) => gg === g && x !== sin)
+        .slice(0, 2)
+        .map(([x]) => conEmoji(x)[1]),
+    ]),
+  )
+}
+
 /** Las tarjetas de un juego de canastas o mapa: [[texto, grupo]]. */
 export function tarjetasDe(j) {
   return Object.entries(j.data.grupos).flatMap(([g, ts]) => lista(ts).map((t) => [t, g]))
@@ -229,13 +242,23 @@ export function armarCiencia(j, rnd = Math.random) {
         const alReves = alRevesCanasta(j, tarjetas, t, g, usados, rnd)
         if (alReves) return alReves
         const [emoji, texto] = conEmoji(t)
+        const ops = opciones(g, grupos, rnd)
         return {
           tipo: 'mc',
           pregunta: llenar(pregunta, texto),
           tarjeta: d.pregunta?.includes('{a}') ? null : texto,
           emoji,
           correcta: g,
-          ops: opciones(g, grupos, rnd),
+          ops,
+          // El error explicado (informe de calidad, 30-12-2026): la tabla
+          // «¿va aquí?» con otras tarjetas del mismo banco, nada inventado.
+          dibujo: {
+            tipo: 'canasta',
+            tarjeta: texto,
+            grupo: g,
+            grupos: ops,
+            ejemplos: ejemplosDe(tarjetas, ops, t),
+          },
         }
       })
     return { pasos }

@@ -445,6 +445,7 @@ export default function FamiliaSecundaria({
           <JuegoCiencia
             key={pantalla.vez}
             juego={jc}
+            hijoId={hijo.id}
             chico={false}
             volverTexto="A la cartilla"
             onSalir={aCartilla}
