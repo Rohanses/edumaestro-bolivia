@@ -10,6 +10,7 @@ import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisi
 import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js'
 import { SENTIDO_ARTES_SECUNDARIA as BANCO_ARTES } from './artesSecundaria.js'
 import { SENTIDO_TECNICA_SECUNDARIA as BANCO_TECNICA } from './tecnicaSecundaria.js'
+import { SENTIDO_COSMOVISIONES_SECUNDARIA as BANCO_COSMOVISIONES } from './cosmovisionesSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -39,6 +40,7 @@ describe.each([
   ['Educación Musical', BANCO_MUSICA],
   ['Artes Plásticas y Visuales', BANCO_ARTES],
   ['Técnica Tecnológica General', BANCO_TECNICA],
+  ['Cosmovisiones, Filosofía y Psicología', BANCO_COSMOVISIONES.filter((t) => !t.sinBloque)],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -198,6 +200,9 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Comunicación y Lenguajes' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Lengua Extranjera' })).toBe(true)
+    expect(
+      llevaSentido({ nivel: 'Secundaria', area: 'Cosmovisiones, Filosofía y Psicología' }),
+    ).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -450,4 +455,25 @@ describe('Técnica Tecnológica General', () => {
     ['Formularios tributarios: IVA, IT, IUE, RC-IVA', 'tributos'],
     ['Punto de equilibrio y precio de venta del producto', 'costos'],
   ])('«%s» → %s', (titulo, id) => expect(idTt(titulo)).toBe(id))
+})
+
+describe('Cosmovisiones, Filosofía y Psicología', () => {
+  const idCo = (titulo) => temaConSentido({ titulo }, BANCO_COSMOVISIONES)?.id ?? null
+
+  it.each([
+    // Sexualidad, violencia y suicidio no llevan bloque: los arma el maestro.
+    ['Métodos anticonceptivos (Naturales, barrera, hormonales, quirúrgicos)', null],
+    ['Feminicidio, consecuencias y señales de la violencia', null],
+    ['Identidad de género y diversidad sexual', null], // no «género» de estereotipos
+    [
+      'Problemas y desajustes sociales en la adolescencia (suicidio, anorexia, bulimia, drogadicción, alcoholismo',
+      null,
+    ],
+    ['Fisiología del cerebro en relación con las emociones', 'emociones'],
+    ['Imre Lakatos y los programas de investigación', 'conocimiento'],
+    ['Juan José Bautista y su pensamiento sobre la descolonización', 'filosofia-bolivia'],
+    ['Carácter trivalente de la lógica aymara', 'cosmovisiones'], // no lógica clásica
+    ['Noción de la antropología filosófica', 'antropologia'],
+    ['Problemáticas de género en la filosofía', 'genero'],
+  ])('«%s» → %s', (titulo, id) => expect(idCo(titulo)).toBe(id))
 })

@@ -816,6 +816,64 @@ const TECNICA_GENERAL = P(
   'las familias y otros cursos',
 )
 
+const COSMOVISIONES = [
+  P(
+    'co-convivencia',
+    ['emociones', 'habilidades-sociales', 'resiliencia'],
+    'Un curso que se escucha',
+    'en el curso hay peleas, burlas o grupos que no se hablan, y los conflictos se resuelven a gritos o no se resuelven',
+    'una encuesta anónima sobre cómo se sienten en el curso y qué conflictos son más comunes',
+    'un acuerdo de convivencia escrito por el curso y un rincón o una cartilla para calmarse y pedir ayuda',
+    'el curso, su asesor y la dirección',
+  ),
+  P(
+    'co-proyecto-vida',
+    ['proyecto-vida', 'personalidad-inteligencia', 'adolescencia'],
+    'Mi camino después del colegio',
+    'muchos estudiantes no saben qué estudiar o en qué trabajar, y eligen por lo que dicen otros',
+    'entrevistas a tres personas de distintos oficios o carreras y una lista de dónde se estudia cada uno en la región',
+    'un proyecto de vida personal con metas y pasos, y un mural de oficios y carreras',
+    'el curso y las familias',
+  ),
+  P(
+    'co-saberes',
+    ['cosmovisiones', 'filosofia-bolivia'],
+    'Saberes de nuestros abuelos',
+    'las prácticas de reciprocidad, los mitos y los saberes de la comunidad se están perdiendo porque los jóvenes no los conocen',
+    'entrevistas grabadas o escritas a abuelos y sabios de la comunidad sobre ayni, minka, ritos y relatos',
+    'un libro o un audio de relatos y saberes con lo que cada uno enseña hoy',
+    'la comunidad y los otros cursos',
+  ),
+  P(
+    'co-debate',
+    ['logica', 'conocimiento', 'etica', 'antropologia', 'filosofia'],
+    'Debatir sin pelear',
+    'en las redes y en el curso se discute con insultos y noticias falsas, sin razones',
+    'una colección de diez discusiones reales de redes o de la comunidad, marcando las falacias que aparecen',
+    'un debate público del curso sobre un problema ético actual, con reglas, argumentos y jurado',
+    'otros cursos y las familias',
+  ),
+  P(
+    'co-proyecto-social',
+    ['proyectos-sociales', 'genero'],
+    'Un proyecto para la comunidad',
+    'hay un problema social cerca del colegio que nadie atiende',
+    'un diagnóstico con encuestas y observación, y lo que dice el Plan Nacional de Desarrollo sobre ese problema',
+    'un proyecto escrito con objetivo, actividades, costos y responsables, presentado a quien pueda apoyarlo',
+    'la junta escolar y la autoridad local',
+  ),
+]
+
+const COSMOVISIONES_GENERAL = P(
+  'co-preguntas',
+  [],
+  'Las grandes preguntas del curso',
+  'los estudiantes tienen preguntas sobre la vida, la sociedad y sí mismos que nunca se conversan en el colegio',
+  'un buzón de preguntas anónimas del curso durante el trimestre',
+  'un conversatorio donde el curso responde sus preguntas con lo aprendido',
+  'el curso y otros cursos',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -828,6 +886,7 @@ const PROYECTOS = [
   { area: /^educacion musical/, lista: MUSICA, general: MUSICA_GENERAL },
   { area: /^artes plasticas/, lista: ARTES, general: ARTES_GENERAL },
   { area: /^tecnica tecnologica/, lista: TECNICA, general: TECNICA_GENERAL },
+  { area: /^cosmovisiones/, lista: COSMOVISIONES, general: COSMOVISIONES_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */

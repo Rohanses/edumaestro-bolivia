@@ -19,6 +19,7 @@ import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria
 import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
 import { SENTIDO_ARTES_SECUNDARIA } from './artesSecundaria.js'
 import { SENTIDO_TECNICA_SECUNDARIA } from './tecnicaSecundaria.js'
+import { SENTIDO_COSMOVISIONES_SECUNDARIA } from './cosmovisionesSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -46,6 +47,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_MUSICA_SECUNDARIA,
         ...SENTIDO_ARTES_SECUNDARIA,
         ...SENTIDO_TECNICA_SECUNDARIA,
+        ...SENTIDO_COSMOVISIONES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -229,5 +231,17 @@ describe('mini proyecto de Técnica Tecnológica General', () => {
       'Componentes electrónicos',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('tt-finanzas')
+  })
+})
+
+describe('mini proyecto de Cosmovisiones, Filosofía y Psicología', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Cosmovisiones, Filosofía y Psicología', [
+      'Importancia y utilidad de la lógica',
+      'Silogismos',
+      'Moral y ética',
+      'La resiliencia',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('co-debate')
   })
 })
