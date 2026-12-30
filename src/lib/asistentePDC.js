@@ -12,13 +12,11 @@ import { periodoActual, rangosPorDefecto } from './calendarioEscolar.js'
 export const CLAVE_FORMULARIO = 'edumaestro:pdc-formulario'
 
 export function pasosDelAsistente({
-  conCuaderno = false,
   primeraVez = false,
   variosFormatos = false,
   faltanDatos = false,
 } = {}) {
   return [
-    conCuaderno && 'destino',
     'nivel',
     'areas',
     'grado',
@@ -31,10 +29,8 @@ export function pasosDelAsistente({
 /**
  * A qué pregunta ir, siguiendo la pregunta por su NOMBRE y no por su número.
  *
- * Las preguntas cambian mientras la maestra contesta: «¿Para quién es este
- * PDC?» aparece recién cuando llega su cuaderno de la cuenta, que en un
- * celular lento tarda, y «datos» o «formato» desaparecen cuando llega el
- * perfil. Seguirla por número la movía de pregunta sin tocar nada y al final
+ * Las preguntas cambian mientras la maestra contesta: «datos» o «formato»
+ * desaparecen cuando llega el perfil, que en un celular lento tarda. Seguirla por número la movía de pregunta sin tocar nada y al final
  * quedaba «Elige arriba para quién es…» sin un «arriba» al que ir (24-11-2026,
  * E2E). Por nombre se queda donde está.
  *
@@ -59,15 +55,6 @@ export function moverPregunta(pasos, actual, destino, volverAlFinal = false) {
   const tope = pasos.length - 1
   const i = volverAlFinal && destino > aqui ? tope : Math.min(Math.max(0, destino), tope)
   return { nombre: pasos[i], i }
-}
-
-/**
- * La pregunta que falta contestar antes de armar, si alguna apareció detrás
- * de la maestra (hoy sólo «para quién es»). `null` si no falta nada.
- */
-export function preguntaQueFalta(pasos, datos) {
-  if (pasos.includes('destino') && !datos?.destino) return 'destino'
-  return null
 }
 
 /** Si «Nuevo PDC» abre con preguntas o con el formulario de siempre. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   conDestino,
+  destinoAlGuardar,
   esDeEsteCuaderno,
   esParaOtro,
   esSuelto,
@@ -79,5 +80,22 @@ describe('pdcsDelCuaderno', () => {
     expect(lineaDelPDC(suelto)).toBe('otros')
     // Uno de antes que el cuaderno ya usa va en la línea del cuaderno.
     expect(lineaDelPDC(suelto, new Set(['x']))).toBe('cuaderno')
+  })
+})
+
+// Dueño, 30-12-2026: «la única forma de añadir PDC al cuaderno que sea por
+// medio del cuaderno». Lo de «Elaborar PDC» es libre y nunca entra solo.
+describe('sólo el cuaderno crea PDC para el cuaderno', () => {
+  it('lo que abrió el cuaderno se guarda suyo; todo lo demás, para otro', () => {
+    expect(destinoAlGuardar('mios')).toBe('mios')
+    expect(destinoAlGuardar('')).toBe('otro')
+    expect(destinoAlGuardar(undefined)).toBe('otro')
+    expect(destinoAlGuardar('otro')).toBe('otro')
+  })
+  it('un PDC libre no entra a ningún cuaderno ni queda suelto', () => {
+    const libre = { id: 'x', formato_salida: conDestino(null, destinoAlGuardar(undefined), 'u1') }
+    expect(esParaOtro(libre)).toBe(true)
+    expect(esSuelto(libre)).toBe(false)
+    expect(esDeEsteCuaderno(libre, 'u1')).toBe(false)
   })
 })

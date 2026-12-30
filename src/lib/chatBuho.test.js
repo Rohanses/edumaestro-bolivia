@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { historialDelChat, lineaDelBuho, respuestaDe } from './chatBuho.js'
 
 const datos = {
-  destino: 'mios',
   nivel: 'Secundaria',
   areas_iniciales: ['Matemática'],
   grado: '1°',
@@ -13,8 +12,8 @@ const datos = {
 
 describe('chat del búho', () => {
   it('muestra sólo las últimas respuestas, con el nivel junto al año', () => {
-    const pasos = ['destino', 'nivel', 'areas', 'grado', 'pdc']
-    const h = historialDelChat(pasos, 4, datos)
+    const pasos = ['nivel', 'areas', 'grado', 'pdc']
+    const h = historialDelChat(pasos, 3, datos)
     expect(h.map((x) => x.respuesta)).toEqual(['Matemática', '1.° A de Secundaria'])
   })
 

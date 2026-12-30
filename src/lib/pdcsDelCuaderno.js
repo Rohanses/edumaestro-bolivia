@@ -28,6 +28,15 @@
  *   · uno sin marca (de antes, o hecho sin cuaderno) es «suelto»: el cuaderno
  *     lo ofrece, nunca lo toma solo; al usarlo queda marcado;
  *   · lo ya fijado en `eleccionesPDC` no se mueve.
+ *
+ * SÓLO EL CUADERNO CREA PDC PARA EL CUADERNO (dueño, 30-12-2026: «la única
+ * forma de añadir PDC al cuaderno que sea por medio del cuaderno y después los
+ * PDC se puedan hacer tranquilamente en su botón de elaborar PDC para lo que
+ * quieran»). «Elaborar PDC» ya no pregunta para quién es: lo que se hace ahí
+ * es libre y se guarda «para otro». Entra al cuaderno sólo lo que el cuaderno
+ * crea (lugar vacío → «Crear el PDC N», o «armar» del cuaderno) o corrige. Ya
+ * no se pasa un PDC desde «Colegas y pruebas» ni se usa uno suelto: el dueño
+ * pidió quitar las dos puertas. Lo ya fijado sigue fijado.
  */
 
 export const DESTINO_OTRO = 'otro'
@@ -71,6 +80,13 @@ export function conDestino(formatoSalida, destino, unidad = null) {
     return { ...resto, destino: DESTINO_CUADERNO, ...(unidad ? { unidad } : {}) }
   return Object.keys(resto).length ? resto : null
 }
+
+/**
+ * El destino con que «Elaborar PDC» guarda: 'mios' sólo si el borrador lo abrió
+ * el cuaderno (o es la corrección de uno suyo); todo lo demás es libre, «para
+ * otro», y nunca entra al cuaderno.
+ */
+export const destinoAlGuardar = (destino) => (destino === 'mios' ? 'mios' : DESTINO_OTRO)
 
 /** ¿El maestro tiene un cuaderno con al menos un curso? */
 export const tieneCuaderno = (estado) =>

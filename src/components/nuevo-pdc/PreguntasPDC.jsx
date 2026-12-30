@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useArribaAlCambiarPaso } from '../../hooks/useArribaAlCambiarPaso.js'
 import SelectorFormatoPDC from '../SelectorFormatoPDC.jsx'
 import { ordinalTrimestre } from '../../lib/asistentePDC.js'
-import { DESTINO_OTRO } from '../../lib/pdcsDelCuaderno.js'
 import { gradoLegible, historialDelChat } from '../../lib/chatBuho.js'
 import { BuhoDice, MiRespuesta } from '../buho/Buho.jsx'
 
@@ -58,43 +57,11 @@ export default function PreguntasPDC({
   const listaAreas = areas.todas.filter((a) =>
     a.toLowerCase().includes(buscar.trim().toLowerCase()),
   )
-  const puedeSeguir =
-    paso === 'areas'
-      ? datos.areas_iniciales.length > 0
-      : paso === 'destino'
-        ? Boolean(datos.destino)
-        : true
+  const puedeSeguir = paso === 'areas' ? datos.areas_iniciales.length > 0 : true
 
   let titulo = ''
   let cuerpo = null
-  if (paso === 'destino') {
-    titulo = '¿Para quién es este PDC?'
-    cuerpo = (
-      <div className="space-y-2.5">
-        {[
-          // Dos líneas que no se mezclan (dueño, 30-12-2026; lib/pdcsDelCuaderno.js).
-          { valor: 'mios', texto: '📒 Para mi Cuaderno', detalle: 'Para mis cursos: de aquí salen mis notas y pruebas.' },
-          { valor: DESTINO_OTRO, texto: '👥 Para un colega, otro colegio o de prueba', detalle: 'Queda aparte: no entra a tu Cuaderno.' },
-        ].map((o) => (
-          <button
-            key={o.valor}
-            type="button"
-            aria-pressed={datos.destino === o.valor}
-            onClick={() => {
-              poner({ destino: o.valor })
-              seguir()
-            }}
-            className={opcion}
-          >
-            <span className="min-w-0">
-              <span className="block">{o.texto}</span>
-              <span className="block text-sm font-normal text-slate-500">{o.detalle}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    )
-  } else if (paso === 'nivel') {
+  if (paso === 'nivel') {
     titulo = '¿En qué nivel das clases?'
     cuerpo = (
       <div className="space-y-2.5">
