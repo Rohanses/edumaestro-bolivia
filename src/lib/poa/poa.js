@@ -1,3 +1,4 @@
+import { NORMA } from '../normaVigente.js'
 /**
  * POA DEL COLEGIO (29-12-2026). Paso a paso para que el director arme el Plan
  * Operativo Anual de su unidad educativa y lo comparta con sus maestros.
@@ -123,7 +124,7 @@ export const ACCIONES_SUGERIDAS = [
     ambito: 'sociocomunitario', responsable: 'Maestros y Gobierno Estudiantil', desde: 2, hasta: 2,
   },
   {
-    accion: 'Evaluación institucional y rendición de cuentas de la gestión (RM 0001/2026, Art. 61)',
+    accion: `Evaluación institucional y rendición de cuentas de la gestión (${NORMA.rm}, Art. 61)`,
     ambito: 'administrativo', responsable: 'Dirección con la comunidad educativa', desde: 12, hasta: 12, evento: true,
     indicador: 'Informe de cumplimiento del POA',
   },

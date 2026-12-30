@@ -43,6 +43,7 @@ import AvisoActivar from '../components/AvisoActivar.jsx'
 import VistaPreviaDocx from '../components/VistaPreviaDocx.jsx'
 import { traducirError } from '../lib/traducirError.js'
 import { Buho } from '../components/buho/Buho.jsx'
+import { NORMA } from '../lib/normaVigente.js'
 
 export const BORRADOR_CEA_SEMESTRAL = 'edumaestro:borrador-cea-semestral'
 const ahora = () => Date.now()
@@ -428,7 +429,7 @@ export default function NuevoPlanSemestralCEA() {
                   </div>
                   <p className="mt-1 text-[11px] text-slate-500">
                     Las áreas van de a pares: cada par ocupa un semestre entero, con el Módulo I y
-                    el II de cada área. Cuál va primero lo decide el centro (RM 0001/2026
+                    el II de cada área. Cuál va primero lo decide el centro ({NORMA.rm}
                     Alternativa, art. 45).
                   </p>
                 </div>
@@ -567,7 +568,7 @@ export default function NuevoPlanSemestralCEA() {
               className={areaTexto}
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              En 2026 la planificación se centraliza en el POA del CEA (RM 0001/2026, art. 28).
+              En 2026 la planificación se centraliza en el POA del CEA ({NORMA.rm}, art. 28).
             </p>
           </div>
           <div className="flex justify-end">

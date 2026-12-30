@@ -171,6 +171,7 @@ import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
 import { traducirError } from "../lib/traducirError.js";
 import { conDiagnostico } from "../lib/diagnosticoInicio.js";
+import { NORMA } from '../lib/normaVigente.js'
 
 // Las ventanas que se bajan aparte (ver lib/cargaDiferida.js). Pasar lista va
 // primero: es la que se abre todos los días.
@@ -5405,7 +5406,7 @@ function CuadernoEditor({ userId }) {
                     Mi horario <span className="font-normal text-slate-400">· opcional</span>
                   </summary>
                   <p className="mb-2 mt-2 text-xs text-slate-500">
-                    La hora de cada clase. El cuaderno la imprime como hoja de horario, que la RM 0001/2026 (Art. 6)
+                    La hora de cada clase. El cuaderno la imprime como hoja de horario, que la {NORMA.rm} (Art. 6)
                     pide junto a la filiación y la asistencia, y con ella revisa tu carga horaria. Puedes dejarlo en
                     blanco: el cuaderno funciona igual con los días.
                   </p>
@@ -5475,7 +5476,7 @@ function CuadernoEditor({ userId }) {
                   <div className="mt-2">
                   <p className="mb-2 text-xs text-slate-500">
                     {oficiales
-                      ? "Según la RM 0001/2026. Cámbialas si tu unidad educativa tiene otro calendario."
+                      ? `Según la ${NORMA.rm}. Cámbialas si tu unidad educativa tiene otro calendario.`
                       : config.sistema === "epja"
                         ? "Pon las fechas del calendario de tu CEA."
                         : "Revisa las fechas con la resolución de calendario de esta gestión."}
@@ -5538,7 +5539,7 @@ function CuadernoEditor({ userId }) {
                   </p>
                   {faltaDescanso ? (
                     <p className="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
-                      El segundo trimestre trae 10 días de descanso pedagógico que la resolución no fija (RM 0001/2026, Art. 4).
+                      El segundo trimestre trae 10 días de descanso pedagógico que la resolución no fija ({NORMA.rm}, Art. 4).
                       Cuando tu distrito anuncie las fechas, agrégalas abajo para que no salgan como clases.
                     </p>
                   ) : null}

@@ -21,6 +21,7 @@ import {
   etiquetaAmbito,
   textoMeses,
 } from './poa.js'
+import { NORMA } from '../normaVigente.js'
 
 /**
  * El POA en Word, A4 apaisado porque la tabla de acciones lleva ocho columnas
@@ -104,7 +105,7 @@ function diagnostico(poa) {
       fila('Gestión administrativa', d.administrativo),
       fila('Gestión sociocomunitaria', d.sociocomunitario),
       fila('Fortalezas', d.fortalezas),
-      fila('Prioridades (RM 0001/2026, Art. 5)', prioridades),
+      fila(`Prioridades (${NORMA.rm}, Art. 5)`, prioridades),
     ],
     A,
   )
@@ -223,7 +224,7 @@ export function textoSeguimiento(poa) {
     lineas.push('Al cierre de cada trimestre, la Dirección revisa con los maestros el avance de cada acción y sus indicadores.')
   if (s.cierre)
     lineas.push(
-      'Al cierre de la gestión: evaluación institucional sobre el POA y los PDC, con rendición de cuentas a la Junta Escolar, el Consejo Educativo Social Comunitario y el Gobierno Estudiantil (RM 0001/2026, Art. 61).',
+      `Al cierre de la gestión: evaluación institucional sobre el POA y los PDC, con rendición de cuentas a la Junta Escolar, el Consejo Educativo Social Comunitario y el Gobierno Estudiantil (${NORMA.rm}, Art. 61).`,
     )
   if (s.detalle?.trim()) lineas.push(s.detalle.trim())
   return lineas.join('\n')
@@ -300,7 +301,7 @@ export function armarDocumentoPoa(poa) {
           espacio(),
           firmas(poa),
           parrafo(
-            'Elaborado con PDCFaster según la RM 0001/2026 (Art. 5, 53 y 61). Revise si su Dirección Distrital pide otro formato.',
+            `Elaborado con PDCFaster según la ${NORMA.rm} (Art. 5, 53 y 61). Revise si su Dirección Distrital pide otro formato.`,
             { italics: true, size: 14, spacing: { before: 200 } },
           ),
         ],

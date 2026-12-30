@@ -1,3 +1,4 @@
+import { NORMA } from './normaVigente.js'
 /**
  * Packs didácticos: estrategias listas para el aula de Inicial y Primaria.
  *
@@ -489,7 +490,7 @@ export const GUIAS = {
       ['Amarillo', '«Lo hago con ayuda»: practica con una pista.'],
       ['Rojo', '«Todavía no me sale»: trabaja con la maestra.'],
     ],
-    pdc: 'autoevaluación con el semáforo de aprendizaje al cierre de cada clase y registro trimestral (5 puntos, RM 0001/2026).',
+    pdc: `autoevaluación con el semáforo de aprendizaje al cierre de cada clase y registro trimestral (5 puntos, ${NORMA.rm}).`,
   },
   estaciones: {
     sinAnexo: true,

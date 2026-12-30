@@ -13,6 +13,7 @@ import {
   etiquetaFila,
   nombreNecesidad,
 } from '../lib/adaptacionesTemas.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 /**
  * Vista previa fiel del PDC antes de descargar el .docx.
@@ -834,7 +835,7 @@ function PreviaFortalecimiento({ lista }) {
     <div className="mb-4">
       <p className="text-[12px] font-bold">ACTIVIDADES DE FORTALECIMIENTO</p>
       <p className="mb-2 text-[10px]">
-        RM 0001/2026, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
+        {NORMA.rm}, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes
         2026. El curso trabaja por estaciones según el diagnóstico.
       </p>
       {lista.map((f) => {

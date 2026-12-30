@@ -4,6 +4,7 @@ import autoTable from 'jspdf-autotable'
 import { CABECERA_TABLA, CELDAS_FORMALES, seccionFormal, tituloFormal } from './estiloFormalPdf.js'
 import { marcaDeAguaEnTodasLasHojas } from './marcaDeAguaPdf.js'
 import { casillaPorId, evaluacionDelPdc, evidenciasDeClase, tareaDeCasa } from './guiasClase/evidencias.js'
+import { NORMA } from './normaVigente.js'
 
 /**
  * La evaluación de UN PDC (un mes) por evidencias, en PDF: lo que el maestro
@@ -150,7 +151,7 @@ export function crearEvaluacionMesPdf({
     columnStyles: { 0: { fontStyle: 'bold', cellWidth: 30 }, 2: { fontStyle: 'bold', cellWidth: 22 } },
   })
   parrafo(
-    'Cada nota sale de una CLAVE de respuestas (aciertos) o de una LISTA DE COTEJO (puntos que cumple): nada se califica a ojo. Cada evidencia va a una de las 5 casillas de su dimensión en el registro (RM 0001/2026, Arts. 6 y 29).',
+    `Cada nota sale de una CLAVE de respuestas (aciertos) o de una LISTA DE COTEJO (puntos que cumple): nada se califica a ojo. Cada evidencia va a una de las 5 casillas de su dimensión en el registro (${NORMA.rm}, Arts. 6 y 29).`,
     { tam: 8.5, color: GRIS },
   )
   tabla({
@@ -372,7 +373,7 @@ export function crearEvaluacionFinalPdf({ curso, etiqueta = '', final, notaDe = 
   })
   y = doc.lastAutoTable.finalY + 4
   linea(
-    `Suma a la nota (Saber, en su propia casilla del registro) y arma la lista de nivelación de quien no llegue a 51 (Reglamento de Evaluación, Art. 61; RM 0001/2026, Art. 50).`,
+    `Suma a la nota (Saber, en su propia casilla del registro) y arma la lista de nivelación de quien no llegue a 51 (Reglamento de Evaluación, Art. 61; ${NORMA.rm}, Art. 50).`,
     { tam: 8.5, color: GRIS },
   )
 

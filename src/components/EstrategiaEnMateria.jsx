@@ -11,6 +11,7 @@ import {
   nombreMomento,
   opcionesPara,
 } from '../lib/estrategiaEnMateria.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 /**
  * «Trabajar la Estrategia Nacional desde tu materia» (pedido del usuario,
@@ -288,7 +289,7 @@ export default function EstrategiaEnMateria({ datos, areas = [], onChangeAreas }
             <p className="text-[11px] text-slate-500">
               En el PDC va rotulada como «Actividad articulada a la Estrategia Nacional de
               Fortalecimiento», con el aprendizaje que trabaja. Son actividades propuestas, no del
-              Ministerio (RM 0001/2026, Art. 50 y 51).
+              Ministerio ({NORMA.rm}, Art. 50 y 51).
             </p>
           </div>
         ) : null}

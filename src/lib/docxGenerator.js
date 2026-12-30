@@ -58,6 +58,7 @@ import {
 import { FORMATOS_PDC } from '../constants/formatosPDC.js'
 import { estudiantesConAdaptacion, etiquetaFila, nombreNecesidad } from './adaptacionesTemas.js'
 import { unidadesDelPlan } from './unidadesCEA.js'
+import { NORMA } from './normaVigente.js'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PARSER — convierte el texto crudo de Claude (formato === SECCIÓN ===)
@@ -1080,7 +1081,7 @@ function tablasFortalecimiento(lista) {
   const hijos = [
     parrafo('ACTIVIDADES DE FORTALECIMIENTO', { bold: true, size: 20 }),
     parrafo(
-      'RM 0001/2026, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026. El curso trabaja por estaciones según el diagnóstico.',
+      `${NORMA.rm}, Art. 50, y Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026. El curso trabaja por estaciones según el diagnóstico.`,
       { size: 16 },
     ),
   ]
@@ -1608,7 +1609,7 @@ export async function generarYDescargarEvaluacion(datos, { formato = 'rubrica' }
           parrafo(''),
         ]
       : [
-          parrafo('Ponderación oficial 2026 (RM N° 0001/2026)', { bold: true, size: 18 }),
+          parrafo(`Ponderación oficial 2026 (${NORMA.rmLarga})`, { bold: true, size: 18 }),
           tablaPonderacion(),
           parrafo('La autoevaluación (5 puntos) se valora en su propio instrumento.', {
             italics: true,
@@ -1984,7 +1985,7 @@ export async function generarYDescargarActividades(datos, { variante = 'maestro'
               'valoración es cualitativa y permanente (RM N° 0190/2024): se observa el proceso, sin ' +
               'puntaje. Selecciona, adapta o amplía las que apliques con tu grupo.'
           : 'Batería de 10 a 15 actividades por tema, elegidas según el área y el año de escolaridad. ' +
-              'El puntaje sigue la RM 0001/2026 —Ser 10 · Saber 45 · Hacer 40— y los ítems de ' +
+              `El puntaje sigue la ${NORMA.rm} —Ser 10 · Saber 45 · Hacer 40— y los ítems de ` +
               'autoevaluación suman 5 pts: cada tema suma 100. Selecciona, adapta o amplía ' +
               'las actividades que apliques con tu grupo.',
         { italics: true, size: 16 },

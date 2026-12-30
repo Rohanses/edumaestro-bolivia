@@ -13,6 +13,7 @@ import {
   indSec,
   sesionesHechas,
 } from './estrategiaSecundaria.js'
+import { NORMA } from './normaVigente.js'
 
 /**
  * El informe de la Estrategia Nacional en Secundaria, por curso (dueño,
@@ -190,7 +191,7 @@ export function crearInformeSecundariaPdf({ config = {}, curso, periodo, refuerz
   const nota = doc.splitTextToSize(
     `${niveles} «Subieron»: pasaron a un nivel mayor entre el diagnóstico y el cierre. ` +
       'El documento pide al menos cuatro sesiones de 15 a 30 minutos por área y año de escolaridad en el trimestre. ' +
-      `Este informe no suma a la nota. Respaldo: RM 0001/2026, Art. 50; ${FUENTE_SEC}, puntos 5.1 y 5.2.`,
+      `Este informe no suma a la nota. Respaldo: ${NORMA.rm}, Art. 50; ${FUENTE_SEC}, puntos 5.1 y 5.2.`,
     ancho - 2 * M,
   )
   doc.text(nota, M, y)

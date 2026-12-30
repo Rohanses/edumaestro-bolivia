@@ -151,6 +151,7 @@ import { CabeceraAzul } from '../components/DisenoH.jsx'
 import { BuhoDice } from '../components/buho/Buho.jsx'
 import { lineaDelBuho } from '../lib/chatBuho.js'
 import { traducirError } from '../lib/traducirError.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
 // «Otras modalidades»: juntas son menos del 5 % de los PDC.
@@ -2165,7 +2166,7 @@ export default function NuevoPDC() {
                               <p className="text-xs text-slate-500">
                                 Los dos módulos de {carreraCEA} van en el mismo semestre, junto con{' '}
                                 {parDeArea(carreraCEA).areas.find((a) => a !== carreraCEA)}; el otro
-                                par de áreas va en el otro semestre (RM 0001/2026 Alternativa, art.
+                                par de áreas va en el otro semestre ({NORMA.rm} Alternativa, art.
                                 45).
                               </p>
                             )}
@@ -2248,7 +2249,7 @@ export default function NuevoPDC() {
                   <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 text-xs text-slate-600 leading-relaxed space-y-1.5">
                     <p>
                       <strong>Carga horaria de Inicial: {CARGA_INICIAL} horas semanales</strong> —
-                      integrada (no por campo), 5 horas pedagógicas diarias según la RM 0001/2026
+                      integrada (no por campo), 5 horas pedagógicas diarias según la {NORMA.rm}
                       (Art. 7.a), igual en área urbana y rural.
                     </p>
                     <p>
@@ -2349,7 +2350,7 @@ export default function NuevoPDC() {
                       />
                     </div>
                     {/* Antes se pedía aquí el «PSP del centro», que no se imprimía y que
-                    en 2026 ya no se maneja (RM 0001/2026 Art. 5). Lo que sí lleva
+                    en 2026 ya no se maneja ({NORMA.rm} Art. 5). Lo que sí lleva
                     la planificación modular es esta columna, que salía en blanco. */}
                     <div>
                       <p className="mb-1 text-sm font-medium text-slate-700">

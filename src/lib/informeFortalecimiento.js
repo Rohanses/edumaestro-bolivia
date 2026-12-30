@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable'
 import { conteo, indicadoresDe, marcaDe, nivelesDe, verificacion } from './rutaRefuerzo.js'
 import { AREAS_REFUERZO } from './rutaRefuerzoDatos.js'
 import { PREGUNTAS_EXPERIENCIA, experienciaDe, fraseDelCambio } from './estrategiaRespaldo.js'
+import { NORMA } from './normaVigente.js'
 
 /**
  * El informe del trimestre de la Ruta de refuerzo, por curso (pedido del
@@ -266,7 +267,7 @@ export function crearInformeFortalecimientoPdf({
   doc.text(
     doc.splitTextToSize(
       'NL = No logrado · EP = En proceso · L = Logrado. «Subieron»: estudiantes que pasaron a un nivel mayor entre el diagnóstico y el cierre. ' +
-        'Este informe no suma a la nota del trimestre. Respaldo: RM 0001/2026, Art. 50 (fortalecimiento de los aprendizajes) y Art. 51 (iniciativas didáctico-pedagógicas); ' +
+        `Este informe no suma a la nota del trimestre. Respaldo: ${NORMA.rm}, Art. 50 (fortalecimiento de los aprendizajes) y Art. 51 (iniciativas didáctico-pedagógicas); ` +
         'Estrategia Nacional de Fortalecimiento de Logro de Aprendizajes 2026.',
       ancho - 2 * M,
     ),
