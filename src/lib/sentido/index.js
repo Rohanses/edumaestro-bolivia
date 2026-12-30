@@ -1,4 +1,5 @@
 import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
+import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
 import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
 
 /**
@@ -6,7 +7,7 @@ import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
  * real de Bolivia, oficios que usan el tema y una pregunta reto) y la escritura
  * de cierre de 5 minutos al final de la Valoración («Y a mí, ¿para qué me sirve?»).
  *
- * Va área por área (plan del 29-12-2026): Matemática y Física de 1.° a 6.° de
+ * Va área por área (plan del 29-12-2026): Matemática, Física y Química de 1.° a 6.° de
  * Secundaria. Un área nueva es un banco más en BANCOS.
  *
  * Se suma solo, como la Estrategia Nacional, y no queda guardado en la
@@ -33,6 +34,7 @@ const sinTildes = (texto) =>
 const BANCOS = [
   { area: /^matematica/, temas: SENTIDO_MATEMATICA_SECUNDARIA },
   { area: /^fisica/, temas: SENTIDO_FISICA_SECUNDARIA },
+  { area: /^quimica/, temas: SENTIDO_QUIMICA_SECUNDARIA },
 ]
 
 /** Los temas del banco del área del curso, o null si el área no lo lleva. */

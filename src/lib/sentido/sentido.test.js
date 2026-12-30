@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SENTIDO_MATEMATICA_SECUNDARIA as BANCO } from './matematicaSecundaria.js'
 import { SENTIDO_FISICA_SECUNDARIA as BANCO_FISICA } from './fisicaSecundaria.js'
+import { SENTIDO_QUIMICA_SECUNDARIA as BANCO_QUIMICA } from './quimicaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -15,10 +16,12 @@ import { clonarPDCComoBorrador } from '../clonarPDC.js'
 
 const id = (titulo, descripcion) => temaConSentido({ titulo, descripcion })?.id ?? null
 const idFisica = (titulo) => temaConSentido({ titulo }, BANCO_FISICA)?.id ?? null
+const idQuimica = (titulo) => temaConSentido({ titulo }, BANCO_QUIMICA)?.id ?? null
 
 describe.each([
   ['Matemática', BANCO],
   ['Física', BANCO_FISICA],
+  ['Química', BANCO_QUIMICA],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -112,6 +115,34 @@ describe('qué tema reconoce cada contenido del catálogo', () => {
     expect(idFisica(titulo)).toBe(esperado)
   })
 
+  it.each([
+    // Química tiene trampas de palabras: el orden del banco las resuelve.
+    ['Hidróxidos o bases', 'hidroxidos'], // «hidróxido» contiene «óxido»
+    ['Las reacciones de óxido-reducción', 'redox'],
+    ['Nomenclatura química inorgánica', 'nomenclatura'], // «inorgánica» contiene «orgánica»
+    ['Propiedades del átomo del carbono', 'carbono-organica'],
+    ['Número atómico, número másico e iones', 'atomo'],
+    [
+      'Propiedades periódicas: Radio atómico, radio iónico, afinidad electrónica',
+      'tabla-periodica',
+    ],
+    ['El litio y los recursos evaporíticos del salar de Uyuni', 'litio-pilas'],
+    ['La urea y su aplicación en la producción agroindustrial', 'urea-fertilizantes'],
+    ['Los derivados del petróleo y el índice de octanos', 'petroleo'],
+    ['Los alquenos: hidrocarburos con doble enlace', 'hidrocarburos'],
+    ['Los ésteres: aromas, esencias y la industria alimentaria', 'organica-oxigenada'],
+    ['El reactivo limitante y el reactivo en exceso', 'estequiometria'],
+    ['La presión osmótica y la ósmosis en la vida', 'coligativas'],
+    ['La preparación y dilución de soluciones', 'soluciones'],
+    ['Las constantes de equilibrio y el principio de Le Chatelier', 'equilibrio'],
+    ['El pH, los indicadores y la neutralización', 'ph-acidos-bases'],
+    ['Las oxisales ácidas', 'sales'],
+    ['Métodos de separación de mezclas', 'mezclas'],
+    ['Experiencia práctica productiva', 'industria-bolivia'],
+  ])('Química: «%s» → %s', (titulo, esperado) => {
+    expect(idQuimica(titulo)).toBe(esperado)
+  })
+
   it('un título vago usa la descripción, y uno sin tema no trae nada', () => {
     expect(id('Propiedades', 'Propiedades de los logaritmos y cambio de base')).toBe('logaritmos')
     expect(id('Problemas aplicados al contexto y la tecnología')).toBeNull()
@@ -136,7 +167,7 @@ const area = (semanas, a = 'Matemática') => ({ area: a, semanas })
 const sec = { nivel: 'Secundaria Comunitaria Productiva', grado: '3°' }
 
 describe('el bloque en el PDC', () => {
-  it('sólo en Matemática y Física de Secundaria', () => {
+  it('sólo en Matemática, Física y Química de Secundaria', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Matemática' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Matemática' })).toBe(
       false,
@@ -144,7 +175,8 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Física' })).toBe(true)
     // «Educación Física» es otra área: no debe tomar el banco de Física.
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(false)
-    expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(false)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(true)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(false)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -227,9 +259,9 @@ describe('el bloque en el PDC', () => {
   })
 
   it('las demás semanas y áreas quedan como estaban', () => {
-    const s = semana('Clasificación de los compuestos químicos')
+    const s = semana('La célula y sus partes')
     expect(semanaAFormato(s).momentos).toBe(
-      areaAFormato(area([s], 'Química'), sec).semanas[0].momentos,
+      areaAFormato(area([s], 'Biología-Geografía'), sec).semanas[0].momentos,
     )
   })
 })
