@@ -164,6 +164,7 @@ import {
   sirveRecta,
 } from '../../lib/juegosFamilia/escenas.js'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import BuhoSaluda from './BuhoSaluda.jsx'
 import VozYLetras from './VozYLetras.jsx'
 import { juegoVoz } from '../../lib/juegosFamilia/vozYLetras.js'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
@@ -1224,6 +1225,19 @@ function PantallasFamilia({
         </button>
         {aviso}
         {franjaPase}
+        <BuhoSaluda
+          hijo={hijo}
+          hoy={hoy}
+          onMateria={(area) => {
+            setVistaCartilla({ area })
+            setPantalla({ tipo: 'cartilla' })
+          }}
+          onCartilla={() => setPantalla({ tipo: 'cartilla' })}
+          onSeguir={(s) => {
+            setVistaCartilla({ area: s.area, tri: s.tri, abierto: s.tema.n })
+            setPantalla({ tipo: 'cartilla' })
+          }}
+        />
         <JugarHoy
           plan={plan}
           propuesta={planDeHoy(aprendizajes, prog, hoy, { conCandado })}

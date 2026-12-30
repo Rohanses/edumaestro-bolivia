@@ -98,8 +98,13 @@ function cadaZona(leer) {
     return r
   })
 }
+// El saludo del búho repite los nombres de las materias: sus botones se buscan aparte.
 const boton = (texto) =>
-  [...document.querySelectorAll('button')].find((b) => b.textContent.includes(texto))
+  [...document.querySelectorAll('button')].find(
+    (b) => b.textContent.includes(texto) && !b.closest('.buho-saluda'),
+  )
+const botonBuho = (texto) =>
+  [...document.querySelectorAll('.buho-saluda button')].find((b) => b.textContent.includes(texto))
 
 /** Lee la operación de la pantalla y toca la respuesta correcta. */
 function responderBien() {
@@ -124,6 +129,15 @@ afterEach(() => {
 })
 
 describe('JuegosFamilia', () => {
+  it('el búho saluda por el nombre y su materia abre la cartilla en esa materia', async () => {
+    await montar()
+    const buho = document.querySelector('.buho-saluda')
+    expect(buho.textContent).toMatch(/¡Buen(os|as) (días|tardes|noches), /)
+    expect(buho.textContent).toContain('¿Qué materia')
+    await act(async () => fireEvent.click(botonBuho('Naturales')))
+    expect(document.querySelector('.ca-materia.sel').textContent).toContain('Naturales')
+  })
+
   it('primero se elige la materia: Matemática o Lenguaje, cada una con su avance', async () => {
     await montar()
     expect(boton('Matemática')).toBeTruthy()
