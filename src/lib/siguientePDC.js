@@ -1,4 +1,4 @@
-import { DESTINO_OTRO, esParaCuaderno, esParaOtro } from './pdcsDelCuaderno.js'
+import { DESTINO_OTRO } from './pdcsDelCuaderno.js'
 import { NUMEROS_PDC, TRIMESTRES } from '../constants/sep.js'
 import {
   esCeaTecnica,
@@ -121,8 +121,9 @@ const areasDe = (p) => {
 /**
  * El borrador del siguiente PDC a partir de uno GUARDADO (fila de `pdcs`), en el
  * formato que restaura NuevoPDC. `null` si no hay siguiente o el nivel no aplica.
+ * `paraCuaderno`: lo pide el cuaderno, y entonces es suyo.
  */
-export function borradorSiguiente(p) {
+export function borradorSiguiente(p, { paraCuaderno = false } = {}) {
   if (!admiteSiguiente(p) || esPlanSemestral(p)) return null
   const siguiente = periodoSiguiente(p)
   if (!siguiente) return null
@@ -141,9 +142,12 @@ export function borradorSiguiente(p) {
       unidad_educativa: p.unidad_educativa || '',
       director: p.director || '',
       maestro: p.maestro || '',
-      // El que sigue es para quien era el anterior (lib/pdcsDelCuaderno.js); el
-      // de uno suelto vuelve a preguntarse, para no meterlo solo al cuaderno.
-      destino: esParaOtro(p) ? DESTINO_OTRO : esParaCuaderno(p) ? 'mios' : '',
+      // Desde Mis PDC o el Inicio es libre y no entra al cuaderno, aunque el
+      // anterior fuera suyo. Para el cuaderno, el que sigue se arma desde el
+      // cuaderno (`paraCuaderno`), con la misma calidad (dueño, 30-12-2026:
+      // «que solo se arme para el cuaderno desde el cuaderno y con la misma
+      // cualidad»; lib/pdcsDelCuaderno.js).
+      destino: paraCuaderno ? 'mios' : DESTINO_OTRO,
       // CEA técnico: el semestre y el módulo van escritos en el documento.
       ...(esCeaTecnica(p)
         ? {

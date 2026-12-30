@@ -25,7 +25,7 @@ import { traducirError } from '../lib/traducirError.js'
 import { ICONOS } from '../components/iconosH.jsx'
 import { CabeceraAzul, Fila, Icono } from '../components/DisenoH.jsx'
 import { useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
-import { conDestino, esParaCuaderno, idsDelCuaderno, lineaDelPDC } from '../lib/pdcsDelCuaderno.js'
+import { esParaCuaderno, idsDelCuaderno, lineaDelPDC } from '../lib/pdcsDelCuaderno.js'
 import { gradoLegible } from '../lib/chatBuho.js'
 
 const COLOR_NIVEL = {
@@ -70,7 +70,7 @@ export default function Historial() {
   // La hoja de todos los PDC: la recién elegida o la de la cuenta.
   const [hojaElegida, setHojaElegida] = useState(null)
   const hoja = hojaElegida ?? orientacionPreferida() ?? profile?.formato_pdc ?? null
-  const { pdcs, loading, fetchPDCs, updatePDC, deletePDC } = usePDC()
+  const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
   const navigate = useNavigate()
   const { toast, confirmar } = useToast()
   const abrirSiguientePDC = useAbrirSiguientePDC()
@@ -91,31 +91,10 @@ export default function Historial() {
   const delCuaderno = useMemo(() => idsDelCuaderno(cuadernoGuardado), [cuadernoGuardado])
   const enCuaderno = (p) => delCuaderno.has(String(p?.id))
   // Dos líneas de trabajo que no se mezclan (dueño, 30-12-2026): lo del
-  // Cuaderno y lo hecho para colegas, otros colegios o de prueba.
+  // Cuaderno y lo hecho para colegas, otros colegios o de prueba. No se pasa
+  // un PDC de una a otra: para el Cuaderno se crea desde el Cuaderno.
   const linea = (p) => lineaDelPDC(p, delCuaderno)
   const [vista, setVista] = useState('cuaderno')
-  const [moviendoId, setMoviendoId] = useState(null)
-  const moverDeLinea = async (p, aCuaderno) => {
-    setMoviendoId(p.id)
-    try {
-      await updatePDC(p.id, {
-        formato_salida: conDestino(
-          p.formato_salida,
-          aCuaderno ? 'cuaderno' : '',
-          aCuaderno ? (cuadernoGuardado?.unidades?.activa ?? 'u1') : null,
-        ),
-      })
-      toast(aCuaderno ? 'Listo: pasó a Mi Cuaderno.' : 'Listo: quedó aparte, fuera de tu Cuaderno.', 'success')
-      setSeleccionadoId(p.id)
-      setVista(aCuaderno ? 'cuaderno' : 'otros')
-      setAbiertos(null)
-    } catch (e) {
-      toast(traducirError(e), 'error')
-    } finally {
-      setMoviendoId(null)
-    }
-  }
-
   // Descarga con feedback: generar el .docx tarda (carga diferida de `docx`),
   // así que el botón muestra un spinner y avisa si algo falla.
   const onDescargar = async (p) => {
@@ -684,21 +663,11 @@ export default function Historial() {
                               </p>
                             )}
                             {!enCuaderno(elegido) && (
-                              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                                <span>
-                                  {esParaCuaderno(elegido)
-                                    ? '📒 Hecho para tu Cuaderno.'
-                                    : '👥 Aparte: no entra a tu Cuaderno.'}
-                                </span>
-                                <button
-                                  type="button"
-                                  disabled={moviendoId === elegido.id}
-                                  onClick={() => moverDeLinea(elegido, !esParaCuaderno(elegido))}
-                                  className="rounded-lg border border-primary/40 px-2.5 py-1 font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
-                                >
-                                  {esParaCuaderno(elegido) ? 'Sacar de mi Cuaderno' : 'Pasar a mi Cuaderno'}
-                                </button>
-                              </div>
+                              <p className="mb-2 text-xs text-slate-600">
+                                {esParaCuaderno(elegido)
+                                  ? '📒 Hecho para tu Cuaderno.'
+                                  : '👥 Aparte: no entra a tu Cuaderno. Para tu Cuaderno, créalo desde el Cuaderno.'}
+                              </p>
                             )}
                             {/* Si el mismo N° se guardó varias veces, se puede elegir la versión. */}
                             {(() => {

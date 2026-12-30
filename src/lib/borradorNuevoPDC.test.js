@@ -5,6 +5,7 @@ import {
   gradoDelEditor,
   nivelDelEditor,
   restaurarBorradorDeCuenta,
+  siguienteEnElCuaderno,
 } from './borradorNuevoPDC.js'
 
 describe('el PDC que falta se abre ya configurado', () => {
@@ -67,5 +68,71 @@ describe('seguir un PDC sin terminar de la cuenta', () => {
     expect(restaurarBorradorDeCuenta({ id: 'b2', payload: { datos: {}, pdc: {} } })).toBe(
       '/nuevo-pdc',
     )
+  })
+})
+
+// Dueño, 30-12-2026: secuencial para el cuaderno, sólo desde el cuaderno y
+// con la misma calidad que el «siguiente PDC» de siempre.
+describe('el que falta en el cuaderno sale como siguiente del anterior', () => {
+  const base = () =>
+    borradorNuevoPDC({
+      nivel: 'Secundaria Comunitaria Productiva',
+      grado: '1',
+      paralelo: 'A, B',
+      area: 'Matemática',
+      trimestre: 'trimestre-1',
+      numPdc: 2,
+      config: { institucion: 'U.E. de Prueba', maestro: 'Ana' },
+    })
+  const anterior = {
+    nivel: 'Secundaria',
+    grado: '1° A',
+    trimestre: 1,
+    num_pdc: 1,
+    periodos_semana: 6,
+    unidad_educativa: 'Otra',
+    pdc_areas: [{ area: 'Matemática' }, { area: 'Física' }],
+    adaptaciones: { general: 'Letra grande', significativas: [] },
+    formato_salida: { id: 'globalizado', orientacion: 'horizontal', destino: 'cuaderno' },
+  }
+
+  it('trae del anterior sus áreas, adaptaciones, formato y hoja, y es del cuaderno', () => {
+    const b = siguienteEnElCuaderno(base(), anterior)
+    expect(b.datos.destino).toBe('mios')
+    expect(b.datos.areas_iniciales).toEqual(['Matemática', 'Física'])
+    expect(b.datos.periodos_semana).toBe(6)
+    expect(b.pdc.adaptaciones.general).toBe('Letra grande')
+    expect(b.formato).toBe('globalizado')
+    expect(b.orientacion).toBe('horizontal')
+    expect(b.siguienteDe).toEqual({ num_pdc: 1, trimestre: 1 })
+    expect(b.numFijo).toBe(true)
+    // Curso, N° y encabezado, los del cuaderno.
+    expect(b.datos).toMatchObject({
+      grado: '1°',
+      paralelo: 'A, B',
+      num_pdc: 2,
+      trimestre: 1,
+      unidad_educativa: 'U.E. de Prueba',
+    })
+  })
+
+  it('el PDC 1 del trimestre sigue al PDC 3 del anterior', () => {
+    const b1 = borradorNuevoPDC({
+      nivel: 'Secundaria',
+      grado: '1',
+      area: 'Matemática',
+      trimestre: 2,
+      numPdc: 1,
+    })
+    const b = siguienteEnElCuaderno(b1, { ...anterior, trimestre: 1, num_pdc: 3 })
+    expect(b.siguienteDe).toEqual({ num_pdc: 3, trimestre: 1 })
+    expect(b.datos.destino).toBe('mios')
+  })
+
+  it('sin anterior, o si no encaja, queda el borrador del cuaderno', () => {
+    expect(siguienteEnElCuaderno(base(), null).siguienteDe).toBeUndefined()
+    const otroNumero = siguienteEnElCuaderno(base(), { ...anterior, num_pdc: 2 })
+    expect(otroNumero.siguienteDe).toBeUndefined()
+    expect(otroNumero.datos.areas_iniciales).toEqual(['Matemática'])
   })
 })

@@ -49,6 +49,12 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   await page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click()
   await page.waitForEvent('download', { timeout: 60_000 })
   await page.goto('/historial')
+  // Lo hecho en «Elaborar PDC» queda en «Colegas y pruebas», nunca en el
+  // Cuaderno (dueño, 30-12-2026). Si la cuenta también tiene PDC del Cuaderno,
+  // Mis PDC abre en esa otra pestaña.
+  await expect(page.getByRole('button', { name: 'Descargar' }).first()).toBeVisible({ timeout: 20_000 })
+  const otros = page.getByRole('button', { name: /Colegas y pruebas/ })
+  if (await otros.isVisible()) await otros.click()
 
   // ── La descarga del historial, que es donde estaba el fallo ──
   const btnDescargar = page.getByRole('button', { name: 'Descargar' }).first()

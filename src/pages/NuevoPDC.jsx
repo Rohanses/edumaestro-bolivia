@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { objetivoParaPdc } from '../lib/poa/poa.js'
 import { TourContext } from '../hooks/tourContext.js'
 import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
@@ -14,7 +14,6 @@ import {
   indicePregunta,
   moverPregunta,
   pasosDelAsistente,
-  preguntaQueFalta,
   prefiereFormulario,
   recordarFormulario,
   trimestreDeHoy,
@@ -151,8 +150,7 @@ import {
   temasDePDC,
 } from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
-import { DESTINO_OTRO, conDestino, idsDelCuaderno, tieneCuaderno } from '../lib/pdcsDelCuaderno.js'
-import { nombreUnidad } from '../lib/unidadesCuaderno.js'
+import { conDestino, destinoAlGuardar, idsDelCuaderno, tieneCuaderno } from '../lib/pdcsDelCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
@@ -482,15 +480,17 @@ export default function NuevoPDC() {
   // 'temas' → 'sumar' → 'listo'. `null` = el editor entero, como siempre.
   const [terminar, setTerminar] = useState(null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
-  const [numPdcTocado, setNumPdcTocado] = useState(false)
+  // El que pide el cuaderno trae su N° fijo (el lugar vacío que se tocó): con
+  // el historial, un PDC libre del mismo grado lo corría al siguiente número.
+  const [numPdcTocado, setNumPdcTocado] = useState(Boolean(borradorInicial?.numFijo))
 
   // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
   // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
   //
   // Sólo si el PDC es para SUS cursos (pedido del usuario, 05-11-2026): «cuando
   // creo nuevos planes de clase a veces no son para mi colegio, son para
-  // terceros, y automáticamente se carga la lista». Con cuaderno, se pregunta
-  // primero para quién es; sin respuesta, no se trae nada.
+  // terceros, y automáticamente se carga la lista». Es para sus cursos sólo
+  // cuando lo abrió el cuaderno (lib/pdcsDelCuaderno.js, 30-12-2026).
   const cuadernoGuardado = useCuadernoGuardado(profile?.id)
   const conCuaderno = tieneCuaderno(cuadernoGuardado)
   // La unidad educativa que el maestro tiene abierta en su cuaderno.
@@ -770,10 +770,6 @@ export default function NuevoPDC() {
     }
     if (datos.areas_iniciales.length === 0) {
       setError(`Selecciona al menos una ${nombreSingular.toLowerCase()}.`)
-      return
-    }
-    if (conCuaderno && !datos.destino) {
-      setError('Elige arriba para quién es este PDC: para tus cursos o para otra persona.')
       return
     }
     setError('')
@@ -1112,7 +1108,11 @@ export default function NuevoPDC() {
       // el maestro hubiera elegido otra en la vista previa.
       // Con la marca «para otra persona u otro colegio»: el cuaderno no lo toma.
       // Con su unidad educativa: el cuaderno de otra unidad (la de prueba) no lo toma.
-      formato_salida: conDestino(formatoParaGuardar(formato), datos.destino, unidadDelCuaderno),
+      formato_salida: conDestino(
+        formatoParaGuardar(formato),
+        destinoAlGuardar(datos.destino),
+        unidadDelCuaderno,
+      ),
     }
   }
 
@@ -1386,20 +1386,25 @@ export default function NuevoPDC() {
   // adaptaciones, formato y hoja; los temas y las semanas empiezan de cero.
   const numSiguiente = admiteSiguiente(datos) ? periodoSiguiente(datos) : null
   const irAlSiguiente = () => {
-    const siguiente = borradorSiguiente({
-      ...datos,
-      grado: gradoConParalelo(datos),
-      pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
-      adaptaciones: pdc.adaptaciones,
-      formato_salida: { id: formatoActual, orientacion: orientacionActual },
-    })
+    // El que sigue a uno que abrió el cuaderno sigue siendo del cuaderno: la
+    // maestra está armando sus PDC del trimestre uno tras otro desde allí.
+    const siguiente = borradorSiguiente(
+      {
+        ...datos,
+        grado: gradoConParalelo(datos),
+        pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
+        adaptaciones: pdc.adaptaciones,
+        formato_salida: { id: formatoActual, orientacion: orientacionActual },
+      },
+      { paraCuaderno: datos.destino === 'mios' },
+    )
     if (!siguiente) return
     track('pdc_siguiente_abierto', { desde: 'descarga', nivel: datos.nivel })
     setDatos(sanearGrado({ ...datos, ...siguiente.datos }))
     setPdc(siguiente.pdc)
     setSiguienteDe(siguiente.siguienteDe)
     setPdcGuardadoId(null)
-    setNumPdcTocado(false)
+    setNumPdcTocado(datos.destino === 'mios')
     setBorradorRestaurado(false)
     setYaDescargado(false)
     setAreaActiva(0)
@@ -1491,7 +1496,6 @@ export default function NuevoPDC() {
   const conPreguntas =
     modoPreguntas && !guiaEnVivo?.activo && !siguienteDe && !idGuardado && paso === 1
   const pasosPreguntas = pasosDelAsistente({
-    conCuaderno: conCuaderno && !idGuardado,
     primeraVez: !pdcs.length,
     variosFormatos: formatosDeNivel(datos.nivel).length > 1,
     faltanDatos:
@@ -1502,12 +1506,9 @@ export default function NuevoPDC() {
   // La pregunta se sigue por su nombre: las preguntas cambian al llegar el
   // cuaderno de la cuenta y por número la maestra saltaba sin tocar nada.
   const [pregunta, setPregunta] = useState(null)
-  const volverAlFinal = useRef(false)
-  // La primera pregunta también se fija por su nombre en cuanto se ve: si el
-  // cuaderno de la cuenta llega del respaldo un instante después, «¿Para
-  // quién es?» se metía delante y la maestra que ya iba a tocar «Secundaria»
-  // perdía la pantalla (E2E del 30-12-2026). Esa pregunta se hace al final
-  // (preguntaQueFalta), como cualquier otra que aparece detrás.
+  // La primera pregunta también se fija por su nombre en cuanto se ve: una
+  // pregunta que aparece delante un instante después hacía perder la pantalla
+  // a la maestra que ya iba a tocar «Secundaria» (E2E del 30-12-2026).
   // Se ajusta durante el render (patrón de React para estado derivado): con
   // un efecto se alcanzaba a pintar una vez sin fijar.
   if (conPreguntas && !pregunta && pasosPreguntas.length)
@@ -1515,20 +1516,9 @@ export default function NuevoPDC() {
   const preguntaActual = indicePregunta(pasosPreguntas, pregunta)
   const setPreguntaActual = (cambio) => {
     const pedido = typeof cambio === 'function' ? cambio(preguntaActual) : cambio
-    setPregunta(moverPregunta(pasosPreguntas, pregunta, pedido, volverAlFinal.current))
-    volverAlFinal.current = false
+    setPregunta(moverPregunta(pasosPreguntas, pregunta, pedido))
   }
-  // Si al final falta una pregunta que apareció atrás, se la hace en vez de
-  // mostrar un error que manda a un «arriba» que en las preguntas no existe.
-  const armarDesdePreguntas = () => {
-    const falta = preguntaQueFalta(pasosPreguntas, datos)
-    if (falta) {
-      volverAlFinal.current = true
-      setPregunta({ nombre: falta, i: pasosPreguntas.indexOf(falta) })
-      return
-    }
-    irAPaso2({ guiado: true })
-  }
+  const armarDesdePreguntas = () => irAPaso2({ guiado: true })
   const soloArmarSiguiente =
     modoPreguntas &&
     !guiaEnVivo?.activo &&
@@ -1879,53 +1869,6 @@ export default function NuevoPDC() {
                   ¿Más fácil? Hazlo con preguntas, una a la vez ›
                 </button>
               )}
-              {/* Para quién es (pedido del usuario, 05-11-2026): de eso depende si
-              se trae algo del cuaderno y si el cuaderno lo puede usar. Sólo se
-              pregunta a quien tiene cuaderno; un PDC que se corrige ya lo sabe. */}
-              {conCuaderno && !idGuardado && (
-                <Card className="p-4">
-                  <p className="text-sm font-semibold text-slate-800">¿Para quién es este PDC?</p>
-                  <div
-                    className="mt-2 grid gap-2 sm:grid-cols-2"
-                    role="group"
-                    aria-label="¿Para quién es este PDC?"
-                  >
-                    {[
-                      {
-                        valor: 'mios',
-                        titulo: '📒 Para mi Cuaderno',
-                        detalle: `Para mis cursos de ${nombreUnidad(cuadernoGuardado)}. De aquí salen tus notas y pruebas.`,
-                      },
-                      {
-                        valor: DESTINO_OTRO,
-                        titulo: '👥 Para un colega, otro colegio o de prueba',
-                        detalle: 'Queda aparte: no entra a tu Cuaderno ni trae tu lista.',
-                      },
-                    ].map((o) => (
-                      <button
-                        key={o.valor}
-                        type="button"
-                        aria-pressed={datos.destino === o.valor}
-                        onClick={() => {
-                          setError('')
-                          setDatos((prev) => ({ ...prev, destino: o.valor }))
-                        }}
-                        className={`rounded-xl border-2 p-3 text-left transition-colors ${
-                          datos.destino === o.valor
-                            ? 'border-primary bg-primary/5'
-                            : 'border-border bg-card hover:border-primary/50'
-                        }`}
-                      >
-                        <span className="block text-sm font-semibold text-slate-900">
-                          {o.titulo}
-                        </span>
-                        <span className="mt-0.5 block text-xs text-slate-500">{o.detalle}</span>
-                      </button>
-                    ))}
-                  </div>
-                </Card>
-              )}
-
               <Card className="p-5 space-y-4">
                 <div data-tour="nivel">
                   <p className="text-sm font-medium text-slate-700 mb-2">Nivel</p>
