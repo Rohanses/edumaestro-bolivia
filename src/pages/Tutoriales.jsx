@@ -1,3 +1,4 @@
+import { Buho } from '../components/buho/Buho.jsx'
 import { useState } from 'react'
 import Card from '../components/ui/Card.jsx'
 import Modal from '../components/ui/Modal.jsx'
@@ -32,12 +33,15 @@ export default function Tutoriales() {
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-slate-800">Tutoriales y ayuda</h1>
-        <p className="text-sm text-slate-500">
-          Videos cortos para aprovechar la plataforma paso a paso.
-        </p>
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-4 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
+      <div className="flex items-end gap-2">
+        <Buho tamano={52} />
+        <div className="burbuja-del-buho min-w-0 px-4 py-2.5">
+          <h1 className="buho-tinta text-xl font-extrabold">Tutoriales y ayuda</h1>
+          <p className="text-sm text-slate-500">
+            Videos cortos para aprovechar la plataforma paso a paso.
+          </p>
+        </div>
       </div>
 
       {/* La guía en vivo complementa a los videos */}

@@ -1,7 +1,6 @@
 import { holisticosDelDocumento } from '../lib/holisticoDocumento.js'
 import { useRef, useState } from 'react'
 import Modal from './ui/Modal.jsx'
-import Button from './ui/Button.jsx'
 import { AREAS_CEA_HUMANISTICA, encabezadoDeNivel, formacionCEA } from '../constants/sep.js'
 import { FORMATOS_PDC, formatoPorDefecto } from '../constants/formatosPDC.js'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
@@ -59,6 +58,12 @@ const ANCHO_HOJA = { vertical: 794, horizontal: 1123 }
 const ZOOM_MIN = 0.4
 const ZOOM_MAX = 1.6
 
+/** El búho dice qué PDC es, para que la maestra sepa que mira el correcto. */
+function tituloPrevia(datos) {
+  const n = Number(datos?.num_pdc)
+  return Number.isFinite(n) && n > 0 ? `Así queda tu PDC N° ${n}` : 'Así queda tu PDC'
+}
+
 export default function VistaPreviaPDC({
   open,
   onClose,
@@ -87,10 +92,15 @@ export default function VistaPreviaPDC({
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
   // tabla completa y que el maestro decida si quiere acercarse.
-  const [zoom, setZoom] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 900 ? 0.5 : 1,
-  )
+  // En el celular, a lo ancho de la pantalla: al 50 % la hoja vertical se salía
+  // por la derecha y la maestra tenía que arrastrarla para ver la tabla.
+  const [zoom, setZoom] = useState(() => {
+    if (typeof window === 'undefined' || window.innerWidth >= 900) return 1
+    const z = (window.innerWidth - 64) / anchoHoja
+    return Math.min(0.5, Math.max(ZOOM_MIN, Number(z.toFixed(2))))
+  })
   const [obsAbiertas, setObsAbiertas] = useState(false)
+  const [extrasAbiertos, setExtrasAbiertos] = useState(false)
   // El mini proyecto que eligió el maestro; si no eligió (o ya no está en la
   // lista), el sugerido por sus temas.
   const [elegidoMP, setProyectoElegido] = useState('')
@@ -102,6 +112,12 @@ export default function VistaPreviaPDC({
     ? elegidoMP
     : (miniProyectos[0]?.id ?? '')
   const marcoRef = useRef(null)
+  const cuantosExtras = [
+    conIntegrador > 0 && onIntegrador,
+    miniProyectos.length > 0 && (onMiniProyecto || onFichaMiniProyecto),
+    unidades.length > 0 && (onUnidad || onFichaUnidad),
+    areasConOficios.length > 0 && onFichaOficios,
+  ].filter(Boolean).length
 
   if (!datos) return null
 
@@ -196,29 +212,35 @@ export default function VistaPreviaPDC({
     <Modal
       open={open}
       onClose={onClose}
-      title="Vista previa del PDC"
+      title={tituloPrevia(datos)}
       size="full"
+      buho
       footer={
         // En movil los botones van a lo ancho y DESCARGAR primero: es la accion
         // a la que se vino, y en una pantalla estrecha lo primero es lo que se
         // toca. En pantalla grande vuelve al orden de siempre, a la derecha.
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <p className="hidden text-xs text-slate-500 sm:mr-auto sm:block">
+          <p className="buho-suave hidden text-xs font-semibold sm:mr-auto sm:block">
             Así se verá tu PDC en Word, al tamaño del papel. Revisa antes de descargar.
           </p>
-          <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
+          <button type="button" onClick={onClose} className="arcilla w-full px-6 sm:w-auto">
             ← Volver al editor
-          </Button>
-          <Button onClick={onConfirmar} loading={descargando} className="w-full sm:w-auto">
+          </button>
+          <button
+            type="button"
+            onClick={onConfirmar}
+            disabled={descargando}
+            className="arcilla-principal w-full px-6 text-lg sm:w-auto"
+          >
             {descargando ? 'Preparando…' : '⬇️ Descargar .docx'}
-          </Button>
+          </button>
         </div>
       }
     >
       {/* Barra de control: en qué formato va a salir, a qué área saltar y
           cuánto acercarse. */}
-      <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
-        <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
+      <div className="mb-3 flex flex-wrap items-center gap-2 pb-1">
+        <span className="burbuja-del-buho buho-tinta px-3 py-1.5 text-xs font-bold">
           Formato {FORMATOS_PDC[formatoId]?.letra ?? ''} · {FORMATOS_PDC[formatoId]?.nombre ?? ''}
         </span>
 
@@ -226,18 +248,23 @@ export default function VistaPreviaPDC({
             el documento —son las mismas columnas con más espacio— así que lo
             único que hace falta para decidir es VERLO, y aquí se ve girar. */}
         {onCambiarOrientacion && (
-          <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} etiqueta="" />
+          <SelectorOrientacion
+            valor={orientacion}
+            onCambiar={onCambiarOrientacion}
+            etiqueta=""
+            buho
+          />
         )}
 
         {areas.length > 1 && (
           <div className="flex flex-wrap items-center gap-1">
-            <span className="text-xs text-slate-500">Ir a:</span>
+            <span className="buho-suave text-xs font-semibold">Ir a:</span>
             {areas.map((a, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => irAlArea(idx)}
-                className="rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-primary/50 hover:text-primary"
+                className="arcilla arcilla-chica px-3 text-xs"
               >
                 {a.area || `Área ${idx + 1}`}
               </button>
@@ -249,18 +276,18 @@ export default function VistaPreviaPDC({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(ZOOM_MIN, Number((z - 0.1).toFixed(2))))}
-            className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-bold text-slate-600 hover:border-primary/50"
+            className="arcilla arcilla-chica w-9 text-base"
             aria-label="Alejar"
           >
             −
           </button>
-          <span className="w-11 text-center text-xs tabular-nums text-slate-500">
+          <span className="buho-suave w-11 text-center text-xs font-bold tabular-nums">
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(ZOOM_MAX, Number((z + 0.1).toFixed(2))))}
-            className="h-7 w-7 rounded-lg border border-border bg-card text-sm font-bold text-slate-600 hover:border-primary/50"
+            className="arcilla arcilla-chica w-9 text-base"
             aria-label="Acercar"
           >
             +
@@ -268,7 +295,7 @@ export default function VistaPreviaPDC({
           <button
             type="button"
             onClick={ajustarAlAncho}
-            className="rounded-lg border border-border bg-card px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-primary/50"
+            className="arcilla arcilla-chica px-3 text-xs"
           >
             Ajustar
           </button>
@@ -276,13 +303,13 @@ export default function VistaPreviaPDC({
       </div>
 
       {advertencia && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-3 rounded-[24px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           {advertencia}
         </div>
       )}
 
       {vacioTotal && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-3 rounded-[24px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">Todavía no hay nada que previsualizar.</p>
           <p className="mt-0.5">
             Este PDC no tiene temas ni objetivo cargados. Vuelve al editor, elige los temas de cada
@@ -292,7 +319,7 @@ export default function VistaPreviaPDC({
       )}
 
       {sinArmar && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-3 rounded-[24px] border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">
             Tus temas están elegidos, pero el plan aún no está armado.
           </p>
@@ -307,10 +334,10 @@ export default function VistaPreviaPDC({
       {/* ── Revisión de coherencia, plegada ─────────────────────
           Abierta ocupaba media pantalla y empujaba el documento fuera de la
           vista; ahora es una línea que se abre si se quiere el detalle. */}
-      <div className="mb-3 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+      <div className="tarjeta-buho mb-3 px-4 py-3 text-sm">
         {todas.length === 0 ? (
           <p className="flex items-center gap-2 font-medium text-success">
-            <span aria-hidden="true">✓</span> Sin observaciones de coherencia.
+            <span aria-hidden="true">✓</span> Revisé tu PDC y está todo en orden.
           </p>
         ) : (
           <>
@@ -319,22 +346,36 @@ export default function VistaPreviaPDC({
                 type="button"
                 onClick={() => setObsAbiertas((v) => !v)}
                 aria-expanded={obsAbiertas}
-                className="flex flex-1 items-center gap-1.5 text-left font-medium text-slate-700"
+                className="buho-tinta flex flex-1 items-center gap-1.5 text-left font-bold"
               >
                 <span aria-hidden="true" className="text-xs">
                   {obsAbiertas ? '▾' : '▸'}
                 </span>
-                Revisión de coherencia:{' '}
-                {errores > 0 && <span className="text-danger">{errores} a corregir</span>}
-                {errores > 0 && avisos > 0 && ' · '}
-                {avisos > 0 && <span className="text-amber-600">{avisos} sugerencia(s)</span>}
+                <span>
+                  Revisé tu PDC:{' '}
+                  {errores > 0 && (
+                    <span className="text-danger">
+                      {errores === 1 ? '1 cosa por corregir' : `${errores} cosas por corregir`}
+                    </span>
+                  )}
+                  {errores > 0 && avisos > 0 && ' y '}
+                  {avisos > 0 && (
+                    <span className="text-amber-600">
+                      {avisos === 1 ? '1 sugerencia' : `${avisos} sugerencias`}
+                    </span>
+                  )}
+                </span>
               </button>
               {/* Un toque arregla todo lo que no necesita una decisión del maestro;
                   lo demás queda en la lista, con su explicación. */}
               {arreglables > 0 && (
-                <Button size="sm" onClick={() => onArreglar(null, null)}>
+                <button
+                  type="button"
+                  onClick={() => onArreglar(null, null)}
+                  className="arcilla-principal arcilla-chica px-4 text-sm"
+                >
                   ✨ Arreglar {arreglables === 1 ? 'esto' : `estas ${arreglables}`}
-                </Button>
+                </button>
               )}
             </div>
             {obsAbiertas &&
@@ -358,7 +399,7 @@ export default function VistaPreviaPDC({
                             <button
                               type="button"
                               onClick={() => onArreglar(idx, o)}
-                              className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+                              className="arcilla arcilla-chica shrink-0 px-3 text-xs"
                             >
                               {arreglo(idx, o)}
                             </button>
@@ -376,8 +417,8 @@ export default function VistaPreviaPDC({
       {/* Aula sin internet: no es una falta, así que va aparte de la revisión y
           sólo aparece si el PDC trae videos o páginas web. */}
       {enLinea > 0 && onSinInternet && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
-          <span className="flex-1 text-slate-700">
+        <div className="tarjeta-buho mb-3 flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
+          <span className="buho-tinta flex-1 font-semibold">
             <span aria-hidden="true">📵 </span>
             {enLinea === 1
               ? 'Un recurso de este PDC necesita internet.'
@@ -387,145 +428,171 @@ export default function VistaPreviaPDC({
           <button
             type="button"
             onClick={onSinInternet}
-            className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+            className="arcilla arcilla-chica shrink-0 px-3 text-xs"
           >
             Cambiar por material impreso
           </button>
         </div>
       )}
 
-      {/* Producto que une los temas: va en la Producción de la última semana, no
-          en un apartado nuevo (la RM 0001/2026 no lo trae; ver arreglosPDC.js). */}
-      {conIntegrador > 0 && onIntegrador && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
-          <span className="flex-1 text-slate-700">
-            <span aria-hidden="true">🧩 </span>
-            ¿Cerrar el PDC con un producto que une sus temas? Se suma a la Producción de la última
-            semana.
-          </span>
+      {/* Lo que se puede sumar va plegado: abierto empujaba la hoja dos
+          pantallas abajo en el celular, y a la vista previa se viene a VER el
+          PDC (dueño, 30-12-2026, estilo del búho). */}
+      {cuantosExtras > 0 && (
+        <div className="tarjeta-buho mb-3 px-4 py-3 text-sm">
           <button
             type="button"
-            onClick={onIntegrador}
-            className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+            onClick={() => setExtrasAbiertos((v) => !v)}
+            aria-expanded={extrasAbiertos}
+            className="buho-tinta flex w-full items-center gap-2 text-left font-bold"
           >
-            Agregar producto
+            <span aria-hidden="true">🧩</span>
+            <span className="flex-1">
+              ¿Quieres sumar algo más?{' '}
+              {cuantosExtras === 1 ? 'Hay 1 idea' : `Hay ${cuantosExtras} ideas`}
+            </span>
+            <span aria-hidden="true" className="buho-suave text-xs">
+              {extrasAbiertos ? '▾' : '▸'}
+            </span>
           </button>
-        </div>
-      )}
+          {extrasAbiertos && (
+            <div className="mt-3 [&>div]:mb-2 [&>div]:shadow-none [&>div]:bg-[var(--buho-nota)]">
+              {/* Producto que une los temas: va en la Producción de la última semana, no
+          en un apartado nuevo (la RM 0001/2026 no lo trae; ver arreglosPDC.js). */}
+              {conIntegrador > 0 && onIntegrador && (
+                <div className="tarjeta-buho mb-3 flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
+                  <span className="buho-tinta flex-1 font-semibold">
+                    <span aria-hidden="true">🧩 </span>
+                    ¿Cerrar el PDC con un producto que une sus temas? Se suma a la Producción de la
+                    última semana.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onIntegrador}
+                    className="arcilla arcilla-chica shrink-0 px-3 text-xs"
+                  >
+                    Agregar producto
+                  </button>
+                </div>
+              )}
 
-      {/* Mini proyecto comunitario del trimestre: una fase por PDC, en la
+              {/* Mini proyecto comunitario del trimestre: una fase por PDC, en la
           Producción y no en un apartado (Art. 5, RM 0001/2026: el PSP pasó al POA). */}
-      {miniProyectos.length > 0 && (onMiniProyecto || onFichaMiniProyecto) && (
-        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
-          <p className="text-slate-700">
-            <span aria-hidden="true">🏘️ </span>
-            Mini proyecto comunitario del trimestre, articulado al POA. Elige el proyecto y úsalo
-            como prefieras: dentro de la Producción de la última semana, como hoja aparte para el
-            curso, o las dos.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Mini proyecto"
-              value={proyectoElegido}
-              onChange={(event) => setProyectoElegido(event.target.value)}
-              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-xs"
-            >
-              {miniProyectos.map((p, i) => (
-                <option key={p.id} value={p.id}>
-                  {p.titulo}
-                  {i === 0 ? ' (sugerido por tus temas)' : ''}
-                </option>
-              ))}
-            </select>
-            {onMiniProyecto && (
-              <button
-                type="button"
-                onClick={() => onMiniProyecto(proyectoElegido)}
-                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
-              >
-                Agregar a la Producción
-              </button>
-            )}
-            {onFichaMiniProyecto && (
-              <button
-                type="button"
-                onClick={() => onFichaMiniProyecto(proyectoElegido)}
-                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
-              >
-                Hoja aparte para el curso
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+              {miniProyectos.length > 0 && (onMiniProyecto || onFichaMiniProyecto) && (
+                <div className="tarjeta-buho mb-3 space-y-2 px-4 py-3 text-sm">
+                  <p className="buho-tinta font-semibold">
+                    <span aria-hidden="true">🏘️ </span>
+                    Mini proyecto comunitario del trimestre, articulado al POA. Elige el proyecto y
+                    úsalo como prefieras: dentro de la Producción de la última semana, como hoja
+                    aparte para el curso, o las dos.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Mini proyecto"
+                      value={proyectoElegido}
+                      onChange={(event) => setProyectoElegido(event.target.value)}
+                      className="arcilla arcilla-chica min-w-0 flex-1 px-3 text-xs"
+                    >
+                      {miniProyectos.map((p, i) => (
+                        <option key={p.id} value={p.id}>
+                          {p.titulo}
+                          {i === 0 ? ' (sugerido por tus temas)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    {onMiniProyecto && (
+                      <button
+                        type="button"
+                        onClick={() => onMiniProyecto(proyectoElegido)}
+                        className="arcilla arcilla-chica shrink-0 px-3 text-xs"
+                      >
+                        Agregar a la Producción
+                      </button>
+                    )}
+                    {onFichaMiniProyecto && (
+                      <button
+                        type="button"
+                        onClick={() => onFichaMiniProyecto(proyectoElegido)}
+                        className="arcilla arcilla-chica shrink-0 px-3 text-xs"
+                      >
+                        Hoja aparte para el curso
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
-      {/* Unidad integrada: una línea en la Producción de la primera semana,
+              {/* Unidad integrada: una línea en la Producción de la primera semana,
           nunca un apartado (Art. 5, RM 0001/2026), y una hoja para los colegas. */}
-      {unidades.length > 0 && (onUnidad || onFichaUnidad) && (
-        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
-          <p className="text-slate-700">
-            <span aria-hidden="true">🔗 </span>
-            Unidad integrada del trimestre: un fenómeno de la comunidad que trabajan dos o tres
-            áreas a la vez. Ponlo en la Producción de la primera semana y comparte la hoja con los
-            maestros de las otras áreas.
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Unidad integrada"
-              value={unidadElegida}
-              onChange={(event) => setUnidadElegida(event.target.value)}
-              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-xs"
-            >
-              {unidades.map((u, i) => (
-                <option key={u.id} value={u.id}>
-                  {u.titulo}
-                  {i === 0 ? ' (sugerida por tus áreas)' : ''}
-                </option>
-              ))}
-            </select>
-            {onUnidad && (
-              <button
-                type="button"
-                onClick={() => onUnidad(unidadElegida)}
-                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
-              >
-                Agregar a la Producción
-              </button>
-            )}
-            {onFichaUnidad && (
-              <button
-                type="button"
-                onClick={() => onFichaUnidad(unidadElegida)}
-                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
-              >
-                Hoja para los colegas
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+              {unidades.length > 0 && (onUnidad || onFichaUnidad) && (
+                <div className="tarjeta-buho mb-3 space-y-2 px-4 py-3 text-sm">
+                  <p className="buho-tinta font-semibold">
+                    <span aria-hidden="true">🔗 </span>
+                    Unidad integrada del trimestre: un fenómeno de la comunidad que trabajan dos o
+                    tres áreas a la vez. Ponlo en la Producción de la primera semana y comparte la
+                    hoja con los maestros de las otras áreas.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Unidad integrada"
+                      value={unidadElegida}
+                      onChange={(event) => setUnidadElegida(event.target.value)}
+                      className="arcilla arcilla-chica min-w-0 flex-1 px-3 text-xs"
+                    >
+                      {unidades.map((u, i) => (
+                        <option key={u.id} value={u.id}>
+                          {u.titulo}
+                          {i === 0 ? ' (sugerida por tus áreas)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    {onUnidad && (
+                      <button
+                        type="button"
+                        onClick={() => onUnidad(unidadElegida)}
+                        className="arcilla arcilla-chica shrink-0 px-3 text-xs"
+                      >
+                        Agregar a la Producción
+                      </button>
+                    )}
+                    {onFichaUnidad && (
+                      <button
+                        type="button"
+                        onClick={() => onFichaUnidad(unidadElegida)}
+                        className="arcilla arcilla-chica shrink-0 px-3 text-xs"
+                      >
+                        Hoja para los colegas
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
-      {/* Oficios y carreras: una hoja aparte para orientar (Ley 070, BTH), no
+              {/* Oficios y carreras: una hoja aparte para orientar (Ley 070, BTH), no
           parte del PDC. */}
-      {areasConOficios.length > 0 && onFichaOficios && (
-        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
-          <p className="text-slate-700">
-            <span aria-hidden="true">🧰 </span>
-            ¿En qué trabajan quienes usan esta materia? Una hoja para el curso con oficios de
-            Bolivia y las carreras técnicas del BTH que siguen ese camino.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {areasConOficios.map((area) => (
-              <button
-                key={area}
-                type="button"
-                onClick={() => onFichaOficios(area)}
-                className="rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
-              >
-                Oficios y carreras · {area}
-              </button>
-            ))}
-          </div>
+              {areasConOficios.length > 0 && onFichaOficios && (
+                <div className="tarjeta-buho mb-3 space-y-2 px-4 py-3 text-sm">
+                  <p className="buho-tinta font-semibold">
+                    <span aria-hidden="true">🧰 </span>
+                    ¿En qué trabajan quienes usan esta materia? Una hoja para el curso con oficios
+                    de Bolivia y las carreras técnicas del BTH que siguen ese camino.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {areasConOficios.map((area) => (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={() => onFichaOficios(area)}
+                        className="arcilla arcilla-chica px-3 text-xs"
+                      >
+                        Oficios y carreras · {area}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -536,7 +603,7 @@ export default function VistaPreviaPDC({
           viene a mirar aquí: si el texto entra en la celda. */}
       <div
         ref={marcoRef}
-        className="overflow-auto rounded-xl bg-slate-300/40 p-4"
+        className="tarjeta-buho overflow-auto p-2 sm:p-4"
         style={{ maxHeight: '60vh' }}
       >
         <div style={{ width: 'fit-content', margin: '0 auto' }}>

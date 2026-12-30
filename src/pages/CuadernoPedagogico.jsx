@@ -4855,15 +4855,18 @@ function CuadernoEditor({ userId }) {
   );
 
   return (
-    <div className="flex w-full flex-col gap-5 text-slate-900">
+    // Estilo del búho (30-12-2026): fondo y cabecera del búho; los colores de
+    // las herramientas salen del puente de index.css (.chat-buho).
+    <div className="chat-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
       <CabeceraAzul
+        buho
         sinFlotante={!!data?.groups?.length}
-        titulo="Cuaderno pedagógico"
+        titulo="Mi Cuaderno"
         subtitulo="Pasa lista, evalúa y lleva tus notas al día."
       >
         {/* Plegado: en el celular eran cinco líneas antes de llegar a lo de hoy. */}
-        <details className="mt-2 text-xs leading-5 text-white/80">
-          <summary className="cursor-pointer font-semibold text-white/90">🔒 ¿Dónde se guardan mis datos?</summary>
+        <details className="buho-suave mt-2 text-xs leading-5">
+          <summary className="cursor-pointer font-semibold">🔒 ¿Dónde se guardan mis datos?</summary>
           <p className="mt-1">
             Tus datos se procesan <strong>en tu navegador</strong> y sólo se guardan si tú lo
             activas: en este equipo o en tu cuenta, para abrir tu cuaderno también desde el celular.
@@ -4879,7 +4882,7 @@ function CuadernoEditor({ userId }) {
           en «Subir archivo»): la lista se pedía dos veces. El archivo del SIE y el
           ejemplo quedan como enlaces chicos debajo. */}
       {!data?.groups?.length && (
-        <div className="relative -mt-14 flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4 shadow-[var(--glass-shadow)]">
+        <div className="tarjeta-buho relative flex flex-col gap-3 p-4">
           <p className="text-sm text-slate-600">
             {desdePdc ? (
               <>

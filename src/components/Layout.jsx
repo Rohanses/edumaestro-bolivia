@@ -174,7 +174,6 @@ const ADMIN_ITEM = {
   ),
 }
 
-
 // Barra lateral de la computadora (dueño, 21-11-2026: «mejora todo hasta los
 // botones de la izquierda»). Eran diez entradas en tres bloques; ahora un botón
 // para crear el PDC, los dos productos con su imagen y lo demás plegado en
@@ -195,10 +194,15 @@ function MasLateral({ items }) {
         className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-card/70"
       >
         <span className="flex items-center gap-3">
-          <span aria-hidden="true" className="w-5 text-center">🧰</span>
+          <span aria-hidden="true" className="w-5 text-center">
+            🧰
+          </span>
           Más herramientas
         </span>
-        <span aria-hidden="true" className={`transition-transform ${abierto || dentro ? 'rotate-90' : ''}`}>
+        <span
+          aria-hidden="true"
+          className={`transition-transform ${abierto || dentro ? 'rotate-90' : ''}`}
+        >
           ›
         </span>
       </button>
@@ -224,11 +228,11 @@ function ItemNav({ item, vertical, onNavegar }) {
         vertical
           ? `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'cabecera-inicio font-semibold text-white shadow-sm'
+                ? 'nav-buho-activo font-bold'
                 : 'text-slate-600 hover:bg-card/70 hover:translate-x-0.5'
             }`
           : `flex flex-col items-center gap-0.5 py-2 px-3 text-[11px] font-medium transition-colors ${
-              isActive ? 'text-primary' : 'text-slate-500'
+              isActive ? 'nav-buho-abajo-activo' : 'text-slate-500'
             }`
       }
     >
@@ -272,13 +276,16 @@ export default function Layout() {
       <AyudaProvider>
         <div className="min-h-screen md:flex">
           {/* Sidebar escritorio */}
-          <aside className="glass hidden md:flex md:flex-col md:w-60 md:shrink-0 border-y-0 border-l-0 p-4 sticky top-0 h-screen rounded-none">
+          <aside className="chat-buho hidden md:flex md:flex-col md:w-60 md:shrink-0 p-4 sticky top-0 h-screen">
             <Logo size={40} conNombre className="mb-6 px-1" />
             <Link
               to="/nuevo-pdc"
-              className="mb-4 flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-dark active:scale-[0.98]"
+              className="arcilla-principal mb-4 flex items-center justify-center gap-2 px-4 text-sm"
             >
-              <span aria-hidden="true" className="text-lg leading-none">＋</span> Crear PDC
+              <span aria-hidden="true" className="text-lg leading-none">
+                ＋
+              </span>{' '}
+              Crear PDC
             </Link>
             {/* Sin overflow: con tres entradas ya no hace falta, y recortaba el
                 selector de tema, que es más ancho que la barra. */}
@@ -314,16 +321,16 @@ export default function Layout() {
           </aside>
 
           {/* Contenido */}
-          <main className="flex-1 pb-20 md:pb-8">
+          <main className="fondo-buho flex-1 pb-20 md:pb-8">
             <AvisoSinConexion />
             {/* En móvil la barra lateral no existe (`hidden md:flex`), así que el
             saldo no se veía en ninguna parte y el maestro sólo se enteraba al
             chocar con el muro. Esta tira lo pone siempre a la vista. */}
-            <div className="sticky top-0 z-20 flex items-center justify-between bg-[#1b2560] px-4 py-2 md:hidden">
+            <div className="chat-buho barra-buho sticky top-0 z-20 flex items-center justify-between px-4 py-2 md:hidden">
               {/* En el celular la marca no aparecía en NINGUNA pantalla: el logo
                   vive en la barra lateral, que es sólo de escritorio. Aquí va,
                   en la única tira que el maestro ve siempre. */}
-              <Logo size={28} conNombre claro />
+              <Logo size={28} conNombre />
               <SaldoCreditos profile={profile} />
             </div>
             <div className="mx-auto max-w-4xl px-4 pt-6 md:px-8">
@@ -352,7 +359,7 @@ export default function Layout() {
                 onClick={() => setMasAbierto(false)}
                 className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
               />
-              <div className="glass fixed inset-x-3 bottom-20 z-40 rounded-2xl p-2 shadow-lg md:hidden">
+              <div className="chat-buho tarjeta-buho fixed inset-x-3 bottom-20 z-40 p-2 shadow-lg md:hidden">
                 <div className="grid grid-cols-3 gap-1">
                   {secundarios.map((item) => (
                     <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
@@ -364,7 +371,7 @@ export default function Layout() {
           )}
 
           {/* Bottom nav móvil: 4 principales + «Más» */}
-          <nav className="glass fixed bottom-0 inset-x-0 z-40 flex justify-around border-x-0 border-b-0 rounded-none pb-[env(safe-area-inset-bottom)] md:hidden">
+          <nav className="chat-buho barra-buho barra-buho-abajo fixed bottom-0 inset-x-0 z-40 flex justify-around pb-[env(safe-area-inset-bottom)] md:hidden">
             {principales.map((item) => (
               <ItemNav key={item.to} item={item} onNavegar={() => setMasAbierto(false)} />
             ))}
@@ -374,7 +381,7 @@ export default function Layout() {
                 aria-expanded={masAbierto}
                 onClick={() => setMasAbierto((v) => !v)}
                 className={`flex flex-col items-center gap-0.5 px-3 py-2 text-[11px] font-medium transition-colors ${
-                  masAbierto ? 'text-primary' : 'text-slate-500'
+                  masAbierto ? 'nav-buho-abajo-activo' : 'text-slate-500'
                 }`}
               >
                 <svg

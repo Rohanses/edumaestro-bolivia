@@ -54,6 +54,7 @@ import { cargarCatalogoMultigrado, cargarObjetivosMultigrado } from '../lib/mult
 import { preseleccionar } from '../lib/multigradoSugerencias.js'
 import { traducirError } from '../lib/traducirError.js'
 import { esPdcOtro } from '../lib/pdcEsOtro.js'
+import { Buho } from '../components/buho/Buho.jsx'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-multigrado'
 // Fuera del componente: la regla de pureza de React no distingue un manejador del render.
@@ -590,11 +591,14 @@ export default function NuevoPDCMultigrado() {
   const generarOk = puedeGenerar(profile, costoCreditos)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-4 pb-24">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC · Multigrado</h1>
-          <p className="truncate text-xs text-slate-500">{ENCABEZADO_MULTIGRADO}</p>
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] px-4 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6 max-w-5xl space-y-4 pb-24">
+      <div className="flex items-end justify-between gap-3">
+        <Buho tamano={48} />
+        <div className="burbuja-del-buho min-w-0 flex-1 px-4 py-2.5">
+          <h1 className="buho-tinta text-lg font-extrabold leading-tight">
+            Nuevo PDC · Multigrado
+          </h1>
+          <p className="buho-suave truncate text-xs font-semibold">{ENCABEZADO_MULTIGRADO}</p>
         </div>
         <Link to="/dashboard" className="shrink-0 px-2 py-2.5 text-sm text-primary hover:underline">
           Salir

@@ -1629,23 +1629,22 @@ export default function NuevoPDC() {
 
   return (
     <div
-      className={
-        enChat
-          ? 'chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] max-w-4xl space-y-4 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6'
-          : 'max-w-4xl space-y-5'
-      }
+      // Desde el 30-12-2026 el editor completo y «Datos básicos» también van
+      // sobre el fondo del búho (dueño: «todo al nuevo estilo»).
+      className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] max-w-4xl space-y-4 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6"
     >
       {enChat ? (
         <p className="buho-suave text-sm font-extrabold uppercase tracking-wide">Nuevo PDC</p>
       ) : (
         <CabeceraAzul
-          titulo="Nuevo PDC"
+          buho
+          titulo={paso === 1 ? 'Tus datos del PDC' : 'Revisa tu PDC'}
           subtitulo={
             conPreguntas || (paso === 2 && terminar)
               ? 'Te pregunto una cosa a la vez.'
               : paso === 1
-                ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
-                : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+                ? 'Después armamos el plan con el catálogo oficial.'
+                : 'Ajusta lo que quieras y descárgalo.'
           }
           accion={
             // En el editor (paso 2) queda un acceso discreto para descartar; en el
@@ -1655,7 +1654,7 @@ export default function NuevoPDC() {
               <button
                 type="button"
                 onClick={limpiarBorrador}
-                className="shrink-0 text-xs text-white/80 underline hover:text-white"
+                className="buho-suave shrink-0 text-xs font-semibold underline"
               >
                 Descartar borrador
               </button>
@@ -1666,7 +1665,7 @@ export default function NuevoPDC() {
 
       {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
       {!conPreguntas && !(paso === 2 && terminar) && (
-        <Card className="relative -mt-14 px-5 pt-5">
+        <Card className="relative px-5 pt-5">
           <StepIndicator paso={paso} />
         </Card>
       )}
@@ -2590,7 +2589,7 @@ export default function NuevoPDC() {
           {sinArmar ? (
             <div
               data-tour="acciones"
-              className="sticky bottom-16 md:bottom-4 z-10 flex items-center gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-lg"
+              className="tarjeta-buho sticky bottom-16 md:bottom-4 z-10 flex items-center gap-3 p-2.5 shadow-lg"
             >
               <button
                 type="button"
@@ -2614,81 +2613,91 @@ export default function NuevoPDC() {
               «Guardar en historial»: la descarga vivía dentro de «Vista previa».
               Descargar ya guarda y cobra lo mismo, así que es el botón principal;
               guardar sin descargar queda como enlace. */
-            <div
-              data-tour="acciones"
-              className="sticky bottom-16 md:bottom-4 z-10 rounded-2xl bg-card border border-border shadow-lg p-2.5 space-y-2 md:p-3"
-            >
-              {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
+            <>
+              {/* Sólo los botones quedan pegados abajo: con «ya descargado», «Crear el
+                  PDC N° 2», el Cuaderno y el membrete, la barra fija tapaba más de
+                  media pantalla del celular y no dejaba ver el plan (30-12-2026). */}
+              <div className="tarjeta-buho space-y-2 p-3">
+                {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
                 eran dos renglones más el selector de hoja, y en el celular el panel
                 se comía media pantalla. */}
-              {lineaGuardado && (
-                <p className="text-center text-[11px] leading-snug text-slate-500">
-                  {lineaGuardado}
-                </p>
-              )}
-              {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
+                {lineaGuardado && (
+                  <p className="text-center text-[11px] leading-snug text-slate-500">
+                    {lineaGuardado}
+                  </p>
+                )}
+                {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-              {yaDescargado && queSigue()}
-              {/* En el celular la hoja se elige dentro de la vista previa (también
+                {yaDescargado && queSigue()}
+                {/* En el celular la hoja se elige dentro de la vista previa (también
                 tiene el selector): aquí era otro renglón tapando el plan. */}
-              {puedeElegirOrientacion(datos.nivel) && (
-                <div className="hidden justify-center md:flex">
-                  <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
+                {puedeElegirOrientacion(datos.nivel) && (
+                  <div className="hidden justify-center md:flex">
+                    <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
+                  </div>
+                )}
+                <MembreteDelPDC
+                  sinMembrete={sinMembrete}
+                  onCambiar={setSinMembrete}
+                  documentos={colorPdc}
+                  onDocumentos={setColorPdc}
+                />
+                <div className="flex items-center justify-between px-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setPaso(1)}
+                    className="text-slate-500 hover:text-primary"
+                  >
+                    ← Datos básicos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onGuardar}
+                    disabled={guardando}
+                    className="text-slate-500 hover:text-primary disabled:opacity-50"
+                  >
+                    {guardando ? 'Guardando…' : 'Guardar y seguir después'}
+                  </button>
                 </div>
-              )}
-              <div className="flex gap-2">
-                <Button
-                  className="flex-1"
-                  loading={descargando}
-                  onClick={onDescargarDesdePrevia}
-                  data-tour="descargar"
-                >
-                  <Icono nombre="descargar" /> Descargar mi PDC
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="shrink-0"
-                  onClick={onAbrirVistaPrevia}
-                  data-tour="vista-previa"
-                  aria-label="Vista previa"
-                >
-                  <Icono nombre="ojo" /> <span className="sm:hidden">Ver</span>
-                  <span className="hidden sm:inline">Vista previa</span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="shrink-0"
-                  onClick={onAbrirEvaluacion}
-                  aria-label="Evaluación"
-                >
-                  <Icono nombre="portapapeles" /> <span className="sm:hidden">Evaluar</span>
-                  <span className="hidden sm:inline">Evaluación</span>
-                </Button>
               </div>
-              <MembreteDelPDC
-                sinMembrete={sinMembrete}
-                onCambiar={setSinMembrete}
-                documentos={colorPdc}
-                onDocumentos={setColorPdc}
-              />
-              <div className="flex items-center justify-between px-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setPaso(1)}
-                  className="text-slate-500 hover:text-primary"
-                >
-                  ← Datos básicos
-                </button>
-                <button
-                  type="button"
-                  onClick={onGuardar}
-                  disabled={guardando}
-                  className="text-slate-500 hover:text-primary disabled:opacity-50"
-                >
-                  {guardando ? 'Guardando…' : 'Guardar y seguir después'}
-                </button>
+              <div
+                data-tour="acciones"
+                className="tarjeta-buho sticky bottom-16 md:bottom-4 z-10 p-2.5 shadow-lg md:p-3"
+              >
+                {/* En el celular «Descargar» va solo arriba y «Ver»/«Evaluar» debajo:
+                  los tres en una fila no entraban y «Evaluar» se salía por la
+                  derecha (30-12-2026). */}
+                <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+                  <Button
+                    className="basis-full sm:basis-auto sm:flex-1"
+                    loading={descargando}
+                    onClick={onDescargarDesdePrevia}
+                    data-tour="descargar"
+                  >
+                    <Icono nombre="descargar" /> Descargar mi PDC
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="flex-1 sm:flex-none"
+                    onClick={onAbrirVistaPrevia}
+                    data-tour="vista-previa"
+                    aria-label="Vista previa"
+                  >
+                    <Icono nombre="ojo" /> <span className="sm:hidden">Ver</span>
+                    <span className="hidden sm:inline">Vista previa</span>
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="flex-1 sm:flex-none"
+                    onClick={onAbrirEvaluacion}
+                    aria-label="Evaluación"
+                  >
+                    <Icono nombre="portapapeles" /> <span className="sm:hidden">Evaluar</span>
+                    <span className="hidden sm:inline">Evaluación</span>
+                  </Button>
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
       )}
