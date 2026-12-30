@@ -6,6 +6,7 @@ import { SENTIDO_BIOLOGIA_SECUNDARIA as BANCO_BIOLOGIA } from './biologiaSecunda
 import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecundaria.js'
 import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js'
+import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisicaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -31,6 +32,7 @@ describe.each([
   ['Ciencias Sociales', BANCO_SOCIALES],
   ['Comunicación y Lenguajes', BANCO_LENGUAJE],
   ['Lengua Extranjera', BANCO_INGLES],
+  ['Educación Física y Deportes', BANCO_EF.filter((t) => !t.sinBloque)],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -183,8 +185,8 @@ describe('el bloque en el PDC', () => {
       false,
     )
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Física' })).toBe(true)
-    // «Educación Física» es otra área: no debe tomar el banco de Física.
-    expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(false)
+    // «Educación Física» tiene banco propio: no el de Física (ver abajo).
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
@@ -319,7 +321,9 @@ describe('Biología-Geografía', () => {
 
   it('Educación Física no toma el banco de Biología ni el de Física', async () => {
     const { bancoSentido } = await import('./index.js')
-    expect(bancoSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBeNull()
+    expect(bancoSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(
+      BANCO_EF,
+    )
     expect(bancoSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(BANCO_BIOLOGIA)
   })
 })
@@ -377,4 +381,26 @@ describe('Lengua Extranjera', () => {
     ['El presente continuo (The Present Continuous)', 'presente'],
     ['El condicional tipo 1 (First Conditional)', 'futuro-condicional'],
   ])('«%s» → %s', (titulo, id) => expect(idLe(titulo)).toBe(id))
+})
+
+describe('Educación Física y Deportes', () => {
+  const idEf = (titulo) => temaConSentido({ titulo }, BANCO_EF)?.id ?? null
+
+  it.each([
+    [
+      'Capacidades condicionales (fuerza, resistencia, velocidad, flexibilidad)',
+      'condicion-fisica',
+    ],
+    ['Voleibol: remate y bloqueo', 'voleibol'], // «remate» no es sólo fútbol
+    ['Fútbol: remate al arco', 'futbol'],
+    ['Baloncesto: rebote y bloqueo defensivo', 'baloncesto'],
+    ['Primeros auxilios en la actividad física', 'primeros-auxilios'],
+    ['Doping y sus consecuencias', 'drogas-doping'],
+    ['Atletismo con equidad de género', 'equidad-valores'],
+  ])('«%s» → %s', (titulo, id) => expect(idEf(titulo)).toBe(id))
+
+  it.each([
+    'Conocimiento del propio cuerpo, la sexualidad y las relaciones entre hombres y mujeres',
+    'Las relaciones de pareja y la responsabilidad afectiva, la prevención de noviazgos violentos',
+  ])('«%s» no lleva bloque', (titulo) => expect(idEf(titulo)).toBeNull())
 })

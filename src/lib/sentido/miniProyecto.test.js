@@ -15,6 +15,7 @@ import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
 import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
+import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -38,6 +39,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_SOCIALES_SECUNDARIA,
         ...SENTIDO_LENGUAJE_SECUNDARIA,
         ...SENTIDO_INGLES_SECUNDARIA,
+        ...SENTIDO_EDUCACION_FISICA_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -63,7 +65,6 @@ describe('el mini proyecto comunitario del trimestre', () => {
 
   it('sólo en las áreas con banco de Secundaria', () => {
     expect(proyectoDelArea(area('Matemática', ['Fracciones']), { nivel: 'Primaria' })).toBeNull()
-    expect(proyectoDelArea(area('Educación Física y Deportes', ['Atletismo']), sec)).toBeNull()
     expect(proyectoDelArea(area('Lengua Originaria', ['Saludos']), sec)).toBeNull()
   })
 
@@ -174,5 +175,17 @@ describe('mini proyecto de Lengua Extranjera', () => {
       'El present perfect (Present Perfect Tense)',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('le-turismo')
+  })
+})
+
+describe('mini proyecto de Educación Física y Deportes', () => {
+  it('sale de los temas del PDC, no del banco de Física', () => {
+    const a = area('Educación Física y Deportes', [
+      'Voleibol: reglamento y arbitraje',
+      'Fútbol: sistemas de juego',
+      'Interpretación, análisis de reglamento, arbitraje y planillaje',
+      'Postura corporal y cuidado de la columna vertebral',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ef-torneo')
   })
 })

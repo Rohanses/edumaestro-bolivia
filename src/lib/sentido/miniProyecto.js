@@ -620,6 +620,55 @@ const INGLES_GENERAL = P(
   'las familias en la feria del colegio',
 )
 
+const EDUCACION_FISICA = [
+  P(
+    'ef-torneo',
+    ['reglamento-arbitraje', 'tactica', 'futbol', 'voleibol', 'baloncesto', 'equidad-valores'],
+    'Nuestro torneo justo',
+    'en los campeonatos del barrio o del colegio hay peleas, árbitros que nadie respeta y equipos que nunca juegan',
+    'cuántos estudiantes juegan, cuántos quedan afuera y qué problemas hubo en el último campeonato',
+    'un torneo intercursos organizado por el curso, con reglamento, planillas y árbitros formados',
+    'la unidad educativa',
+  ),
+  P(
+    'ef-salud',
+    ['condicion-fisica', 'nutricion', 'salud-comunitaria', 'drogas-doping'],
+    'Movernos más, comer mejor',
+    'muchos estudiantes no llegan a 60 minutos de actividad física al día y comen mal en el recreo',
+    'medidas de IMC y tests sencillos del curso al inicio y al final del trimestre, y una encuesta de hábitos',
+    'un informe con los cambios del curso y un plan de pausas activas para el colegio',
+    'la dirección, las familias y el centro de salud',
+  ),
+  P(
+    'ef-postura',
+    ['postura-columna', 'flexibilidad', 'primeros-auxilios', 'gimnasia'],
+    'Espaldas sanas y primeros auxilios en la cancha',
+    'hay estudiantes con dolor de espalda por las mochilas y nadie sabe qué hacer ante una lesión deportiva',
+    'el peso de las mochilas del curso comparado con el peso de cada estudiante y las lesiones del último año',
+    'una campaña de mochila liviana y un botiquín con una guía de primeros auxilios',
+    'los otros cursos y las familias',
+  ),
+  P(
+    'ef-juegos',
+    ['juegos-tradicionales', 'coordinacion', 'atletismo'],
+    'Rescatamos los juegos de los abuelos',
+    'los juegos tradicionales de la zona se están olvidando y los niños pasan horas en el celular',
+    'juegos que recuerdan los abuelos, con sus reglas, recogidos en entrevistas',
+    'una jornada de juegos tradicionales con fichas de cada juego',
+    'los cursos de Primaria y las familias',
+  ),
+]
+
+const EDUCACION_FISICA_GENERAL = P(
+  'ef-comunidad',
+  [],
+  'Actividad física en el barrio',
+  'el barrio tiene pocos espacios y horarios para hacer deporte',
+  'un mapa de canchas y espacios del barrio con su estado y horarios',
+  'una propuesta de uso de espacios y una actividad deportiva abierta',
+  'la junta vecinal y las familias',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -628,6 +677,7 @@ const PROYECTOS = [
   { area: /^ciencias sociales/, lista: SOCIALES, general: SOCIALES_GENERAL },
   { area: /^comunicacion y lenguajes/, lista: LENGUAJE, general: LENGUAJE_GENERAL },
   { area: /^lengua extranjera/, lista: INGLES, general: INGLES_GENERAL },
+  { area: /^educacion fisica/, lista: EDUCACION_FISICA, general: EDUCACION_FISICA_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
