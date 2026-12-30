@@ -35,6 +35,15 @@ describe('Inicio con el búho', () => {
     expect(botonesDelInicio({ hoy: pasada, cursos: 1 })[0].id).toBe('pdc')
   })
 
+  it('si la clase ya pasó sin lista, no dice que pasó todas', () => {
+    const sinLista = {
+      items: [{ estado: 'pasada', curso: { id: 'c1', label: '4.° B', total: 30, lista: 0 } }],
+    }
+    expect(saludoDelBuho({ nombre: 'Ana', hoy: sinLista }).linea).toBe(
+      'Tus clases de hoy ya terminaron.',
+    )
+  })
+
   it('a medias gana a «te toca»', () => {
     expect(saludoDelBuho({ nombre: 'Ana', aMedias: 1, tocaNum: 3 }).linea).toBe(
       'Tienes un PDC a medias.',

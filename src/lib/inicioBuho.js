@@ -14,7 +14,14 @@ export function saludoDelBuho({ nombre, hoy, aMedias = 0, tocaNum = null, ue = '
     // `curso` aparte: el componente lo pinta sin cortar («4.° B» se partía en «4.» y «° B»).
     return { hola, linea: `${ahora} te toca pasar lista en`, curso: clase.curso.label }
   }
-  if (hoy?.items?.length) return { hola, linea: 'Hoy ya pasaste todas tus listas.' }
+  if (hoy?.items?.length) {
+    // Las clases ya pasaron: sólo se dice «pasaste todas» si de verdad están todas.
+    const todas = hoy.items.every((x) => x.curso?.total && x.curso.lista >= x.curso.total)
+    return {
+      hola,
+      linea: todas ? 'Hoy ya pasaste todas tus listas.' : 'Tus clases de hoy ya terminaron.',
+    }
+  }
   if (aMedias) return { hola, linea: 'Tienes un PDC a medias.' }
   if (tocaNum) return { hola, linea: `Te toca el PDC ${tocaNum}.` }
   return { hola, linea: ue || '' }

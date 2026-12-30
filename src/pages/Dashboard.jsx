@@ -20,6 +20,7 @@ import { AccionesChicas } from '../components/inicio/TarjetaProducto.jsx'
 import { Buho } from '../components/buho/Buho.jsx'
 import { botonesDelInicio, saludoDelBuho } from '../lib/inicioBuho.js'
 import TarjetaHoy from '../components/inicio/TarjetaHoy.jsx'
+import HorarioSemana from '../components/inicio/HorarioSemana.jsx'
 import PendientesInicio from '../components/inicio/PendientesInicio.jsx'
 import { leerPendientes } from '../lib/pendientesInicio.js'
 import MasHerramientas from '../components/inicio/MasHerramientas.jsx'
@@ -57,6 +58,9 @@ export default function Dashboard() {
   // La lista trae sólo un resumen de cada borrador; el PDC completo se pide
   // aquí. Nunca se restaura el resumen: se guardaría encima del borrador.
   const [abriendoBorrador, setAbriendoBorrador] = useState(null)
+  // «Mi horario» (dueño, 29-12-2026: «quizá un pequeño botón»): el horario de
+  // la semana a un toque, sin que ocupe el Inicio cuando no se busca.
+  const [verHorario, setVerHorario] = useState(false)
   const seguirBorrador = async (b) => {
     if (abriendoBorrador) return
     setAbriendoBorrador(b.id)
@@ -196,6 +200,17 @@ export default function Dashboard() {
         <span className="buho-suave min-w-0 flex-1 truncate text-sm font-bold first-letter:uppercase">
           {fechaHoy}
         </span>
+        {resumenCuaderno?.cursos?.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setVerHorario((v) => !v)}
+            aria-expanded={verHorario}
+            className="arcilla shrink-0 px-3.5 text-sm"
+            style={{ minHeight: 40 }}
+          >
+            🗓️ Mi horario
+          </button>
+        )}
         {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). */}
         {profile && (
           <button
@@ -248,6 +263,24 @@ export default function Dashboard() {
           </h1>
         </div>
       </div>
+
+      {verHorario && (
+        <section className="tarjeta-buho entra-burbuja p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="buho-tinta text-lg font-extrabold">Mi horario de la semana</h2>
+            <button
+              type="button"
+              onClick={() => setVerHorario(false)}
+              aria-label="Cerrar el horario"
+              className="arcilla h-9 w-9 shrink-0 text-sm"
+              style={{ minHeight: 36 }}
+            >
+              ✕
+            </button>
+          </div>
+          <HorarioSemana resumen={resumenCuaderno} ahora={ahora} />
+        </section>
+      )}
 
       <AvisoGraciasFundador profile={profile} />
 
