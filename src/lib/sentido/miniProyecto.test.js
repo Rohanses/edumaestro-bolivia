@@ -17,6 +17,7 @@ import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria.js'
 import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
+import { SENTIDO_ARTES_SECUNDARIA } from './artesSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -42,6 +43,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_INGLES_SECUNDARIA,
         ...SENTIDO_EDUCACION_FISICA_SECUNDARIA,
         ...SENTIDO_MUSICA_SECUNDARIA,
+        ...SENTIDO_ARTES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -201,5 +203,17 @@ describe('mini proyecto de Educación Musical', () => {
       'El compás',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('mu-ruido')
+  })
+})
+
+describe('mini proyecto de Artes Plásticas y Visuales', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Artes Plásticas y Visuales', [
+      'Introducción al dibujo arquitectónico',
+      'La planta arquitectónica',
+      'Escalas gráficas y sistemas de acotación',
+      'El retrato y el autorretrato',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ar-planos')
   })
 })

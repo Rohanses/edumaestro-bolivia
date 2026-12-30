@@ -63,6 +63,10 @@ const BANCOS = [
     cargar: () => import('./musicaSecundaria.js').then((m) => m.SENTIDO_MUSICA_SECUNDARIA),
   },
   {
+    area: /^artes plasticas/,
+    cargar: () => import('./artesSecundaria.js').then((m) => m.SENTIDO_ARTES_SECUNDARIA),
+  },
+  {
     area: /^quimica/,
     cargar: () => import('./quimicaSecundaria.js').then((m) => m.SENTIDO_QUIMICA_SECUNDARIA),
   },

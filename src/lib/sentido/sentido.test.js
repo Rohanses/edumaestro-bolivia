@@ -8,6 +8,7 @@ import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecunda
 import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisicaSecundaria.js'
 import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js'
+import { SENTIDO_ARTES_SECUNDARIA as BANCO_ARTES } from './artesSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -35,6 +36,7 @@ describe.each([
   ['Lengua Extranjera', BANCO_INGLES],
   ['Educación Física y Deportes', BANCO_EF.filter((t) => !t.sinBloque)],
   ['Educación Musical', BANCO_MUSICA],
+  ['Artes Plásticas y Visuales', BANCO_ARTES],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -419,4 +421,18 @@ describe('Educación Musical', () => {
     ['Los formatos de audio y partitura: PDF, MP3 y MIDI', 'tecnologia-musical'],
     ['Contaminación acústica y cuidado auditivo', 'acustica-audicion'],
   ])('«%s» → %s', (titulo, id) => expect(idMu(titulo)).toBe(id))
+})
+
+describe('Artes Plásticas y Visuales', () => {
+  const idAr = (titulo) => temaConSentido({ titulo }, BANCO_ARTES)?.id ?? null
+
+  it.each([
+    ['Técnica témperas: Producción de pintura artística (plantas, animales, paisaje)', 'pintura'], // «plantas» no es planta arquitectónica
+    ['Artistas plásticos nacionales en dibujo, arquitectura, pintura y escultura', 'historia-arte'],
+    ['La planta arquitectónica', 'arquitectura'],
+    ['La síntesis sustractiva del color CMYK', 'color'],
+    ['El barroco mestizo boliviano', 'historia-arte'],
+    ['Serigrafía (aplicación de recursos caseros de la región)', 'diseno-grafico'],
+    ['El sistema isométrico', 'perspectiva-sistemas'],
+  ])('«%s» → %s', (titulo, id) => expect(idAr(titulo)).toBe(id))
 })

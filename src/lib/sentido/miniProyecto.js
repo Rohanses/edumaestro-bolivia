@@ -718,6 +718,55 @@ const MUSICA_GENERAL = P(
   'las familias y otros cursos',
 )
 
+const ARTES = [
+  P(
+    'ar-mural',
+    ['arte-social', 'pintura', 'color', 'figura-humana', 'historia-arte'],
+    'Un mural para nuestra comunidad',
+    'hay muros feos o rayados en el colegio o el barrio y un mensaje que la comunidad necesita ver',
+    'una encuesta para elegir el mensaje y medidas del muro con permiso de la dirección o de los vecinos',
+    'un mural pintado por el curso, con su boceto a escala',
+    'la unidad educativa y los vecinos',
+  ),
+  P(
+    'ar-negocios',
+    ['diseno-grafico', 'diseno-digital', 'color', 'carreras-artes'],
+    'Imagen para los negocios del barrio',
+    'muchos negocios del barrio no tienen logo, letrero claro ni presencia en redes',
+    'entrevistas a tres o más negocios sobre lo que venden y cómo quieren que los vean',
+    'un logotipo, una tarjeta y una imagen para redes por cada negocio',
+    'los negocios del barrio',
+  ),
+  P(
+    'ar-patrimonio',
+    ['artesania-originaria', 'escultura-modelado', 'historia-arte'],
+    'Feria de arte y artesanía de la zona',
+    'las artesanías y técnicas de la zona se están perdiendo y casi nadie las valora',
+    'entrevistas a artesanos de la zona sobre sus técnicas, materiales y precios',
+    'una feria con piezas hechas por el curso y fichas de cada técnica',
+    'las familias y los artesanos de la zona',
+  ),
+  P(
+    'ar-planos',
+    ['arquitectura', 'perspectiva-sistemas', 'dibujo-tecnico'],
+    'El plano de nuestro colegio',
+    'el colegio no tiene un plano claro para emergencias ni para ubicar sus ambientes',
+    'medidas de aulas, patios y salidas tomadas por el curso con flexómetro',
+    'un plano a escala con rutas de evacuación y una maqueta',
+    'la dirección y la comisión de gestión de riesgos',
+  ),
+]
+
+const ARTES_GENERAL = P(
+  'ar-exposicion',
+  [],
+  'Nuestra galería de arte',
+  'los trabajos de arte del curso se guardan y nadie los ve',
+  'una selección de trabajos con una ficha de técnica y mensaje de cada uno',
+  'una exposición abierta del curso',
+  'las familias y otros cursos',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -728,6 +777,7 @@ const PROYECTOS = [
   { area: /^lengua extranjera/, lista: INGLES, general: INGLES_GENERAL },
   { area: /^educacion fisica/, lista: EDUCACION_FISICA, general: EDUCACION_FISICA_GENERAL },
   { area: /^educacion musical/, lista: MUSICA, general: MUSICA_GENERAL },
+  { area: /^artes plasticas/, lista: ARTES, general: ARTES_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
