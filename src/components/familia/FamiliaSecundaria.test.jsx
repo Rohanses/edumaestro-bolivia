@@ -194,7 +194,7 @@ describe('FamiliaSecundaria', () => {
     expect(document.querySelector('.ubicado h2').textContent).toContain('Ya lo hace')
   })
 
-  it('«Mi cartilla»: temas por materia y trimestre; un juego nuevo da la medalla', async () => {
+  it('«Mi cartilla»: temas por materia y trimestre; la medalla pide todos los juegos del tema', async () => {
     await montar()
     fireEvent.click(boton('Mi cartilla'))
     expect(document.querySelector('.cartilla h2').textContent).toBe('Mi cartilla')
@@ -215,7 +215,9 @@ describe('FamiliaSecundaria', () => {
     }
     expect(document.querySelector('.vl-fin h2').textContent).toBe('¡Lo lograste!')
     fireEvent.click(boton('A la cartilla'))
-    expect(document.querySelector('.ca-tema.con-medalla')).toBeTruthy()
+    // Desde el paquete CHISPA (30-12-2026) el tema trae 3 juegos: uno solo no da medalla.
+    expect(document.querySelector('.ca-tema.con-medalla')).toBeNull()
+    expect(document.querySelector('.cartilla').textContent).toContain('1 de 3 juegos')
   })
 
   it('desde la cartilla, un juego de lectura de siempre vuelve a la cartilla', async () => {
