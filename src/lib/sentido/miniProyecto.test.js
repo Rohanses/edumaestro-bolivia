@@ -13,6 +13,7 @@ import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
+import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -34,6 +35,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_QUIMICA_SECUNDARIA,
         ...SENTIDO_BIOLOGIA_SECUNDARIA,
         ...SENTIDO_SOCIALES_SECUNDARIA,
+        ...SENTIDO_LENGUAJE_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -146,5 +148,17 @@ describe('mini proyecto de Ciencias Sociales', () => {
   it('sin temas que casen, propone el general del área', () => {
     const a = area('Ciencias Sociales', ['Un tema que no está en el banco'])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cs-historia-barrio')
+  })
+})
+
+describe('mini proyecto de Comunicación y Lenguajes', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Comunicación y Lenguajes', [
+      'El lenguaje radiofónico y sus elementos expresivos',
+      'La producción radial y audiovisual',
+      'Los géneros periodísticos: noticia, entrevista y reportaje',
+      'La oración simple',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cyl-radio')
   })
 })

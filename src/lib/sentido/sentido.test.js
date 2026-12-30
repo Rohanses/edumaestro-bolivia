@@ -4,6 +4,7 @@ import { SENTIDO_FISICA_SECUNDARIA as BANCO_FISICA } from './fisicaSecundaria.js
 import { SENTIDO_QUIMICA_SECUNDARIA as BANCO_QUIMICA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA as BANCO_BIOLOGIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecundaria.js'
+import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -27,6 +28,7 @@ describe.each([
   // Los temas sensibles casan para NO llevar bloque: no tienen textos.
   ['Biología-Geografía', BANCO_BIOLOGIA.filter((t) => !t.sinBloque)],
   ['Ciencias Sociales', BANCO_SOCIALES],
+  ['Comunicación y Lenguajes', BANCO_LENGUAJE],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -184,6 +186,7 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Comunicación y Lenguajes' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -339,4 +342,21 @@ describe('Ciencias Sociales', () => {
     ['La Guerra del Pacífico: la campaña de Atacama y la marítima', 'guerra-pacifico'],
     ['La Ley 263 contra la trata y tráfico de personas', 'trata'],
   ])('«%s» → %s', (titulo, id) => expect(idCs(titulo)).toBe(id))
+})
+
+describe('Comunicación y Lenguajes', () => {
+  const idCyl = (titulo) => temaConSentido({ titulo }, BANCO_LENGUAJE)?.id ?? null
+
+  // Trampas vistas al cruzar con los 346 títulos del catálogo.
+  it.each([
+    ['Los signos de puntuación que indican pausa', 'puntuacion'], // no «signo lingüístico»
+    ['Los conectores textuales y los marcadores del discurso', 'texto-redaccion'],
+    ['Tradición oral', 'literatura-originaria'], // «tRADIción» no es radio
+    ['La voz activa y la voz pasiva', 'gramatica'],
+    ['La violencia digital: identificarla y prevenirla', 'violencia-digital'],
+    ['La hoja de vida', 'textos-administrativos'],
+    ['La literatura de la Guerra del Chaco', 'literatura-chaco'],
+    ['Taller de razonamiento verbal: analogías', 'razonamiento-verbal'],
+    ['Acentuación: agudas, graves y esdrújulas', 'acentuacion'],
+  ])('«%s» → %s', (titulo, id) => expect(idCyl(titulo)).toBe(id))
 })

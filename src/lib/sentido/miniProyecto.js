@@ -498,12 +498,86 @@ const SOCIALES_GENERAL = P(
   'las familias en la feria del colegio',
 )
 
+const LENGUAJE = [
+  P(
+    'cyl-radio',
+    ['radio-audiovisual', 'periodismo', 'oratoria', 'medios-critica'],
+    'La radio o el noticiero del colegio',
+    'lo que pasa en el colegio y el barrio no se cuenta, o se cuenta con rumores',
+    'entrevistas a estudiantes, maestros y vecinos sobre un tema que preocupe a la comunidad',
+    'un programa de radio o un noticiero grabado de 10 minutos',
+    'la unidad educativa y la radio comunitaria de la zona',
+  ),
+  P(
+    'cyl-noticias-falsas',
+    ['medios-critica', 'redes-digital', 'violencia-digital', 'argumentacion'],
+    'Cazadores de noticias falsas',
+    'en los grupos de las familias circulan noticias falsas y cadenas que asustan o engañan',
+    'diez mensajes reenviados en grupos de familia y lo que dicen fuentes serias de cada uno',
+    'una guía de bolsillo para verificar antes de reenviar, con los casos revisados',
+    'las familias del curso',
+  ),
+  P(
+    'cyl-memoria-oral',
+    [
+      'literatura-originaria',
+      'narrativa',
+      'literatura-boliviana',
+      'lenguas-bolivia',
+      'literatura-chaco',
+    ],
+    'Los cuentos de nuestros abuelos',
+    'los cuentos, leyendas y dichos que saben los mayores no están escritos y se están perdiendo',
+    'relatos grabados a abuelos y vecinos, si se puede en su idioma originario',
+    'un libro del curso con los relatos escritos e ilustrados',
+    'las familias y la biblioteca del colegio',
+  ),
+  P(
+    'cyl-textos-utiles',
+    ['textos-administrativos', 'texto-redaccion', 'puntuacion', 'ortografia', 'acentuacion'],
+    'Textos que sirven a la comunidad',
+    'vecinos y familias necesitan escribir solicitudes, cartas o actas y no saben cómo',
+    'los trámites que más hacen las familias y modelos reales de esos textos',
+    'un cuadernillo de modelos de solicitud, carta, acta y hoja de vida',
+    'las familias y la junta vecinal',
+  ),
+  P(
+    'cyl-teatro',
+    ['teatro', 'poesia', 'corrientes-literarias', 'generos-literarios'],
+    'Teatro para decir algo',
+    'hay un problema en el colegio o el barrio (basura, acoso, alcohol) del que nadie quiere hablar',
+    'una encuesta breve al colegio para elegir el problema y conocer cómo se vive',
+    'una obra corta o un sociodrama presentado ante el colegio',
+    'la comunidad educativa',
+  ),
+  P(
+    'cyl-investigacion',
+    ['investigacion', 'texto-cientifico', 'gramatica', 'razonamiento-verbal', 'comunicacion'],
+    'Cómo hablamos en el barrio',
+    'usamos palabras y expresiones propias de la zona que nadie ha registrado',
+    'una lista de palabras y dichos de la zona recogida en encuestas y entrevistas',
+    'un pequeño diccionario del barrio con el origen y el uso de cada palabra',
+    'las familias en la feria del colegio',
+  ),
+]
+
+const LENGUAJE_GENERAL = P(
+  'cyl-lectura',
+  [],
+  'Leemos en comunidad',
+  'pocos estudiantes y familias leen por gusto',
+  'una encuesta del curso sobre qué y cuánto se lee en casa',
+  'una feria del libro o una tarde de lectura en voz alta',
+  'las familias y otros cursos',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
   { area: /^quimica/, lista: QUIMICA, general: QUIMICA_GENERAL },
   { area: /^biologia/, lista: BIOLOGIA, general: BIOLOGIA_GENERAL },
   { area: /^ciencias sociales/, lista: SOCIALES, general: SOCIALES_GENERAL },
+  { area: /^comunicacion y lenguajes/, lista: LENGUAJE, general: LENGUAJE_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
