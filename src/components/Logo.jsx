@@ -7,7 +7,7 @@
  * siempre, ahora de arcilla como el resto.
  *
  * EL LOGO Y EL ÍCONO DEL CELULAR SON EL MISMO DIBUJO: los dos salen de
- * scripts/iconos-buho/generar.py (logo-buho.webp y pwa-*.png). Antes eran un
+ * scripts/iconos-buho/generar.py (logo-buho.webp y buho-*.png). Antes eran un
  * componente y un script que había que mantener a mano iguales.
  *
  * Gira sólo cuando eso dice algo, como antes:

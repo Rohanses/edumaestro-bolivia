@@ -207,7 +207,7 @@ export default function Landing() {
                 onClick={() => track('landing_familia')}
                 className="inline-flex items-center gap-2 text-xs text-slate-500 hover:underline"
               >
-                <img src="/marca-chispa/app-192.png" alt="" className="h-5 w-5 rounded-md" />
+                <img src="/marca-chispa/buho-192.png" alt="" className="h-5 w-5 rounded-md" />
                 ¿Eres mamá o papá? Tu página es <b className="text-success">CHISPAS</b> →
               </a>
               <a

@@ -27,6 +27,13 @@ carpeta con `python3 -m http.server 8765` y corre `node render.cjs rayo.png`
 
 Los «maskable» llevan todo al 80 %: el celular los recorta en círculo.
 
+**Un ícono nuevo va con nombre nuevo, nunca encima del viejo.** `public/.htaccess` sirve
+todas las imágenes con `max-age` de un año e `immutable`: el CDN de Hostinger y los
+celulares guardan la imagen vieja aunque el archivo cambie (pasó el 30-12-2026, el primer
+día del búho: pdcfaster.com seguía mostrando el rayo azul). Por eso los íconos se llaman
+`buho-*.png`; si se vuelven a cambiar, otro nombre (y actualizar manifests, index.html y
+`marcaChispa.js`).
+
 ## Íconos 3D de dentro de las pantallas
 
 `public/buho/ic-*.webp` (160 px): casa, calendario, cámara, gráfico, impresora,

@@ -12,8 +12,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(titulo, {
       body: d.cuerpo || '¿Jugamos 10 minutos hoy?',
-      icon: '/marca-chispa/app-192.png',
-      badge: '/marca-chispa/app-maskable-192.png',
+      icon: '/marca-chispa/buho-192.png',
+      badge: '/marca-chispa/buho-maskable-192.png',
       tag: 'chispa-recordatorio',
       data: { url: d.url || '/familia' },
     }),

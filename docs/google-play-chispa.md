@@ -46,7 +46,7 @@ que cada cambio publicado en el sitio llega solo a la app, sin subir versiones.
    menores de 13, aplica el programa *Familias* y su revisión), *Seguridad de
    los datos* (apodo y avance del niño guardados en la cuenta del padre, sin
    anuncios, sin compartir), clasificación de contenido, ícono 512×512
-   (`public/marca-chispa/app-512.png`), imagen destacada 1024×500 y capturas
+   (`public/marca-chispa/buho-512.png`), imagen destacada 1024×500 y capturas
    (`public/marca-chispa/captura-*.jpg`).
 6. Cuando la prueba cerrada se vea bien (sin barra de dirección), pasarla a
    **Producción**. Google revisa antes de publicar.

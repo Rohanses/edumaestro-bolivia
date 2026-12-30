@@ -13,10 +13,10 @@
   "dir": "ltr",
   "categories": ["education", "kids", "games"],
   "icons": [
-    { "src": "/marca-chispa/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/marca-chispa/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/marca-chispa/app-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/marca-chispa/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/marca-chispa/buho-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/marca-chispa/buho-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/marca-chispa/buho-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/marca-chispa/buho-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
     { "src": "/marca-chispa/captura-1.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Hola, Ana: el inicio de cada niña o niño" },
@@ -24,6 +24,6 @@
     { "src": "/marca-chispa/captura-3.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Entrar con la cuenta de la familia" }
   ],
   "shortcuts": [
-    { "name": "¿Quién juega hoy?", "short_name": "Jugar", "url": "/familia", "icons": [{ "src": "/marca-chispa/app-192.png", "sizes": "192x192" }] }
+    { "name": "¿Quién juega hoy?", "short_name": "Jugar", "url": "/familia", "icons": [{ "src": "/marca-chispa/buho-192.png", "sizes": "192x192" }] }
   ]
 }
