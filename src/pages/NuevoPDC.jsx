@@ -1412,6 +1412,15 @@ export default function NuevoPDC() {
   // cuaderno de la cuenta y por número la maestra saltaba sin tocar nada.
   const [pregunta, setPregunta] = useState(null)
   const volverAlFinal = useRef(false)
+  // La primera pregunta también se fija por su nombre en cuanto se ve: si el
+  // cuaderno de la cuenta llega del respaldo un instante después, «¿Para
+  // quién es?» se metía delante y la maestra que ya iba a tocar «Secundaria»
+  // perdía la pantalla (E2E del 30-12-2026). Esa pregunta se hace al final
+  // (preguntaQueFalta), como cualquier otra que aparece detrás.
+  // Se ajusta durante el render (patrón de React para estado derivado): con
+  // un efecto se alcanzaba a pintar una vez sin fijar.
+  if (conPreguntas && !pregunta && pasosPreguntas.length)
+    setPregunta({ nombre: pasosPreguntas[0], i: 0 })
   const preguntaActual = indicePregunta(pasosPreguntas, pregunta)
   const setPreguntaActual = (cambio) => {
     const pedido = typeof cambio === 'function' ? cambio(preguntaActual) : cambio
