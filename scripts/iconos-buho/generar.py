@@ -87,11 +87,11 @@ def guardar(img, ruta, S):
 
 if __name__ == '__main__':
     p, pm = pdcfaster(1024), pdcfaster(1024, 0.8)
-    guardar(p, 'public/icons/pwa-512x512.png', 512)
-    guardar(p, 'public/icons/pwa-192x192.png', 192)
-    guardar(pm, 'public/icons/pwa-maskable-512x512.png', 512)
-    guardar(p, 'public/icons/apple-touch-icon.png', 180)
-    guardar(p, 'public/icons/favicon-48.png', 48)
+    guardar(p, 'public/icons/buho-512.png', 512)
+    guardar(p, 'public/icons/buho-192.png', 192)
+    guardar(pm, 'public/icons/buho-maskable-512.png', 512)
+    guardar(p, 'public/icons/buho-apple-180.png', 180)
+    guardar(p, 'public/icons/buho-48.png', 48)
     # El logo de la app: la misma cara que el ícono, con las esquinas que pone el CSS.
     p.resize((192, 192), Image.LANCZOS).save('public/icons/logo-buho.webp', quality=90)
     print('✓ public/icons/logo-buho.webp')
@@ -100,9 +100,8 @@ if __name__ == '__main__':
     print('✓ public/icons/rayo-arcilla.webp')
 
     c, cm = chispa(1024), chispa(1024, 0.8)
-    guardar(c, 'public/marca-chispa/app-512.png', 512)
-    guardar(c, 'public/marca-chispa/app-192.png', 192)
-    guardar(c, 'public/marca-chispa/app-gamer-192.png', 192)
-    guardar(c, 'public/marca-chispa/app-apple-180.png', 180)
-    guardar(cm, 'public/marca-chispa/app-maskable-512.png', 512)
-    guardar(cm, 'public/marca-chispa/app-maskable-192.png', 192)
+    guardar(c, 'public/marca-chispa/buho-512.png', 512)
+    guardar(c, 'public/marca-chispa/buho-192.png', 192)
+    guardar(c, 'public/marca-chispa/buho-apple-180.png', 180)
+    guardar(cm, 'public/marca-chispa/buho-maskable-512.png', 512)
+    guardar(cm, 'public/marca-chispa/buho-maskable-192.png', 192)

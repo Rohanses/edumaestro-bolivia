@@ -68,18 +68,18 @@ describe('CHISPA con estilo de videojuego (dueño, 17-12-2026)', () => {
 
   it('chispa.html trae el ícono de iPhone y el manifest de CHISPA', () => {
     const html = htmlDeChispa(
-      '<link rel="icon" type="image/png" href="/icons/pwa-192x192.png" /><link rel="manifest" href="/manifest.webmanifest">',
+      '<link rel="icon" type="image/png" href="/icons/buho-192.png" /><link rel="manifest" href="/manifest.webmanifest">',
     )
     expect(html).toContain('href="/chispa.webmanifest"')
-    expect(html).toContain('rel="apple-touch-icon" href="/marca-chispa/app-apple-180.png"')
-    expect(html).toContain('href="/marca-chispa/app-192.png"')
+    expect(html).toContain('rel="apple-touch-icon" href="/marca-chispa/buho-apple-180.png"')
+    expect(html).toContain('href="/marca-chispa/buho-192.png"')
   })
 
   it('el ícono de iPhone de PDCFast que trae index.html no se queda en chispa.html', () => {
     const html = htmlDeChispa(
-      '<link rel="icon" type="image/png" href="/icons/pwa-192x192.png" />\n    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />',
+      '<link rel="icon" type="image/png" href="/icons/buho-192.png" />\n    <link rel="apple-touch-icon" href="/icons/buho-apple-180.png" />',
     )
-    expect(html).not.toContain('/icons/apple-touch-icon.png')
+    expect(html).not.toContain('/icons/buho-apple-180.png')
     expect(html.match(/apple-touch-icon/g)).toHaveLength(1)
   })
 

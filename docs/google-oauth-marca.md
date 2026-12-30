@@ -29,7 +29,7 @@ OAuth que usa Supabase.
 | Campo | Valor |
 |---|---|
 | Nombre de la aplicación | `PDCFast Bolivia` |
-| Logotipo | `public/icons/pwa-512x512.png` (cuadrado, 18 KB) |
+| Logotipo | `public/icons/buho-512.png` (cuadrado, 18 KB) |
 | Página principal | `https://pdcfaster.com` |
 | Política de privacidad | `https://pdcfaster.com/privacidad` |
 | Términos del servicio | `https://pdcfaster.com/terminos` |

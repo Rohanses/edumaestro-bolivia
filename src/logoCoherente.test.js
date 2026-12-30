@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest'
  *
  * Desde el estilo del búho (30-12-2026) los dos salen del mismo script
  * (scripts/iconos-buho/generar.py): el logo de la cabecera es logo-buho.webp y
- * el ícono es pwa-*.png. Antes eran un componente y un script mantenidos a mano,
+ * el ícono es buho-*.png. Antes eran un componente y un script mantenidos a mano,
  * con un aviso de «mantener en sincronía» que no impedía nada; esto sí.
  */
 describe('el logo y el ícono del celular no se pueden desincronizar', () => {
@@ -29,7 +29,7 @@ describe('el logo y el ícono del celular no se pueden desincronizar', () => {
       for (const i of m.icons) expect(existsSync(new URL(`public${i.src}`, raiz)), i.src).toBe(true)
       expect(m.icons.some((i) => i.purpose === 'maskable')).toBe(true)
     }
-    expect(vite).toContain("'/icons/pwa-maskable-512x512.png'")
+    expect(vite).toContain("'/icons/buho-maskable-512.png'")
   })
 
   it('el rayo sigue llevando el tricolor de la bandera', () => {

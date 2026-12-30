@@ -13,9 +13,9 @@ export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPAS — Aprender jugando en casa'
 /** Ícono de la app instalada: las letras de globo de siempre (dueño, 17-12-2026: «con las
  * letras que ya tenemos») con el búho encima, al estilo «Conversación con el búho»
- * (30-12-2026, scripts/iconos-buho/). app-gamer-192.png, el de los avisos, es el mismo. */
-export const ICONO_CHISPA = '/marca-chispa/app-192.png'
-export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
+ * (30-12-2026, scripts/iconos-buho/). Los avisos usan este mismo. */
+export const ICONO_CHISPA = '/marca-chispa/buho-192.png'
+export const ICONO_APPLE_CHISPA = '/marca-chispa/buho-apple-180.png'
 
 /** Letras del estilo de videojuego (styles/chispaGamer.css): sólo en CHISPA,
  * así el maestro no descarga fuentes que nunca ve. */
