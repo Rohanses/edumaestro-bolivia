@@ -39,6 +39,7 @@ import { leerBorradorLocal } from '../lib/borradorLocal.js'
 import { useArribaAlCambiarPaso } from '../hooks/useArribaAlCambiarPaso.js'
 import { identidadPDC, sigueSiendoElMismo, temasDePDC } from '../lib/identidadPDC.js'
 import { traducirError } from '../lib/traducirError.js'
+import { Buho } from '../components/buho/Buho.jsx'
 
 const STORAGE_KEY = 'edumaestro:borrador-pdc-especial'
 
@@ -460,10 +461,13 @@ export default function NuevoPDCEspecial() {
   const ilimitado = esIlimitado(profile)
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Nuevo PDC · Educación Especial</h1>
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] px-4 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6 max-w-4xl space-y-5">
+      <div className="flex items-end justify-between gap-2">
+        <Buho tamano={48} />
+        <div className="burbuja-del-buho min-w-0 flex-1 px-4 py-2.5">
+          <h1 className="buho-tinta text-lg font-extrabold leading-tight">
+            Nuevo PDC · Educación Especial
+          </h1>
           <p className="text-xs text-slate-500">{cfg.encabezado}</p>
         </div>
         {borradorRestaurado && (
