@@ -8,8 +8,11 @@
  * candado sea el mismo: lo que es gratis en la cartilla es gratis acá.
  */
 import { MATERIAS_CARTILLA, temasDe } from './cartilla.js'
-import { juegoCiencia } from './ciencias.js'
-import { MOLDES_PRACTICA, NOMBRE_PRACTICA } from './practica.js'
+import { NOMBRE_MOLDE, juegoCiencia } from './ciencias.js'
+import { MOLDES_PRACTICA } from './practica.js'
+
+/** Las prácticas, y el ritmo con palmadas: también es hacer. */
+const MOLDES_TALLER = [...MOLDES_PRACTICA, 'ritmo']
 
 /** En este orden: lo que más pedía práctica primero (Artes, Ed. Física). */
 export const AREAS_TALLER = ['art', 'ef', 'mus', 'cn']
@@ -24,10 +27,10 @@ export function tallerDelPatio(grado) {
       .flat()
       .flatMap((t) =>
         t.juegos
-          .filter((j) => j.ciencia && MOLDES_PRACTICA.includes(juegoCiencia(j.ciencia)?.molde))
+          .filter((j) => j.ciencia && MOLDES_TALLER.includes(juegoCiencia(j.ciencia)?.molde))
           .map((j) => {
             const molde = juegoCiencia(j.ciencia).molde
-            return { ...j, tema: t.titulo, tipo: NOMBRE_PRACTICA[molde] }
+            return { ...j, tema: t.titulo, tipo: NOMBRE_MOLDE[molde] }
           }),
       )
     const m = MATERIAS_CARTILLA[area]

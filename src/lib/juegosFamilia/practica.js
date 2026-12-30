@@ -56,7 +56,8 @@ export const NOMBRE_PRACTICA = {
   experimento: 'Experimento en casa',
 }
 /** Cuántas piezas necesita cada molde para que dos rondas no sean iguales. */
-export const MINIMO_PRACTICA = { color: 4, tecnica: 4, sesion: 3, melodia: 4, experimento: 2 }
+// Un experimento basta: se hace de verdad y se repite igual (dueño, 30-12-2026: un tema, una práctica).
+export const MINIMO_PRACTICA = { color: 4, tecnica: 4, sesion: 3, melodia: 4, experimento: 1 }
 
 // ═══════════════════════════ 1. APRENDE PRIMERO ════════════════════════════
 const POR_PAGINA = 4

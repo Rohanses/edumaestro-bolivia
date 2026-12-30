@@ -175,7 +175,9 @@
   border-radius: 14px;
   background: #fffdf3;
   border: 3px solid var(--line);
-  font: 700 12px system-ui, sans-serif;
+  font:
+    700 12px system-ui,
+    sans-serif;
   fill: #2d241e;
 }
 .juegos-familia .pr-pasos {
@@ -339,4 +341,173 @@
 .juegos-familia .pr-etapas li.aqui {
   background: var(--sun);
   color: #2b2118;
+}
+
+/* Mesas para manipular (Tablero.jsx): clasificar y unir. Prefijo tb-. */
+.juegos-familia .tb-mesa {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.juegos-familia .tb-canastas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.juegos-familia .tb-canastas.n3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.juegos-familia .tb-canasta {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 3px dashed var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+}
+.juegos-familia .tb-canasta.lista {
+  border-color: var(--fam);
+  border-style: solid;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam) 25%, transparent);
+}
+.juegos-familia .tb-canasta.lugar {
+  background: color-mix(in srgb, var(--fam) 8%, var(--card));
+}
+.juegos-familia .tb-canasta b {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.juegos-familia .tb-dentro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.juegos-familia .tb-dentro i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok, #2f9e44) 18%, var(--card));
+}
+.juegos-familia .tb-dentro i.ayudada {
+  background: color-mix(in srgb, #f59f00 22%, var(--card));
+}
+.juegos-familia .tb-tarjetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.juegos-familia .tb-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+  box-shadow: 0 3px 0 var(--line);
+}
+.juegos-familia .tb-tarjeta.elegida {
+  border-color: var(--fam);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 var(--fam);
+}
+.juegos-familia .tb-tarjeta.mal {
+  border-color: #e03131;
+  animation: tb-no 0.3s;
+}
+.juegos-familia .tb-tarjeta.unida {
+  opacity: 1;
+  box-shadow: none;
+}
+.juegos-familia .tb-tarjeta.unida.c0 {
+  background: #d3f9d8;
+  border-color: #2f9e44;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c1 {
+  background: #d0ebff;
+  border-color: #1c7ed6;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c2 {
+  background: #fff3bf;
+  border-color: #f08c00;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c3 {
+  background: #f3d9fa;
+  border-color: #ae3ec9;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c4 {
+  background: #ffe3e3;
+  border-color: #e03131;
+  color: #1d2140;
+}
+@keyframes tb-no {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+.juegos-familia .tb-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+.juegos-familia .tb-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.juegos-familia .tb-une {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.juegos-familia .tb-col {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.juegos-familia .tb-col .tb-tarjeta {
+  width: 100%;
+}
+.juegos-familia .tb-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.juegos-familia .tb-aviso.ayuda {
+  color: var(--muted);
+}
+.juegos-familia .tb-aviso.bien {
+  background: color-mix(in srgb, #2f9e44 15%, var(--card));
+}
+.juegos-familia .tb-aviso.mal {
+  background: color-mix(in srgb, #e03131 12%, var(--card));
+}
+.juegos-familia .tb-listo {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  font-weight: 800;
 }

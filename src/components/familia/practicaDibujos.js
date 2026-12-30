@@ -39,6 +39,11 @@ export function tono(freq, dur = 0.45, cuando = 0, tipo = 'triangle') {
 
 // Guías punteadas para practicar (las pinta Pinta en JuegoCiencia.jsx).
 export const GUIAS_TECNICA = {
+  // Los diseños de los pueblos (tejidos, cerámica, petroglifos), 30-12-2026.
+  greca: 'M20 150 H60 V110 H100 V70 H140 V110 H180 V150 H220 V110 H260 V70 H290',
+  onda: 'M20 100 C60 40 100 40 140 100 S220 160 260 100',
+  espiral:
+    'M150 100 m0 0 a10 10 0 1 1 20 0 a20 20 0 1 1 -40 0 a30 30 0 1 1 60 0 a40 40 0 1 1 -80 0 a50 50 0 1 1 100 0',
   tramado: 'M80 30 H220 V170 H80 Z',
   puntillismo: 'M150 30 a70 70 0 1 0 0.1 0 Z',
   degradado: 'M20 60 H280 V140 H20 Z M72 60 V140 M124 60 V140 M176 60 V140 M228 60 V140',
@@ -58,6 +63,9 @@ export const GUIAS_TECNICA = {
 // El ejemplo hecho, para mirar antes de practicar.
 const lineas = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('')
 export const DEMOS = {
+  greca: `<path d="M20 150 H60 V110 H100 V70 H140 V110 H180 V150 H220 V110 H260 V70 H290" fill="none" stroke="#2d241e" stroke-width="6" stroke-linejoin="round"/><text x="150" y="192" text-anchor="middle">la greca escalonada</text>`,
+  onda: `<path d="M20 100 C60 40 100 40 140 100 S220 160 260 100" fill="none" stroke="#2d241e" stroke-width="6" stroke-linejoin="round"/><text x="150" y="192" text-anchor="middle">la onda del río</text>`,
+  espiral: `<path d="M150 100 m0 0 a10 10 0 1 1 20 0 a20 20 0 1 1 -40 0 a30 30 0 1 1 60 0 a40 40 0 1 1 -80 0 a50 50 0 1 1 100 0" fill="none" stroke="#2d241e" stroke-width="6" stroke-linejoin="round"/><text x="150" y="192" text-anchor="middle">la espiral</text>`,
   tramado: `<rect x="40" y="40" width="100" height="120" fill="none" stroke="#2d241e" stroke-width="3"/>${lineas(11, (i) => `<line x1="${40 + i * 10}" y1="40" x2="${40 + i * 10}" y2="160" stroke="#2d241e" stroke-width="2"/>`)}<rect x="170" y="40" width="100" height="120" fill="none" stroke="#2d241e" stroke-width="3"/>${lineas(11, (i) => `<line x1="${170 + i * 10}" y1="40" x2="${170 + i * 10}" y2="160" stroke="#2d241e" stroke-width="2"/><line x1="170" y1="${40 + i * 11}" x2="270" y2="${40 + i * 11}" stroke="#2d241e" stroke-width="2"/>`)}<text x="90" y="185" text-anchor="middle">tramado</text><text x="220" y="185" text-anchor="middle">tramado cruzado</text>`,
   puntillismo: `${lineas(140, (i) => {
     const a = (i * 137.5 * Math.PI) / 180

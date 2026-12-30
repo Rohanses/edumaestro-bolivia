@@ -1533,6 +1533,1497 @@ act(
 )
 
 /** Todos los juegos prácticos de Primaria (los registra cartillaPrimaria.js). */
+// ═══════ Lo que faltaba (dueño, 30-12-2026: «quiero que todo sea haciendo») ═══════
+// Cada tema de Artes y Música que sólo tenía preguntas lleva ahora su práctica.
+act(
+  2,
+  'art',
+  [0, 0],
+  'disenos-pueblos',
+  '🧶',
+  'Dibuja los diseños de los pueblos',
+  'tecnica',
+  'Los tejidos y la cerámica repiten formas. Míralas y dibújalas con el dedo.',
+  {
+    tecnicas: [
+      [
+        'La greca escalonada de los tejidos',
+        'greca',
+        'Empieza abajo, a la izquierda.|Sube un escalón y avanza, sube otro y avanza.|Después baja igual, escalón por escalón.|Repite: así se hacen las grecas de los aguayos.',
+      ],
+      [
+        'La onda del río',
+        'onda',
+        'Pon el dedo a la izquierda.|Sube suave como una loma y baja suave.|No hagas picos: la onda es redondita.',
+      ],
+      [
+        'La espiral del caracol',
+        'espiral',
+        'Empieza en el centro, chiquito.|Da vueltas cada vez más grandes, sin tocar la vuelta anterior.|Termina afuera, sin levantar el dedo.',
+      ],
+      [
+        'La flor de ocho pétalos',
+        'mandala',
+        'Primero el círculo de afuera.|Después el de adentro.|Pinta cada parte de un color y repite los colores en orden.',
+      ],
+    ],
+  },
+)
+act(
+  6,
+  'art',
+  [0, 0],
+  'colores-aguayo',
+  '🧣',
+  'Los colores del aguayo',
+  'color',
+  'Prepara los colores fuertes de los tejidos de nuestros pueblos.',
+  {
+    retos: [
+      C(
+        'r1 y1',
+        'Haz el naranja del aguayo.',
+        'Rojo y amarillo en partes iguales dan naranja.',
+        'ryb',
+      ),
+      C('y1 b1', 'Haz el verde de las franjas.', 'Amarillo y azul dan verde.', 'ryb'),
+      C(
+        'r2 b1',
+        'Haz el magenta (fucsia).',
+        'Mucho rojo y un poco de azul dan un rojo violáceo.',
+        'rbw',
+      ),
+      C(
+        'r1 y1 b1',
+        'Haz el café de la cerámica.',
+        'Los tres primarios juntos dan café, el color de la arcilla.',
+        'ryb',
+      ),
+      C(
+        'y2 r1 w1',
+        'Haz el ocre de la tierra.',
+        'Mucho amarillo, un poco de rojo y blanco dan ocre.',
+        'ryw',
+      ),
+    ],
+  },
+)
+act(
+  6,
+  'art',
+  [2, 0],
+  'como-artistas',
+  '🖼️',
+  'Dibuja como los artistas de Bolivia',
+  'tecnica',
+  'Cada artista tiene su forma de dibujar. Prueba la de cada uno.',
+  {
+    tecnicas: [
+      [
+        'Como Mamani Mamani: contorno fuerte',
+        'contorno',
+        'Mamani Mamani pinta con colores fuertes y bordes marcados.|Repasa el contorno con línea gruesa.|Pinta adentro con colores vivos, sin mezclar.',
+        'calidos',
+      ],
+      [
+        'Como Marina Núñez del Prado: curvas suaves',
+        'onda',
+        'Ella esculpió formas redondas, como montañas y cuerpos.|Dibuja la curva sin picos.|Repite la curva más abajo, siguiendo la primera.',
+      ],
+      [
+        'Como María Luisa Pacheco: montañas',
+        'greca',
+        'Ella pintó los Andes con formas geométricas.|Dibuja los picos con líneas rectas.|Rellena cada pico con otro tono.',
+        'frios',
+      ],
+      [
+        'Luz y sombra en el rostro',
+        'degradado',
+        'Los retratos tienen un lado con luz y otro con sombra.|Pinta de claro a oscuro, cuadro por cuadro.|El paso entre un tono y otro debe ser suave.',
+        'grises',
+      ],
+    ],
+  },
+)
+act(
+  2,
+  'mus',
+  [0, 0],
+  'largos-cortos',
+  '👏',
+  'Largos y cortos con palmadas',
+  'ritmo',
+  'Escucha el ritmo y repítelo: un sonido corto es una palmada; uno largo, palmada y silencio.',
+  {
+    patrones: [
+      ['Cortos: ta ta ta ta', 'xxxx'],
+      ['Largos: taa taa', 'x.x.'],
+      ['Corto, corto, largo', 'xxx.'],
+      ['Largo, corto, corto', 'x.xx'],
+      ['Muy largo y cortos', 'x...xx'],
+      ['Corto, largo, corto', 'xx.x'],
+    ],
+  },
+)
+act(
+  3,
+  'mus',
+  [1, 0],
+  'como-quena',
+  '🪈',
+  'Toca como la quena',
+  'melodia',
+  'La quena y el siku usan pocas notas: do, re, mi, sol y la. Escucha y toca.',
+  {
+    melodias: [
+      ['Las cinco notas andinas', 'do re mi sol la'],
+      ['Bajando del cerro', 'la sol mi re do'],
+      ['Eco de la quena', 'mi sol la sol mi'],
+      ['Saludo al sol', 'do mi sol la sol mi do'],
+      ['El viento en la puna', 're mi sol mi re do'],
+    ],
+  },
+)
+act(
+  3,
+  'mus',
+  [2, 0],
+  'paso-danza',
+  '💃',
+  'Marca el paso de la danza',
+  'ritmo',
+  'Las danzas tienen un pulso que se marca con los pies. Repítelo con palmadas.',
+  {
+    patrones: [
+      ['Pulso de dos: un, dos', 'x.x.x.x.'],
+      ['Pulso de tres: un, dos, tres', 'x..x..x..'],
+      ['Zapateo rápido', 'xxxxxxxx'],
+      ['Paso y descanso', 'xx..xx..'],
+      ['Saltito y paso', 'x.xxx.xx'],
+      ['Vuelta y zapateo', 'x...xxxx'],
+    ],
+  },
+)
+act(
+  4,
+  'mus',
+  [1, 0],
+  'ira-arca',
+  '🎋',
+  'Ira y arca: toca el siku',
+  'melodia',
+  'El siku se toca entre dos: uno tiene unas notas (ira) y el otro las demás (arca). Toca las dos partes.',
+  {
+    melodias: [
+      ['Las notas de la ira', 'do mi sol'],
+      ['Las notas de la arca', 're la do2'],
+      ['Una y una, como en la tropa', 'do re mi la sol do2'],
+      ['La pregunta y la respuesta', 'do mi sol re la do2'],
+      ['La subida del sikuri', 'do re mi sol la do2'],
+    ],
+  },
+)
+act(
+  5,
+  'mus',
+  [1, 0],
+  'escalas-signos',
+  '🎼',
+  'Lee y toca las escalas',
+  'melodia',
+  'La escala son las notas en orden, como en el pentagrama. Escucha y tócala.',
+  {
+    melodias: [
+      ['Escala de do mayor, subiendo', 'do re mi fa sol la si do2'],
+      ['Escala de do mayor, bajando', 'do2 si la sol fa mi re do'],
+      ['De tres en tres (terceras)', 'do mi re fa mi sol fa la'],
+      ['El acorde de do: do, mi, sol', 'do mi sol mi do'],
+      ['Saltos de quinta', 'do sol re la mi si'],
+    ],
+  },
+)
+act(
+  6,
+  'mus',
+  [2, 0],
+  'seis-por-ocho',
+  '🥁',
+  'El compás de seis por ocho',
+  'ritmo',
+  'En 6/8 se cuenta «uno-dos-tres, cuatro-cinco-seis», con fuerza en el 1 y el 4. Repítelo.',
+  {
+    patrones: [
+      ['Los dos acentos: 1 y 4', 'x..x..'],
+      ['Las seis corcheas', 'xxxxxx'],
+      ['Largo y corto', 'x.xx.x'],
+      ['Dos compases seguidos', 'x..x..x..x..'],
+      ['El zapateo en seis', 'xx.xx.'],
+      ['Silencio en el seis', 'xxxxx.'],
+    ],
+  },
+)
+
+// ═══════ Ciencias Naturales: un experimento en cada tema (dueño, 30-12-2026) ═══════
+// Antes 35 temas sólo tenían preguntas. Cosas de la casa; lo peligroso, con un adulto.
+const E = (titulo, materiales, pregunta, ops, pasos, mira, explica, cuidado) =>
+  X(titulo, materiales, [pregunta, ...ops], pasos, [mira, ...ops], explica, cuidado)
+const exp = (g, en, id, emoji, nombre, ...xs) =>
+  act(g, 'cn', en, id, emoji, nombre, 'experimento', 'Un experimento de verdad, en casa.', {
+    experimentos: xs,
+  })
+// 1.°
+exp(
+  1,
+  [0, 0],
+  'exp-cuanto-mido',
+  '📏',
+  '¿Cuánto mido?',
+  E(
+    'Mi marca en la pared',
+    'Una puerta o pared|Un lápiz|Un adulto que ayude',
+    '¿Quién es más alto en tu casa?',
+    ['El adulto', 'Yo', 'Somos iguales'],
+    'Párate derecho, pegado a la puerta, sin zapatos.|Que el adulto marque con el lápiz sobre tu cabeza.|Ahora marca la altura del adulto.|Compara las dos marcas.',
+    '¿Quién es más alto?',
+    'Los niños crecen poco a poco. Si marcas otra vez en unos meses, verás que tu marca subió: tu cuerpo crece.',
+  ),
+)
+exp(
+  1,
+  [0, 1],
+  'exp-dia-noche',
+  '🌗',
+  'El día y la noche con una linterna',
+  E(
+    'La pelota y la linterna',
+    'Una pelota|Una linterna|Un cuarto oscuro',
+    '¿La luz alumbra toda la pelota?',
+    ['Sólo un lado', 'Toda la pelota', 'Nada'],
+    'Apaga la luz del cuarto.|Alumbra la pelota con la linterna: la linterna es el Sol.|Mira qué lado tiene luz y cuál está oscuro.|Gira la pelota despacio.',
+    '¿Qué parte tenía luz?',
+    'La Tierra es como la pelota: el lado que mira al Sol tiene día y el otro lado tiene noche. Como la Tierra gira, el día y la noche se turnan.',
+  ),
+)
+exp(
+  1,
+  [1, 1],
+  'exp-flota',
+  '🛁',
+  '¿Flota o se hunde?',
+  E(
+    'La tina de las cosas',
+    'Un balde con agua|Una piedra|Un corcho o tapa plástica|Una llave|Una hoja',
+    '¿Qué pasará con la piedra?',
+    ['Se hundirá', 'Flotará', 'Se derretirá'],
+    'Llena el balde con agua.|Pon la piedra en el agua.|Ahora pon la tapa, la llave y la hoja, una por una.|Separa lo que flota de lo que se hunde.',
+    '¿Qué pasó con la piedra?',
+    'Los materiales pesados para su tamaño, como la piedra y el metal, se hunden. Los livianos, como el plástico, el corcho y la hoja, flotan.',
+  ),
+)
+exp(
+  1,
+  [2, 0],
+  'exp-agua-turbia',
+  '🫙',
+  'El agua turbia se aclara',
+  E(
+    'Agua con tierra',
+    'Un frasco con agua|Una cuchara de tierra',
+    '¿Qué pasará si la dejas quieta?',
+    ['La tierra se irá abajo', 'Seguirá turbia siempre', 'La tierra subirá'],
+    'Echa la tierra al frasco con agua.|Revuelve: el agua queda turbia.|Déjala quieta media hora.|Mira el frasco sin moverlo.',
+    '¿Qué pasó con la tierra?',
+    'La tierra pesa más que el agua y se va al fondo. Así se limpia un poco el agua de los ríos y lagunas, pero esa agua todavía no se puede tomar: hay que hervirla.',
+  ),
+)
+exp(
+  1,
+  [2, 1],
+  'exp-helada',
+  '🧊',
+  'Hagamos una helada',
+  E(
+    'El agua en el congelador',
+    'Un vasito con agua|El congelador',
+    '¿Qué le pasará al agua con mucho frío?',
+    ['Se volverá hielo', 'Se volverá vapor', 'Seguirá igual'],
+    'Llena el vasito con agua.|Ponlo en el congelador.|Espera tres horas.|Sácalo y tócalo.',
+    '¿Qué le pasó al agua?',
+    'Con mucho frío el agua se vuelve hielo. En las noches de helada pasa lo mismo con el agua de las plantas y los charcos.',
+  ),
+)
+// 2.°
+exp(
+  2,
+  [0, 0],
+  'exp-suelo-aire',
+  '🫧',
+  'El suelo tiene aire',
+  E(
+    'Tierra en el agua',
+    'Un vaso con agua|Un puñado de tierra seca',
+    '¿Qué saldrá de la tierra?',
+    ['Burbujas de aire', 'Fuego', 'Nada'],
+    'Llena el vaso con agua.|Echa la tierra seca de golpe.|Mira de cerca el vaso.',
+    '¿Qué salió de la tierra?',
+    'Entre los granitos de tierra hay aire. Al entrar el agua, el aire sale en burbujas. Las raíces y los gusanitos necesitan ese aire.',
+  ),
+)
+exp(
+  2,
+  [0, 1],
+  'exp-sombra',
+  '🌞',
+  'Mi sombra cambia',
+  E(
+    'La sombra en el patio',
+    'El patio con sol|Una tiza o piedrita',
+    '¿Tu sombra será igual en la mañana y al mediodía?',
+    ['Cambia de tamaño', 'Siempre igual', 'Desaparece'],
+    'En la mañana, párate en el patio y que alguien marque dónde termina tu sombra.|Al mediodía, párate en el mismo lugar y marca otra vez.|Compara las dos marcas.',
+    '¿Cómo fue tu sombra?',
+    'En la mañana el Sol está bajo y la sombra es larga. Al mediodía el Sol está alto y la sombra es corta. Así se sabía la hora antes de los relojes.',
+  ),
+)
+exp(
+  2,
+  [1, 1],
+  'exp-corazon',
+  '❤️',
+  'Mi corazón y el ejercicio',
+  E(
+    'Siente tu corazón',
+    'Un reloj o celular|Un adulto que ayude',
+    '¿Cómo latirá tu corazón después de saltar?',
+    ['Más rápido', 'Más lento', 'Igual'],
+    'Pon la mano en tu pecho y siente el corazón.|Salta 20 veces en tu lugar.|Pon otra vez la mano en el pecho.',
+    '¿Cómo latía después de saltar?',
+    'Al moverte, tus músculos necesitan más sangre y el corazón late más rápido. Moverse cada día hace fuerte al corazón.',
+  ),
+)
+exp(
+  2,
+  [2, 0],
+  'exp-luz-planta',
+  '🌱',
+  '¿La planta necesita luz?',
+  E(
+    'Dos plantitas',
+    'Dos plantitas iguales en macetas|Una caja',
+    '¿Qué planta estará mejor en una semana?',
+    ['La que tiene luz', 'La de la caja', 'Las dos igual'],
+    'Pon una planta junto a la ventana.|Tapa la otra con la caja.|Riega las dos igual.|Míralas en una semana.',
+    '¿Cuál estaba mejor?',
+    'Las plantas hacen su alimento con la luz del Sol. Sin luz se ponen pálidas y débiles. Por eso los bosques necesitan sol, agua y suelo.',
+  ),
+)
+exp(
+  2,
+  [2, 1],
+  'exp-hielo-sol',
+  '☀️',
+  'Sólido y líquido',
+  E(
+    'El hielo al sol',
+    'Dos cubos de hielo|Dos platos',
+    '¿Cuál se derretirá primero?',
+    ['El del sol', 'El de la sombra', 'Los dos igual'],
+    'Pon un hielo en un plato al sol.|Pon el otro en la sombra.|Míralos cada cinco minutos.',
+    '¿Cuál se derritió primero?',
+    'El hielo es agua sólida. Con calor se vuelve líquida. El sol da más calor que la sombra, por eso ese hielo se derrite antes.',
+  ),
+)
+// 3.°
+exp(
+  3,
+  [0, 0],
+  'exp-arriba-frio',
+  '🏔️',
+  'Sol y sombra, como en los pisos ecológicos',
+  E(
+    '¿Dónde está más tibio?',
+    'Dos vasos con agua del grifo|Un lugar con sol|Un lugar con sombra',
+    '¿Qué agua estará más tibia en una hora?',
+    ['La del sol', 'La de la sombra', 'Las dos igual'],
+    'Llena los dos vasos con la misma agua.|Pon uno al sol y otro a la sombra.|Espera una hora.|Mete el dedo en cada uno.',
+    '¿Cuál estaba más tibia?',
+    'Donde llega más calor, la temperatura sube. En las montañas, arriba hace más frío y abajo más calor: por eso cada piso ecológico tiene plantas y animales distintos.',
+  ),
+)
+exp(
+  3,
+  [0, 1],
+  'exp-filtro',
+  '🧪',
+  'Un filtro de agua',
+  E(
+    'Arena, piedras y algodón',
+    'Una botella plástica cortada|Algodón|Arena|Piedritas|Agua con tierra|Un adulto que ayude',
+    '¿Cómo saldrá el agua por el filtro?',
+    ['Más clara', 'Más sucia', 'No saldrá'],
+    'Pide al adulto que corte la botella; pon la boca hacia abajo.|Pon algodón, después arena y arriba piedritas.|Echa despacio el agua con tierra.|Mira el agua que sale abajo.',
+    '¿Cómo salió el agua?',
+    'Las capas atrapan la tierra y el agua sale más clara. Pero todavía tiene microbios: el agua segura para tomar se hierve o se clora.',
+    'No tomes el agua del filtro.',
+  ),
+)
+exp(
+  3,
+  [1, 0],
+  'exp-papa-brota',
+  '🥔',
+  'La papa que brota',
+  E(
+    'Una papa con ojitos',
+    'Una papa con ojitos|Un frasco con agua|Tres palillos',
+    '¿Qué le saldrá a la papa?',
+    ['Raíces y brotes', 'Pelo', 'Nada'],
+    'Clava los palillos en la papa.|Ponla sobre el frasco, con la mitad dentro del agua.|Déjala junto a la ventana.|Mírala cada día por diez días.',
+    '¿Qué le salió?',
+    'De los ojitos de la papa nace una planta nueva, con raíces y tallos. Así empieza el ciclo de vida de una planta de papa.',
+  ),
+)
+exp(
+  3,
+  [2, 0],
+  'exp-pulmones',
+  '🎈',
+  'El aire de mis pulmones',
+  E(
+    'Infla un globo',
+    'Un globo|Una cinta para medir o una pita',
+    '¿Podrás inflar el globo en un solo soplo?',
+    ['Un poco, no todo', 'Todo de una vez', 'Nada'],
+    'Respira hondo por la nariz.|Sopla todo tu aire en el globo, de una sola vez.|Aprieta la boca del globo y mira su tamaño.',
+    '¿Cuánto se infló?',
+    'Ese aire estaba en tus pulmones. Los pulmones toman el aire, el cuerpo usa el oxígeno y botamos el aire usado. Hacer ejercicio ayuda a que trabajen mejor.',
+  ),
+)
+exp(
+  3,
+  [2, 1],
+  'exp-lavado-manos',
+  '🧼',
+  'El jabón espanta los microbios',
+  E(
+    'Pimienta y jabón',
+    'Un plato con agua|Pimienta molida|Jabón líquido',
+    '¿Qué hará la pimienta al tocar el jabón?',
+    ['Se alejará', 'Se juntará', 'Nada'],
+    'Echa la pimienta sobre el agua: son los microbios.|Moja un dedo en jabón.|Toca el centro del agua con ese dedo.',
+    '¿Qué hizo la pimienta?',
+    'El jabón empuja la pimienta, como empuja la suciedad y los microbios de las manos. Por eso lavarse con jabón nos protege.',
+  ),
+)
+// 4.°
+exp(
+  4,
+  [0, 0],
+  'exp-reaccion',
+  '📏',
+  'Atrapa la regla',
+  E(
+    'El tiempo de reacción',
+    'Una regla larga|Un adulto que ayude',
+    '¿Mejorarás si lo intentas varias veces?',
+    ['Sí, la atrapo antes', 'No, siempre igual', 'Me sale peor'],
+    'El adulto sostiene la regla colgando, con el cero entre tus dedos abiertos.|Sin avisar, la suelta.|Atrápala lo más rápido que puedas y lee el número.|Hazlo cinco veces.',
+    '¿Qué pasó al repetirlo?',
+    'Tus ojos ven la regla, el nervio lleva el aviso al cerebro y el cerebro manda a los músculos de los dedos. Con práctica, ese camino se hace más rápido.',
+  ),
+)
+exp(
+  4,
+  [0, 1],
+  'exp-grasa-papel',
+  '🍟',
+  'La grasa escondida',
+  E(
+    'La mancha en el papel',
+    'Una hoja de papel|Una papa frita o galleta|Un pedazo de manzana',
+    '¿Cuál dejará una mancha transparente?',
+    ['La papa frita', 'La manzana', 'Ninguna'],
+    'Frota la papa frita en una parte del papel.|Frota la manzana en otra parte.|Espera diez minutos a que se seque el agua.|Mira el papel contra la luz.',
+    '¿Cuál dejó la mancha?',
+    'La grasa deja una mancha que no se seca. Los alimentos procesados y fritos tienen mucha grasa; las frutas, casi nada.',
+  ),
+)
+exp(
+  4,
+  [0, 2],
+  'exp-huevo-tierra',
+  '🥚',
+  'La Tierra como un huevo',
+  E(
+    'Las capas del huevo duro',
+    'Un huevo duro|Un cuchillo y un adulto que ayude',
+    '¿Cuántas capas tendrá por dentro?',
+    ['Tres', 'Una', 'Ninguna'],
+    'Pide al adulto que corte el huevo duro por la mitad, con cáscara.|Mira la cáscara, la clara y la yema.|Compáralas con la corteza, el manto y el núcleo de la Tierra.',
+    '¿Cuántas capas viste?',
+    'La cáscara delgada es como la corteza, donde vivimos. La clara es como el manto y la yema, como el núcleo. La Tierra también tiene capas.',
+  ),
+)
+exp(
+  4,
+  [1, 0],
+  'exp-invernadero',
+  '🫙',
+  'El efecto invernadero en un frasco',
+  E(
+    'Frasco tapado y destapado',
+    'Dos frascos de vidrio|Una tapa o bolsa plástica|Agua|Un lugar con sol',
+    '¿Qué agua se calentará más?',
+    ['La del frasco tapado', 'La del destapado', 'Las dos igual'],
+    'Pon la misma agua en los dos frascos.|Tapa uno con la bolsa plástica.|Ponlos al sol una hora.|Toca el agua de cada uno.',
+    '¿Cuál se calentó más?',
+    'La bolsa atrapa el calor, como algunos gases atrapan el calor del Sol alrededor de la Tierra. Si hay demasiados de esos gases, el planeta se calienta.',
+  ),
+)
+exp(
+  4,
+  [1, 1],
+  'exp-que-se-pudre',
+  '♻️',
+  '¿Qué se descompone?',
+  E(
+    'Enterrados en una maceta',
+    'Una maceta con tierra|Una cáscara de plátano|Un pedazo de bolsa plástica',
+    '¿Qué habrá cambiado en dos semanas?',
+    ['La cáscara', 'El plástico', 'Los dos igual'],
+    'Entierra la cáscara y el plástico en la maceta, separados.|Riega un poco cada dos días.|En dos semanas, desentiérralos con cuidado.',
+    '¿Qué cambió?',
+    'La cáscara es orgánica: los microbios la deshacen y se vuelve abono. El plástico es inorgánico y dura cientos de años. Por eso separamos la basura.',
+    'Lávate las manos al terminar.',
+  ),
+)
+exp(
+  4,
+  [2, 0],
+  'exp-picos',
+  '🐦',
+  'Los picos de las aves',
+  E(
+    'Pinza, cuchara y palitos',
+    'Una pinza de ropa|Una cuchara|Dos palitos|Granos de arroz|Agua en un plato',
+    '¿Qué «pico» sirve mejor para tomar agua?',
+    ['La cuchara', 'La pinza', 'Los palitos'],
+    'La pinza, la cuchara y los palitos son tres picos.|Intenta tomar arroz con cada uno.|Intenta tomar agua con cada uno.',
+    '¿Cuál sirvió mejor para el agua?',
+    'Cada ave tiene el pico que le sirve para lo que come: el pato, uno ancho para el agua; el picaflor, uno largo para las flores. Eso es adaptarse.',
+  ),
+)
+// 5.°
+exp(
+  5,
+  [0, 0],
+  'exp-erosion',
+  '🌧️',
+  'La lluvia se lleva el suelo',
+  E(
+    'Tierra con y sin pasto',
+    'Dos bandejas|Tierra|Un poco de pasto con raíz|Una regadera o botella con agujeros',
+    '¿De qué bandeja se escapará más tierra?',
+    ['De la sin pasto', 'De la con pasto', 'Igual'],
+    'Pon tierra en las dos bandejas, inclinadas.|En una, planta el pasto con su raíz.|Riega las dos como lluvia fuerte.|Mira el agua que baja.',
+    '¿De dónde se escapó más tierra?',
+    'Las raíces sujetan el suelo. Sin plantas, la lluvia arrastra la tierra: eso es la erosión. Por eso es importante cuidar las plantas en las cuencas.',
+  ),
+)
+exp(
+  5,
+  [0, 1],
+  'exp-ciclo-bolsa',
+  '💧',
+  'El ciclo del agua en una bolsa',
+  E(
+    'Una bolsa en la ventana',
+    'Una bolsa con cierre|Un poco de agua|Cinta adhesiva|Una ventana con sol',
+    '¿Qué pasará en la parte de arriba de la bolsa?',
+    ['Se formarán gotitas', 'Se secará toda', 'Nada'],
+    'Echa un poco de agua en la bolsa y ciérrala.|Pégala en la ventana con sol.|Mírala en dos horas.',
+    '¿Qué pasó arriba?',
+    'El sol evapora el agua, el vapor sube, se enfría y forma gotitas (condensación) que bajan como lluvia (precipitación). Es el ciclo del agua.',
+  ),
+)
+exp(
+  5,
+  [1, 0],
+  'exp-pulso',
+  '💓',
+  'Mi pulso antes y después',
+  E(
+    'Cuenta tus latidos',
+    'Un reloj o celular con segundero|Papel y lápiz para anotar',
+    '¿Cómo será tu pulso después de correr?',
+    ['Más rápido', 'Más lento', 'Igual'],
+    'Pon dos dedos en tu muñeca o cuello y cuenta los latidos en 15 segundos.|Corre en tu lugar un minuto.|Cuenta otra vez 15 segundos.|Multiplica cada número por cuatro.',
+    '¿Cómo fue el pulso después?',
+    'El sistema respiratorio toma más oxígeno y el circulatorio lo lleva más rápido a los músculos. Los sistemas del cuerpo trabajan juntos.',
+  ),
+)
+exp(
+  5,
+  [1, 1],
+  'exp-almidon',
+  '🍞',
+  '¿Qué alimentos tienen almidón?',
+  E(
+    'Gotas de yodo',
+    'Yodo del botiquín (povidona)|Una rodaja de papa|Un pedazo de pan|Un pedazo de manzana|Un adulto que ayude',
+    '¿Cuál se pondrá azul oscuro?',
+    ['La papa y el pan', 'La manzana', 'Ninguno'],
+    'Pon los tres alimentos en un plato.|El adulto echa una gota de yodo en cada uno.|Espera un minuto y mira el color.',
+    '¿Cuáles se pusieron azul oscuro?',
+    'El yodo se pone azul oscuro con el almidón. La papa y el pan tienen mucho almidón: dan energía. Una dieta equilibrada combina energía, proteínas, frutas y verduras.',
+    'El yodo no se come: bota esos pedazos.',
+  ),
+)
+exp(
+  5,
+  [2, 0],
+  'exp-hoja-burbujas',
+  '🍃',
+  'La hoja que respira',
+  E(
+    'Una hoja bajo el agua',
+    'Un vaso transparente con agua|Una hoja recién cortada|Un lugar con sol',
+    '¿Qué saldrá de la hoja con el sol?',
+    ['Burbujitas', 'Humo', 'Nada'],
+    'Llena el vaso con agua.|Hunde la hoja; pon una piedrita encima.|Déjala al sol una hora.|Mira la hoja de cerca.',
+    '¿Qué salió de la hoja?',
+    'Con la luz, la hoja hace fotosíntesis: fabrica su alimento y bota oxígeno. Esas burbujitas son oxígeno, el mismo que respiramos.',
+  ),
+)
+exp(
+  5,
+  [2, 1],
+  'exp-huevo-sal',
+  '🥚',
+  'Agua dulce y agua salada',
+  E(
+    'El huevo que flota',
+    'Un vaso con agua|Un huevo crudo|Sal|Una cuchara',
+    '¿Qué pasará con el huevo al echar mucha sal?',
+    ['Flotará', 'Se hundirá más', 'Se romperá'],
+    'Pon el huevo en el agua dulce: se hunde.|Sácalo y echa seis cucharas de sal; revuelve.|Pon otra vez el huevo.',
+    '¿Qué pasó con el huevo?',
+    'El agua salada es más densa que la dulce y empuja más hacia arriba. Por eso en el mar se flota más fácil que en un lago de agua dulce.',
+  ),
+)
+// 6.°
+exp(
+  6,
+  [0, 0],
+  'exp-levadura',
+  '🎈',
+  'Los microorganismos inflan un globo',
+  E(
+    'Levadura con azúcar',
+    'Una botella pequeña|Un sobre de levadura|Dos cucharas de azúcar|Agua tibia|Un globo',
+    '¿Qué le pasará al globo?',
+    ['Se inflará solo', 'Se reventará', 'Nada'],
+    'Echa en la botella el agua tibia, la levadura y el azúcar.|Agita y pon el globo en la boca de la botella.|Espera media hora.',
+    '¿Qué le pasó al globo?',
+    'La levadura está hecha de microorganismos vivos (hongos). Comen el azúcar y botan un gas que infla el globo. Así se hace crecer el pan.',
+  ),
+)
+exp(
+  6,
+  [0, 1],
+  'exp-azucar-bebida',
+  '🥤',
+  'El azúcar de una bebida',
+  E(
+    'Las cucharitas escondidas',
+    'Una botella de gaseosa o jugo con etiqueta|Una cucharita|Azúcar|Un plato',
+    '¿Cuántas cucharitas de azúcar tendrá la botella?',
+    ['Más de cinco', 'Una', 'Ninguna'],
+    'Busca en la etiqueta los gramos de azúcar de la botella.|Divide entre 4: una cucharita tiene unos 4 gramos.|Pon esas cucharitas de azúcar en el plato.',
+    '¿Cuántas cucharitas fueron?',
+    'Muchas bebidas tienen tanto azúcar como seis o más cucharitas. Demasiada azúcar daña los dientes y la salud: el agua es la mejor bebida.',
+  ),
+)
+exp(
+  6,
+  [1, 0],
+  'exp-cuenca',
+  '🏞️',
+  'Una cuenca en la mesa',
+  E(
+    'Papel arrugado y agua',
+    'Una hoja de papel|Marcadores lavables|Un rociador o goteros con agua',
+    '¿A dónde irá el agua?',
+    ['A la parte más baja', 'A la parte más alta', 'Se quedará quieta'],
+    'Arruga el papel y estíralo un poco: son montañas.|Pinta con marcador las cumbres.|Rocía agua encima, como lluvia.|Mira por dónde corren los colores.',
+    '¿A dónde fue el agua?',
+    'El agua baja por las laderas y se junta en el punto más bajo, como un río. Todo el terreno que manda agua al mismo río es una cuenca.',
+  ),
+)
+exp(
+  6,
+  [1, 1],
+  'exp-basura-dia',
+  '🗑️',
+  'La basura de un día',
+  E(
+    'Separa y compara',
+    'Dos bolsas|Guantes|La basura de la cocina de un día|Un adulto que ayude',
+    '¿Qué habrá más: orgánico o inorgánico?',
+    ['Orgánico', 'Inorgánico', 'Igual'],
+    'Ponte guantes.|En una bolsa pon lo orgánico (cáscaras, restos de comida).|En otra, lo inorgánico (plástico, papel, latas).|Compara qué bolsa está más llena.',
+    '¿Qué hubo más?',
+    'En las casas, casi la mitad de la basura es orgánica y puede volverse abono. Separar la basura reduce lo que va al botadero y evita riesgos.',
+    'Lávate bien las manos al terminar.',
+  ),
+)
+exp(
+  6,
+  [2, 0],
+  'exp-semilla-abierta',
+  '🫘',
+  'Lo que hay dentro de una semilla',
+  E(
+    'Un frejol remojado',
+    'Dos frejoles|Un vaso con agua|Una lupa si tienes',
+    '¿Qué habrá dentro del frejol?',
+    ['Una plantita', 'Agua', 'Nada'],
+    'Deja los frejoles en agua toda la noche.|Quítales la cáscara con cuidado.|Ábrelos por la mitad.|Busca la plantita y las dos mitades de alimento.',
+    '¿Qué encontraste?',
+    'La semilla tiene un embrión (la plantita) y su alimento (los cotiledones). La planta adulta la produce después de la flor: así se reproducen las plantas.',
+  ),
+)
+exp(
+  6,
+  [2, 1],
+  'exp-aire-ocupa',
+  '🥛',
+  'El aire ocupa lugar',
+  E(
+    'El papel que no se moja',
+    'Un vaso|Un papel arrugado|Un balde con agua',
+    '¿Se mojará el papel?',
+    ['No, queda seco', 'Sí, se moja', 'Se deshace'],
+    'Pega el papel arrugado al fondo del vaso.|Pon el vaso boca abajo, bien derecho.|Húndelo en el balde y sácalo derecho.|Toca el papel.',
+    '¿Se mojó el papel?',
+    'El vaso estaba lleno de aire, y el aire no deja entrar el agua. El aire es materia: ocupa lugar y pesa. La atmósfera es una capa de aire alrededor de la Tierra.',
+  ),
+)
+
+// ═══════ Retos para hacer en casa (dueño, 30-12-2026: «todo haciendo») ═══════
+// Sociales, Inglés, Técnica y Valores: cada tema que sólo tenía preguntas lleva
+// un reto con la familia. El adulto acompaña; nada se sube ni se guarda.
+const R = (g, area, en, id, emoji, nombre, consigna, pasos, papa) =>
+  act(g, area, en, id, emoji, nombre, 'reto', consigna, { pasos, papa })
+// ── Ciencias Sociales ──
+R(
+  1,
+  'cs',
+  [0, 0],
+  'reto-arbol-familia',
+  '👨‍👩‍👧',
+  'El árbol de mi familia',
+  'Dibuja a tu familia y lo que hace cada uno.',
+  'Dibuja un árbol grande en una hoja.|En cada rama, dibuja a una persona de tu familia.|Pregunta a cada uno qué hace en casa y anótalo con ayuda.|Muéstrale el árbol a tu familia.',
+  'Ayude a escribir los nombres. Todas las familias son distintas: dibujen a quienes viven con el niño.',
+)
+R(
+  1,
+  'cs',
+  [0, 1],
+  'reto-mapa-casa',
+  '🏠',
+  'El mapa de mi casa',
+  'Dibuja tu casa y los servicios que tiene.',
+  'Camina por tu casa con un adulto.|Busca dónde llega el agua, la luz y dónde va la basura.|Dibuja tu casa con esos lugares.|Pregunta a un abuelo cómo era antes, sin esos servicios.',
+  'Converse sobre cómo era la vida antes del agua potable o la luz en su comunidad.',
+)
+R(
+  1,
+  'cs',
+  [1, 0],
+  'reto-costumbre',
+  '🎉',
+  'Una costumbre de mi familia',
+  'Aprende una costumbre de tu comunidad.',
+  'Pregunta a un abuelo o abuela una costumbre o fiesta de tu comunidad.|Pregunta qué se hace, qué se come y qué se canta.|Dibuja esa costumbre.|Cuéntasela a otra persona de la familia.',
+  'Comparta una tradición que usted vivió de niño.',
+)
+R(
+  1,
+  'cs',
+  [1, 1],
+  'reto-camino-seguro',
+  '🚸',
+  'Mi camino seguro',
+  'Conoce los lugares y personas seguras.',
+  'Con un adulto, camina de tu casa a la tienda o a la escuela.|Mira dónde se cruza la calle y dónde hay peligro.|Aprende el nombre y el número de un adulto de confianza.|Repite: «Si me pierdo, busco a un policía o a una señora con niños».',
+  'Ayude a memorizar el número de teléfono de un familiar.',
+)
+R(
+  1,
+  'cs',
+  [2, 0],
+  'reto-oficios',
+  '🧑‍🌾',
+  'Los trabajos de mi barrio',
+  'Descubre cómo trabaja la gente cerca de tu casa.',
+  'Sal a caminar con un adulto.|Cuenta cuántos trabajos ves: vendedor, chofer, albañil, agricultor…|Pregunta a uno qué hace en su trabajo.|Dibuja el trabajo que más te gustó y el transporte que usa.',
+  'Salude y pida permiso antes de que el niño pregunte.',
+)
+R(
+  2,
+  'cs',
+  [0, 0],
+  'reto-tareas-casa',
+  '🧹',
+  'Todos ayudamos en casa',
+  'Repartan las tareas de la casa entre todos.',
+  'Hagan una lista de las tareas: cocinar, lavar, barrer, cuidar plantas.|Escriban quién hace cada una.|Vean si alguien hace demasiado.|Repartan de nuevo para que todos ayuden, niños y niñas, hombres y mujeres.',
+  'Las tareas de la casa son de todos, no sólo de las mujeres.',
+)
+R(
+  2,
+  'cs',
+  [0, 1],
+  'reto-entrevista-abuelo',
+  '👴',
+  'Entrevista a un mayor',
+  'Descubre cómo era tu comunidad antes.',
+  'Busca a un abuelo, abuela o vecino mayor.|Pregúntale: ¿cómo era la comunidad cuando eras niño?|Pregúntale: ¿qué cambió?|Dibuja el antes y el ahora.',
+  'Ayude a formular las preguntas y a escuchar con respeto.',
+)
+R(
+  2,
+  'cs',
+  [1, 0],
+  'reto-instituciones',
+  '🏛️',
+  'Los lugares que nos ayudan',
+  'Conoce las instituciones de tu municipio.',
+  'Con un adulto, busca en tu barrio: posta de salud, escuela, policía, alcaldía.|Dibuja cada lugar.|Escribe al lado para qué sirve.|Pregunta cómo llega la gente: a pie, en micro, en bicicleta.',
+  'Puede hacerlo en un paseo o recordando los lugares que conocen.',
+)
+R(
+  2,
+  'cs',
+  [1, 1],
+  'reto-saludos',
+  '👋',
+  'Saludo en otro idioma',
+  'Aprende a saludar como en otros pueblos de Bolivia.',
+  'Aprende a saludar en quechua: «Imaynalla».|En aymara: «Kamisaki».|En guaraní: «Mba’éichapa».|Saluda a tu familia en los tres idiomas.',
+  'Si en su familia hablan un idioma originario, enseñe al niño un saludo y una palabra más.',
+)
+R(
+  2,
+  'cs',
+  [2, 0],
+  'reto-ayni',
+  '🤝',
+  'Hagamos ayni',
+  'Ayuda y recibe ayuda, como en el ayni.',
+  'Elige a un vecino o familiar que necesite ayuda.|Ayúdale en algo sencillo: regar, barrer, cargar.|Otro día, esa persona te ayuda a ti.|Conversen: así se trabaja en comunidad.',
+  'El ayni es ayuda que se devuelve. La minka y la faena son trabajos de todos para la comunidad.',
+)
+R(
+  3,
+  'cs',
+  [0, 0],
+  'reto-eleccion',
+  '🗳️',
+  'Elección en la familia',
+  'Elijan con votos, como en democracia.',
+  'Propongan dos o tres opciones: qué cocinar el domingo o qué juego jugar.|Cada uno escribe su voto en un papelito, en secreto.|Cuenten los votos.|Gana la mayoría y todos lo respetan.',
+  'Explique que así se eligen autoridades del municipio.',
+)
+R(
+  3,
+  'cs',
+  [0, 1],
+  'reto-producto-provincia',
+  '🌽',
+  'Lo que produce mi provincia',
+  'Descubre qué se produce cerca de ti.',
+  'Revisa con un adulto los alimentos de la cocina.|Pregunta cuáles se producen en tu provincia o departamento.|Dibuja un mapa sencillo con esos productos.|Agrega un lugar cultural o turístico que conozcas.',
+  'En el mercado se puede preguntar de dónde vienen los productos.',
+)
+R(
+  3,
+  'cs',
+  [1, 0],
+  'reto-fecha-civica',
+  '📅',
+  'El calendario cívico de mi casa',
+  'Marca las fechas importantes del departamento.',
+  'Busca un calendario.|Con un adulto, marca la fecha cívica de tu departamento.|Pregunta qué se recuerda ese día.|Dibuja cómo se celebra.',
+  'Cada departamento tiene su fecha; puede buscarla juntos.',
+)
+R(
+  3,
+  'cs',
+  [1, 1],
+  'reto-dialogo',
+  '🗣️',
+  'Resolver hablando',
+  'Practica cómo arreglar un problema con diálogo.',
+  'Piensen en una pelea que tuvieron en casa.|Cada uno cuenta qué sintió, sin gritar ni interrumpir.|Busquen juntos una solución.|Escriban la solución en un papel y pónganla en la pared.',
+  'Dé el ejemplo hablando con calma.',
+)
+R(
+  3,
+  'cs',
+  [2, 1],
+  'reto-recursos',
+  '♻️',
+  'Recursos que se acaban y que vuelven',
+  'Separa los recursos de tu casa.',
+  'Busca en tu casa cosas hechas de: madera, metal, plástico, papel, lana.|Separa las que vienen de recursos renovables (árboles, animales) y no renovables (minerales, petróleo).|Elige una forma de ahorrar uno de ellos.',
+  'Hablen de algún pueblo originario de su región y cómo cuida sus recursos.',
+)
+R(
+  4,
+  'cs',
+  [0, 0],
+  'reto-guia-turistica',
+  '🗺️',
+  'Guía turística de mi departamento',
+  'Prepara una mini guía de tu departamento.',
+  'Elige tres lugares de tu departamento que conozcas o quieras conocer.|Dibuja cada uno y escribe por qué vale la pena visitarlo.|Pregunta en casa cuál es la autoridad que gobierna el departamento.|Presenta tu guía a la familia.',
+  'Pueden usar fotos o recuerdos de viajes.',
+)
+R(
+  4,
+  'cs',
+  [0, 1],
+  'reto-adulto-confianza',
+  '🛡️',
+  'Mi red de confianza',
+  'Sabe a quién pedir ayuda.',
+  'Dibuja tu mano.|En cada dedo escribe el nombre de un adulto de confianza.|Memoriza el número de uno de ellos.|Conversen: si alguien te hace daño o te da miedo, se lo dices a uno de ellos.',
+  'Escuche sin juzgar. La línea gratuita de ayuda a la niñez existe en su municipio: averigüe el número.',
+)
+R(
+  4,
+  'cs',
+  [0, 2],
+  'reto-cadena-producto',
+  '🏭',
+  'Del campo a mi mesa',
+  'Sigue el camino de un producto.',
+  'Elige un producto: pan, leche o ropa.|Dibuja en tres cuadros: de dónde sale (primario), cómo se transforma (secundario) y cómo llega a ti (terciario).|Pregunta en casa quién trabaja en cada paso.',
+  'Ejemplo: trigo (agricultor), pan (panadero), tienda (vendedor).',
+)
+R(
+  4,
+  'cs',
+  [1, 0],
+  'reto-historia-familia',
+  '✊',
+  'La historia que vivió mi familia',
+  'Pregunta qué recuerda tu familia de las luchas sociales.',
+  'Pregunta a un adulto si recuerda la Guerra del Agua (2000), la Guerra del Gas (2003) o la Marcha Indígena (1990).|Pregúntale qué pasó y por qué la gente se organizó.|Escribe tres frases con lo que te contó.',
+  'Cuente lo que recuerde o lo que le contaron. Está bien tener opiniones distintas.',
+)
+R(
+  4,
+  'cs',
+  [2, 0],
+  'reto-migracion',
+  '🧳',
+  '¿De dónde viene mi familia?',
+  'Descubre si tu familia migró.',
+  'Pregunta dónde nacieron tus papás y tus abuelos.|Marca esos lugares en un mapa de Bolivia (dibujado o impreso).|Pregunta por qué se mudaron, si lo hicieron.|Cuenta a tu familia el viaje de tus antepasados.',
+  'Muchas familias migraron del campo a la ciudad o entre tierras altas y bajas.',
+)
+R(
+  4,
+  'cs',
+  [2, 1],
+  'reto-no-confio',
+  '🚫',
+  'No acepto lo que me da un desconocido',
+  'Practica qué hacer si un desconocido te ofrece algo.',
+  'Jueguen: el adulto hace de desconocido y ofrece un dulce o un trabajo fácil.|Practica decir «No, gracias» y alejarte.|Practica contarlo enseguida a un adulto de confianza.|Hablen de no dar datos personales por internet.',
+  'La trata de personas engaña con ofertas de trabajo o regalos. Practicar ayuda a reaccionar.',
+)
+R(
+  5,
+  'cs',
+  [0, 0],
+  'reto-mapa-perdidas',
+  '🗺️',
+  'El mapa de Bolivia que cambió',
+  'Dibuja cómo cambió el territorio.',
+  'Busca un mapa de Bolivia en 1825 y uno de hoy (en un libro o en internet con un adulto).|Calca o dibuja los dos.|Pinta lo que se perdió y escribe en qué guerra o tratado: Pacífico (Litoral), Acre, Chaco.|Comenta con tu familia qué significó perder el mar.',
+  'Ayude a buscar los mapas en fuentes confiables.',
+)
+R(
+  5,
+  'cs',
+  [0, 1],
+  'reto-tiwanaku',
+  '🗿',
+  'Construye una puerta de Tiwanaku',
+  'Haz con cartón una pieza de una cultura antigua.',
+  'Mira una foto de la Puerta del Sol de Tiwanaku.|Recorta un rectángulo de cartón.|Dibuja la figura del centro y los dibujos alrededor.|Escribe detrás: dónde está y qué cultura la hizo.',
+  'Hablen también de los mojos y sus lomas, y de los caminos incas.',
+)
+R(
+  5,
+  'cs',
+  [1, 0],
+  'reto-linea-colonia',
+  '⏳',
+  'Línea del tiempo de la colonia',
+  'Ordena los hechos en una cuerda.',
+  'Escribe en papelitos: llegada de los españoles, fundación de Potosí, la mita, rebelión de Túpac Katari, independencia.|Cuelga una cuerda y pon los papelitos en orden con ganchos.|Explica la línea a tu familia.',
+  'Túpac Katari y Bartolina Sisa cercaron La Paz en 1781.',
+)
+R(
+  5,
+  'cs',
+  [1, 1],
+  'reto-acta-independencia',
+  '📜',
+  'Escribe un acta como en 1825',
+  'Imagina que firmas la independencia.',
+  'Averigua dónde y cuándo se fundó Bolivia (Chuquisaca, 6 de agosto de 1825).|Escribe un acta corta: qué se decide y por qué.|Firma con tu familia como si fueran diputados.',
+  'Hablen de Juana Azurduy y de las republiquetas.',
+)
+R(
+  5,
+  'cs',
+  [2, 0],
+  'reto-lideresa',
+  '👩‍⚖️',
+  'Una mujer que cambió la historia',
+  'Investiga a una lideresa boliviana.',
+  'Elige una: Bartolina Sisa, Juana Azurduy, Domitila Chungara u otra.|Busca con un adulto tres datos de su vida.|Dibújala y escribe su frase o su lucha.|Presenta su historia en casa.',
+  'Puede elegir también una lideresa de su comunidad.',
+)
+R(
+  5,
+  'cs',
+  [2, 1],
+  'reto-constitucion-casa',
+  '⚖️',
+  'La constitución de mi casa',
+  'Escriban derechos y deberes de la familia.',
+  'Lean juntos un artículo de la Constitución sobre los derechos de la niñez.|Escriban tres derechos de cada miembro de la casa.|Escriban tres deberes de cada uno.|Fírmenla y péguenla en la pared.',
+  'Los derechos van con deberes: eso también dice la Constitución.',
+)
+R(
+  6,
+  'cs',
+  [0, 1],
+  'reto-tratados',
+  '🤝',
+  'Los tratados que costaron territorio',
+  'Arma una tabla de pérdidas territoriales.',
+  'Haz una tabla: territorio, año, con quién, guerra o tratado.|Busca con un adulto los datos del Acre, el Litoral, el Chaco y otros.|Colorea en un mapa cada territorio con un color.',
+  'Use un libro de texto o fuentes oficiales.',
+)
+R(
+  6,
+  'cs',
+  [1, 0],
+  'reto-1952',
+  '⛏️',
+  'Lo que cambió en 1952',
+  'Pregunta qué cambió con la Revolución Nacional.',
+  'Aprende tres medidas de 1952: voto universal, reforma agraria, nacionalización de las minas.|Pregunta a un abuelo si sus padres votaron por primera vez o recibieron tierra.|Escribe una noticia de periódico de esa época.',
+  'Si la familia tiene recuerdos de las dictaduras, puede contarlos con cuidado.',
+)
+R(
+  6,
+  'cs',
+  [1, 1],
+  'reto-acoso',
+  '🛑',
+  'Un plan contra el bullying',
+  'Piensa qué hacer si ves acoso.',
+  'Conversen: ¿qué es el bullying?|Escribe tres cosas que puedes hacer si lo ves: no reír, acompañar al que sufre, avisar a un adulto.|Escribe una regla de seguridad vial que cumplas al ir al colegio.|Comparte tu plan con la familia.',
+  'Pregunte con calma si el niño vivió algo así y escúchelo.',
+)
+R(
+  6,
+  'cs',
+  [2, 0],
+  'reto-asamblea',
+  '🙋',
+  'Una asamblea en casa',
+  'Practica la democracia participativa y comunitaria.',
+  'Elijan un tema de la casa para decidir.|Una persona dirige; todos piden la palabra.|Primero buscan consenso, como en la democracia comunitaria.|Si no hay acuerdo, votan, como en la representativa.',
+  'Explique la diferencia entre votar, participar y decidir en comunidad.',
+)
+// ── Inglés ──
+R(
+  4,
+  'ing',
+  [0, 0],
+  'reto-i-can',
+  '💪',
+  'I can, I can’t',
+  'Muestra en inglés lo que puedes hacer.',
+  'Elige cinco acciones: jump, run, sing, swim, dance.|Hazlas frente a tu familia y di: «I can jump».|Si no puedes, di: «I can’t swim».|Ahora pregunta a otro: «Can you dance?».',
+  'No importa la pronunciación perfecta: importa decirlo en voz alta.',
+)
+R(
+  4,
+  'ing',
+  [1, 0],
+  'reto-my-day',
+  '⏰',
+  'My day',
+  'Cuenta tu día en inglés.',
+  'Dibuja tres cosas que haces cada día.|Escribe debajo: «I wake up», «I go to school», «I play».|Agrega «my»: «my bed», «my school».|Léelo en voz alta a tu familia.',
+  'Repita las frases con el niño.',
+)
+R(
+  5,
+  'ing',
+  [1, 0],
+  'reto-market',
+  '🛒',
+  'At the market',
+  'Juega a comprar en inglés.',
+  'Arma una tienda con cosas de la cocina.|Uno vende y otro compra: «How much is it?» «It’s five bolivianos».|Di tu nombre y tu edad al vendedor: «My name is…, I am … years old».|Cambien de papel.',
+  'Pueden usar monedas de verdad o de papel.',
+)
+R(
+  5,
+  'ing',
+  [2, 0],
+  'reto-yesterday',
+  '📖',
+  'Yesterday I…',
+  'Cuenta en pasado lo que hiciste ayer.',
+  'Piensa en tres cosas que hiciste ayer.|Escríbelas en pasado: «I played», «I visited», «I watched».|Agrega un hecho de la historia de Bolivia: «Bolivia was founded in 1825».|Léelas en voz alta.',
+  'Los verbos regulares terminan en -ed en pasado.',
+)
+R(
+  6,
+  'ing',
+  [2, 0],
+  'reto-diary',
+  '📔',
+  'My diary',
+  'Escribe tu diario en inglés tres días.',
+  'Cada noche escribe dos frases: «Today I was happy», «We were at home».|Usa «was» con I, he, she; «were» con we, you, they.|Al tercer día, léele tu diario a alguien.',
+  'Si no sabe una palabra, búsquela con el niño en un diccionario.',
+)
+// ── Técnica Tecnológica ──
+R(
+  1,
+  'tec',
+  [0, 0],
+  'reto-origami',
+  '🐸',
+  'La rana de papel',
+  'Haz una figura de origami.',
+  'Toma una hoja cuadrada.|Dóblala por la mitad y vuelve a abrirla.|Con un adulto, sigue los dobleces de la rana saltarina.|Hazla saltar apretando la colita.',
+  'Hay muchos videos de «rana de origami». Guarde las tijeras lejos de los chiquitos.',
+)
+R(
+  1,
+  'tec',
+  [1, 0],
+  'reto-herramientas-casa',
+  '🔧',
+  'Las herramientas de mi casa',
+  'Conoce y cuida las herramientas.',
+  'Con un adulto, busca tres herramientas de la cocina y tres del patio o la chacra.|Pregunta para qué sirve cada una.|Pregunta cuál es peligrosa y cómo se guarda.|Dibújalas en dos columnas: cocina y chacra.',
+  'Que el niño sólo mire y señale las herramientas con filo.',
+)
+R(
+  2,
+  'tec',
+  [0, 0],
+  'reto-tecnologia-abuela',
+  '🧺',
+  'La tecnología de los abuelos',
+  'Descubre una técnica de nuestros pueblos.',
+  'Pregunta a un mayor cómo se hacía algo antes: tejer, guardar papa (chuño), hacer adobe.|Pide que te muestre o te explique los pasos.|Dibuja los pasos en orden.',
+  'Las tecnologías propias también son tecnología.',
+)
+R(
+  2,
+  'tec',
+  [1, 0],
+  'reto-robot-reciclado',
+  '🤖',
+  'Mi robot reciclado',
+  'Construye un robot con cajas.',
+  'Junta cajas, tapas y botellas limpias.|Arma el cuerpo, la cabeza y los brazos con cinta.|Ponle un nombre.|Escribe en la computadora o en un papel qué sabe hacer tu robot.',
+  'Si tienen computadora, ayude a abrir un procesador de textos para escribir.',
+)
+R(
+  2,
+  'tec',
+  [2, 0],
+  'reto-reglas-internet',
+  '🔐',
+  'Reglas para usar internet',
+  'Hagan un acuerdo de internet en familia.',
+  'Escriban juntos tres reglas: con quién hablo, cuánto tiempo, qué no comparto.|Prueben una videollamada con un familiar conocido.|Peguen las reglas cerca del celular o la computadora.',
+  'Nunca compartir dirección, fotos ni contraseñas con desconocidos.',
+)
+R(
+  3,
+  'tec',
+  [0, 0],
+  'reto-adobe',
+  '🧱',
+  'Un mini adobe',
+  'Haz un ladrillo de barro como nuestros pueblos.',
+  'Mezcla tierra, un poco de agua y paja o pasto seco.|Llena una cajita de fósforos con la mezcla.|Sácalo y déjalo secar al sol tres días.|Compáralo con uno sin paja: ¿cuál se rompe menos?',
+  'La paja hace más fuerte el adobe. Lávense las manos al terminar.',
+)
+R(
+  3,
+  'tec',
+  [2, 0],
+  'reto-videollamada',
+  '📹',
+  'Una videollamada segura',
+  'Aprende a usar una videollamada con cuidado.',
+  'Con un adulto, abre una aplicación de videollamada.|Llama a un familiar conocido.|Aprende a apagar la cámara y el micrófono.|Conversen: sólo llamo a gente que conozco.',
+  'Revise la configuración de privacidad junto al niño.',
+)
+R(
+  4,
+  'tec',
+  [0, 0],
+  'reto-telar',
+  '🧶',
+  'Un telar de cartón',
+  'Teje como en las tecnologías propias.',
+  'Corta un cartón y hazle cortes en dos lados.|Pasa lana de arriba abajo por los cortes.|Teje otra lana pasando por encima y por debajo.|Cambia de color para hacer franjas.',
+  'Use tijeras usted; el niño teje.',
+)
+R(
+  4,
+  'tec',
+  [1, 0],
+  'reto-circuito',
+  '💡',
+  'Un circuito con pila',
+  'Prende un foquito con una pila.',
+  'Consigan una pila de 1,5 V, un foquito de linterna y dos cables o papel aluminio.|Toca un polo de la pila con un cable y el otro polo con otro cable.|Junta los cables con el foquito.|Dibuja el circuito: pila, cables, foco.',
+  'Use sólo pilas pequeñas, nunca el enchufe de la pared.',
+)
+R(
+  4,
+  'tec',
+  [2, 0],
+  'reto-perfil-seguro',
+  '📱',
+  'Revisa la privacidad',
+  'Revisen juntos una red social.',
+  'Con un adulto, abran la configuración de privacidad de una red que use la familia.|Revisen quién puede ver las publicaciones.|Conversen qué no se publica: dirección, colegio, ubicación.|Escriban dos reglas para usar redes.',
+  'Muchas redes piden 13 años o más. Acompañe al niño.',
+)
+R(
+  5,
+  'tec',
+  [0, 0],
+  'reto-chuno',
+  '🥔',
+  'Cómo se hace el chuño',
+  'Conoce una técnica de conservación andina.',
+  'Pregunta a un mayor cómo se hace el chuño o la tunta.|Ordena los pasos: helar, pisar, secar.|Prueba en casa: congela una papa pequeña una noche y descongélala de día.|Mira cómo cambia.',
+  'El chuño es una tecnología para guardar alimento por años.',
+)
+R(
+  6,
+  'tec',
+  [0, 0],
+  'reto-sistema-riego',
+  '🚿',
+  'Un riego por goteo',
+  'Construye un riego como en la chacra.',
+  'Haz un agujerito en la tapa de una botella (que lo haga un adulto).|Llénala de agua y ponla boca abajo junto a una planta.|Mira cuánto tarda en vaciarse.|Compara con regar con jarra.',
+  'El goteo ahorra agua: así riegan muchas comunidades.',
+)
+R(
+  6,
+  'tec',
+  [1, 0],
+  'reto-semaforo-papel',
+  '🚦',
+  'Programa un semáforo',
+  'Escribe el programa de un semáforo.',
+  'Dibuja un semáforo con tres luces.|Escribe los pasos como un programa: «encender verde, esperar 5 segundos, apagar verde, encender amarillo…».|Pide a tu familia que haga de semáforo con papeles de colores siguiendo tu programa.',
+  'Así se piensa antes de programar con Arduino.',
+)
+// ── Valores, espiritualidades y religiones ──
+R(
+  1,
+  'val',
+  [1, 0],
+  'reto-dar-recibir',
+  '🎁',
+  'Dar y recibir',
+  'Practica la reciprocidad en casa.',
+  'Haz algo bueno por alguien de tu familia sin que te lo pidan.|Fíjate cómo se siente.|Cuando alguien haga algo por ti, dale las gracias y devuélvele un favor.',
+  'La reciprocidad es dar y recibir: el ayni empieza en casa.',
+)
+R(
+  1,
+  'val',
+  [2, 0],
+  'reto-amigo-nuevo',
+  '🤗',
+  'Incluyo a todos',
+  'Invita a jugar a alguien que está solo.',
+  'Piensa en un niño que juega solo en el barrio o la escuela.|Invítalo a jugar contigo.|Dibuja algo que te gusta de ti mismo.|Dibuja un lugar seguro y uno inseguro de tu barrio.',
+  'Converse sobre los lugares donde el niño se siente seguro.',
+)
+R(
+  2,
+  'val',
+  [0, 0],
+  'reto-cuidar-elementos',
+  '🌍',
+  'Cuido el agua, la tierra, el aire y el fuego',
+  'Haz algo por cada elemento.',
+  'Agua: cierra el grifo al cepillarte.|Tierra: planta una semilla o cuida una planta.|Aire: no quemes basura.|Fuego: aprende con un adulto a apagar un fósforo con cuidado.',
+  'En casa, niñas y niños hacen las mismas tareas: eso es equidad.',
+)
+R(
+  2,
+  'val',
+  [1, 0],
+  'reto-fiesta-cultura',
+  '🪅',
+  'Una fiesta de otra cultura',
+  'Conoce cómo celebran otros pueblos.',
+  'Pregunta en casa por una fiesta de otra región de Bolivia.|Busca cómo se celebra, qué ropa se usa y qué música.|Dibuja la fiesta.|Cuenta qué tiene de parecido con las fiestas de tu familia.',
+  'Respetar las ritualidades de otros es parte de la diversidad cultural.',
+)
+R(
+  3,
+  'val',
+  [0, 0],
+  'reto-acuerdos',
+  '📋',
+  'Nuestros acuerdos',
+  'Escriban las normas de la casa juntos.',
+  'Cada uno propone una norma justa para todos.|Escriban cinco normas en un cartel.|Escriban qué pasa si alguien no la cumple.|Fírmenlo todos.',
+  'Las normas acordadas se cumplen mejor que las impuestas.',
+)
+R(
+  3,
+  'val',
+  [1, 0],
+  'reto-ofrenda',
+  '🌼',
+  'Los símbolos de nuestras fiestas',
+  'Arma un cartel de símbolos de una fiesta.',
+  'Elige una fiesta: Todos Santos, Alasita, Carnaval u otra.|Pregunta qué significan sus objetos (t’antawawas, miniaturas, serpentinas…).|Dibújalos y escribe su significado.',
+  'Cada familia celebra a su manera: respete las distintas creencias.',
+)
+R(
+  4,
+  'val',
+  [0, 0],
+  'reto-semaforo-emocion',
+  '🚥',
+  'El semáforo de las emociones',
+  'Aprende a calmarte antes de actuar.',
+  'Rojo: cuando te enojes, para.|Amarillo: respira hondo tres veces y piensa.|Verde: di lo que sientes con calma.|Practica con tu familia una situación que te enoja.',
+  'Practicarlo en calma ayuda a usarlo cuando hay enojo.',
+)
+R(
+  4,
+  'val',
+  [1, 0],
+  'reto-vivir-bien',
+  '🌿',
+  'Un día de vivir bien',
+  'Cuida tu cuerpo, tu mente y tu espíritu.',
+  'Cuerpo: come una fruta y muévete 20 minutos.|Mente: lee o aprende algo nuevo.|Espíritu: agradece algo o pasa un rato en la naturaleza.|Al final del día, dibuja cómo te sentiste.',
+  'Hágalo junto al niño.',
+)
+R(
+  4,
+  'val',
+  [2, 0],
+  'reto-paz',
+  '🕊️',
+  'Un buzón de la paz',
+  'Arreglen problemas con palabras.',
+  'Hagan un buzón con una caja.|Cuando alguien tenga un problema, escribe un papel y lo pone en el buzón.|Una vez a la semana, léanlo y busquen una solución sin gritos.',
+  'Igualdad: todos pueden poner papeles, chicos y grandes.',
+)
+R(
+  5,
+  'val',
+  [0, 0],
+  'reto-justo',
+  '⚖️',
+  'Repartir con justicia',
+  'Practica la justicia social con un reparto.',
+  'Repartan algo en casa: fruta, tareas o tiempo de juego.|Primero repártanlo igual para todos.|Después piensen: ¿alguien necesita más? (el más chico, el que trabajó más).|Conversen qué es más justo.',
+  'La justicia no siempre es dar igual, sino dar lo que cada uno necesita.',
+)
+R(
+  5,
+  'val',
+  [1, 0],
+  'reto-ceremonia',
+  '🔥',
+  'Una ceremonia de mi país',
+  'Investiga una ceremonia de Bolivia.',
+  'Elige una: Año Nuevo Andino Amazónico (21 de junio), una ch’alla, una misa de fiesta patronal u otra.|Pregunta en casa qué se hace y por qué.|Dibújala y escribe qué bien común busca.',
+  'Hablen con respeto de todas las creencias.',
+)
+R(
+  5,
+  'val',
+  [2, 0],
+  'reto-mediador',
+  '🤲',
+  'Soy mediador',
+  'Ayuda a resolver un conflicto.',
+  'Cuando dos hermanos o amigos discutan, propone ayudar.|Pide que cada uno cuente su versión sin interrumpir.|Pregunta: ¿qué podemos hacer para que los dos estén bien?|Anota el acuerdo.',
+  'Si hay violencia, el niño debe pedir ayuda a un adulto, no mediar.',
+)
+R(
+  6,
+  'val',
+  [0, 0],
+  'reto-valores-pueblos',
+  '🏔️',
+  'Ama sua, ama llulla, ama qhilla',
+  'Practica tres valores de los pueblos andinos.',
+  'Aprende su significado: no seas ladrón, no seas mentiroso, no seas flojo.|Durante tres días, cumple uno cada día.|Anota cómo te fue.|Pregunta en casa por otros valores de los pueblos del Abya Yala.',
+  'Son principios de la Constitución (artículo 8).',
+)
+R(
+  6,
+  'val',
+  [1, 0],
+  'reto-honestidad',
+  '🪙',
+  'El reto de la honradez',
+  'Sé transparente toda una semana.',
+  'Si encuentras algo que no es tuyo, devuélvelo.|Si te equivocas, dilo tú primero.|Cuando sientas rabia o tristeza, nómbrala: «Estoy enojado porque…».|Al final de la semana, conversen cómo te fue.',
+  'Felicite cuando el niño diga la verdad aunque cueste.',
+)
+R(
+  6,
+  'val',
+  [2, 0],
+  'reto-diferente',
+  '🌈',
+  'Respeto lo diferente',
+  'Conoce a alguien distinto a ti.',
+  'Conversa con alguien de otra cultura, religión o edad.|Pregúntale qué es importante para él o ella.|Escribe tres cosas en las que son distintos y tres en las que se parecen.|Cuenta en casa qué aprendiste.',
+  'La tolerancia empieza por escuchar.',
+)
+
 export const JUEGOS_PRACTICA_PRI = lista.map((x) => x.juego)
 
 /**
