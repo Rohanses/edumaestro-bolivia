@@ -46,6 +46,7 @@ import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 
 import { areaVacia } from '../lib/pdcAreasVacias.js'
+import { extrasDelPDC } from '../lib/terminarPDC.js'
 
 /**
  * Editor visual del PDC en formato "tabla viva" multi-área.
@@ -70,6 +71,9 @@ export default function EditorPDCTabla({
   pdcsDelMaestro = [],
   pdcGuardadoId = null,
   necesidadesCuaderno = [],
+  // PDC con preguntas (lib/terminarPDC.js): `{ paso: 'temas' | 'sumar', onAtras,
+  // onSeguir, onTabla }`. Muestra sólo lo de esa pregunta; `null` = el editor entero.
+  guiado = null,
 }) {
   const setAreaActiva = onAreaActiva ?? (() => {})
   const [selectorObjetivoAbierto, setSelectorObjetivoAbierto] = useState(false)
@@ -89,6 +93,15 @@ export default function EditorPDCTabla({
   // Si ya terminó el primer armado de esta visita: hasta entonces, que falten
   // semanas es lo normal y no hay nada que abrir.
   const [armadoTerminado, setArmadoTerminado] = useState(false)
+  // «¿Quieres sumar algo?»: las adaptaciones son un formulario largo; se abren
+  // sólo si el maestro las pide.
+  // Con preguntas, si cambia temas de un plan ya armado (volvió con «Atrás» y tocó
+  // «Cambiar»), «Sí, seguir» tiene que rearmar: si no, el Word salía con los temas
+  // de antes aunque la pantalla mostrara los nuevos.
+  const [temasCambiados, setTemasCambiados] = useState(false)
+  const [verAdaptaciones, setVerAdaptaciones] = useState(
+    () => (pdc.adaptaciones?.significativas ?? []).length > 0,
+  )
 
   const esMultiarea = NIVEL_ES_MULTIAREA[datos.nivel] ?? false
   // CEA por módulos: «Módulo II · 1.er semestre», no «PDC N° 2 · 1° trimestre».
@@ -253,6 +266,7 @@ export default function EditorPDCTabla({
   // la ventana de temas. Es lo que distingue «todavía no eligió» de «eligió que
   // ninguno», y sin ello vaciar la lista devolvía la sugerencia del catálogo.
   const setTemasDeArea = (i, temas, extra = {}) => {
+    if (pdc.areas[i]?.semanas?.some((s) => s.secuencia)) setTemasCambiados(true)
     const nuevas = pdc.areas.map((a, idx) =>
       idx === i
         ? {
@@ -314,6 +328,7 @@ export default function EditorPDCTabla({
       }
       const nuevas = pdc.areas.map((a, idx) => (idx === i ? nuevoArea : a))
       onChange({ ...pdc, areas: nuevas })
+      setTemasCambiados(false)
       const semanasLlenadas = sugerida.semanas.filter((s) => s.secuencia).length
       setAvisoAutocomplete({
         tipo: 'ok',
@@ -388,6 +403,7 @@ export default function EditorPDCTabla({
         }),
       )
       onChange({ ...pdc, areas: nuevasAreas })
+      setTemasCambiados(false)
       track('pdc_plan_armado', { nivel: datos.nivel, automatico, areas: nuevasAreas.length })
       if (automatico && conPlan && !sinTemas.length) {
         setAvisoAutocomplete({
@@ -395,7 +411,7 @@ export default function EditorPDCTabla({
           texto:
             'Tu plan ya está armado con los temas sugeridos. Si cambias algún tema, vuelve a armarlo; si no, ya puedes descargarlo.',
         })
-        return
+        return { conPlan, sinTemas }
       }
       const partes = []
       if (conPlan) partes.push(`${conPlan} área${conPlan === 1 ? '' : 's'} con su plan completo`)
@@ -405,6 +421,7 @@ export default function EditorPDCTabla({
         tipo: sinTemas.length ? 'vacio' : 'ok',
         texto: partes.length ? `Listo · ${partes.join(' · ')}.` : 'Todo listo.',
       })
+      return { conPlan, sinTemas }
     } catch (e) {
       console.error('Completar todas falló:', e)
       setAvisoAutocomplete({
@@ -450,6 +467,104 @@ export default function EditorPDCTabla({
       (c, i, arr) =>
         c.titulo && arr.findIndex((x) => x.area === c.area && x.titulo === c.titulo) === i,
     )
+
+  // ── Con preguntas: sólo lo de la pregunta en pantalla ──────────────
+  if (guiado && pdc.areas.length > 0) {
+    if (guiado.paso === 'temas') {
+      return (
+        <div className="space-y-3">
+          <PanelMaterias
+            areas={pdc.areas}
+            activa={areaActiva}
+            onCambiar={setAreaActiva}
+            onTemas={setTemasDeArea}
+            onGenerarTodo={async (mapa, opciones) => {
+              const r = await onCompletarTodas(mapa, opciones)
+              if (r?.conPlan) guiado.onSeguir()
+            }}
+            onRehacerArea={onAutocompletarArea}
+            nombreSingular={nombreSingular}
+            datos={datos}
+            pdcsDelMaestro={pdcsDelMaestro}
+            pdcGuardadoId={pdcGuardadoId}
+            generando={generandoAhora}
+            cuantos={cuantosDelPlan(pdc)}
+            guiado={{ ...guiado, temasCambiados }}
+          />
+          {avisoAutocomplete && avisoAutocomplete.tipo !== 'ok' && (
+            <p
+              className={`rounded-xl border p-3 text-sm ${
+                avisoAutocomplete.tipo === 'vacio'
+                  ? 'border-amber-300 bg-amber-50 text-amber-900'
+                  : 'border-error bg-error/10 text-error'
+              }`}
+            >
+              {avisoAutocomplete.texto}
+            </p>
+          )}
+        </div>
+      )
+    }
+    // «¿Quieres sumar algo?». Cada bloque ya se esconde solo si no va con ese
+    // curso (Estrategia por materia en Primaria, por capacidad en Secundaria,
+    // fortalecimiento donde hay banco), así que aquí sólo aparece lo que sirve.
+    return (
+      <div className="space-y-3">
+        <EstrategiaEnMateria
+          datos={datos}
+          areas={pdc.areas}
+          onChangeAreas={(areas) => onChange({ ...pdc, areas })}
+        />
+        <EstrategiaSecundariaPdc
+          datos={datos}
+          areas={pdc.areas}
+          onChangeAreas={(areas) => onChange({ ...pdc, areas })}
+        />
+        <FortalecimientoPdc
+          datos={datos}
+          areas={pdc.areas}
+          valor={pdc.fortalecimiento ?? []}
+          onChange={(fortalecimiento) => onChange({ ...pdc, fortalecimiento })}
+        />
+        {verAdaptaciones ? (
+          <div id="sec-adaptaciones">
+            <AdaptacionesCurriculares
+              valor={pdc.adaptaciones}
+              onChange={(adaptaciones) => onChange({ ...pdc, adaptaciones })}
+              contenidosDelPlan={contenidosDelPlan}
+              desdeCuaderno={necesidadesCuaderno}
+              autoTraer={false}
+            />
+          </div>
+        ) : (
+          <div className="tarjeta-buho p-3">
+            <button
+              type="button"
+              onClick={() => setVerAdaptaciones(true)}
+              className="arcilla w-full px-4 text-sm"
+            >
+              🤝 Adaptaciones para estudiantes con NEE
+            </button>
+            <p className="mt-1.5 text-center text-xs text-slate-500">
+              Si tienes estudiantes con necesidades educativas: mismos temas, con su adaptación.
+            </p>
+          </div>
+        )}
+        <div className="sticky bottom-20 z-10 flex gap-3 md:bottom-4">
+          <button type="button" onClick={guiado.onAtras} className="arcilla px-5 text-base">
+            ‹ Atrás
+          </button>
+          <button
+            type="button"
+            onClick={guiado.onSeguir}
+            className="arcilla-principal flex-1 px-4 text-center text-base"
+          >
+            {extrasDelPDC(pdc).length ? 'Listo, ver mi PDC ›' : 'Nada más, ver mi PDC ›'}
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-4">

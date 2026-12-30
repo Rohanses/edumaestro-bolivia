@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { nombreDia } from '../../lib/horarioCuaderno.js'
-import { esperaEnPalabras, semanaDelResumen } from '../../lib/pendientesInicio.js'
+import { esperaEnPalabras } from '../../lib/pendientesInicio.js'
+import HorarioSemana from './HorarioSemana.jsx'
 
 /**
  * El día del maestro en Inicio (dueño, 21-11-2026: «que se note el horario del
@@ -28,51 +29,19 @@ export default function TarjetaHoy({ hoy, resumen, ahora }) {
     null
 
   if (semana) {
-    const dias = semanaDelResumen(resumen)
-    const hoyDia = ahora.getDay()
     return (
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold text-slate-900">Mi horario de la semana</h2>
-          <button type="button" onClick={() => setSemana(false)} className="text-sm font-semibold text-primary">
+          <button
+            type="button"
+            onClick={() => setSemana(false)}
+            className="text-sm font-semibold text-primary"
+          >
             ‹ Hoy
           </button>
         </div>
-        {dias.length ? (
-          <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }}>
-            {dias.map((d) => (
-              <div key={d.dia} className="flex min-w-0 flex-col gap-1.5">
-                <p className={`text-center text-xs font-bold ${d.dia === hoyDia ? 'text-success' : 'text-slate-500'}`}>
-                  {d.nombre}
-                  {d.dia === hoyDia ? ' · hoy' : ''}
-                </p>
-                {d.clases.map((c, i) => (
-                  <button
-                    key={`${c.cursoId}-${i}`}
-                    type="button"
-                    onClick={() => pasarLista(c.cursoId)}
-                    className={`rounded-xl border px-1 py-1.5 text-center leading-tight transition-colors active:scale-95 ${
-                      d.dia === hoyDia
-                        ? 'border-success/40 bg-success/10 hover:bg-success/15'
-                        : 'border-border bg-muted/40 hover:bg-muted'
-                    }`}
-                  >
-                    {c.inicio ? <span className="block text-[11px] text-slate-500">{c.inicio}</span> : null}
-                    <span className="block truncate text-sm font-bold text-slate-800">{c.label}</span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-slate-600">Todavía no pusiste en qué días das clase.</p>
-        )}
-        <p className="mt-3 text-sm text-slate-500">
-          Toca un curso para pasar lista ·{' '}
-          <Link to="/cuaderno" className="font-semibold text-primary underline underline-offset-2">
-            cambiar horario
-          </Link>
-        </p>
+        <HorarioSemana resumen={resumen} ahora={ahora} />
       </section>
     )
   }
@@ -83,7 +52,11 @@ export default function TarjetaHoy({ hoy, resumen, ahora }) {
         <h2 className="text-lg font-extrabold text-slate-900">
           Hoy, {nombreDia(ahora.getDay()).toLowerCase()} {ahora.getDate()}
         </h2>
-        <button type="button" onClick={() => setSemana(true)} className="text-sm font-semibold text-primary">
+        <button
+          type="button"
+          onClick={() => setSemana(true)}
+          className="text-sm font-semibold text-primary"
+        >
           Ver semana ›
         </button>
       </div>
@@ -103,7 +76,11 @@ export default function TarjetaHoy({ hoy, resumen, ahora }) {
               <div className="flex w-4 shrink-0 flex-col items-center">
                 <span
                   className={`mt-3.5 h-3.5 w-3.5 rounded-full ${
-                    lista ? 'bg-success' : esAhora ? 'bg-success ring-4 ring-success/25' : 'bg-slate-300'
+                    lista
+                      ? 'bg-success'
+                      : esAhora
+                        ? 'bg-success ring-4 ring-success/25'
+                        : 'bg-slate-300'
                   }`}
                 />
                 {!ultimo && <span className="w-0.5 flex-1 bg-slate-200" />}
@@ -120,7 +97,9 @@ export default function TarjetaHoy({ hoy, resumen, ahora }) {
                       ✓
                     </span>
                   ) : esAhora ? (
-                    <span className="rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white">AHORA</span>
+                    <span className="rounded-full bg-success px-2 py-0.5 text-[11px] font-bold text-white">
+                      AHORA
+                    </span>
                   ) : null}
                 </div>
                 <p className="text-sm text-slate-600">

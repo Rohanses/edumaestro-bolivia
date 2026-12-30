@@ -456,3 +456,128 @@ body::before {
     animation: none;
   }
 }
+
+/* «Conversación con el búho» (elegido por el dueño el 29-12-2026, boceto
+   Y5RjNCKpoTRuGb8MmcxtVt): el PDC se arma como un chat. Pensado para Android
+   de gama media: sólo se anima `transform` y `opacity` (no repintan), nada de
+   backdrop-filter ni sombras grandes, y el búho es un webp de 10 KB. */
+.chat-buho {
+  --buho-violeta: #5b3fd6;
+  --buho-violeta-oscuro: #4528b8;
+  --buho-tinta: #241a4d;
+  --buho-suave: #5a4e86;
+  --buho-burbuja: #ffffff;
+  --buho-arcilla-sombra: #d9d0f5;
+  --buho-nota: #f4f0ff;
+  background: linear-gradient(180deg, #efe9ff 0%, #fff1e6 100%);
+  color: var(--buho-tinta);
+}
+:root[data-tema='oscuro'] .chat-buho {
+  --buho-violeta: #7a62f0;
+  --buho-violeta-oscuro: #5b3fd6;
+  --buho-tinta: #f1edff;
+  --buho-suave: #bdb3e6;
+  --buho-burbuja: #241f3d;
+  --buho-arcilla-sombra: #120e26;
+  --buho-nota: #2e2850;
+  background: linear-gradient(180deg, #1b1640 0%, #1e1712 100%);
+}
+.buho-tinta {
+  color: var(--buho-tinta);
+}
+.buho-suave {
+  color: var(--buho-suave);
+}
+.buho-flota {
+  animation: buho-flota 3s ease-in-out infinite;
+}
+@keyframes buho-flota {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.burbuja-del-buho {
+  background: var(--buho-burbuja);
+  border-radius: 22px 22px 22px 6px;
+  box-shadow: 0 2px 0 var(--buho-arcilla-sombra);
+}
+.burbuja-mia {
+  background: var(--buho-violeta);
+  color: #fff;
+  border-radius: 22px 22px 6px 22px;
+}
+.tarjeta-buho {
+  background: var(--buho-burbuja);
+  border-radius: 24px;
+  box-shadow: inset 0 -4px 0 var(--buho-arcilla-sombra);
+}
+.entra-burbuja {
+  animation: entra-burbuja 0.35s ease-out both;
+}
+@keyframes entra-burbuja {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+/* Botones «de arcilla»: la sombra de abajo es inset y fija, y al tocar sólo
+   baja 3 px; así se siente que se aprieta sin recalcular sombras. */
+.arcilla,
+.arcilla-principal {
+  min-height: 50px;
+  border-radius: 999px;
+  font-weight: 800;
+  transition: transform 0.08s ease-out;
+}
+.arcilla {
+  background: var(--buho-burbuja);
+  color: var(--buho-tinta);
+  box-shadow: inset 0 -4px 0 var(--buho-arcilla-sombra);
+}
+.arcilla[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--buho-violeta),
+    inset 0 -4px 0 var(--buho-arcilla-sombra);
+  color: var(--buho-violeta);
+}
+.arcilla-principal {
+  background: var(--buho-violeta);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--buho-violeta-oscuro);
+}
+.arcilla:active,
+.arcilla-principal:active {
+  transform: translateY(3px);
+}
+.arcilla:disabled,
+.arcilla-principal:disabled {
+  opacity: 0.5;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .buho-flota,
+  .entra-burbuja {
+    animation: none;
+  }
+}
+/* Las cuatro respuestas del Inicio: un color suave por tarea, como en el
+   boceto, para reconocerlas sin leer. */
+.chat-buho {
+  --buho-azul: #dff3ff;
+  --buho-naranja: #ffe9d6;
+  --buho-verde: #e4f7ea;
+}
+:root[data-tema='oscuro'] .chat-buho {
+  --buho-azul: #17324a;
+  --buho-naranja: #3d2817;
+  --buho-verde: #173a26;
+}
+.tarjeta-respuesta {
+  border-radius: 28px;
+  min-height: 150px;
+  box-shadow: inset 0 -6px 0 var(--buho-arcilla-sombra);
+  transition: transform 0.08s ease-out;
+}
+.tarjeta-respuesta:active {
+  transform: translateY(3px);
+}
