@@ -26,7 +26,7 @@ export const gradoLegible = (g) => String(g ?? '').replace(/^(\d+)°/, '$1.°')
 export function respuestaDe(paso, datos) {
   if (paso === 'destino') {
     if (!datos.destino) return ''
-    return datos.destino === DESTINO_OTRO ? 'Para otra persona' : 'Para mis cursos'
+    return datos.destino === DESTINO_OTRO ? 'Para un colega o de prueba' : 'Para mi Cuaderno'
   }
   if (paso === 'nivel') return datos.nivel || ''
   if (paso === 'areas') return (datos.areas_iniciales ?? []).join(', ')

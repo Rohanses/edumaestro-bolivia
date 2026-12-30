@@ -40,7 +40,7 @@ import {
   tramosDelTrimestre,
   tramosPorClases,
 } from "../lib/cuadernoPDC.js";
-import { esParaOtro, masNuevoQueElFijado, porFijar } from "../lib/pdcsDelCuaderno.js";
+import { conDestino, esDeEsteCuaderno, esParaCuaderno, esParaOtro, esSuelto, masNuevoQueElFijado, porFijar } from "../lib/pdcsDelCuaderno.js";
 // Los PDF arrastran jsPDF (~380 KB): se cargan al descargar, no con la página.
 const pdfCuaderno = () => import("../lib/cuadernoPdf.js");
 const pdfCredenciales = () => import("../lib/credencialesPdf.js");
@@ -1562,6 +1562,10 @@ function CuadernoEditor({ userId }) {
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  // Dos líneas de trabajo (dueño, 30-12-2026; lib/pdcsDelCuaderno.js): sólo los
+  // hechos para ESTE cuaderno entran solos; los sueltos se ofrecen, nunca se toman.
+  const pdcsDeEsteCuaderno = useMemo(() => (pdcs || []).filter((p) => esDeEsteCuaderno(p, unidades.activa)), [pdcs, unidades.activa]);
+  const pdcsSueltos = useMemo(() => (pdcs || []).filter(esSuelto), [pdcs]);
   const [fichaAbierta, setFichaAbierta] = useState(false);
   const [nuevaGestionAbierta, setNuevaGestionAbierta] = useState(false);
   // La fecha del «Día sin clases» abierto, o null (components/DiaSinClases.jsx).
@@ -1833,8 +1837,9 @@ function CuadernoEditor({ userId }) {
     selectedGroups.forEach((group) => {
       result[group.id] = {};
       periods.forEach((period) => {
-        // Los hechos para otra persona u otro colegio nunca entran solos (05-11-2026).
-        const auto = pdcsDelCurso(pdcsMios, group, { periodoId: period.id, area: config.area });
+        // Sólo los hechos para este cuaderno entran solos (05-11-2026 y 30-12-2026):
+        // ni los de otra persona ni los sueltos ni los de otra unidad educativa.
+        const auto = pdcsDelCurso(pdcsDeEsteCuaderno, group, { periodoId: period.id, area: config.area });
         const elegidos = { ...auto };
         [1, 2, 3].forEach((num) => {
           const clave = `${group.id}|${period.id}|${num}`;
@@ -1847,6 +1852,8 @@ function CuadernoEditor({ userId }) {
         result[group.id][period.id] = {
           elegidos,
           sugeridos: auto,
+          // Uno suelto que encaja donde falta: el cuaderno lo ofrece con un botón.
+          sueltos: pdcsDelCurso(pdcsSueltos, group, { periodoId: period.id, area: config.area }),
           plan: planDelTrimestre({
             pdcs,
             curso: group,
@@ -1863,7 +1870,16 @@ function CuadernoEditor({ userId }) {
     return unirPlanesDeParalelos(result, gruposDeParalelos(selectedGroups), config.paralelosJuntos, (curso, periodoId, elegidos) =>
       planDelTrimestre({ pdcs, curso, periodoId, rango: rangos[periodoId], fechas: [], area: config.area, elegidos }),
     );
-  }, [porTrimestres, pdcs, pdcsMios, selectedGroups, periods, config.area, config.paralelosJuntos, eleccionesPDC, rangos]);
+  }, [porTrimestres, pdcs, pdcsDeEsteCuaderno, pdcsSueltos, selectedGroups, periods, config.area, config.paralelosJuntos, eleccionesPDC, rangos]);
+  // Usar en el cuaderno uno suelto: se fija y queda marcado como de este
+  // cuaderno, para que Mis PDC lo muestre en su línea (sin tocar la base: va en
+  // formato_salida, que ya existe).
+  function usarEnCuaderno(clave, id) {
+    setEleccionesPDC((current) => ({ ...current, [clave]: id }));
+    const p = (pdcs || []).find((x) => x.id === id);
+    if (p && esSuelto(p))
+      updatePDC(p.id, { formato_salida: conDestino(p.formato_salida, "cuaderno", unidades.activa) }).catch(() => {});
+  }
   // Los PDC que el cuaderno toma solo quedan FIJADOS (pedido del usuario,
   // 05-11-2026: «esos se utilizan todo el año y sirven de referencia»). Antes
   // sólo se guardaban los elegidos a mano y uno más nuevo del mismo grado —el
@@ -2548,7 +2564,9 @@ function CuadernoEditor({ userId }) {
           : [];
         const propuesta = necesidades.length ? propuestaParaPdc({ pdc: { ...fila, adaptaciones: null }, necesidades, banco, area: config.area }) : null;
         if (propuesta) fila.adaptaciones = unirAdaptaciones(null, propuesta);
-        const guardado = await savePDC(fila);
+        // Hecho por el cuaderno: va marcado como suyo, de esta unidad (el formato
+        // copiado de otro PDC podía traer la marca «para otros»).
+        const guardado = await savePDC({ ...fila, formato_salida: conDestino(fila.formato_salida, "cuaderno", unidades.activa) });
         hechos += 1;
         paso(p.num, { estado: "listo", pdc: guardado, adaptaciones: propuesta?.cuantos ?? 0 });
         // En su lugar del cuaderno.
@@ -5721,10 +5739,13 @@ function CuadernoEditor({ userId }) {
                                   (!config.area || coincidenciaArea(p, config.area)),
                               );
                               const mismoGrado = (p) => gradoDe(p.grado) === gradoDe(group.grade);
-                              // Los hechos para otra persona u otro colegio, aparte y al final (05-11-2026).
-                              const delGrado = delTrimestre.filter((p) => mismoGrado(p) && !esParaOtro(p));
-                              const otros = delTrimestre.filter((p) => !mismoGrado(p) && !esParaOtro(p));
-                              const paraOtros = delTrimestre.filter(esParaOtro);
+                              // Dos líneas (30-12-2026): los de este cuaderno primero; los sueltos
+                              // aparte; los hechos para otros NO se ofrecen (se pasan desde Mis PDC).
+                              const deEste = (p) => esDeEsteCuaderno(p, unidades.activa);
+                              const delGrado = delTrimestre.filter((p) => mismoGrado(p) && deEste(p));
+                              const sueltosDelGrado = delTrimestre.filter((p) => mismoGrado(p) && esSuelto(p));
+                              const otros = delTrimestre.filter((p) => !mismoGrado(p) && (deEste(p) || esSuelto(p)));
+                              const deOtraUnidad = delTrimestre.filter((p) => esParaCuaderno(p) && !deEste(p));
                               return (
                                 <div key={period.id} className="flex flex-wrap items-center gap-2 text-xs">
                                   <span className="w-24 shrink-0 font-medium text-slate-600">{period.label}</span>
@@ -5760,14 +5781,21 @@ function CuadernoEditor({ userId }) {
                                         <select
                                           aria-label={`${group.label}, ${period.label}, PDC ${num}`}
                                           value={clave in eleccionesPDC ? eleccionesPDC[clave] : elegido?.id ?? ""}
-                                          onChange={(event) => setEleccionesPDC((current) => ({ ...current, [clave]: event.target.value }))}
+                                          onChange={(event) => usarEnCuaderno(clave, event.target.value)}
                                           disabled={Boolean(primeroDe(group))}
                                           className="max-w-56 bg-transparent text-[11px] text-slate-700 outline-none"
                                         >
                                           <option value="">{elegido ? "Ninguno" : "Falta"}</option>
                                           {delGrado.length ? (
-                                            <optgroup label={`De ${gradoDe(group.grade)}°`}>
+                                            <optgroup label={`📒 De tu Cuaderno · ${gradoDe(group.grade)}.°`}>
                                               {delGrado.map((p) => (
+                                                <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
+                                              ))}
+                                            </optgroup>
+                                          ) : null}
+                                          {sueltosDelGrado.length ? (
+                                            <optgroup label={`📄 Sueltos de ${gradoDe(group.grade)}.° (al elegirlo pasa a tu Cuaderno)`}>
+                                              {sueltosDelGrado.map((p) => (
                                                 <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
                                               ))}
                                             </optgroup>
@@ -5779,16 +5807,18 @@ function CuadernoEditor({ userId }) {
                                               ))}
                                             </optgroup>
                                           ) : null}
-                                          {paraOtros.length ? (
-                                            <optgroup label="Hechos para otros">
-                                              {paraOtros.map((p) => (
+                                          {deOtraUnidad.length ? (
+                                            <optgroup label="De tu otra unidad educativa">
+                                              {deOtraUnidad.map((p) => (
                                                 <option key={p.id} value={p.id}>{etiquetaPDC(p)}</option>
                                               ))}
                                             </optgroup>
                                           ) : null}
                                           {/* El que se usó por sus fechas aunque esté guardado en otro trimestre. */}
-                                          {elegido && !delTrimestre.some((p) => p.id === elegido.id) ? (
-                                            <option value={elegido.id}>{etiquetaPDC(elegido)} (guardado en otro trimestre)</option>
+                                          {elegido && ![...delGrado, ...sueltosDelGrado, ...otros, ...deOtraUnidad].some((p) => p.id === elegido.id) ? (
+                                            <option value={elegido.id}>
+                                              {etiquetaPDC(elegido)} ({esParaOtro(elegido) ? "hecho para otros, ya estaba en tu cuaderno" : "guardado en otro trimestre"})
+                                            </option>
                                           ) : null}
                                         </select>
                                         {elegido && !vacio ? (
@@ -5828,6 +5858,19 @@ function CuadernoEditor({ userId }) {
                                             </span>
                                           ) : null;
                                         })()}
+                                        {!elegido && !primeroDe(group) && x?.sueltos?.[num] && !pdcVacio(x.sueltos[num], config.area) ? (
+                                          // Uno suelto que encaja: se ofrece, nunca entra solo (30-12-2026).
+                                          <span className="flex w-full flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+                                            <span className="text-slate-600">📄 Tienes uno suelto: {etiquetaPDC(x.sueltos[num])}.</span>
+                                            <button
+                                              type="button"
+                                              onClick={() => usarEnCuaderno(clave, x.sueltos[num].id)}
+                                              className="rounded-md border border-primary/40 px-2 py-0.5 font-semibold text-primary hover:bg-primary/10"
+                                            >
+                                              Usar en mi Cuaderno
+                                            </button>
+                                          </span>
+                                        ) : null}
                                         {!elegido && config.area && !primeroDe(group) ? (
                                           <button
                                             type="button"

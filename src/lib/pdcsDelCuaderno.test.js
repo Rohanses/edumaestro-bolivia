@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   conDestino,
+  esDeEsteCuaderno,
   esParaOtro,
+  esSuelto,
+  lineaDelPDC,
   idsDelCuaderno,
   masNuevoQueElFijado,
   porFijar,
@@ -10,10 +13,12 @@ import {
 
 describe('pdcsDelCuaderno', () => {
   it('marca y reconoce los PDC para otros sin perder el formato', () => {
-    expect(conDestino(null, 'mios')).toBeNull()
+    expect(conDestino(null, 'mios')).toEqual({ destino: 'cuaderno' })
+    expect(conDestino(null, '')).toBeNull()
     expect(conDestino(null, 'otro')).toEqual({ destino: 'otro' })
     expect(conDestino({ id: 'globalizado' }, 'otro')).toEqual({ id: 'globalizado', destino: 'otro' })
-    expect(conDestino({ id: 'x', destino: 'otro' }, 'mios')).toEqual({ id: 'x' })
+    expect(conDestino({ id: 'x', destino: 'otro' }, 'mios', 'u2')).toEqual({ id: 'x', destino: 'cuaderno', unidad: 'u2' })
+    expect(conDestino({ id: 'x', destino: 'cuaderno', unidad: 'u2' }, '')).toEqual({ id: 'x' })
     expect(esParaOtro({ formato_salida: { destino: 'otro' } })).toBe(true)
     expect(esParaOtro({ formato_salida: null })).toBe(false)
   })
@@ -38,10 +43,13 @@ describe('pdcsDelCuaderno', () => {
     expect(porFijar(planes, { ...nuevos, 'g|t1|3': 'x' }, (p) => p.id === 'vacio')).toEqual({})
   })
 
-  it('ofrece uno más nuevo sólo si es propio', () => {
+  it('ofrece uno más nuevo sólo si es del cuaderno', () => {
     const fijado = { id: 'a', created_at: '2026-10-01' }
-    expect(masNuevoQueElFijado(fijado, { id: 'b', created_at: '2026-11-01' })?.id).toBe('b')
-    expect(masNuevoQueElFijado(fijado, { id: 'b', created_at: '2026-09-01' })).toBeNull()
+    const delCuaderno = { formato_salida: { destino: 'cuaderno' } }
+    expect(masNuevoQueElFijado(fijado, { id: 'b', created_at: '2026-11-01', ...delCuaderno })?.id).toBe('b')
+    expect(masNuevoQueElFijado(fijado, { id: 'b', created_at: '2026-09-01', ...delCuaderno })).toBeNull()
+    // Uno suelto (sin marca) no se ofrece como reemplazo.
+    expect(masNuevoQueElFijado(fijado, { id: 'b', created_at: '2026-11-01' })).toBeNull()
     expect(
       masNuevoQueElFijado(fijado, {
         id: 'b',
@@ -49,5 +57,27 @@ describe('pdcsDelCuaderno', () => {
         formato_salida: { destino: 'otro' },
       }),
     ).toBeNull()
+  })
+
+  it('separa las dos líneas: el cuaderno y lo demás (dueño, 30-12-2026)', () => {
+    const cuaderno = { id: 'c', formato_salida: { destino: 'cuaderno', unidad: 'u1' } }
+    const prueba = { id: 'p', formato_salida: { destino: 'cuaderno', unidad: 'u2' } }
+    const sinUnidad = { id: 's', formato_salida: { destino: 'cuaderno' } }
+    const suelto = { id: 'x', formato_salida: null }
+    const otro = { id: 'o', formato_salida: { destino: 'otro' } }
+    expect(esDeEsteCuaderno(cuaderno, 'u1')).toBe(true)
+    // El de la «U.E. de Prueba» no entra al cuaderno de verdad.
+    expect(esDeEsteCuaderno(prueba, 'u1')).toBe(false)
+    expect(esDeEsteCuaderno(sinUnidad, 'u1')).toBe(true)
+    // Ni el suelto ni el hecho para otro entran solos.
+    expect(esDeEsteCuaderno(suelto, 'u1')).toBe(false)
+    expect(esDeEsteCuaderno(otro, 'u1')).toBe(false)
+    expect(esSuelto(suelto)).toBe(true)
+    expect(esSuelto(otro)).toBe(false)
+    expect(lineaDelPDC(cuaderno)).toBe('cuaderno')
+    expect(lineaDelPDC(otro)).toBe('otros')
+    expect(lineaDelPDC(suelto)).toBe('otros')
+    // Uno de antes que el cuaderno ya usa va en la línea del cuaderno.
+    expect(lineaDelPDC(suelto, new Set(['x']))).toBe('cuaderno')
   })
 })

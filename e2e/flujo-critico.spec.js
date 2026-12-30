@@ -181,7 +181,7 @@ test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   const destino = page.getByText('¿Para quién es este PDC?')
   await expect(nivel.or(destino)).toBeVisible()
   if (await destino.isVisible())
-    await page.getByRole('button', { name: /Para otra persona/ }).click()
+    await page.getByRole('button', { name: /Para un colega/ }).click()
   await expect(nivel).toBeVisible()
   await page.getByRole('button', { name: /Secundaria/ }).click()
   await expect(page.getByText('¿Qué área vas a planificar?')).toBeVisible()
@@ -196,7 +196,7 @@ test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   // final en vez de saltar de pregunta (24-11-2026).
   for (let i = 0; i < 5 && !(await temas.isVisible()); i++) {
     if (await destino.isVisible()) {
-      await page.getByRole('button', { name: /Para otra persona/ }).click()
+      await page.getByRole('button', { name: /Para un colega/ }).click()
       await page.waitForTimeout(400)
       continue
     }

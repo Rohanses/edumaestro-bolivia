@@ -1,4 +1,4 @@
-import { DESTINO_OTRO, esParaOtro } from './pdcsDelCuaderno.js'
+import { DESTINO_OTRO, esParaCuaderno, esParaOtro } from './pdcsDelCuaderno.js'
 
 /**
  * Convierte un PDC guardado (formato de BD) en el borrador del editor NuevoPDC
@@ -99,7 +99,10 @@ export function clonarPDCComoBorrador(
     maestro: pdcGuardado.maestro || '',
     // Para quién es (lib/pdcsDelCuaderno.js): el mismo PDC lo conserva; un
     // clon vuelve a preguntarlo, puede ser para otra persona.
-    ...(reemplazar ? { destino: esParaOtro(pdcGuardado) ? DESTINO_OTRO : 'mios' } : {}),
+    // Uno suelto sigue suelto (sin destino): se vuelve a preguntar.
+    ...(reemplazar
+      ? { destino: esParaOtro(pdcGuardado) ? DESTINO_OTRO : esParaCuaderno(pdcGuardado) || desdeCuaderno ? 'mios' : '' }
+      : {}),
   }
 
   localStorage.setItem(
