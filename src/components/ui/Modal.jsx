@@ -1,4 +1,5 @@
 import { useEffect, useId } from 'react'
+import { Buho } from '../buho/Buho.jsx'
 
 const ANCHO_POR_SIZE = {
   sm: 'max-w-sm',
@@ -10,7 +11,20 @@ const ANCHO_POR_SIZE = {
   full: 'max-w-[95vw]',
 }
 
-export default function Modal({ open, onClose, title, children, footer, size = 'md' }) {
+/**
+ * `buho`: el panel con el estilo «Conversación con el búho» (fondo violeta a
+ * durazno, el título lo dice el búho en su burbuja). Sin blur: en un Android de
+ * gama media el backdrop-filter de `glass` sobre una hoja entera se nota.
+ */
+export default function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  size = 'md',
+  buho = false,
+}) {
   const tituloId = useId()
 
   useEffect(() => {
@@ -48,10 +62,23 @@ export default function Modal({ open, onClose, title, children, footer, size = '
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? tituloId : undefined}
-        className={`glass glass-strong animar-entrada relative flex max-h-[calc(100dvh-2rem)] w-full flex-col ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md} rounded-2xl`}
+        className={`${buho ? 'chat-buho rounded-[28px]' : 'glass glass-strong rounded-2xl'} animar-entrada relative flex max-h-[calc(100dvh-2rem)] w-full flex-col ${ANCHO_POR_SIZE[size] ?? ANCHO_POR_SIZE.md}`}
       >
-        <div className="flex items-start justify-between p-6 pb-4">
-          {title && (
+        <div
+          className={`flex items-start justify-between ${buho ? 'gap-2 p-4 pb-3 sm:p-6 sm:pb-4' : 'p-6 pb-4'}`}
+        >
+          {title && buho && (
+            <div className="flex min-w-0 items-end gap-2">
+              <Buho tamano={40} />
+              <h2
+                id={tituloId}
+                className="burbuja-del-buho buho-tinta min-w-0 px-4 py-2.5 text-[17px] font-extrabold leading-snug"
+              >
+                {title}
+              </h2>
+            </div>
+          )}
+          {title && !buho && (
             <h2 id={tituloId} className="text-lg font-semibold text-slate-900">
               {title}
             </h2>
@@ -75,11 +102,17 @@ export default function Modal({ open, onClose, title, children, footer, size = '
         </div>
         {/* El cuerpo es lo unico que se desplaza: asi el `footer` —las acciones—
             se queda SIEMPRE a la vista, que es lo que en movil no ocurria. */}
-        <div className={`min-h-0 flex-1 overflow-y-auto px-6 ${footer ? '' : 'pb-6'}`}>
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto ${buho ? 'px-3 sm:px-6' : 'px-6'} ${footer ? '' : 'pb-6'}`}
+        >
           {children}
         </div>
         {footer && (
-          <div className="shrink-0 border-t border-border px-6 py-4">{footer}</div>
+          <div
+            className={`shrink-0 ${buho ? 'px-4 py-3 sm:px-6 sm:py-4' : 'border-t border-border px-6 py-4'}`}
+          >
+            {footer}
+          </div>
         )}
       </div>
     </div>

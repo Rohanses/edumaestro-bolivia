@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 import Modal from './ui/Modal.jsx'
-import Button from './ui/Button.jsx'
 import SelectorOrientacion from './SelectorOrientacion.jsx'
 import { useCarga } from '../hooks/useCarga.js'
 
@@ -65,28 +64,36 @@ export default function VistaPreviaDocx({
       onClose={onClose}
       title={titulo}
       size="full"
+      buho
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <p className="hidden text-xs text-slate-500 sm:mr-auto sm:block">
+          <p className="buho-suave hidden text-xs font-semibold sm:mr-auto sm:block">
             Es el documento tal como se va a descargar. Revísalo antes de bajarlo.
           </p>
-          <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
+          <button type="button" onClick={onClose} className="arcilla w-full px-6 sm:w-auto">
             ← Volver al editor
-          </Button>
-          <Button onClick={onConfirmar} className="w-full sm:w-auto" disabled={loading}>
+          </button>
+          <button
+            type="button"
+            onClick={onConfirmar}
+            disabled={loading}
+            className="arcilla-principal w-full px-6 text-lg sm:w-auto"
+          >
             ⬇️ Descargar .docx
-          </Button>
+          </button>
         </div>
       }
     >
       {onCambiarOrientacion && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
-          <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} />
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <SelectorOrientacion valor={orientacion} onCambiar={onCambiarOrientacion} buho />
         </div>
       )}
 
       {loading && (
-        <p className="py-10 text-center text-sm text-slate-500">Preparando el documento…</p>
+        <p className="buho-suave py-10 text-center text-sm font-semibold">
+          Preparando el documento…
+        </p>
       )}
       {error && (
         <p className="py-10 text-center text-sm text-danger">
@@ -95,7 +102,7 @@ export default function VistaPreviaDocx({
       )}
 
       {/* La hoja se dibuja a su tamaño real; en pantalla chica se desplaza. */}
-      <div className={`overflow-auto rounded-xl bg-slate-300/40 p-4 ${data ? '' : 'hidden'}`}>
+      <div className={`tarjeta-buho overflow-auto p-2 sm:p-4 ${data ? '' : 'hidden'}`}>
         <div ref={contenedor} className="mx-auto w-fit" />
       </div>
     </Modal>
