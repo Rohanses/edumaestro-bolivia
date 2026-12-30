@@ -54,6 +54,32 @@ const BANCOS = [
     cargar: () => import('./inglesSecundaria.js').then((m) => m.SENTIDO_INGLES_SECUNDARIA),
   },
   {
+    area: /^educacion fisica/,
+    cargar: () =>
+      import('./educacionFisicaSecundaria.js').then((m) => m.SENTIDO_EDUCACION_FISICA_SECUNDARIA),
+  },
+  {
+    area: /^educacion musical/,
+    cargar: () => import('./musicaSecundaria.js').then((m) => m.SENTIDO_MUSICA_SECUNDARIA),
+  },
+  {
+    area: /^artes plasticas/,
+    cargar: () => import('./artesSecundaria.js').then((m) => m.SENTIDO_ARTES_SECUNDARIA),
+  },
+  {
+    area: /^tecnica tecnologica/,
+    cargar: () => import('./tecnicaSecundaria.js').then((m) => m.SENTIDO_TECNICA_SECUNDARIA),
+  },
+  {
+    area: /^cosmovisiones/,
+    cargar: () =>
+      import('./cosmovisionesSecundaria.js').then((m) => m.SENTIDO_COSMOVISIONES_SECUNDARIA),
+  },
+  {
+    area: /^valores/,
+    cargar: () => import('./valoresSecundaria.js').then((m) => m.SENTIDO_VALORES_SECUNDARIA),
+  },
+  {
     area: /^quimica/,
     cargar: () => import('./quimicaSecundaria.js').then((m) => m.SENTIDO_QUIMICA_SECUNDARIA),
   },
