@@ -41,6 +41,8 @@ import {
  *    maestro elige uno y lo usa como quiera (decisión del usuario, 29-12-2026,
  *    «ambos y elegible»): onMiniProyecto(id) suma su fase a la Producción y
  *    onFichaMiniProyecto(id) baja la hoja aparte
+ *  - areasConOficios: las áreas (Secundaria) que tienen ficha de oficios y
+ *    carreras; onFichaOficios(area) la baja (lib/sentido/oficiosPorArea.js)
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -73,6 +75,8 @@ export default function VistaPreviaPDC({
   miniProyectos = [],
   onMiniProyecto = null,
   onFichaMiniProyecto = null,
+  areasConOficios = [],
+  onFichaOficios = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -441,6 +445,30 @@ export default function VistaPreviaPDC({
                 Hoja aparte para el curso
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Oficios y carreras: una hoja aparte para orientar (Ley 070, BTH), no
+          parte del PDC. */}
+      {areasConOficios.length > 0 && onFichaOficios && (
+        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <p className="text-slate-700">
+            <span aria-hidden="true">🧰 </span>
+            ¿En qué trabajan quienes usan esta materia? Una hoja para el curso con oficios de
+            Bolivia y las carreras técnicas del BTH que siguen ese camino.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {areasConOficios.map((area) => (
+              <button
+                key={area}
+                type="button"
+                onClick={() => onFichaOficios(area)}
+                className="rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Oficios y carreras · {area}
+              </button>
+            ))}
           </div>
         </div>
       )}
