@@ -2310,6 +2310,720 @@ exp(
   ),
 )
 
+// ═══════ Retos para hacer en casa (dueño, 30-12-2026: «todo haciendo») ═══════
+// Sociales, Inglés, Técnica y Valores: cada tema que sólo tenía preguntas lleva
+// un reto con la familia. El adulto acompaña; nada se sube ni se guarda.
+const R = (g, area, en, id, emoji, nombre, consigna, pasos, papa) =>
+  act(g, area, en, id, emoji, nombre, 'reto', consigna, { pasos, papa })
+// ── Ciencias Sociales ──
+R(
+  1,
+  'cs',
+  [0, 0],
+  'reto-arbol-familia',
+  '👨‍👩‍👧',
+  'El árbol de mi familia',
+  'Dibuja a tu familia y lo que hace cada uno.',
+  'Dibuja un árbol grande en una hoja.|En cada rama, dibuja a una persona de tu familia.|Pregunta a cada uno qué hace en casa y anótalo con ayuda.|Muéstrale el árbol a tu familia.',
+  'Ayude a escribir los nombres. Todas las familias son distintas: dibujen a quienes viven con el niño.',
+)
+R(
+  1,
+  'cs',
+  [0, 1],
+  'reto-mapa-casa',
+  '🏠',
+  'El mapa de mi casa',
+  'Dibuja tu casa y los servicios que tiene.',
+  'Camina por tu casa con un adulto.|Busca dónde llega el agua, la luz y dónde va la basura.|Dibuja tu casa con esos lugares.|Pregunta a un abuelo cómo era antes, sin esos servicios.',
+  'Converse sobre cómo era la vida antes del agua potable o la luz en su comunidad.',
+)
+R(
+  1,
+  'cs',
+  [1, 0],
+  'reto-costumbre',
+  '🎉',
+  'Una costumbre de mi familia',
+  'Aprende una costumbre de tu comunidad.',
+  'Pregunta a un abuelo o abuela una costumbre o fiesta de tu comunidad.|Pregunta qué se hace, qué se come y qué se canta.|Dibuja esa costumbre.|Cuéntasela a otra persona de la familia.',
+  'Comparta una tradición que usted vivió de niño.',
+)
+R(
+  1,
+  'cs',
+  [1, 1],
+  'reto-camino-seguro',
+  '🚸',
+  'Mi camino seguro',
+  'Conoce los lugares y personas seguras.',
+  'Con un adulto, camina de tu casa a la tienda o a la escuela.|Mira dónde se cruza la calle y dónde hay peligro.|Aprende el nombre y el número de un adulto de confianza.|Repite: «Si me pierdo, busco a un policía o a una señora con niños».',
+  'Ayude a memorizar el número de teléfono de un familiar.',
+)
+R(
+  1,
+  'cs',
+  [2, 0],
+  'reto-oficios',
+  '🧑‍🌾',
+  'Los trabajos de mi barrio',
+  'Descubre cómo trabaja la gente cerca de tu casa.',
+  'Sal a caminar con un adulto.|Cuenta cuántos trabajos ves: vendedor, chofer, albañil, agricultor…|Pregunta a uno qué hace en su trabajo.|Dibuja el trabajo que más te gustó y el transporte que usa.',
+  'Salude y pida permiso antes de que el niño pregunte.',
+)
+R(
+  2,
+  'cs',
+  [0, 0],
+  'reto-tareas-casa',
+  '🧹',
+  'Todos ayudamos en casa',
+  'Repartan las tareas de la casa entre todos.',
+  'Hagan una lista de las tareas: cocinar, lavar, barrer, cuidar plantas.|Escriban quién hace cada una.|Vean si alguien hace demasiado.|Repartan de nuevo para que todos ayuden, niños y niñas, hombres y mujeres.',
+  'Las tareas de la casa son de todos, no sólo de las mujeres.',
+)
+R(
+  2,
+  'cs',
+  [0, 1],
+  'reto-entrevista-abuelo',
+  '👴',
+  'Entrevista a un mayor',
+  'Descubre cómo era tu comunidad antes.',
+  'Busca a un abuelo, abuela o vecino mayor.|Pregúntale: ¿cómo era la comunidad cuando eras niño?|Pregúntale: ¿qué cambió?|Dibuja el antes y el ahora.',
+  'Ayude a formular las preguntas y a escuchar con respeto.',
+)
+R(
+  2,
+  'cs',
+  [1, 0],
+  'reto-instituciones',
+  '🏛️',
+  'Los lugares que nos ayudan',
+  'Conoce las instituciones de tu municipio.',
+  'Con un adulto, busca en tu barrio: posta de salud, escuela, policía, alcaldía.|Dibuja cada lugar.|Escribe al lado para qué sirve.|Pregunta cómo llega la gente: a pie, en micro, en bicicleta.',
+  'Puede hacerlo en un paseo o recordando los lugares que conocen.',
+)
+R(
+  2,
+  'cs',
+  [1, 1],
+  'reto-saludos',
+  '👋',
+  'Saludo en otro idioma',
+  'Aprende a saludar como en otros pueblos de Bolivia.',
+  'Aprende a saludar en quechua: «Imaynalla».|En aymara: «Kamisaki».|En guaraní: «Mba’éichapa».|Saluda a tu familia en los tres idiomas.',
+  'Si en su familia hablan un idioma originario, enseñe al niño un saludo y una palabra más.',
+)
+R(
+  2,
+  'cs',
+  [2, 0],
+  'reto-ayni',
+  '🤝',
+  'Hagamos ayni',
+  'Ayuda y recibe ayuda, como en el ayni.',
+  'Elige a un vecino o familiar que necesite ayuda.|Ayúdale en algo sencillo: regar, barrer, cargar.|Otro día, esa persona te ayuda a ti.|Conversen: así se trabaja en comunidad.',
+  'El ayni es ayuda que se devuelve. La minka y la faena son trabajos de todos para la comunidad.',
+)
+R(
+  3,
+  'cs',
+  [0, 0],
+  'reto-eleccion',
+  '🗳️',
+  'Elección en la familia',
+  'Elijan con votos, como en democracia.',
+  'Propongan dos o tres opciones: qué cocinar el domingo o qué juego jugar.|Cada uno escribe su voto en un papelito, en secreto.|Cuenten los votos.|Gana la mayoría y todos lo respetan.',
+  'Explique que así se eligen autoridades del municipio.',
+)
+R(
+  3,
+  'cs',
+  [0, 1],
+  'reto-producto-provincia',
+  '🌽',
+  'Lo que produce mi provincia',
+  'Descubre qué se produce cerca de ti.',
+  'Revisa con un adulto los alimentos de la cocina.|Pregunta cuáles se producen en tu provincia o departamento.|Dibuja un mapa sencillo con esos productos.|Agrega un lugar cultural o turístico que conozcas.',
+  'En el mercado se puede preguntar de dónde vienen los productos.',
+)
+R(
+  3,
+  'cs',
+  [1, 0],
+  'reto-fecha-civica',
+  '📅',
+  'El calendario cívico de mi casa',
+  'Marca las fechas importantes del departamento.',
+  'Busca un calendario.|Con un adulto, marca la fecha cívica de tu departamento.|Pregunta qué se recuerda ese día.|Dibuja cómo se celebra.',
+  'Cada departamento tiene su fecha; puede buscarla juntos.',
+)
+R(
+  3,
+  'cs',
+  [1, 1],
+  'reto-dialogo',
+  '🗣️',
+  'Resolver hablando',
+  'Practica cómo arreglar un problema con diálogo.',
+  'Piensen en una pelea que tuvieron en casa.|Cada uno cuenta qué sintió, sin gritar ni interrumpir.|Busquen juntos una solución.|Escriban la solución en un papel y pónganla en la pared.',
+  'Dé el ejemplo hablando con calma.',
+)
+R(
+  3,
+  'cs',
+  [2, 1],
+  'reto-recursos',
+  '♻️',
+  'Recursos que se acaban y que vuelven',
+  'Separa los recursos de tu casa.',
+  'Busca en tu casa cosas hechas de: madera, metal, plástico, papel, lana.|Separa las que vienen de recursos renovables (árboles, animales) y no renovables (minerales, petróleo).|Elige una forma de ahorrar uno de ellos.',
+  'Hablen de algún pueblo originario de su región y cómo cuida sus recursos.',
+)
+R(
+  4,
+  'cs',
+  [0, 0],
+  'reto-guia-turistica',
+  '🗺️',
+  'Guía turística de mi departamento',
+  'Prepara una mini guía de tu departamento.',
+  'Elige tres lugares de tu departamento que conozcas o quieras conocer.|Dibuja cada uno y escribe por qué vale la pena visitarlo.|Pregunta en casa cuál es la autoridad que gobierna el departamento.|Presenta tu guía a la familia.',
+  'Pueden usar fotos o recuerdos de viajes.',
+)
+R(
+  4,
+  'cs',
+  [0, 1],
+  'reto-adulto-confianza',
+  '🛡️',
+  'Mi red de confianza',
+  'Sabe a quién pedir ayuda.',
+  'Dibuja tu mano.|En cada dedo escribe el nombre de un adulto de confianza.|Memoriza el número de uno de ellos.|Conversen: si alguien te hace daño o te da miedo, se lo dices a uno de ellos.',
+  'Escuche sin juzgar. La línea gratuita de ayuda a la niñez existe en su municipio: averigüe el número.',
+)
+R(
+  4,
+  'cs',
+  [0, 2],
+  'reto-cadena-producto',
+  '🏭',
+  'Del campo a mi mesa',
+  'Sigue el camino de un producto.',
+  'Elige un producto: pan, leche o ropa.|Dibuja en tres cuadros: de dónde sale (primario), cómo se transforma (secundario) y cómo llega a ti (terciario).|Pregunta en casa quién trabaja en cada paso.',
+  'Ejemplo: trigo (agricultor), pan (panadero), tienda (vendedor).',
+)
+R(
+  4,
+  'cs',
+  [1, 0],
+  'reto-historia-familia',
+  '✊',
+  'La historia que vivió mi familia',
+  'Pregunta qué recuerda tu familia de las luchas sociales.',
+  'Pregunta a un adulto si recuerda la Guerra del Agua (2000), la Guerra del Gas (2003) o la Marcha Indígena (1990).|Pregúntale qué pasó y por qué la gente se organizó.|Escribe tres frases con lo que te contó.',
+  'Cuente lo que recuerde o lo que le contaron. Está bien tener opiniones distintas.',
+)
+R(
+  4,
+  'cs',
+  [2, 0],
+  'reto-migracion',
+  '🧳',
+  '¿De dónde viene mi familia?',
+  'Descubre si tu familia migró.',
+  'Pregunta dónde nacieron tus papás y tus abuelos.|Marca esos lugares en un mapa de Bolivia (dibujado o impreso).|Pregunta por qué se mudaron, si lo hicieron.|Cuenta a tu familia el viaje de tus antepasados.',
+  'Muchas familias migraron del campo a la ciudad o entre tierras altas y bajas.',
+)
+R(
+  4,
+  'cs',
+  [2, 1],
+  'reto-no-confio',
+  '🚫',
+  'No acepto lo que me da un desconocido',
+  'Practica qué hacer si un desconocido te ofrece algo.',
+  'Jueguen: el adulto hace de desconocido y ofrece un dulce o un trabajo fácil.|Practica decir «No, gracias» y alejarte.|Practica contarlo enseguida a un adulto de confianza.|Hablen de no dar datos personales por internet.',
+  'La trata de personas engaña con ofertas de trabajo o regalos. Practicar ayuda a reaccionar.',
+)
+R(
+  5,
+  'cs',
+  [0, 0],
+  'reto-mapa-perdidas',
+  '🗺️',
+  'El mapa de Bolivia que cambió',
+  'Dibuja cómo cambió el territorio.',
+  'Busca un mapa de Bolivia en 1825 y uno de hoy (en un libro o en internet con un adulto).|Calca o dibuja los dos.|Pinta lo que se perdió y escribe en qué guerra o tratado: Pacífico (Litoral), Acre, Chaco.|Comenta con tu familia qué significó perder el mar.',
+  'Ayude a buscar los mapas en fuentes confiables.',
+)
+R(
+  5,
+  'cs',
+  [0, 1],
+  'reto-tiwanaku',
+  '🗿',
+  'Construye una puerta de Tiwanaku',
+  'Haz con cartón una pieza de una cultura antigua.',
+  'Mira una foto de la Puerta del Sol de Tiwanaku.|Recorta un rectángulo de cartón.|Dibuja la figura del centro y los dibujos alrededor.|Escribe detrás: dónde está y qué cultura la hizo.',
+  'Hablen también de los mojos y sus lomas, y de los caminos incas.',
+)
+R(
+  5,
+  'cs',
+  [1, 0],
+  'reto-linea-colonia',
+  '⏳',
+  'Línea del tiempo de la colonia',
+  'Ordena los hechos en una cuerda.',
+  'Escribe en papelitos: llegada de los españoles, fundación de Potosí, la mita, rebelión de Túpac Katari, independencia.|Cuelga una cuerda y pon los papelitos en orden con ganchos.|Explica la línea a tu familia.',
+  'Túpac Katari y Bartolina Sisa cercaron La Paz en 1781.',
+)
+R(
+  5,
+  'cs',
+  [1, 1],
+  'reto-acta-independencia',
+  '📜',
+  'Escribe un acta como en 1825',
+  'Imagina que firmas la independencia.',
+  'Averigua dónde y cuándo se fundó Bolivia (Chuquisaca, 6 de agosto de 1825).|Escribe un acta corta: qué se decide y por qué.|Firma con tu familia como si fueran diputados.',
+  'Hablen de Juana Azurduy y de las republiquetas.',
+)
+R(
+  5,
+  'cs',
+  [2, 0],
+  'reto-lideresa',
+  '👩‍⚖️',
+  'Una mujer que cambió la historia',
+  'Investiga a una lideresa boliviana.',
+  'Elige una: Bartolina Sisa, Juana Azurduy, Domitila Chungara u otra.|Busca con un adulto tres datos de su vida.|Dibújala y escribe su frase o su lucha.|Presenta su historia en casa.',
+  'Puede elegir también una lideresa de su comunidad.',
+)
+R(
+  5,
+  'cs',
+  [2, 1],
+  'reto-constitucion-casa',
+  '⚖️',
+  'La constitución de mi casa',
+  'Escriban derechos y deberes de la familia.',
+  'Lean juntos un artículo de la Constitución sobre los derechos de la niñez.|Escriban tres derechos de cada miembro de la casa.|Escriban tres deberes de cada uno.|Fírmenla y péguenla en la pared.',
+  'Los derechos van con deberes: eso también dice la Constitución.',
+)
+R(
+  6,
+  'cs',
+  [0, 1],
+  'reto-tratados',
+  '🤝',
+  'Los tratados que costaron territorio',
+  'Arma una tabla de pérdidas territoriales.',
+  'Haz una tabla: territorio, año, con quién, guerra o tratado.|Busca con un adulto los datos del Acre, el Litoral, el Chaco y otros.|Colorea en un mapa cada territorio con un color.',
+  'Use un libro de texto o fuentes oficiales.',
+)
+R(
+  6,
+  'cs',
+  [1, 0],
+  'reto-1952',
+  '⛏️',
+  'Lo que cambió en 1952',
+  'Pregunta qué cambió con la Revolución Nacional.',
+  'Aprende tres medidas de 1952: voto universal, reforma agraria, nacionalización de las minas.|Pregunta a un abuelo si sus padres votaron por primera vez o recibieron tierra.|Escribe una noticia de periódico de esa época.',
+  'Si la familia tiene recuerdos de las dictaduras, puede contarlos con cuidado.',
+)
+R(
+  6,
+  'cs',
+  [1, 1],
+  'reto-acoso',
+  '🛑',
+  'Un plan contra el bullying',
+  'Piensa qué hacer si ves acoso.',
+  'Conversen: ¿qué es el bullying?|Escribe tres cosas que puedes hacer si lo ves: no reír, acompañar al que sufre, avisar a un adulto.|Escribe una regla de seguridad vial que cumplas al ir al colegio.|Comparte tu plan con la familia.',
+  'Pregunte con calma si el niño vivió algo así y escúchelo.',
+)
+R(
+  6,
+  'cs',
+  [2, 0],
+  'reto-asamblea',
+  '🙋',
+  'Una asamblea en casa',
+  'Practica la democracia participativa y comunitaria.',
+  'Elijan un tema de la casa para decidir.|Una persona dirige; todos piden la palabra.|Primero buscan consenso, como en la democracia comunitaria.|Si no hay acuerdo, votan, como en la representativa.',
+  'Explique la diferencia entre votar, participar y decidir en comunidad.',
+)
+// ── Inglés ──
+R(
+  4,
+  'ing',
+  [0, 0],
+  'reto-i-can',
+  '💪',
+  'I can, I can’t',
+  'Muestra en inglés lo que puedes hacer.',
+  'Elige cinco acciones: jump, run, sing, swim, dance.|Hazlas frente a tu familia y di: «I can jump».|Si no puedes, di: «I can’t swim».|Ahora pregunta a otro: «Can you dance?».',
+  'No importa la pronunciación perfecta: importa decirlo en voz alta.',
+)
+R(
+  4,
+  'ing',
+  [1, 0],
+  'reto-my-day',
+  '⏰',
+  'My day',
+  'Cuenta tu día en inglés.',
+  'Dibuja tres cosas que haces cada día.|Escribe debajo: «I wake up», «I go to school», «I play».|Agrega «my»: «my bed», «my school».|Léelo en voz alta a tu familia.',
+  'Repita las frases con el niño.',
+)
+R(
+  5,
+  'ing',
+  [1, 0],
+  'reto-market',
+  '🛒',
+  'At the market',
+  'Juega a comprar en inglés.',
+  'Arma una tienda con cosas de la cocina.|Uno vende y otro compra: «How much is it?» «It’s five bolivianos».|Di tu nombre y tu edad al vendedor: «My name is…, I am … years old».|Cambien de papel.',
+  'Pueden usar monedas de verdad o de papel.',
+)
+R(
+  5,
+  'ing',
+  [2, 0],
+  'reto-yesterday',
+  '📖',
+  'Yesterday I…',
+  'Cuenta en pasado lo que hiciste ayer.',
+  'Piensa en tres cosas que hiciste ayer.|Escríbelas en pasado: «I played», «I visited», «I watched».|Agrega un hecho de la historia de Bolivia: «Bolivia was founded in 1825».|Léelas en voz alta.',
+  'Los verbos regulares terminan en -ed en pasado.',
+)
+R(
+  6,
+  'ing',
+  [2, 0],
+  'reto-diary',
+  '📔',
+  'My diary',
+  'Escribe tu diario en inglés tres días.',
+  'Cada noche escribe dos frases: «Today I was happy», «We were at home».|Usa «was» con I, he, she; «were» con we, you, they.|Al tercer día, léele tu diario a alguien.',
+  'Si no sabe una palabra, búsquela con el niño en un diccionario.',
+)
+// ── Técnica Tecnológica ──
+R(
+  1,
+  'tec',
+  [0, 0],
+  'reto-origami',
+  '🐸',
+  'La rana de papel',
+  'Haz una figura de origami.',
+  'Toma una hoja cuadrada.|Dóblala por la mitad y vuelve a abrirla.|Con un adulto, sigue los dobleces de la rana saltarina.|Hazla saltar apretando la colita.',
+  'Hay muchos videos de «rana de origami». Guarde las tijeras lejos de los chiquitos.',
+)
+R(
+  1,
+  'tec',
+  [1, 0],
+  'reto-herramientas-casa',
+  '🔧',
+  'Las herramientas de mi casa',
+  'Conoce y cuida las herramientas.',
+  'Con un adulto, busca tres herramientas de la cocina y tres del patio o la chacra.|Pregunta para qué sirve cada una.|Pregunta cuál es peligrosa y cómo se guarda.|Dibújalas en dos columnas: cocina y chacra.',
+  'Que el niño sólo mire y señale las herramientas con filo.',
+)
+R(
+  2,
+  'tec',
+  [0, 0],
+  'reto-tecnologia-abuela',
+  '🧺',
+  'La tecnología de los abuelos',
+  'Descubre una técnica de nuestros pueblos.',
+  'Pregunta a un mayor cómo se hacía algo antes: tejer, guardar papa (chuño), hacer adobe.|Pide que te muestre o te explique los pasos.|Dibuja los pasos en orden.',
+  'Las tecnologías propias también son tecnología.',
+)
+R(
+  2,
+  'tec',
+  [1, 0],
+  'reto-robot-reciclado',
+  '🤖',
+  'Mi robot reciclado',
+  'Construye un robot con cajas.',
+  'Junta cajas, tapas y botellas limpias.|Arma el cuerpo, la cabeza y los brazos con cinta.|Ponle un nombre.|Escribe en la computadora o en un papel qué sabe hacer tu robot.',
+  'Si tienen computadora, ayude a abrir un procesador de textos para escribir.',
+)
+R(
+  2,
+  'tec',
+  [2, 0],
+  'reto-reglas-internet',
+  '🔐',
+  'Reglas para usar internet',
+  'Hagan un acuerdo de internet en familia.',
+  'Escriban juntos tres reglas: con quién hablo, cuánto tiempo, qué no comparto.|Prueben una videollamada con un familiar conocido.|Peguen las reglas cerca del celular o la computadora.',
+  'Nunca compartir dirección, fotos ni contraseñas con desconocidos.',
+)
+R(
+  3,
+  'tec',
+  [0, 0],
+  'reto-adobe',
+  '🧱',
+  'Un mini adobe',
+  'Haz un ladrillo de barro como nuestros pueblos.',
+  'Mezcla tierra, un poco de agua y paja o pasto seco.|Llena una cajita de fósforos con la mezcla.|Sácalo y déjalo secar al sol tres días.|Compáralo con uno sin paja: ¿cuál se rompe menos?',
+  'La paja hace más fuerte el adobe. Lávense las manos al terminar.',
+)
+R(
+  3,
+  'tec',
+  [2, 0],
+  'reto-videollamada',
+  '📹',
+  'Una videollamada segura',
+  'Aprende a usar una videollamada con cuidado.',
+  'Con un adulto, abre una aplicación de videollamada.|Llama a un familiar conocido.|Aprende a apagar la cámara y el micrófono.|Conversen: sólo llamo a gente que conozco.',
+  'Revise la configuración de privacidad junto al niño.',
+)
+R(
+  4,
+  'tec',
+  [0, 0],
+  'reto-telar',
+  '🧶',
+  'Un telar de cartón',
+  'Teje como en las tecnologías propias.',
+  'Corta un cartón y hazle cortes en dos lados.|Pasa lana de arriba abajo por los cortes.|Teje otra lana pasando por encima y por debajo.|Cambia de color para hacer franjas.',
+  'Use tijeras usted; el niño teje.',
+)
+R(
+  4,
+  'tec',
+  [1, 0],
+  'reto-circuito',
+  '💡',
+  'Un circuito con pila',
+  'Prende un foquito con una pila.',
+  'Consigan una pila de 1,5 V, un foquito de linterna y dos cables o papel aluminio.|Toca un polo de la pila con un cable y el otro polo con otro cable.|Junta los cables con el foquito.|Dibuja el circuito: pila, cables, foco.',
+  'Use sólo pilas pequeñas, nunca el enchufe de la pared.',
+)
+R(
+  4,
+  'tec',
+  [2, 0],
+  'reto-perfil-seguro',
+  '📱',
+  'Revisa la privacidad',
+  'Revisen juntos una red social.',
+  'Con un adulto, abran la configuración de privacidad de una red que use la familia.|Revisen quién puede ver las publicaciones.|Conversen qué no se publica: dirección, colegio, ubicación.|Escriban dos reglas para usar redes.',
+  'Muchas redes piden 13 años o más. Acompañe al niño.',
+)
+R(
+  5,
+  'tec',
+  [0, 0],
+  'reto-chuno',
+  '🥔',
+  'Cómo se hace el chuño',
+  'Conoce una técnica de conservación andina.',
+  'Pregunta a un mayor cómo se hace el chuño o la tunta.|Ordena los pasos: helar, pisar, secar.|Prueba en casa: congela una papa pequeña una noche y descongélala de día.|Mira cómo cambia.',
+  'El chuño es una tecnología para guardar alimento por años.',
+)
+R(
+  6,
+  'tec',
+  [0, 0],
+  'reto-sistema-riego',
+  '🚿',
+  'Un riego por goteo',
+  'Construye un riego como en la chacra.',
+  'Haz un agujerito en la tapa de una botella (que lo haga un adulto).|Llénala de agua y ponla boca abajo junto a una planta.|Mira cuánto tarda en vaciarse.|Compara con regar con jarra.',
+  'El goteo ahorra agua: así riegan muchas comunidades.',
+)
+R(
+  6,
+  'tec',
+  [1, 0],
+  'reto-semaforo-papel',
+  '🚦',
+  'Programa un semáforo',
+  'Escribe el programa de un semáforo.',
+  'Dibuja un semáforo con tres luces.|Escribe los pasos como un programa: «encender verde, esperar 5 segundos, apagar verde, encender amarillo…».|Pide a tu familia que haga de semáforo con papeles de colores siguiendo tu programa.',
+  'Así se piensa antes de programar con Arduino.',
+)
+// ── Valores, espiritualidades y religiones ──
+R(
+  1,
+  'val',
+  [1, 0],
+  'reto-dar-recibir',
+  '🎁',
+  'Dar y recibir',
+  'Practica la reciprocidad en casa.',
+  'Haz algo bueno por alguien de tu familia sin que te lo pidan.|Fíjate cómo se siente.|Cuando alguien haga algo por ti, dale las gracias y devuélvele un favor.',
+  'La reciprocidad es dar y recibir: el ayni empieza en casa.',
+)
+R(
+  1,
+  'val',
+  [2, 0],
+  'reto-amigo-nuevo',
+  '🤗',
+  'Incluyo a todos',
+  'Invita a jugar a alguien que está solo.',
+  'Piensa en un niño que juega solo en el barrio o la escuela.|Invítalo a jugar contigo.|Dibuja algo que te gusta de ti mismo.|Dibuja un lugar seguro y uno inseguro de tu barrio.',
+  'Converse sobre los lugares donde el niño se siente seguro.',
+)
+R(
+  2,
+  'val',
+  [0, 0],
+  'reto-cuidar-elementos',
+  '🌍',
+  'Cuido el agua, la tierra, el aire y el fuego',
+  'Haz algo por cada elemento.',
+  'Agua: cierra el grifo al cepillarte.|Tierra: planta una semilla o cuida una planta.|Aire: no quemes basura.|Fuego: aprende con un adulto a apagar un fósforo con cuidado.',
+  'En casa, niñas y niños hacen las mismas tareas: eso es equidad.',
+)
+R(
+  2,
+  'val',
+  [1, 0],
+  'reto-fiesta-cultura',
+  '🪅',
+  'Una fiesta de otra cultura',
+  'Conoce cómo celebran otros pueblos.',
+  'Pregunta en casa por una fiesta de otra región de Bolivia.|Busca cómo se celebra, qué ropa se usa y qué música.|Dibuja la fiesta.|Cuenta qué tiene de parecido con las fiestas de tu familia.',
+  'Respetar las ritualidades de otros es parte de la diversidad cultural.',
+)
+R(
+  3,
+  'val',
+  [0, 0],
+  'reto-acuerdos',
+  '📋',
+  'Nuestros acuerdos',
+  'Escriban las normas de la casa juntos.',
+  'Cada uno propone una norma justa para todos.|Escriban cinco normas en un cartel.|Escriban qué pasa si alguien no la cumple.|Fírmenlo todos.',
+  'Las normas acordadas se cumplen mejor que las impuestas.',
+)
+R(
+  3,
+  'val',
+  [1, 0],
+  'reto-ofrenda',
+  '🌼',
+  'Los símbolos de nuestras fiestas',
+  'Arma un cartel de símbolos de una fiesta.',
+  'Elige una fiesta: Todos Santos, Alasita, Carnaval u otra.|Pregunta qué significan sus objetos (t’antawawas, miniaturas, serpentinas…).|Dibújalos y escribe su significado.',
+  'Cada familia celebra a su manera: respete las distintas creencias.',
+)
+R(
+  4,
+  'val',
+  [0, 0],
+  'reto-semaforo-emocion',
+  '🚥',
+  'El semáforo de las emociones',
+  'Aprende a calmarte antes de actuar.',
+  'Rojo: cuando te enojes, para.|Amarillo: respira hondo tres veces y piensa.|Verde: di lo que sientes con calma.|Practica con tu familia una situación que te enoja.',
+  'Practicarlo en calma ayuda a usarlo cuando hay enojo.',
+)
+R(
+  4,
+  'val',
+  [1, 0],
+  'reto-vivir-bien',
+  '🌿',
+  'Un día de vivir bien',
+  'Cuida tu cuerpo, tu mente y tu espíritu.',
+  'Cuerpo: come una fruta y muévete 20 minutos.|Mente: lee o aprende algo nuevo.|Espíritu: agradece algo o pasa un rato en la naturaleza.|Al final del día, dibuja cómo te sentiste.',
+  'Hágalo junto al niño.',
+)
+R(
+  4,
+  'val',
+  [2, 0],
+  'reto-paz',
+  '🕊️',
+  'Un buzón de la paz',
+  'Arreglen problemas con palabras.',
+  'Hagan un buzón con una caja.|Cuando alguien tenga un problema, escribe un papel y lo pone en el buzón.|Una vez a la semana, léanlo y busquen una solución sin gritos.',
+  'Igualdad: todos pueden poner papeles, chicos y grandes.',
+)
+R(
+  5,
+  'val',
+  [0, 0],
+  'reto-justo',
+  '⚖️',
+  'Repartir con justicia',
+  'Practica la justicia social con un reparto.',
+  'Repartan algo en casa: fruta, tareas o tiempo de juego.|Primero repártanlo igual para todos.|Después piensen: ¿alguien necesita más? (el más chico, el que trabajó más).|Conversen qué es más justo.',
+  'La justicia no siempre es dar igual, sino dar lo que cada uno necesita.',
+)
+R(
+  5,
+  'val',
+  [1, 0],
+  'reto-ceremonia',
+  '🔥',
+  'Una ceremonia de mi país',
+  'Investiga una ceremonia de Bolivia.',
+  'Elige una: Año Nuevo Andino Amazónico (21 de junio), una ch’alla, una misa de fiesta patronal u otra.|Pregunta en casa qué se hace y por qué.|Dibújala y escribe qué bien común busca.',
+  'Hablen con respeto de todas las creencias.',
+)
+R(
+  5,
+  'val',
+  [2, 0],
+  'reto-mediador',
+  '🤲',
+  'Soy mediador',
+  'Ayuda a resolver un conflicto.',
+  'Cuando dos hermanos o amigos discutan, propone ayudar.|Pide que cada uno cuente su versión sin interrumpir.|Pregunta: ¿qué podemos hacer para que los dos estén bien?|Anota el acuerdo.',
+  'Si hay violencia, el niño debe pedir ayuda a un adulto, no mediar.',
+)
+R(
+  6,
+  'val',
+  [0, 0],
+  'reto-valores-pueblos',
+  '🏔️',
+  'Ama sua, ama llulla, ama qhilla',
+  'Practica tres valores de los pueblos andinos.',
+  'Aprende su significado: no seas ladrón, no seas mentiroso, no seas flojo.|Durante tres días, cumple uno cada día.|Anota cómo te fue.|Pregunta en casa por otros valores de los pueblos del Abya Yala.',
+  'Son principios de la Constitución (artículo 8).',
+)
+R(
+  6,
+  'val',
+  [1, 0],
+  'reto-honestidad',
+  '🪙',
+  'El reto de la honradez',
+  'Sé transparente toda una semana.',
+  'Si encuentras algo que no es tuyo, devuélvelo.|Si te equivocas, dilo tú primero.|Cuando sientas rabia o tristeza, nómbrala: «Estoy enojado porque…».|Al final de la semana, conversen cómo te fue.',
+  'Felicite cuando el niño diga la verdad aunque cueste.',
+)
+R(
+  6,
+  'val',
+  [2, 0],
+  'reto-diferente',
+  '🌈',
+  'Respeto lo diferente',
+  'Conoce a alguien distinto a ti.',
+  'Conversa con alguien de otra cultura, religión o edad.|Pregúntale qué es importante para él o ella.|Escribe tres cosas en las que son distintos y tres en las que se parecen.|Cuenta en casa qué aprendiste.',
+  'La tolerancia empieza por escuchar.',
+)
+
 export const JUEGOS_PRACTICA_PRI = lista.map((x) => x.juego)
 
 /**

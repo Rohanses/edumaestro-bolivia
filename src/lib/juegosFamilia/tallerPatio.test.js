@@ -23,7 +23,9 @@ describe('taller del patio', () => {
             juegoCiencia(j.ciencia).molde,
           )
       const ids = taller.flatMap((a) => a.juegos.map((j) => j.ciencia)).sort()
-      const esperados = JUEGOS_PRACTICA_PRI.filter((j) => j.grado === g)
+      const esperados = JUEGOS_PRACTICA_PRI.filter(
+        (j) => j.grado === g && AREAS_TALLER.includes(j.area) && j.molde !== 'reto',
+      )
         .map((j) => j.id)
         .sort()
       // Todas las prácticas del grado, y también los ritmos con palmadas.
