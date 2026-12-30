@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ICONOS, fechaCorta } from './iconosH.jsx'
 import { describirMovimiento } from '../lib/movimientosCreditos.js'
+import { Buho } from './buho/Buho.jsx'
 
 export function Icono({ d, className = 'h-5 w-5' }) {
   return (
@@ -66,7 +67,34 @@ export function ListaMovimientos({ movimientos, vacio }) {
  * colchón abajo; con `sinFlotante` no deja ese hueco. En el celular llega hasta los
  * bordes, como en la app del banco.
  */
-export function CabeceraAzul({ titulo, subtitulo, accion, sinFlotante = false, children }) {
+export function CabeceraAzul({
+  titulo,
+  subtitulo,
+  accion,
+  sinFlotante = false,
+  buho = false,
+  children,
+}) {
+  // Con el estilo del búho la cabecera es su saludo: el búho y su burbuja con
+  // el título, sobre el fondo de la pantalla (que ya es `.chat-buho`).
+  if (buho)
+    return (
+      <header className="pt-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-end gap-2">
+            <Buho tamano={52} />
+            <div className="burbuja-del-buho min-w-0 px-4 py-2.5">
+              <h1 className="buho-tinta text-xl font-extrabold leading-tight">{titulo}</h1>
+              {subtitulo && (
+                <p className="buho-suave mt-0.5 text-sm font-semibold leading-snug">{subtitulo}</p>
+              )}
+            </div>
+          </div>
+          {accion}
+        </div>
+        {children}
+      </header>
+    )
   return (
     <header
       className={`cabecera-inicio -mx-4 -mt-6 rounded-b-[28px] px-5 pt-5 md:mx-0 md:mt-0 md:rounded-3xl md:px-8 ${
