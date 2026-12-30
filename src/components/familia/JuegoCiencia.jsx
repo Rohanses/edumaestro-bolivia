@@ -5,6 +5,8 @@ import {
   armarCiencia,
   correrCamino,
 } from '../../lib/juegosFamilia/ciencias.js'
+import { marcarMirame, vioMirame } from '../../lib/juegosFamilia/explicaDibujo.js'
+import { ExplicaDibujo, Mirame } from './ExplicaDibujo.jsx'
 
 /** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
 function decir(texto, lang = 'es-ES') {
@@ -26,8 +28,13 @@ function decir(texto, lang = 'es-ES') {
  * No dan chispas ni mueven escaleras: al terminar, cuentan para la medalla del
  * tema.
  */
-export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTerminar }) {
+export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSalir, onTerminar }) {
   const [ronda, setRonda] = useState(() => armarCiencia(juego))
+  // «Mírame primero»: con la primera tarjeta de canastas, una vez por niño y juego.
+  const [mirame, setMirame] = useState(() => {
+    const d = ronda.pasos.find((p) => p.dibujo)?.dibujo
+    return d && hijoId && !vioMirame(hijoId, juego.id) ? d : null
+  })
   const [i, setI] = useState(0)
   const [bien, setBien] = useState(0)
   const [hechas, setHechas] = useState([])
@@ -43,6 +50,10 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
 
   const siguiente = (aLaPrimera) => {
     if (aLaPrimera) setBien((b) => b + 1)
+    // La tarjeta que costó vuelve al final de la ronda (una sola vez): así
+    // termina acertándola. No suma a «a la primera».
+    else if (paso.dibujo && !paso.vuelta)
+      setRonda((r) => ({ ...r, pasos: [...r.pasos, { ...paso, vuelta: true }] }))
     if (paso.parte !== undefined) setHechas((h) => [...h, paso.parte])
     setI((x) => x + 1)
   }
@@ -65,7 +76,15 @@ export default function JuegoCiencia({ juego, chico, volverTexto, onSalir, onTer
         </span>
       </div>
 
-      {!fin ? (
+      {mirame ? (
+        <Mirame
+          d={mirame}
+          onListo={() => {
+            marcarMirame(hijoId, juego.id)
+            setMirame(null)
+          }}
+        />
+      ) : !fin ? (
         <>
           <p className="vl-consigna">{juego.consigna}</p>
           {ronda.reloj ? <Reloj key={vez} segundos={ronda.reloj} parado={fin} /> : null}
@@ -422,7 +441,21 @@ function Elegir({ paso, chico, onListo }) {
         ))}
       </div>
       {malas.length && !ok ? (
-        <p className="vl-pista">{paso.pista ?? 'Todavía no. Prueba otra.'}</p>
+        paso.dibujo ? (
+          <ExplicaDibujo
+            d={{ ...paso.dibujo, elegido: malas.at(-1) }}
+            texto="Mira por qué ahí no va. Prueba otra."
+          />
+        ) : (
+          <p className="vl-pista">{paso.pista ?? 'Todavía no. Prueba otra.'}</p>
+        )
+      ) : null}
+      {malas.length && ok && paso.dibujo ? (
+        <ExplicaDibujo
+          d={paso.dibujo}
+          ok
+          texto="¡Eso es! Mira la tabla. Esta tarjeta vuelve al final."
+        />
       ) : null}
       {ok ? (
         <button type="button" className="jugar" onClick={() => onListo(malas.length === 0)}>

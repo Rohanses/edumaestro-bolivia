@@ -11,6 +11,8 @@ import {
   escucha,
   hacer,
 } from './bancosCiencia.js'
+import { ampliar } from '../ampliar.js'
+import { MAS_4 } from './mas4.js'
 
 const n4 = hacer(4, 'cn')
 
@@ -896,4 +898,7 @@ const EF_4 = [
   ),
 ]
 
-export const JUEGOS = [...CN_4, ...CS_4, ...ING_4, ...VAL_4, ...MUS_4, ...TEC_4, ...ART_4, ...EF_4]
+export const JUEGOS = ampliar(
+  [...CN_4, ...CS_4, ...ING_4, ...VAL_4, ...MUS_4, ...TEC_4, ...ART_4, ...EF_4],
+  MAS_4,
+)

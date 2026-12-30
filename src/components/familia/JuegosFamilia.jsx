@@ -18,6 +18,8 @@ import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tie
 import Tiendita from './Tiendita.jsx'
 import Columna, { CuadernoCuentas } from './Columna.jsx'
 import TortaFraccion from './TortaFraccion.jsx'
+import { ExplicaDibujo, Mirame } from './ExplicaDibujo.jsx'
+import { marcarMirame, vioMirame } from '../../lib/juegosFamilia/explicaDibujo.js'
 import CuadriculaPorcentaje from './CuadriculaPorcentaje.jsx'
 import { porcentajeListo } from '../../lib/juegosFamilia/porcentajes.js'
 import {
@@ -557,7 +559,14 @@ function PantallasFamilia({
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
     if (a && !reto && a.modo === 'juego' && necesitaPrueba(prActual(id)))
-      return setPantalla({ tipo: 'juego', id, prueba: true, vez: nuevaVez(), desde: desde ?? null })
+      return setPantalla({
+        tipo: 'juego',
+        id,
+        prueba: true,
+        variante: v,
+        desde: desde ?? null,
+        vez: nuevaVez(),
+      })
     if (!reto) recordarJuego(hijo.id, id, v)
     setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez(), desde: desde ?? null })
   }
@@ -713,7 +722,9 @@ function PantallasFamilia({
               // Prefiere empezar desde el primer escalón: se anota como prueba
               // hecha para no volver a ofrecerla.
               guardar(a.id, cerrarPrueba(pr, [], [], fechaLocal()).pr)
-              jugar(a.id)
+              // Sigue con el juego que eligió (antes, desde la cartilla, se
+              // perdía y abría otro juego del mismo aprendizaje).
+              jugar(a.id, false, pantalla.variante ?? null, pantalla.desde)
             }}
             onTerminar={(fin) => {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
@@ -1088,6 +1099,7 @@ function PantallasFamilia({
           <JuegoCiencia
             key={pantalla.vez}
             juego={jc}
+            hijoId={hijo.id}
             chico={Number(hijo.grado) <= 2}
             volverTexto="A la cartilla"
             onSalir={() => setPantalla({ tipo: 'cartilla' })}
@@ -3525,6 +3537,13 @@ function Juego({
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  // «Mírame primero» (informe de calidad, 30-12-2026): antes de la primera
+  // pregunta de un juego con dibujo, una vez por niño. No en pruebas ni retos.
+  const claveMirame = `${a.id}:${j.ronda.find((y) => y.dibujo)?.dibujo.tipo ?? ''}`
+  const [mirame, setMirame] = useState(() => {
+    const d = j.ronda[0]?.dibujo
+    return d && !prueba && !reto && !retomada && !vioMirame(hijo.id, claveMirame) ? d : null
+  })
   useEffect(() => {
     if (reto || j.carrera) return
     if (j.fin || terminado.current) return borrarRonda(claveRonda)
@@ -3742,6 +3761,8 @@ function Juego({
         res: Object.assign([...x.res], { [x.i]: r }),
         marca: {
           ok: true,
+          // Con dibujo, se queda a mirar el desarrollo hasta que toque seguir.
+          esperar: Boolean(e.dibujo) && !x.carrera && !prueba,
           elegida: String(o),
           texto:
             r !== 'solo'
@@ -3822,6 +3843,18 @@ function Juego({
   const total = j.carrera ? null : j.ronda.length
   const verSorpresa =
     sorpresa && !sorpresaLista && total && j.i === Math.floor(total / 2) && !j.marca
+  if (mirame)
+    return (
+      <section className={`juego ${chico ? 'chiquito' : ''}`}>
+        <Mirame
+          d={mirame}
+          onListo={() => {
+            marcarMirame(hijo.id, claveMirame)
+            setMirame(null)
+          }}
+        />
+      </section>
+    )
   return (
     <section className={`juego ${chico ? 'chiquito' : ''}`}>
       {verSorpresa ? (
@@ -4131,6 +4164,17 @@ function Juego({
               <Ic n={ETIQUETA_AYUDA[e.ayudaTipo][0]} /> {ETIQUETA_AYUDA[e.ayudaTipo][1]}
             </button>
           </>
+        ) : null}
+        {j.marca && j.marca.ok && j.marca.esperar && e.dibujo && !cuenta ? (
+          <>
+            <ExplicaDibujo d={e.dibujo} ok />
+            <button type="button" className="jugar ex-seguir" onClick={avanzar}>
+              {j.i + 1 >= j.ronda.length ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
+            </button>
+          </>
+        ) : null}
+        {j.marca && !j.marca.ok && !j.carrera && e.dibujo ? (
+          <ExplicaDibujo d={e.dibujo} texto="El búho te muestra por qué:" />
         ) : null}
         {j.marca && !j.marca.ok && !j.carrera ? (
           <Explica
