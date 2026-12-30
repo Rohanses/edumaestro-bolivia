@@ -57,7 +57,7 @@ import {
   periodoSiguiente,
   rutaDelBorrador,
 } from '../lib/siguientePDC.js'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
 import { useAyuda } from '../hooks/ayudaContext.js'
@@ -1721,6 +1721,20 @@ export default function NuevoPDC() {
       )}
 
       {profile && !generarOk && <AvisoActivar variant="banner" />}
+
+      {/* Desde el 30-12-2026 sólo el Cuaderno crea los PDC de sus cursos (#321).
+          Quien tiene cuaderno y entra por «Hacer mi PDC» del Inicio armaba el de
+          su curso aquí y después el cuaderno decía «sin PDC conectado». */}
+      {paso === 1 && conCuaderno && !paraMisCursos && (
+        <p className="tarjeta-buho rounded-2xl px-4 py-3 text-sm">
+          📘 Este PDC queda libre, en «Colegas y pruebas»: <b>no entra a tu Cuaderno</b>. Para tus
+          cursos, créalo desde{' '}
+          <Link to="/cuaderno" className="font-bold underline underline-offset-2">
+            Mi Cuaderno
+          </Link>{' '}
+          con «Crear el PDC».
+        </p>
+      )}
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
