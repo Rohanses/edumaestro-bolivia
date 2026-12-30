@@ -2141,6 +2141,395 @@ act(
   },
 )
 
+// ═══════ Biología, Física y Química: un experimento en cada tema (dueño, 30-12-2026) ═══════
+const E = (titulo, materiales, pregunta, ops, pasos, mira, explica, cuidado) =>
+  X(titulo, materiales, [pregunta, ...ops], pasos, [mira, ...ops], explica, cuidado)
+const exp = (g, area, en, id, emoji, nombre, ...xs) =>
+  act(g, area, en, id, emoji, nombre, 'experimento', 'Un experimento de verdad, en casa.', {
+    experimentos: xs,
+  })
+exp(
+  1,
+  'bio',
+  [0, 0],
+  'exp-moho-pan',
+  '🍞',
+  'La vida no aparece de la nada',
+  E(
+    'Pan tapado y destapado',
+    'Dos rodajas de pan|Dos bolsas con cierre|Unas gotas de agua',
+    '¿En cuál aparecerá moho primero?',
+    ['En la que tocó el aire', 'En la bolsa cerrada desde el inicio', 'En las dos igual'],
+    'Humedece apenas las dos rodajas.|Deja una al aire una hora y después ciérrala en su bolsa.|Cierra la otra en su bolsa enseguida.|Míralas cada día por una semana, sin abrir.',
+    '¿En cuál apareció moho primero?',
+    'El moho nace de esporas que vienen por el aire, no del pan. Como Redi y Pasteur demostraron, todo ser vivo viene de otro ser vivo (biogénesis).',
+    'No abras ni huelas las bolsas con moho: bótalas cerradas.',
+  ),
+)
+exp(
+  1,
+  'bio',
+  [1, 0],
+  'exp-cambios-materia',
+  '🧊',
+  'Cambios de estado en la cocina',
+  E(
+    'Hielo, agua y vapor',
+    'Cubos de hielo|Una olla|La cocina y un adulto que ayude|Una tapa fría',
+    '¿Qué aparecerá en la tapa fría sobre el vapor?',
+    ['Gotas de agua', 'Hielo', 'Nada'],
+    'Pon el hielo en la olla: es sólido.|Caliéntalo: se vuelve líquido (fusión).|Sigue hasta que hierva: sale vapor (evaporación).|El adulto pone la tapa fría encima del vapor.',
+    '¿Qué apareció en la tapa?',
+    'El vapor se enfría en la tapa y vuelve a ser líquido (condensación). Es la misma agua en tres estados: cambia la energía de sus partículas, no la sustancia.',
+    'El vapor quema: que el adulto maneje la olla.',
+  ),
+)
+exp(
+  2,
+  'bio',
+  [0, 0],
+  'exp-sabor-olfato',
+  '👃',
+  'El sabor necesita el olfato',
+  E(
+    'Manzana o papa',
+    'Un pedazo de manzana|Un pedazo de papa cruda|Un pañuelo para los ojos|Alguien que ayude',
+    '¿Distinguirás la manzana de la papa con la nariz tapada?',
+    ['Me costará mucho', 'Muy fácil', 'Sabrán distinto a lo normal'],
+    'Tápate los ojos.|Tápate la nariz con los dedos.|Que te den a probar un pedazo y luego el otro.|Di cuál es cuál; después repite sin tapar la nariz.',
+    '¿Pudiste distinguirlos con la nariz tapada?',
+    'La lengua sólo distingue dulce, salado, ácido, amargo y umami. Casi todo el «sabor» viene del olfato: los sentidos trabajan juntos.',
+  ),
+)
+exp(
+  2,
+  'bio',
+  [2, 0],
+  'exp-fases-luna',
+  '🌓',
+  'Las fases de la Luna con una lámpara',
+  E(
+    'La Luna de una pelota',
+    'Una lámpara sin pantalla|Una pelota pequeña en un palito|Un cuarto oscuro',
+    '¿Verás siempre la pelota entera iluminada?',
+    ['No, cambia según dónde esté', 'Sí, siempre entera', 'Nunca se ilumina'],
+    'La lámpara es el Sol; tu cabeza, la Tierra; la pelota, la Luna.|Sostén la pelota con el brazo estirado.|Gira despacio sobre ti mismo, mirando la pelota.|Fíjate cuánto de la parte iluminada ves.',
+    '¿Cómo viste la pelota al girar?',
+    'La Luna siempre tiene medio lado iluminado por el Sol, pero desde la Tierra vemos más o menos de ese lado según su posición: luna nueva, cuarto creciente, llena y menguante.',
+  ),
+)
+exp(
+  3,
+  'bio',
+  [0, 0],
+  'exp-caracol',
+  '🐌',
+  '¿Qué prefiere el caracol?',
+  E(
+    'Húmedo o seco',
+    'Un caracol del jardín|Una bandeja|Un papel mojado|Un papel seco',
+    '¿A qué lado irá el caracol?',
+    ['Al húmedo', 'Al seco', 'Se quedará quieto'],
+    'Pon el papel mojado en un lado de la bandeja y el seco en el otro.|Pon el caracol en el centro.|Observa diez minutos sin tocarlo.|Devuélvelo a donde lo encontraste.',
+    '¿A dónde fue?',
+    'El caracol respira por la piel y se seca fácil: busca la humedad. Cada animal tiene un cuerpo y un comportamiento adaptados a su medio.',
+    'Trata al caracol con cuidado y lávate las manos.',
+  ),
+)
+exp(
+  3,
+  'bio',
+  [1, 0],
+  'exp-galleta',
+  '🍪',
+  'Masticar ayuda a digerir',
+  E(
+    'Galleta entera y molida',
+    'Dos galletas iguales|Dos vasos con agua|Una cuchara',
+    '¿Cuál se deshará primero?',
+    ['La molida', 'La entera', 'Las dos igual'],
+    'Muele una galleta con la cuchara.|Echa la galleta molida en un vaso y la entera en el otro.|Revuelve los dos igual.|Mira cuál se deshace antes.',
+    '¿Cuál se deshizo primero?',
+    'Los dientes rompen la comida en pedacitos (digestión mecánica) y así las enzimas la digieren más rápido. Por eso hay que masticar bien.',
+  ),
+)
+exp(
+  3,
+  'bio',
+  [2, 0],
+  'exp-erosion-sec',
+  '⛰️',
+  'Erosión: el agua moldea la litósfera',
+  E(
+    'Una montaña de arena',
+    'Una bandeja|Arena húmeda|Una botella con agua',
+    '¿Qué le pasará a la montaña con la «lluvia»?',
+    ['Se forman surcos y baja arena', 'No le pasa nada', 'Crece'],
+    'Arma una montaña de arena en la bandeja.|Echa agua despacio desde arriba, como lluvia.|Sigue echando agua dos minutos.|Mira la forma de la montaña y del fondo.',
+    '¿Qué le pasó a la montaña?',
+    'El agua de la hidrósfera arrastra partículas de la litósfera y forma valles y abanicos. Así se moldea el relieve durante miles de años.',
+  ),
+)
+exp(
+  4,
+  'bio',
+  [0, 0],
+  'exp-biceps',
+  '💪',
+  'Los músculos trabajan en pareja',
+  E(
+    'Bíceps y tríceps',
+    'Tu brazo|Un libro pesado',
+    '¿Qué músculo se pone duro al doblar el brazo?',
+    ['El bíceps, adelante', 'El tríceps, atrás', 'Ninguno'],
+    'Pon la mano izquierda sobre el bíceps derecho (adelante del brazo).|Dobla el brazo derecho levantando el libro.|Ahora toca el tríceps (atrás) y estira el brazo hacia abajo empujando la mesa.',
+    '¿Cuál se puso duro al doblar?',
+    'Los músculos sólo jalan, no empujan: por eso trabajan en pareja. El bíceps dobla el codo (articulación) y el tríceps lo estira.',
+  ),
+)
+exp(
+  4,
+  'bio',
+  [1, 0],
+  'exp-almidon-sec',
+  '🥔',
+  'Detecta una biomolécula',
+  E(
+    'El almidón con yodo',
+    'Yodo del botiquín (povidona)|Papa cruda|Arroz cocido|Clara de huevo|Aceite|Un adulto que ayude',
+    '¿Qué alimentos tienen almidón (un glúcido)?',
+    ['La papa y el arroz', 'La clara y el aceite', 'Todos'],
+    'Pon un poco de cada alimento en un plato.|Echa una gota de yodo en cada uno.|Espera un minuto: el azul oscuro indica almidón.',
+    '¿Cuáles se pusieron azul oscuro?',
+    'El almidón es un glúcido (biomolécula de energía). La clara es proteína y el aceite es lípido: no cambian de color con yodo.',
+    'Esos alimentos ya no se comen.',
+  ),
+)
+exp(
+  4,
+  'bio',
+  [2, 0],
+  'exp-manos-pan',
+  '🦠',
+  'Los microbios de las manos',
+  E(
+    'Pan tocado con manos sucias y limpias',
+    'Tres rodajas de pan|Tres bolsas con cierre|Un marcador',
+    '¿Qué pan tendrá más moho en una semana?',
+    ['El de manos sucias', 'El de manos lavadas', 'El que nadie tocó'],
+    'Toca una rodaja con las manos sin lavar y ciérrala en una bolsa.|Lávate con jabón, toca otra y ciérrala.|La tercera, ciérrala sin tocar.|Marca las bolsas y míralas cada día.',
+    '¿Cuál tuvo más moho?',
+    'Las manos llevan microorganismos que no vemos. Lavarse con jabón quita muchos: así se cortan cadenas de contagio en una epidemia.',
+    'No abras las bolsas: bótalas cerradas.',
+  ),
+)
+exp(
+  5,
+  'bio',
+  [0, 0],
+  'exp-respiracion-levadura',
+  '🎈',
+  'Metabolismo de la levadura',
+  E(
+    'Con azúcar y sin azúcar',
+    'Dos botellas pequeñas|Levadura|Azúcar|Agua tibia|Dos globos',
+    '¿Qué globo se inflará más?',
+    ['El de la botella con azúcar', 'El de sin azúcar', 'Los dos igual'],
+    'En las dos botellas pon agua tibia y levadura.|Echa dos cucharas de azúcar sólo en una.|Pon un globo en cada boca.|Compara en 30 minutos.',
+    '¿Cuál se infló más?',
+    'Las células de la levadura degradan el azúcar (catabolismo) para obtener energía y liberan CO₂. Sin azúcar no hay de dónde sacar energía.',
+  ),
+)
+exp(
+  5,
+  'bio',
+  [1, 0],
+  'exp-apio-color',
+  '🌿',
+  'El tallo transporta el agua',
+  E(
+    'Apio o clavel con colorante',
+    'Un tallo de apio con hojas o un clavel blanco|Un vaso con agua|Colorante de comida',
+    '¿Qué le pasará a las hojas?',
+    ['Se pintarán del color', 'Se secarán', 'Nada'],
+    'Echa bastante colorante al agua.|Pon el tallo recién cortado en el vaso.|Déjalo un día.|Corta el tallo y mira los puntitos de color.',
+    '¿Qué pasó con las hojas?',
+    'El agua sube por los vasos del xilema desde la raíz hasta las hojas, donde se usa en la fotosíntesis y se evapora.',
+  ),
+)
+exp(
+  5,
+  'bio',
+  [2, 0],
+  'exp-transpiracion',
+  '🛍️',
+  'Las plantas sudan',
+  E(
+    'Una bolsa en una rama',
+    'Una planta con hojas al sol|Una bolsa plástica transparente|Una liga',
+    '¿Qué aparecerá dentro de la bolsa?',
+    ['Gotitas de agua', 'Polvo', 'Nada'],
+    'Mete una rama con hojas en la bolsa.|Ciérrala con la liga, sin apretar la rama.|Déjala al sol dos horas.|Mira dentro de la bolsa.',
+    '¿Qué apareció?',
+    'Las hojas pierden agua por los estomas (transpiración). Por eso los bosques llevan humedad al aire y cuidan el agua de cada ecorregión.',
+  ),
+)
+exp(
+  6,
+  'bio',
+  [1, 0],
+  'exp-signos-vitales',
+  '🩺',
+  'Toma los signos vitales',
+  E(
+    'Pulso y respiración en reposo',
+    'Un reloj o celular|Un familiar que se deje medir|Papel para anotar',
+    '¿Qué tendrá más por minuto: latidos o respiraciones?',
+    ['Latidos', 'Respiraciones', 'Iguales'],
+    'Pide al familiar que descanse sentado cinco minutos.|Cuenta su pulso en la muñeca durante 30 segundos y multiplica por 2.|Cuenta cuántas veces sube su pecho en 30 segundos y multiplica por 2.|Anota los dos números.',
+    '¿Qué tuvo más?',
+    'Un adulto en reposo tiene unos 60 a 100 latidos y 12 a 20 respiraciones por minuto. En primeros auxilios, revisar pulso y respiración es lo primero.',
+  ),
+)
+exp(
+  6,
+  'bio',
+  [2, 0],
+  'exp-hormigas',
+  '🐜',
+  'Relaciones en el patio',
+  E(
+    'Azúcar y sal para las hormigas',
+    'Una pizca de azúcar|Una pizca de sal|Dos papelitos|Un lugar con hormigas',
+    '¿Dónde llegarán más hormigas?',
+    ['Al azúcar', 'A la sal', 'Igual a los dos'],
+    'Pon el azúcar en un papel y la sal en otro, separados.|Déjalos cerca de un camino de hormigas.|Observa diez minutos.|Recoge los papelitos al terminar.',
+    '¿Dónde llegaron más?',
+    'Las hormigas buscan energía (azúcar) y avisan a su colonia con olores. En el ecosistema, las hormigas se relacionan con plantas, pulgones y aves.',
+  ),
+)
+exp(
+  5,
+  'fis',
+  [0, 0],
+  'exp-inercia',
+  '🪙',
+  'La moneda que no se mueve',
+  E(
+    'Inercia con una tarjeta',
+    'Un vaso|Una tarjeta o cartulina|Una moneda',
+    '¿Qué hará la moneda si jalas la tarjeta de golpe?',
+    ['Caerá dentro del vaso', 'Saldrá volando con la tarjeta', 'Se quedará en el aire'],
+    'Pon la tarjeta sobre el vaso y la moneda encima, al centro.|Con el dedo, dale un golpe rápido de costado a la tarjeta.|Mira dónde termina la moneda.',
+    '¿Qué hizo la moneda?',
+    'Primera ley de Newton: un cuerpo en reposo sigue en reposo si ninguna fuerza lo saca. La tarjeta salió tan rápido que casi no empujó a la moneda; la gravedad la hizo caer.',
+  ),
+)
+exp(
+  5,
+  'fis',
+  [1, 0],
+  'exp-rebote',
+  '⚽',
+  'Energía potencial y cinética',
+  E(
+    'La pelota que rebota',
+    'Una pelota|Una cinta métrica|Alguien que mire',
+    '¿Desde dónde rebotará más alto?',
+    ['Desde más alto', 'Desde más bajo', 'Igual'],
+    'Suelta la pelota desde 50 cm y mira hasta dónde rebota.|Suéltala desde 1 m.|Suéltala desde 1,5 m.|Anota los rebotes.',
+    '¿Desde dónde rebotó más alto?',
+    'Arriba la pelota tiene energía potencial (mgh). Al caer se vuelve cinética. Nunca rebota a la misma altura: parte de la energía se va en calor y sonido.',
+  ),
+)
+exp(
+  3,
+  'qui',
+  [0, 0],
+  'exp-clavo-oxido',
+  '🔩',
+  'Se forma un óxido',
+  E(
+    'El clavo en agua',
+    'Tres clavos de hierro|Tres vasos|Agua|Aceite',
+    '¿Qué clavo se oxidará más?',
+    ['El de agua y aire', 'El cubierto de aceite', 'El seco'],
+    'Pon un clavo seco en un vaso.|Otro en agua, sin cubrir todo.|Otro en agua con una capa de aceite encima.|Míralos en cinco días.',
+    '¿Cuál se oxidó más?',
+    'El hierro con oxígeno y agua forma óxido de hierro (Fe₂O₃): el óxido es metal + oxígeno. El aceite no deja pasar el oxígeno.',
+  ),
+)
+exp(
+  4,
+  'qui',
+  [1, 0],
+  'exp-polar',
+  '🫗',
+  'Polar y no polar',
+  E(
+    'Agua, sal y aceite',
+    'Dos vasos con agua|Sal|Aceite|Una cuchara',
+    '¿Qué se mezclará con el agua?',
+    ['La sal', 'El aceite', 'Los dos'],
+    'Echa una cuchara de sal en un vaso y revuelve.|Echa una cuchara de aceite en el otro y revuelve.|Espera un minuto y mira.',
+    '¿Qué se mezcló?',
+    'La sal es iónica y el agua es polar: el agua separa sus iones y la disuelve. El aceite es covalente no polar: no se mezcla con el agua y flota.',
+  ),
+)
+exp(
+  6,
+  'qui',
+  [0, 0],
+  'exp-hollin',
+  '🕯️',
+  'El carbono de la llama',
+  E(
+    'Hollín en una cuchara',
+    'Una vela|Fósforos|Una cuchara de metal|Un adulto que ayude',
+    '¿Qué quedará en la cuchara sobre la llama?',
+    ['Una mancha negra', 'Agua', 'Nada'],
+    'El adulto enciende la vela.|Pon la cuchara sobre la punta de la llama unos segundos.|Retírala y deja que se enfríe.|Mira la parte de abajo.',
+    '¿Qué quedó en la cuchara?',
+    'La cera es un hidrocarburo. Cuando no se quema completa, queda carbono puro: el hollín. Todos los compuestos orgánicos tienen carbono.',
+    'Con fuego, siempre un adulto. La cuchara caliente quema.',
+  ),
+)
+exp(
+  6,
+  'qui',
+  [1, 0],
+  'exp-vinagre-bicarbonato',
+  '🫧',
+  'Un ácido carboxílico en tu cocina',
+  E(
+    'Vinagre y bicarbonato',
+    'Vinagre|Bicarbonato de sodio|Un vaso|Un plato',
+    '¿Qué pasará al juntarlos?',
+    ['Burbujea y suelta gas', 'Se congela', 'Nada'],
+    'Pon el vaso sobre el plato.|Echa una cuchara de bicarbonato.|Echa medio vaso de vinagre.',
+    '¿Qué pasó?',
+    'El vinagre tiene ácido acético, un ácido carboxílico (función –COOH). Con el bicarbonato reacciona y libera CO₂: las burbujas.',
+  ),
+)
+exp(
+  6,
+  'qui',
+  [2, 0],
+  'exp-amina-limon',
+  '🐟',
+  'El limón quita el olor a pescado',
+  E(
+    'Aminas y un ácido',
+    'Un pedazo de pescado crudo|Medio limón|Dos platos',
+    '¿Qué pedazo olerá menos en diez minutos?',
+    ['El que tiene limón', 'El sin limón', 'Igual'],
+    'Corta el pescado en dos pedazos.|Echa jugo de limón sólo en uno.|Espera diez minutos y huele los dos.',
+    '¿Cuál olía menos?',
+    'El olor del pescado viene de aminas, que son bases. El ácido del limón reacciona con ellas y forma sales que casi no huelen.',
+    'Lávate las manos y cocina el pescado o guárdalo en frío.',
+  ),
+)
+
 export const JUEGOS_PRACTICA_SEC = lista.map((x) => x.juego)
 export const PRACTICA_SEC = {}
 for (const { juego, en } of lista) {
