@@ -379,6 +379,19 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
   })
 
+  it('el patio tiene el taller práctico del grado y la práctica vuelve al patio', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    const taller = document.querySelector('.taller-patio')
+    expect(taller.textContent).toContain('No necesitas la cartilla')
+    for (const m of ['Artes', 'Educación Física', 'Musical', 'Ciencias Naturales'])
+      expect(taller.textContent).toContain(m)
+    fireEvent.click(taller.querySelector('.tp-juego'))
+    expect(document.querySelector('.taller-patio')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: /Al patio/ })[0])
+    expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+  })
+
   it('el tutorial del ábaco avanza sólo cuando el ábaco marca el número pedido', async () => {
     await montar()
     fireEvent.click(document.querySelector('.patio-boton'))

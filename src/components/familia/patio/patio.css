@@ -2280,3 +2280,73 @@
   color: var(--pt-tinta);
   opacity: 0.8;
 }
+
+/* El taller del patio (Artes, Ed. Física, Música, Ciencias): aprender haciendo. */
+.juegos-familia .taller-patio {
+  display: grid;
+  gap: 10px;
+  border: 4px solid var(--tinta);
+  border-radius: 22px;
+  padding: 14px;
+  background: linear-gradient(180deg, #e5dbff, #d0bfff);
+  box-shadow: 0 6px 0 var(--tinta);
+  color: #1d2140;
+}
+.juegos-familia .taller-patio header {
+  display: grid;
+  gap: 2px;
+}
+.juegos-familia .taller-patio header strong {
+  font-size: 18px;
+  font-weight: 900;
+}
+.juegos-familia .taller-patio header span {
+  font-size: 14px;
+  font-weight: 700;
+}
+.juegos-familia .taller-patio h3 {
+  margin: 4px 0 6px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.juegos-familia .tp-lista {
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia button.tp-juego {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 3px solid var(--tinta);
+  border-radius: 16px;
+  padding: 8px 12px;
+  text-align: left;
+  color: #1d2140;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--tinta);
+}
+.juegos-familia button.tp-juego:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tinta);
+}
+.juegos-familia .tp-emoji {
+  font-size: 28px;
+  flex: none;
+}
+.juegos-familia .tp-cuerpo {
+  display: grid;
+  flex: 1;
+}
+.juegos-familia .tp-cuerpo b {
+  font-size: 15px;
+}
+.juegos-familia .tp-cuerpo small {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f3dc4;
+}
+.juegos-familia .tp-flecha {
+  font-size: 22px;
+  font-weight: 900;
+}
