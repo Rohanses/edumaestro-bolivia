@@ -34,6 +34,7 @@ export default function CierreDelMes({
   cierres,
   onCierres,
   onDescargarDetallado,
+  onDescargarRespaldo,
   onDescargarEvaluacion,
   onPonerNotas,
 }) {
@@ -441,6 +442,15 @@ export default function CierreDelMes({
             >
               Registro detallado (PDF)
             </button>
+            {onDescargarRespaldo ? (
+              <button
+                type="button"
+                onClick={() => onDescargarRespaldo(curso, mes.periodoId)}
+                className="rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary"
+              >
+                📦 Respaldo del trimestre (.zip)
+              </button>
+            ) : null}
           </div>
         </>
       )}
