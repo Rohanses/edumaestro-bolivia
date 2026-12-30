@@ -11,6 +11,7 @@ import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js
 import { SENTIDO_ARTES_SECUNDARIA as BANCO_ARTES } from './artesSecundaria.js'
 import { SENTIDO_TECNICA_SECUNDARIA as BANCO_TECNICA } from './tecnicaSecundaria.js'
 import { SENTIDO_COSMOVISIONES_SECUNDARIA as BANCO_COSMOVISIONES } from './cosmovisionesSecundaria.js'
+import { SENTIDO_VALORES_SECUNDARIA as BANCO_VALORES } from './valoresSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -41,6 +42,7 @@ describe.each([
   ['Artes Plásticas y Visuales', BANCO_ARTES],
   ['Técnica Tecnológica General', BANCO_TECNICA],
   ['Cosmovisiones, Filosofía y Psicología', BANCO_COSMOVISIONES.filter((t) => !t.sinBloque)],
+  ['Valores, Espiritualidades y Religiones', BANCO_VALORES.filter((t) => !t.sinBloque)],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -202,6 +204,9 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Lengua Extranjera' })).toBe(true)
     expect(
       llevaSentido({ nivel: 'Secundaria', area: 'Cosmovisiones, Filosofía y Psicología' }),
+    ).toBe(true)
+    expect(
+      llevaSentido({ nivel: 'Secundaria', area: 'Valores, Espiritualidades y Religiones' }),
     ).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
@@ -476,4 +481,35 @@ describe('Cosmovisiones, Filosofía y Psicología', () => {
     ['Noción de la antropología filosófica', 'antropologia'],
     ['Problemáticas de género en la filosofía', 'genero'],
   ])('«%s» → %s', (titulo, id) => expect(idCo(titulo)).toBe(id))
+})
+
+describe('Valores, Espiritualidades y Religiones', () => {
+  const idVa = (titulo) => temaConSentido({ titulo }, BANCO_VALORES)?.id ?? null
+
+  it.each([
+    ['La sexualidad: concepto y sus dimensiones', null],
+    ['Ley 348: una vida libre de violencia', null],
+    ['Dilemas bioéticos actuales: eutanasia, clonación, aborto y experimentación', null],
+    ['Advocaciones marianas en los pueblos de Bolivia', 'dialogo-interreligioso'], // «advocaciones» contiene «vocacion»
+    ['Desarrollo espiritual para una vida armoniosa: cuerpo, alma y espíritu', 'espiritualidad'], // «espiritual» contiene «ritual»
+    ['Derecho a la vida, la libertad y la salud', 'derechos'],
+    ['Presentación de proyectos de vida y compromisos en familia', 'vocacion'],
+    [
+      'Principios de convivencia de nuestros pueblos ancestrales (relacionalidad, reciprocidad complementariedad y',
+      'cosmovision-pueblos',
+    ],
+    [
+      'Autoridades religiosas: líderes, pastores y sacerdotes del contexto',
+      'dialogo-interreligioso',
+    ],
+    ['El confucianismo: Confucio y su enseñanza', 'religiones-mundo'],
+  ])('«%s» → %s', (titulo, id) => expect(idVa(titulo)).toBe(id))
+
+  it('ningún texto toma partido por una religión', () => {
+    for (const t of BANCO_VALORES.filter((x) => !x.sinBloque)) {
+      expect(`${t.situacion} ${t.reto} ${t.yAMi}`).not.toMatch(
+        /verdadera religion|el unico dios|debes creer/i,
+      )
+    }
+  })
 })
