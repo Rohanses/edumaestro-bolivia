@@ -4861,9 +4861,11 @@ function CuadernoEditor({ userId }) {
 
   return (
     // Estilo del búho (30-12-2026): fondo y cabecera del búho; los colores de
-    // las herramientas salen del puente de index.css (.chat-buho).
+    // las herramientas salen del puente de index.css (.chat-buho). Sin w-full:
+    // con -mx-4 el 100 % corría todo 16 px a la izquierda y dejaba 32 px vacíos
+    // a la derecha en el celular (revisión del 30-12-2026).
     <EstiloBuho.Provider value={true}>
-    <div className="chat-buho cuaderno-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
+    <div className="chat-buho cuaderno-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
       <CabeceraAzul
         buho
         sinFlotante={!!data?.groups?.length}
