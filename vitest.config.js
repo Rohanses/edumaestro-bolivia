@@ -19,5 +19,7 @@ export default defineConfig({
     // las ~100 suites en paralelo pasaban de los 5 s por defecto y fallaban al
     // azar. 15 s sigue cortando un test colgado.
     testTimeout: 15_000,
+    // Los bancos de «¿Para qué me sirve?» se bajan aparte en la app (ver sentido/index.js).
+    setupFiles: ['./src/lib/sentido/cargarEnPruebas.js'],
   },
 })

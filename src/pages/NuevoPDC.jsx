@@ -77,6 +77,7 @@ import {
   puedeLlevarIntegrador,
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
+import { cargarBancosDeAreas } from '../lib/sentido/index.js'
 import {
   agregarUnidadIntegrada,
   puedeLlevarUnidad,
@@ -340,6 +341,22 @@ export default function NuevoPDC() {
   const [pdc, setPdc] = useState(() =>
     borradorInicial ? { adaptaciones: adaptacionesVacias(), ...borradorInicial.pdc } : PDC_INICIAL,
   )
+  // Los bancos de «¿Para qué me sirve?» se bajan por área; al llegar, se
+  // vuelve a dibujar para que la vista previa y el editor ya los muestren.
+  const [, setBancosListos] = useState(0)
+  const nombresDeAreas = pdc.areas.map((a) => a.area).join('|')
+  useEffect(() => {
+    let vivo = true
+    cargarBancosDeAreas(
+      nombresDeAreas.split('|').map((area) => ({ area })),
+      { nivel: datos.nivel },
+    )
+      .then(() => vivo && setBancosListos((n) => n + 1))
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [nombresDeAreas, datos.nivel])
   const [areaActiva, setAreaActiva] = useState(0)
   const [acordeonEst, setAcordeonEst] = useState(false)
   const [guardando, setGuardando] = useState(false)
@@ -1062,6 +1079,9 @@ export default function NuevoPDC() {
   // `limitar_pdc_free` de la DB cuenta el cupo free y lanza 'limite_free' al
   // superarlo. Reusar (mismo borrador) no vuelve a insertar ni a contar.
   const guardarOActualizar = async () => {
+    // Lo guardado y lo descargado deben traer el «¿Para qué me sirve?»: sin el
+    // banco bajado, el formato deja el texto como está y no agrega las líneas.
+    await cargarBancosDeAreas(pdc.areas, { nivel: datos.nivel }).catch(() => {})
     const payload = construirPayloadGuardado()
     // Ya guardado: se ACTUALIZA esa misma fila y no se cobra de nuevo, porque
     // los dos triggers de `pdcs` son sólo de INSERT. Antes no se actualizaba
@@ -1259,6 +1279,7 @@ export default function NuevoPDC() {
     // crédito, sin recibir nada. Un error al generar tiene que verse.
     try {
       const { generarYDescargarDocx } = await import('../lib/docxGenerator.js')
+      await cargarBancosDeAreas(pdc.areas, { nivel: datos.nivel }).catch(() => {})
       await generarYDescargarDocx({ ...aFormatoPDC(), sinMembrete, documentos: colorPdc })
     } catch (e) {
       setVistaPreviaAbierta(false)

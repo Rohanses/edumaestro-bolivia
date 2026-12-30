@@ -1,14 +1,12 @@
-import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
-import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
-import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
-
 /**
  * «¿Para qué me sirve?» en el PDC: un bloque al inicio de la Práctica (situación
  * real de Bolivia, oficios que usan el tema y una pregunta reto) y la escritura
  * de cierre de 5 minutos al final de la Valoración («Y a mí, ¿para qué me sirve?»).
  *
- * Va área por área (plan del 29-12-2026): Matemática, Física y Química de 1.° a 6.° de
- * Secundaria. Un área nueva es un banco más en BANCOS.
+ * Va área por área (plan del 29-12-2026): un área nueva es un banco más en
+ * BANCOS. Cada banco es su propio chunk y se baja recién cuando un PDC tiene esa
+ * área (cargarBancosDeAreas): con todos adentro, el formato del PDC pesaba el
+ * doble para todos los maestros, también los de Primaria.
  *
  * Se suma solo, como la Estrategia Nacional, y no queda guardado en la
  * secuencia: las líneas se arman cada vez desde el banco y las que ya traiga el
@@ -31,20 +29,116 @@ const sinTildes = (texto) =>
 // El área se compara desde el inicio del nombre: «Educación Física» también
 // trae «física» adentro y no es Física.
 const BANCOS = [
-  { area: /^matematica/, temas: SENTIDO_MATEMATICA_SECUNDARIA },
-  { area: /^fisica/, temas: SENTIDO_FISICA_SECUNDARIA },
-  { area: /^quimica/, temas: SENTIDO_QUIMICA_SECUNDARIA },
+  {
+    area: /^matematica/,
+    cargar: () => import('./matematicaSecundaria.js').then((m) => m.SENTIDO_MATEMATICA_SECUNDARIA),
+  },
+  {
+    area: /^fisica/,
+    cargar: () => import('./fisicaSecundaria.js').then((m) => m.SENTIDO_FISICA_SECUNDARIA),
+  },
+  {
+    area: /^biologia/,
+    cargar: () => import('./biologiaSecundaria.js').then((m) => m.SENTIDO_BIOLOGIA_SECUNDARIA),
+  },
+  {
+    area: /^ciencias sociales/,
+    cargar: () => import('./socialesSecundaria.js').then((m) => m.SENTIDO_SOCIALES_SECUNDARIA),
+  },
+  {
+    area: /^comunicacion y lenguajes/,
+    cargar: () => import('./lenguajeSecundaria.js').then((m) => m.SENTIDO_LENGUAJE_SECUNDARIA),
+  },
+  {
+    area: /^lengua extranjera/,
+    cargar: () => import('./inglesSecundaria.js').then((m) => m.SENTIDO_INGLES_SECUNDARIA),
+  },
+  {
+    area: /^educacion fisica/,
+    cargar: () =>
+      import('./educacionFisicaSecundaria.js').then((m) => m.SENTIDO_EDUCACION_FISICA_SECUNDARIA),
+  },
+  {
+    area: /^educacion musical/,
+    cargar: () => import('./musicaSecundaria.js').then((m) => m.SENTIDO_MUSICA_SECUNDARIA),
+  },
+  {
+    area: /^artes plasticas/,
+    cargar: () => import('./artesSecundaria.js').then((m) => m.SENTIDO_ARTES_SECUNDARIA),
+  },
+  {
+    area: /^tecnica tecnologica/,
+    cargar: () => import('./tecnicaSecundaria.js').then((m) => m.SENTIDO_TECNICA_SECUNDARIA),
+  },
+  {
+    area: /^cosmovisiones/,
+    cargar: () =>
+      import('./cosmovisionesSecundaria.js').then((m) => m.SENTIDO_COSMOVISIONES_SECUNDARIA),
+  },
+  {
+    area: /^valores/,
+    cargar: () => import('./valoresSecundaria.js').then((m) => m.SENTIDO_VALORES_SECUNDARIA),
+  },
+  {
+    area: /^quimica/,
+    cargar: () => import('./quimicaSecundaria.js').then((m) => m.SENTIDO_QUIMICA_SECUNDARIA),
+  },
 ]
 
-/** Los temas del banco del área del curso, o null si el área no lo lleva. */
-export function bancoSentido({ nivel, area }) {
+const cargados = new Map()
+const enCamino = new Map()
+
+const bancoDelCurso = ({ nivel, area }) => {
   if (!sinTildes(nivel).includes('secundaria')) return null
   const a = sinTildes(area).trim()
-  return BANCOS.find((b) => b.area.test(a))?.temas ?? null
+  return BANCOS.find((b) => b.area.test(a)) ?? null
 }
+
+/** Los temas del banco del área del curso, o null si no lo lleva o aún no se bajó. */
+export function bancoSentido(curso) {
+  const b = bancoDelCurso(curso)
+  return b ? (cargados.get(b) ?? null) : null
+}
+
+/** ¿El área tiene banco pero todavía no se bajó? Mientras tanto no se toca el texto. */
+export function bancoPendiente(curso) {
+  const b = bancoDelCurso(curso)
+  return !!b && !cargados.has(b)
+}
+
+const cargarBanco = (b) => {
+  if (cargados.has(b)) return Promise.resolve(cargados.get(b))
+  if (!enCamino.has(b)) {
+    enCamino.set(
+      b,
+      b.cargar().then((temas) => {
+        cargados.set(b, temas)
+        enCamino.delete(b)
+        return temas
+      }),
+    )
+  }
+  return enCamino.get(b)
+}
+
+/** Baja el banco del área (una sola vez). Devuelve sus temas o null. */
+export function cargarBancoSentido(curso) {
+  const b = bancoDelCurso(curso)
+  return b ? cargarBanco(b) : Promise.resolve(null)
+}
+
+/** Baja los bancos de todas las áreas de un PDC; resuelve cuando están todos. */
+export const cargarBancosDeAreas = (areas, { nivel } = {}) =>
+  Promise.all((areas ?? []).map((a) => cargarBancoSentido({ nivel, area: a?.area })))
+
+/** Para las pruebas: baja todos los bancos. */
+export const cargarTodosLosBancos = () => Promise.all(BANCOS.map(cargarBanco))
 
 /** ¿El área del curso lleva el bloque? */
 export const llevaSentido = (curso) => !!bancoSentido(curso)
+
+/** Lo que devuelve sentidoDeArea mientras el banco del área se baja. */
+export const PENDIENTE = Object.freeze({ pendiente: true })
 
 const claveContenido = (contenido) => contenido?.id ?? contenido?.titulo ?? null
 
@@ -67,13 +161,16 @@ const casa = (tema, texto) => tema.fuertes.some((r) => r.test(texto))
  * concreto («Propiedades», «Métodos de resolución», «Definición»), porque las
  * descripciones nombran de paso otros temas.
  */
-export function temaConSentido(contenido, temas = SENTIDO_MATEMATICA_SECUNDARIA) {
+export function temaConSentido(contenido, temas) {
+  if (!temas) return null
   const titulo = sinTildes(contenido?.titulo).trim()
   if (!titulo) return null
+  // Un tema marcado `sinBloque` casa pero no lleva nada (temas sensibles).
   const porTitulo = temas.find((t) => casa(t, titulo))
-  if (porTitulo) return porTitulo
+  if (porTitulo) return porTitulo.sinBloque ? null : porTitulo
   const conDescripcion = `${titulo} ${sinTildes(contenido?.descripcion)}`
-  return temas.find((t) => casa(t, conDescripcion)) ?? null
+  const porDescripcion = temas.find((t) => casa(t, conDescripcion)) ?? null
+  return porDescripcion?.sinBloque ? null : porDescripcion
 }
 
 const conPunto = (texto) => (/[.?!)»]$/.test(texto) ? texto : `${texto}.`)
@@ -119,6 +216,9 @@ export const sinLineasSentido = (texto) =>
  * la escritura cierra el tema, no cada semana, y repetida sólo alarga el PDC.
  */
 export function sentidoDeArea(areaObj, { nivel } = {}) {
+  // Sin el banco bajado no se sabe qué va: mejor dejar el texto como está (un
+  // PDC reabierto ya trae sus líneas impresas) que borrarlas.
+  if (bancoPendiente({ nivel, area: areaObj?.area })) return PENDIENTE
   const banco = bancoSentido({ nivel, area: areaObj?.area })
   if (!banco) return null
   const semanas = areaObj?.semanas ?? []

@@ -2,7 +2,7 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
 import { lineaDelCuaderno } from './cuadernoActividades.js'
 import { estrategiaDeArea, sinLineasEstrategia } from './estrategiaEnMateria.js'
-import { quitoSentido, sentidoDeArea, sinLineasSentido } from './sentido/index.js'
+import { PENDIENTE, quitoSentido, sentidoDeArea, sinLineasSentido } from './sentido/index.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -74,7 +74,12 @@ export function lineasConVineta(texto) {
  * abre la Práctica y la escritura del estudiante cierra la Valoración. Sus
  * líneas viejas también se quitan siempre antes, por la misma razón.
  */
-export function semanaAFormato(s, estrategia = null, sentido = null) {
+export function semanaAFormato(
+  s,
+  estrategia = null,
+  sentido = null,
+  { conservarSentido = false } = {},
+) {
   // El tema elegido es un dato que el maestro YA dio: sale aunque el plan no
   // esté armado todavía. Antes, sin `secuencia` se devolvía todo vacío, así que
   // quien elegía sus temas y abría la vista previa la veía en blanco y no tenía
@@ -94,7 +99,10 @@ export function semanaAFormato(s, estrategia = null, sentido = null) {
   const cuaderno =
     s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
   const lista = momentosDeSecuencia(sec)
-    .map((m) => ({ ...m, texto: sinLineasSentido(sinLineasEstrategia(m.texto)) }))
+    .map((m) => {
+      const sinEstrategia = sinLineasEstrategia(m.texto)
+      return { ...m, texto: conservarSentido ? sinEstrategia : sinLineasSentido(sinEstrategia) }
+    })
     .filter((m) => m.texto)
     .map((m) => {
       if (m.momento !== 'Práctica') return m
@@ -227,9 +235,13 @@ export function periodosDelArea(areaObj, { nivel, grado, periodosSemana } = {}) 
  */
 export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
   const estrategia = estrategiaDeArea(areaObj, { nivel, grado })
-  const sentido = sentidoDeArea(areaObj, { nivel })
+  const sentidoArea = sentidoDeArea(areaObj, { nivel })
+  const conservarSentido = sentidoArea === PENDIENTE
+  const sentido = conservarSentido ? null : sentidoArea
   const semanas = (areaObj.semanas ?? []).map((s, i) => {
-    const f = semanaAFormato(s, estrategia?.porSemana[i] ?? null, sentido?.[i] ?? null)
+    const f = semanaAFormato(s, estrategia?.porSemana[i] ?? null, sentido?.[i] ?? null, {
+      conservarSentido,
+    })
     // Lo que el maestro quitó viaja con el PDC guardado: sin la marca, al
     // reabrirlo el bloque volvería solo (va por defecto).
     return quitoSentido(s) ? { ...f, sinSentido: true } : f
