@@ -11,9 +11,9 @@
  */
 export const COLOR_CHISPA = '#0b0720'
 export const TITULO_CHISPA = 'CHISPAS — Aprender jugando en casa'
-/** Ícono de la app instalada: sólo letras de globo sobre negro (n.° 8 de la lámina); dentro de la app
- * los avisos usan la versión con fondo gamer (app-gamer-192.png)
- * (dueño, 17-12-2026: «con las letras que ya tenemos»), en alta, sin puntitos. */
+/** Ícono de la app instalada: las letras de globo de siempre (dueño, 17-12-2026: «con las
+ * letras que ya tenemos») con el búho encima, al estilo «Conversación con el búho»
+ * (30-12-2026, scripts/iconos-buho/). app-gamer-192.png, el de los avisos, es el mismo. */
 export const ICONO_CHISPA = '/marca-chispa/app-192.png'
 export const ICONO_APPLE_CHISPA = '/marca-chispa/app-apple-180.png'
 
@@ -78,6 +78,8 @@ export function htmlDeChispa(html) {
     [/(<link rel="canonical" href=")[^"]*/, '$1https://chispa.pdcfaster.com/'],
     [/(<link rel="icon"[^>]*href=")[^"]*/, `$1${ICONO_CHISPA}`],
     // iPhone no lee el manifest para el ícono: usa éste al «Agregar a inicio».
+    // index.html ya trae el de PDCFast (búho con el rayo): se quita y va el de CHISPA.
+    [/\s*<link rel="apple-touch-icon"[^>]*>/, ''],
     [/(<link rel="icon"[^>]*>)/, `$1<link rel="apple-touch-icon" href="${ICONO_APPLE_CHISPA}" />`],
     [/(<meta property="og:site_name" content=")[^"]*/, '$1CHISPAS'],
     [/(<meta property="og:title" content=")[^"]*/, '$1CHISPAS — Aprender jugando en casa'],

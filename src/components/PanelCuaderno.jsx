@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { GRUPOS, esNueva, filtrarHerramientas, tarjetasALaVista } from '../lib/panelCuaderno.js'
+import Icono3D from './buho/Icono3D.jsx'
 
 /**
  * El tablero del «Día a día» del Cuaderno: todas las herramientas en un solo
@@ -24,8 +25,9 @@ import { GRUPOS, esNueva, filtrarHerramientas, tarjetasALaVista } from '../lib/p
  * el nombre, mantenerla apretada dice para qué sirve.
  */
 const MANTENER_MS = 500
-// Los tres de cada día llevan el dibujo del boceto del búho (public/buho/);
-// el resto, su emoji en un círculo de color.
+// Los tres de cada día llevan el dibujo del boceto del búho (public/buho/); el
+// resto, desde el 30-12-2026, su dibujo 3D de arcilla (lib/iconos3d.js) en el
+// mismo círculo de color, o su emoji si todavía no tiene dibujo.
 const DIBUJOS = { lista: '/buho/clase.webp', evaluar: '/buho/notas.webp' }
 const TONOS = {
   primary: 'bg-primary/10 text-primary',
@@ -71,7 +73,7 @@ function Tarjeta({ h, onExplicar }) {
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-11 sm:w-11 sm:text-xl ${TONOS[h.tono] ?? TONOS.primary}`}
         aria-hidden="true"
       >
-        {h.icono}
+        <Icono3D emoji={h.icono} tam={30} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="buho-tinta block text-[13px] font-extrabold leading-tight sm:text-sm">{h.titulo}</span>
@@ -150,7 +152,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
                 <img src={DIBUJOS[h.id]} alt="" width={44} height={44} decoding="async" className="h-11 w-11 rounded-xl bg-white/90 object-contain p-0.5" />
               ) : (
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/90 text-2xl" aria-hidden="true">
-                  {h.icono}
+                  <Icono3D emoji={h.icono} tam={38} />
                 </span>
               )}
               <span className="text-sm font-bold leading-tight">{h.grande ?? h.titulo}</span>

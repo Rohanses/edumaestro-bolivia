@@ -1,0 +1,7 @@
+const {chromium}=require('/home/user/edumaestro-bolivia/node_modules/playwright')
+;(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']})
+const p=await b.newPage({viewport:{width:1024,height:1024}})
+p.on('console',m=>console.log(m.text())); p.on('pageerror',e=>console.log('ERR',e.message))
+await p.goto('http://127.0.0.1:8765/rayo.html?s=1024'); await p.waitForFunction(()=>window.listo,{timeout:60000})
+const data=await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'))
+require('fs').writeFileSync(process.argv[2]||'rayo.png',Buffer.from(data.split(',')[1],'base64')); await b.close()})()

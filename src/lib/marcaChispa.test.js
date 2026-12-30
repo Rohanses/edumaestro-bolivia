@@ -75,6 +75,14 @@ describe('CHISPA con estilo de videojuego (dueño, 17-12-2026)', () => {
     expect(html).toContain('href="/marca-chispa/app-192.png"')
   })
 
+  it('el ícono de iPhone de PDCFast que trae index.html no se queda en chispa.html', () => {
+    const html = htmlDeChispa(
+      '<link rel="icon" type="image/png" href="/icons/pwa-192x192.png" />\n    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />',
+    )
+    expect(html).not.toContain('/icons/apple-touch-icon.png')
+    expect(html.match(/apple-touch-icon/g)).toHaveLength(1)
+  })
+
   it('el manifest de CHISPA es de app propia: íconos y capturas existen', () => {
     const m = JSON.parse(readFileSync('public/chispa.webmanifest', 'utf8'))
     expect(m.short_name).toBe('CHISPAS') // dueño, 17-12-2026: «aumenta una s»

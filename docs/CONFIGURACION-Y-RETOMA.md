@@ -103,8 +103,9 @@ archivos no llegaban al docroot servido.
 ## 4. 📦 Estado actual (qué está construido y vivo)
 
 - **Marca: PDCFast Bolivia** (2026-07-01; la carpeta/repo siguen siendo `edumaestro-bolivia`).
-  Logo = rayo con colores de la bandera sobre azul (`src/components/Logo.jsx`). Los íconos PWA se
-  regeneran con `node scripts/generar-iconos.mjs` si cambia el diseño.
+  Logo = el búho con el rayo tricolor de arcilla sobre lavanda (estilo «Conversación con el búho»,
+  30-12-2026; `src/components/Logo.jsx`). El logo de la app y los íconos de PDCFast y CHISPA salen
+  de `scripts/iconos-buho/` (ver su LEEME.md).
 - **Landing pública** en `/` (`src/pages/Landing.jsx`): presenta la app, pasos de activación y botón
   de WhatsApp. Quien ya tiene sesión sigue yendo directo a /dashboard.
 - **Modelo de CRÉDITOS (2026-07-02, VIVO y verificado end-to-end):** 1 PDC nuevo = 1 crédito

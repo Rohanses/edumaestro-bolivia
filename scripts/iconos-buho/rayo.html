@@ -1,0 +1,46 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const P = new URLSearchParams(location.search)
+const S = +(P.get('s')||1024)
+const r = new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+r.setSize(S,S); r.setClearColor(0,0); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=0.95
+r.outputColorSpace=THREE.SRGBColorSpace
+document.body.appendChild(r.domElement)
+const scene=new THREE.Scene()
+const pm=new THREE.PMREMGenerator(r); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.45
+const RAYO='M8.5 26.5 28.8 4.6 24.4 20.6h15.9L20 43.2l4.4-16.7H8.5Z'
+// polígono del rayo con esquinas redondeadas: la arcilla no tiene filos
+const PTS=[[8.5,26.5],[28.8,4.6],[24.4,20.6],[40.3,20.6],[20,43.2],[24.4,26.5]]
+const R=+(P.get('r')||2.2)
+const sh=new THREE.Shape()
+const n=PTS.length
+for(let i=0;i<n;i++){const a=PTS[(i-1+n)%n],b=PTS[i],c=PTS[(i+1)%n]
+ const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];const l1=Math.hypot(...v1),l2=Math.hypot(...v2)
+ const rr=Math.min(R,l1*0.4,l2*0.4);const p1=[b[0]+v1[0]/l1*rr,b[1]+v1[1]/l1*rr],p2=[b[0]+v2[0]/l2*rr,b[1]+v2[1]/l2*rr]
+ if(i===0)sh.moveTo(...p1);else sh.lineTo(...p1); sh.quadraticCurveTo(b[0],b[1],...p2)}
+sh.closePath()
+const shapes=[sh]
+// textura tricolor en el sistema de 48x48 del logo (bandas giradas -28°)
+function tex(osc){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d')
+ g.scale(1024/48,1024/48); g.translate(24,24); g.rotate(-28*Math.PI/180); g.translate(-24,-24)
+ const k=(h)=>{if(!osc)return h;const n=parseInt(h.slice(1),16);const f=0.62;return `rgb(${(n>>16&255)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`}
+ g.fillStyle=k('#E02A1E');g.fillRect(-14,-14,76,33.1);g.fillStyle=k('#FFC800');g.fillRect(-14,19.1,76,10);g.fillStyle=k('#0A8A3A');g.fillRect(-14,29.1,76,33)
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.repeat.set(1/48,1/48);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t}
+const geo=new THREE.ExtrudeGeometry(shapes,{depth:3.2,bevelEnabled:true,bevelThickness:2.0,bevelSize:1.1,bevelSegments:14,curveSegments:24})
+geo.center()
+// UV planas para todo (frente y canto) desde x,y originales: así el canto lleva su color
+const pos=geo.attributes.position, uv=geo.attributes.uv; geo.computeBoundingBox()
+for(let i=0;i<pos.count;i++){uv.setXY(i,(pos.getX(i)+24)/48,(pos.getY(i)+24)/48)}
+const m=new THREE.MeshPhysicalMaterial({map:tex(false),roughness:0.6,clearcoat:0.25,clearcoatRoughness:0.5})
+m.map.repeat.set(1,1)
+const mesh=new THREE.Mesh(geo,m); mesh.scale.y=-1; scene.add(mesh)
+mesh.rotation.set(-0.18,0.32,0.05)
+const cam=new THREE.PerspectiveCamera(22,1,1,500); cam.position.set(0,0,128); cam.lookAt(0,0,0)
+const d=new THREE.DirectionalLight(0xffffff,2.2); d.position.set(-30,50,80); scene.add(d)
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a78d0,0.7))
+r.render(scene,cam); window.listo=true
+</script></body></html>

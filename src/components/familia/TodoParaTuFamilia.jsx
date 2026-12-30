@@ -8,6 +8,7 @@
  * Maqueta aprobada: https://claude.ai/artifact/XoeK7FB6pzLfPSNfRTGA9K
  */
 import { useEffect, useMemo, useState } from 'react'
+import Icono3D from '../buho/Icono3D.jsx'
 import { imgProducto, productosParaHijos } from '../../lib/familiaProductos.js'
 import {
   avanceDelTaller,
@@ -274,7 +275,9 @@ export default function TodoParaTuFamilia({ hijos, estadoDe, pase, onAbrir, onTa
       {grupos.map((g) => (
         <div key={g.id} className="flex flex-col gap-2">
           <h3 className="px-1 font-display text-base font-black text-slate-800">
-            <span aria-hidden="true">{g.icono}</span> {g.titulo}
+            <span className="flex items-center gap-2">
+              <Icono3D emoji={g.icono} tam={30} /> {g.titulo}
+            </span>
           </h3>
           {g.id === 'jugar' ? (
             <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
