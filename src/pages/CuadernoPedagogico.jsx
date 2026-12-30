@@ -141,6 +141,7 @@ import {
   empaquetarCuaderno,
   PREFIJO_CUADERNO,
 } from "../lib/cuadernoPaquete.js";
+import { recuperarCis } from "../lib/ciRespaldo.js";
 import {
   borrarRespaldoCuaderno,
   guardarRespaldoCuaderno,
@@ -2186,7 +2187,9 @@ function CuadernoEditor({ userId }) {
           // Lo de la cuenta manda, pero los días que SÓLO están en este equipo
           // (una lista pasada sin internet) se quedan: antes se perdían aquí.
           const r = hayDatosLocales.current ? fusionarPaquetes(estado, guardado) : { paquete: estado, traidos: 0 };
-          aplicarCuaderno(r.paquete, true);
+          // La cuenta sólo tiene los últimos 4 del C.I.: el carnet completo de
+          // este equipo se queda (lib/ciRespaldo.js).
+          aplicarCuaderno(recuperarCis(r.paquete, guardado), true);
           if (tsKey) localStorage.setItem(tsKey, String(fila.actualizado_en));
           if (r.traidos) {
             toast(
@@ -2370,7 +2373,7 @@ function CuadernoEditor({ userId }) {
         toast("No encontramos un cuaderno guardado en tu cuenta.", "error");
         return;
       }
-      aplicarCuaderno(estado, true);
+      aplicarCuaderno(recuperarCis(estado, paquete), true);
       if (tsKey && fila?.actualizado_en) localStorage.setItem(tsKey, String(fila.actualizado_en));
       setEnMiCuenta(true);
       if (syncKey) localStorage.setItem(syncKey, "1");
