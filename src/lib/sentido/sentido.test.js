@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest'
+import { SENTIDO_MATEMATICA_SECUNDARIA as BANCO } from './matematicaSecundaria.js'
+import {
+  PREFIJO_CIERRE,
+  PREFIJO_RETO,
+  PREFIJO_SITUACION,
+  llevaSentido,
+  sentidoDeArea,
+  sinLineasSentido,
+  temaConSentido,
+} from './index.js'
+import { areaAFormato, semanaAFormato } from '../pdcFormato.js'
+import { clonarPDCComoBorrador } from '../clonarPDC.js'
+
+const id = (titulo, descripcion) => temaConSentido({ titulo, descripcion })?.id ?? null
+
+describe('el banco «¿Para qué me sirve?» de Matemática de Secundaria', () => {
+  it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
+    for (const t of BANCO) {
+      expect(t.situacion.length).toBeGreaterThan(60)
+      expect(t.oficios.length).toBeGreaterThanOrEqual(3)
+      // El reto trae la respuesta para el maestro: sin ella, abrir la clase
+      // con una pregunta que el maestro no puede comprobar no sirve.
+      expect(t.reto).toMatch(/\(Respuesta: .+\)$/)
+      expect(t.yAMi.length).toBeGreaterThan(30)
+    }
+  })
+
+  it('sólo usa letras que el PDF del PDC sabe dibujar (Helvetica de jsPDF, WinAnsi)', () => {
+    // «√», «≈», «π» o los exponentes «⁴» salen como basura en el PDF: se escriben
+    // «raíz de», «unos», «pi» y «elevado a».
+    const winAnsi = /^[\x20-\x7e¡-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/
+    for (const t of BANCO) {
+      for (const texto of [t.situacion, t.reto, t.yAMi, ...t.oficios])
+        expect(texto).toMatch(winAnsi)
+    }
+  })
+
+  it('los ids no se repiten', () => {
+    expect(new Set(BANCO.map((t) => t.id)).size).toBe(BANCO.length)
+  })
+
+  it('no inventa: los montos se dicen de ejemplo y no nombra tarifas reales de empresas', () => {
+    for (const t of BANCO)
+      expect(`${t.situacion} ${t.reto}`).not.toMatch(/Entel|Tigo|Viva|DELAPAZ|ELFEC/)
+  })
+})
+
+describe('qué tema reconoce cada contenido del catálogo', () => {
+  it.each([
+    ['Progresiones geométricas e interés compuesto', 'interes-compuesto'],
+    ['Relaciones y funciones: la función lineal', 'funcion-lineal'],
+    ['El círculo trigonométrico y las funciones de cualquier ángulo', 'funciones-trigonometricas'],
+    ['Círculo y circunferencia', 'perimetro-area'],
+    ['Ecuaciones de la circunferencia', 'circunferencia-analitica'],
+    ['Eje radial entre circunferencias', 'circunferencia-analitica'],
+    ['Ángulos y su medida: sistemas sexagesimal y radial', 'medida-angulos'],
+    ['Los números irracionales y su clasificación', 'numeros-reales'],
+    ['Simplificación de fracciones y fracciones equivalentes', 'fracciones'],
+    ['Divisibilidad: múltiplos, divisores, MCM y MCD', 'divisibilidad'],
+    ['Factorización de Polinomios (Ruffini)', 'factorizacion'],
+    ['Modelización y optimización con la función cuadrática', 'cuadratica'],
+    ['Suma de ángulos internos de un triángulo cualquiera', 'angulos'],
+    ['Resolución de triángulos rectángulos y oblicuángulos', 'oblicuangulos'],
+    ['Las sucesiones y su límite', 'sucesiones'],
+    ['Taller de pensamiento lógico', 'razonamiento'],
+    ['La lógica proposicional y las tablas de verdad', 'logica'],
+    ['Operaciones con segmentos y punto medio', 'segmentos-rectas'],
+    ['Distancia entre dos puntos y punto medio en el plano cartesiano', 'distancia-coordenadas'],
+    ['Estadística y probabilidad', 'estadistica'],
+    ['Sistemas de ecuaciones de primer grado con dos incógnitas', 'sistemas-ecuaciones'],
+    ['Ecuaciones e inecuaciones con valor absoluto', 'inecuaciones'],
+  ])('«%s» → %s', (titulo, esperado) => {
+    expect(id(titulo)).toBe(esperado)
+  })
+
+  it('un título vago usa la descripción, y uno sin tema no trae nada', () => {
+    expect(id('Propiedades', 'Propiedades de los logaritmos y cambio de base')).toBe('logaritmos')
+    expect(id('Problemas aplicados al contexto y la tecnología')).toBeNull()
+    expect(id('')).toBeNull()
+  })
+})
+
+const secuencia = {
+  practica: { texto: 'Medimos la factura de luz de la casa.' },
+  teoria: { texto: 'Estudiamos la función lineal.' },
+  produccion: { texto: 'Graficamos.' },
+  valoracion: { texto: 'Reflexionamos: ¿Qué aprendí?' },
+  criterios: [],
+}
+const semana = (titulo, extra = {}) => ({
+  contenido: { id: titulo, titulo },
+  secuencia,
+  periodos: 6,
+  ...extra,
+})
+const area = (semanas, a = 'Matemática') => ({ area: a, semanas })
+const sec = { nivel: 'Secundaria Comunitaria Productiva', grado: '3°' }
+
+describe('el bloque en el PDC', () => {
+  it('sólo en Matemática de Secundaria', () => {
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Matemática' })).toBe(true)
+    expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Matemática' })).toBe(
+      false,
+    )
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Física' })).toBe(false)
+    expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
+  })
+
+  it('abre la Práctica con situación, oficios y reto, y cierra la Valoración con la escritura', () => {
+    const f = areaAFormato(area([semana('Relaciones y funciones: la función lineal')]), sec)
+    const m = f.semanas[0].momentos
+    expect(m.startsWith(PREFIJO_SITUACION)).toBe(true)
+    expect(m).toContain(PREFIJO_RETO)
+    expect(m.indexOf(PREFIJO_RETO)).toBeLessThan(m.indexOf('Medimos la factura'))
+    expect(m.trim().split('\n').at(-1)).toMatch(
+      new RegExp(`^${PREFIJO_CIERRE.replace(/[?¿]/g, '.')}`),
+    )
+    expect(m).toContain('Reflexionamos: ¿Qué aprendí?')
+  })
+
+  it('dos semanas del mismo tema: el reto en la primera, la escritura en la última', () => {
+    const f = areaAFormato(
+      area([semana('La función lineal'), semana('Relaciones y funciones: la función lineal')]),
+      sec,
+    )
+    const [a, b] = f.semanas.map((s) => s.momentos)
+    expect(a).toContain(PREFIJO_RETO)
+    expect(a).not.toContain(PREFIJO_CIERRE)
+    expect(b).not.toContain(PREFIJO_RETO)
+    expect(b).toContain(PREFIJO_CIERRE)
+  })
+
+  it('no se duplica en un PDC reabierto y se puede quitar', () => {
+    const una = areaAFormato(area([semana('Notación científica')]), sec).semanas[0]
+    const reabierta = semana('Notación científica', {
+      secuencia: { practica: { texto: una.momentos }, valoracion: { texto: '' } },
+    })
+    const otraVez = areaAFormato(area([reabierta]), sec).semanas[0].momentos
+    expect(otraVez.split(PREFIJO_RETO).length).toBe(2)
+    expect(otraVez.split(PREFIJO_CIERRE).length).toBe(2)
+
+    const quitada = areaAFormato(area([{ ...reabierta, sinSentido: 'Notación científica' }]), sec)
+      .semanas[0]
+    expect(quitada.momentos).not.toContain(PREFIJO_RETO)
+    expect(quitada.momentos).not.toContain(PREFIJO_CIERRE)
+    expect(quitada.sinSentido).toBe(true)
+  })
+
+  it('quitarlo en una semana no lo quita si después cambia el tema', () => {
+    const f = areaAFormato(area([semana('Porcentaje', { sinSentido: 'Otro tema' })]), sec)
+    expect(f.semanas[0].momentos).toContain(PREFIJO_RETO)
+  })
+
+  it('lo quitado se conserva al reabrir el PDC guardado', () => {
+    const guardada = areaAFormato(area([semana('Porcentaje', { sinSentido: 'Porcentaje' })]), sec)
+    const datos = new Map()
+    globalThis.localStorage = {
+      setItem: (k, v) => datos.set(k, v),
+      getItem: (k) => datos.get(k) ?? null,
+      removeItem: (k) => datos.delete(k),
+    }
+    clonarPDCComoBorrador({ pdc_areas: [guardada], nivel: sec.nivel, grado: sec.grado })
+    const { pdc } = JSON.parse([...datos.values()][0])
+    const otraVez = areaAFormato(pdc.areas[0], sec).semanas[0].momentos
+    expect(otraVez).not.toContain(PREFIJO_RETO)
+    // Y uno que no se quitó vuelve con su bloque, una sola vez.
+    const conBloque = areaAFormato(area([semana('Porcentaje')]), sec)
+    datos.clear()
+    clonarPDCComoBorrador({ pdc_areas: [conBloque], nivel: sec.nivel, grado: sec.grado })
+    const reabierto = areaAFormato(JSON.parse([...datos.values()][0]).pdc.areas[0], sec)
+    expect(reabierto.semanas[0].momentos.split(PREFIJO_RETO).length).toBe(2)
+    expect(reabierto.semanas[0].momentos.split(PREFIJO_CIERRE).length).toBe(2)
+  })
+
+  it('sinLineasSentido quita también las líneas con viñeta del documento', () => {
+    expect(sinLineasSentido(`• ${PREFIJO_RETO} x\nOtra cosa`)).toBe('Otra cosa')
+  })
+
+  it('las demás semanas y áreas quedan como estaban', () => {
+    const s = semana('Clasificación de los compuestos químicos')
+    expect(semanaAFormato(s).momentos).toBe(
+      areaAFormato(area([s], 'Química'), sec).semanas[0].momentos,
+    )
+  })
+})

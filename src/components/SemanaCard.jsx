@@ -23,6 +23,9 @@ export default function SemanaCard({
   cuaderno, // tema del Cuaderno de Actividades 2025 que corresponde al contenido, o null
   incluirCuaderno,
   onIncluirCuaderno,
+  sentido, // tema de «¿Para qué me sirve?» (lib/sentido) del contenido, o null
+  incluirSentido,
+  onIncluirSentido,
 }) {
   const { contenido, secuencia } = semana ?? {}
   const tieneContenido = !!contenido
@@ -106,6 +109,38 @@ export default function SemanaCard({
                   className="h-3.5 w-3.5 accent-primary"
                 />
                 Incluir estas páginas en la Práctica del PDC
+              </label>
+            </div>
+          )}
+
+          {/* «¿Para qué me sirve?» (Matemática de Secundaria). Va solo en el PDC:
+              aquí se ve qué se agrega y se puede quitar para esta semana. */}
+          {tieneContenido && sentido && (
+            <div className="rounded-xl border border-primary/30 bg-card px-3 py-2 space-y-1">
+              <p className="text-xs font-medium text-slate-800">💡 ¿Para qué me sirve?</p>
+              <p className="text-xs text-slate-700">{sentido.situacion}</p>
+              <p className="text-xs text-slate-600">
+                <span className="font-medium">Lo usan:</span> {sentido.oficios.join(', ')}
+              </p>
+              <p className="text-xs text-slate-600">
+                <span className="font-medium">Pregunta reto:</span> {sentido.reto}
+              </p>
+              <p className="text-xs text-slate-600">
+                <span className="font-medium">Al cerrar, cada estudiante escribe 5 minutos:</span>{' '}
+                {sentido.yAMi}
+              </p>
+              <label
+                htmlFor={`${idBase}-sentido`}
+                className="mt-1 flex items-center gap-2 text-xs text-slate-600"
+              >
+                <input
+                  id={`${idBase}-sentido`}
+                  type="checkbox"
+                  checked={!!incluirSentido}
+                  onChange={(e) => onIncluirSentido?.(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                Incluir en la Práctica y la Valoración del PDC
               </label>
             </div>
           )}

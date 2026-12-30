@@ -74,6 +74,9 @@ export function clonarPDCComoBorrador(
             }
           : null,
         periodos: s.periodos ? Number(s.periodos) : null,
+        // «¿Para qué me sirve?» quitado (lib/sentido): se marca con el título,
+        // que es la clave de un contenido clonado (no trae id).
+        ...(s.sinSentido && lineasContenido[0] ? { sinSentido: lineasContenido[0] } : {}),
       }
     }),
   }))
