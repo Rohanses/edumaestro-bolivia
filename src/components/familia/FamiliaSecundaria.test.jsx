@@ -205,14 +205,18 @@ describe('FamiliaSecundaria', () => {
     fireEvent.click(boton('Las potencias de i'))
     expect(document.querySelector('.juego-ciencia')).toBeTruthy()
     if (document.querySelector('.pr-leccion')) fireEvent.click(boton('Ya lo sé, jugar'))
-    expect(document.querySelector('.jc-tarjeta, .vl-dato').textContent).toBeTruthy()
-    // Responde bien cada paso: la buena es la que no queda marcada como mala.
-    for (let k = 0; k < 10 && !document.querySelector('.vl-fin'); k++) {
-      for (const b of document.querySelectorAll('.vl-parte')) {
-        if (document.querySelector('.jugar')) break
-        fireEvent.click(b)
+    // Parejas ya no son preguntas (30-12-2026): se unen tocando las dos.
+    expect(document.querySelector('.tb-une')).toBeTruthy()
+    for (let mesa = 0; mesa < 3 && !document.querySelector('.vl-fin'); mesa++) {
+      const [izq, der] = document.querySelectorAll('.tb-col')
+      for (const a of izq.querySelectorAll('.tb-tarjeta')) {
+        for (const b of der.querySelectorAll('.tb-tarjeta:not(:disabled)')) {
+          fireEvent.click(a)
+          fireEvent.click(b)
+          if (a.disabled) break
+        }
       }
-      fireEvent.click(document.querySelector('.jugar'))
+      fireEvent.click(boton('Seguir'))
     }
     expect(document.querySelector('.vl-fin h2').textContent).toBe('¡Lo lograste!')
     fireEvent.click(boton('A la cartilla'))
