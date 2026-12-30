@@ -1,5 +1,4 @@
 import { ordinalTrimestre } from './asistentePDC.js'
-import { DESTINO_OTRO } from './pdcsDelCuaderno.js'
 
 /**
  * Lo que el búho pregunta y lo que el maestro ya respondió, para pintar el PDC
@@ -10,7 +9,6 @@ import { DESTINO_OTRO } from './pdcsDelCuaderno.js'
  * que importa es ver que la respuesta anterior quedó bien.
  */
 export const PREGUNTA_DEL_BUHO = {
-  destino: '¿Para quién es este PDC?',
   nivel: '¿En qué nivel das clases?',
   areas: '¿Qué vas a planificar?',
   grado: '¿Para qué año?',
@@ -24,10 +22,6 @@ export const PREGUNTA_DEL_BUHO = {
 export const gradoLegible = (g) => String(g ?? '').replace(/^(\d+)°/, '$1.°')
 
 export function respuestaDe(paso, datos) {
-  if (paso === 'destino') {
-    if (!datos.destino) return ''
-    return datos.destino === DESTINO_OTRO ? 'Para un colega o de prueba' : 'Para mi Cuaderno'
-  }
   if (paso === 'nivel') return datos.nivel || ''
   if (paso === 'areas') return (datos.areas_iniciales ?? []).join(', ')
   if (paso === 'grado') {

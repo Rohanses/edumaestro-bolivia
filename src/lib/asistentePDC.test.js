@@ -4,7 +4,6 @@ import {
   indicePregunta,
   moverPregunta,
   pasosDelAsistente,
-  preguntaQueFalta,
   trimestreDeHoy,
 } from './asistentePDC.js'
 
@@ -15,12 +14,16 @@ describe('pasosDelAsistente', () => {
   it('el formato y los datos del encabezado sólo la primera vez', () => {
     expect(
       pasosDelAsistente({
-        conCuaderno: true,
         primeraVez: true,
         variosFormatos: true,
         faltanDatos: true,
       }),
-    ).toEqual(['destino', 'nivel', 'areas', 'grado', 'pdc', 'formato', 'datos'])
+    ).toEqual(['nivel', 'areas', 'grado', 'pdc', 'formato', 'datos'])
+  })
+  // Elaborar PDC ya no pregunta para quién es (dueño, 30-12-2026): sólo el
+  // Cuaderno crea PDC para el Cuaderno.
+  it('no pregunta «para quién es», aunque el maestro tenga cuaderno', () => {
+    expect(pasosDelAsistente({ conCuaderno: true, primeraVez: true })).not.toContain('destino')
   })
   it('no pregunta el formato si el nivel tiene uno solo', () => {
     expect(pasosDelAsistente({ primeraVez: true, variosFormatos: false })).not.toContain('formato')
@@ -52,8 +55,9 @@ describe('trimestreDeHoy', () => {
   })
 })
 
-// El cuaderno de la cuenta llega tarde y agrega «para quién es» al principio
-// (24-11-2026): la maestra no debe saltar de pregunta sin tocar nada.
+// Una pregunta que aparece delante mientras la maestra contesta (pasó el
+// 24-11-2026 con «para quién es», que ya no existe): no debe saltar de pregunta
+// sin tocar nada. `moverPregunta` sigue la pregunta por su nombre.
 describe('moverPregunta', () => {
   const sin = ['nivel', 'areas', 'grado', 'pdc']
   const con = ['destino', ...sin]
@@ -86,13 +90,5 @@ describe('moverPregunta', () => {
 
   it('tras contestar la que faltaba vuelve directo a la última', () => {
     expect(moverPregunta(con, { nombre: 'destino', i: 0 }, 1, true)).toEqual({ nombre: 'pdc', i: 4 })
-  })
-})
-
-describe('preguntaQueFalta', () => {
-  it('pide «para quién es» si apareció y no se contestó', () => {
-    expect(preguntaQueFalta(['destino', 'nivel'], {})).toBe('destino')
-    expect(preguntaQueFalta(['destino', 'nivel'], { destino: 'mios' })).toBeNull()
-    expect(preguntaQueFalta(['nivel'], {})).toBeNull()
   })
 })

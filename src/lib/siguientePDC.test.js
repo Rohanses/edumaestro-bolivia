@@ -138,3 +138,21 @@ describe('el siguiente PDC multigrado', () => {
     expect(rutaDelBorrador(b)).toBe('/nuevo-pdc-multigrado')
   })
 })
+
+// Dueño, 30-12-2026: el siguiente para el cuaderno se arma sólo desde el cuaderno.
+describe('para quién es el siguiente PDC', () => {
+  const g = {
+    nivel: 'Secundaria',
+    grado: '1°',
+    trimestre: 1,
+    num_pdc: 1,
+    pdc_areas: [{ area: 'Matemática' }],
+    formato_salida: { destino: 'cuaderno' },
+  }
+  it('desde Mis PDC o el Inicio es libre, aunque el anterior fuera del cuaderno', () => {
+    expect(borradorSiguiente(g).datos.destino).toBe('otro')
+  })
+  it('pedido por el cuaderno, es del cuaderno', () => {
+    expect(borradorSiguiente(g, { paraCuaderno: true }).datos.destino).toBe('mios')
+  })
+})

@@ -98,8 +98,8 @@ export function clonarPDCComoBorrador(
     director: pdcGuardado.director || '',
     maestro: pdcGuardado.maestro || '',
     // Para quién es (lib/pdcsDelCuaderno.js): el mismo PDC lo conserva; un
-    // clon vuelve a preguntarlo, puede ser para otra persona.
-    // Uno suelto sigue suelto (sin destino): se vuelve a preguntar.
+    // clon, o uno suelto que se corrige por fuera, queda libre («para otro»):
+    // sólo el cuaderno crea PDC para el cuaderno (30-12-2026).
     ...(reemplazar
       ? { destino: esParaOtro(pdcGuardado) ? DESTINO_OTRO : esParaCuaderno(pdcGuardado) || desdeCuaderno ? 'mios' : '' }
       : {}),

@@ -176,13 +176,11 @@ test.describe('vista previa en celular', () => {
 test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   await login(page, { conPreguntas: true })
   await page.goto('/nuevo-pdc')
-  // La cuenta de pruebas tiene cuaderno: primero pregunta para quién es.
+  // Aunque la cuenta de pruebas tiene cuaderno, ya no pregunta para quién es
+  // (dueño, 30-12-2026: sólo el Cuaderno crea PDC para el Cuaderno).
   const nivel = page.getByText('¿En qué nivel das clases?')
-  const destino = page.getByText('¿Para quién es este PDC?')
-  await expect(nivel.or(destino)).toBeVisible()
-  if (await destino.isVisible())
-    await page.getByRole('button', { name: /Para un colega/ }).click()
   await expect(nivel).toBeVisible()
+  await expect(page.getByText('¿Para quién es este PDC?')).toHaveCount(0)
   await page.getByRole('button', { name: /Secundaria/ }).click()
   await expect(page.getByText('¿Qué área vas a planificar?')).toBeVisible()
   await page.getByRole('button', { name: 'Matemática', exact: true }).click()
@@ -192,14 +190,7 @@ test('con preguntas, una a la vez, llega hasta descargar', async ({ page }) => {
   // Lo que venga después (formato o encabezado, sólo la primera vez) también
   // se pasa con el botón grande.
   const temas = page.getByText(/Te sugiero estos temas/)
-  // Si el cuaderno de la cuenta llegó tarde, «para quién es» se pregunta al
-  // final en vez de saltar de pregunta (24-11-2026).
   for (let i = 0; i < 5 && !(await temas.isVisible()); i++) {
-    if (await destino.isVisible()) {
-      await page.getByRole('button', { name: /Para un colega/ }).click()
-      await page.waitForTimeout(400)
-      continue
-    }
     await page.getByRole('button', { name: /Siguiente|Ver mis temas/ }).click()
     await page.waitForTimeout(800)
   }
