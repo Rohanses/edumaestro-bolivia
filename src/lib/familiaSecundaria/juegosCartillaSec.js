@@ -7,11 +7,14 @@ import { CARTILLA_CIENCIAS_SEC, JUEGOS_CIENCIAS_SEC } from './cartillaSecCiencia
 import { CARTILLA_OTRAS_SEC, JUEGOS_OTRAS_SEC } from './cartillaSecOtras.js'
 import { ampliar } from '../juegosFamilia/ampliar.js'
 import { MAS_SEC_1, MAS_SEC_2 } from './masSec12.js'
+import { MAS_SEC_3, MAS_SEC_4 } from './masSec34.js'
 
 // Revisión de calidad (30-12-2026): lo que se sumó a cada grado vive aparte.
 export const JUEGOS_SEC = ampliar([...JUEGOS_LYM, ...JUEGOS_CIENCIAS_SEC, ...JUEGOS_OTRAS_SEC], {
   ...MAS_SEC_1,
   ...MAS_SEC_2,
+  ...MAS_SEC_3,
+  ...MAS_SEC_4,
 })
 
 const PARTES = [CARTILLA_LYM, CARTILLA_CIENCIAS_SEC, CARTILLA_OTRAS_SEC]
