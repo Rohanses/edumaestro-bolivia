@@ -3,6 +3,7 @@ import { SENTIDO_MATEMATICA_SECUNDARIA as BANCO } from './matematicaSecundaria.j
 import { SENTIDO_FISICA_SECUNDARIA as BANCO_FISICA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA as BANCO_QUIMICA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA as BANCO_BIOLOGIA } from './biologiaSecundaria.js'
+import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -25,6 +26,7 @@ describe.each([
   ['Química', BANCO_QUIMICA],
   // Los temas sensibles casan para NO llevar bloque: no tienen textos.
   ['Biología-Geografía', BANCO_BIOLOGIA.filter((t) => !t.sinBloque)],
+  ['Ciencias Sociales', BANCO_SOCIALES],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -181,6 +183,7 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(false)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(true)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -313,4 +316,27 @@ describe('Biología-Geografía', () => {
     expect(bancoSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBeNull()
     expect(bancoSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(BANCO_BIOLOGIA)
   })
+})
+
+describe('Ciencias Sociales', () => {
+  const idCs = (titulo) => temaConSentido({ titulo }, BANCO_SOCIALES)?.id ?? null
+
+  // Cada caso es una trampa que se vio al cruzar el banco con los 769 títulos
+  // del catálogo: una palabra suelta llevaba el tema a otra época.
+  it.each([
+    ['La rosca minero feudal', 'estano-mineria'], // «feudal» no es Edad Media
+    ['Aislamiento y fragmentación de la unidad familiar', null], // «aIslamiento»
+    ['La independencia de la India. Movimiento de lucha pacífica Gandhi', 'guerras-mundiales'],
+    ['La invasión soviética de Afganistán y la resistencia muyahidín', 'guerras-mundiales'],
+    ['La rebelión de las 13 colonias', 'ilustracion-revoluciones'],
+    ['El Decreto Supremo 21060: neoliberalismo, relocalización y capitalización', 'economia'],
+    ['Se proclama el Socialismo Militar', 'revolucion-1952'],
+    ['La guerra Civil de 1949', 'revolucion-1952'],
+    ['La Guerra Civil', 'eeuu'],
+    ['Las bifurcaciones y diversidades del género Homo', 'prehistoria'],
+    ['Estructura social de la sociedad incaica: los yanaconas', 'tawantinsuyu'],
+    ['Tupak Katari y el cerco a La Paz', 'rebeliones-indigenas'],
+    ['La Guerra del Pacífico: la campaña de Atacama y la marítima', 'guerra-pacifico'],
+    ['La Ley 263 contra la trata y tráfico de personas', 'trata'],
+  ])('«%s» → %s', (titulo, id) => expect(idCs(titulo)).toBe(id))
 })

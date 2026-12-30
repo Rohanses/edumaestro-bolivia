@@ -12,6 +12,7 @@ import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
 import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
+import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -32,6 +33,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_FISICA_SECUNDARIA,
         ...SENTIDO_QUIMICA_SECUNDARIA,
         ...SENTIDO_BIOLOGIA_SECUNDARIA,
+        ...SENTIDO_SOCIALES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -127,5 +129,22 @@ describe('mini proyecto de Biología-Geografía', () => {
       'La célula',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('bio-dengue')
+  })
+})
+
+describe('mini proyecto de Ciencias Sociales', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Ciencias Sociales', [
+      'La insurrección popular de abril de 1952',
+      'La batalla de Boquerón y el desencadenamiento de la Guerra',
+      'La Bolivia contemporánea (1982 al presente)',
+      'Ley No. 045 Contra el racismo',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cs-memoria')
+  })
+
+  it('sin temas que casen, propone el general del área', () => {
+    const a = area('Ciencias Sociales', ['Un tema que no está en el banco'])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cs-historia-barrio')
   })
 })
