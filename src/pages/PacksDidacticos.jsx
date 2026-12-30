@@ -423,13 +423,14 @@ function Catalogo({ abrir, comprado }) {
   )
   const destacado = PACKS[0]
   return (
-    <div className="space-y-5">
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
       <CabeceraAzul
+        buho
         titulo="Packs didácticos"
         subtitulo="Estrategias listas para tu aula: guía, hojas para imprimir e ilustraciones."
       />
 
-      <Card className="relative -mt-14 space-y-3 p-4">
+      <Card className="relative space-y-3 p-4">
         <div className="flex gap-1.5">
           {[
             ['', 'Todos'],

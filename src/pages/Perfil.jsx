@@ -122,8 +122,9 @@ export default function Perfil() {
   const creditos = creditosDe(profile)
 
   return (
-    <div className="space-y-5">
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
       <CabeceraAzul
+        buho
         titulo="Mi perfil"
         subtitulo={[profile?.nombre_completo, profile?.unidad_educativa]
           .filter(Boolean)
@@ -132,7 +133,7 @@ export default function Perfil() {
 
       {/* La foto flota sobre la cabecera, como los accesos del Inicio: es lo
           primero que el maestro reconoce como «su» cuenta. */}
-      <Card className="relative -mt-14 p-5">
+      <Card className="relative p-5">
         <FotoPerfil />
       </Card>
 

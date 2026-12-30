@@ -94,15 +94,16 @@ export default function CentroAyuda() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
       <CabeceraAzul
+        buho
         titulo="Ayuda"
         subtitulo="Aprende a usar la app o escríbenos si algo no funciona. Te respondemos aquí mismo."
       />
 
       {/* Los tutoriales tenían su propia entrada en el menú; ahora se llega desde
           aquí, que es donde busca quien no sabe cómo hacer algo. */}
-      <section className="relative -mt-14 grid grid-cols-4 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-[var(--glass-shadow)] sm:px-6">
+      <section className="relative grid grid-cols-4 gap-1 rounded-3xl border border-border bg-card px-2 py-4 shadow-[var(--glass-shadow)] sm:px-6">
         <AccesoRedondo
           to="/tutoriales"
           etiqueta="Videos"

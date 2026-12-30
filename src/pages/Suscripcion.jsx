@@ -108,17 +108,17 @@ export default function Suscripcion() {
   const promo = ilimitado ? null : promoCatalogo
 
   return (
-    <div className="space-y-5">
-      <CabeceraAzul titulo="Créditos" subtitulo="No vencen. Solo se usan al descargar un PDC.">
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
+      <CabeceraAzul buho titulo="Créditos" subtitulo="No vencen. Solo se usan al descargar un PDC.">
         {/* Sin perfil no se pinta ningún número (ver SaldoCreditos.jsx). */}
         {profile && (
-          <div className="mt-6">
-            <p className="text-xs text-white/80">Tu saldo</p>
-            <p className="font-display text-4xl font-black leading-tight text-white">
+          <div className="tarjeta-buho mt-4 px-5 py-4">
+            <p className="buho-suave text-xs font-semibold">Tu saldo</p>
+            <p className="buho-tinta font-display text-4xl font-black leading-tight">
               <span aria-hidden="true">⚡ </span>
               {ilimitado ? '∞' : creditos}
             </p>
-            <p className="mt-2 inline-block rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white">
+            <p className="mt-2 inline-block rounded-full bg-[var(--buho-nota)] px-3.5 py-1.5 text-xs font-semibold text-[var(--buho-violeta)]">
               {ilimitado
                 ? profile?.plan_vence
                   ? `Acceso ilimitado hasta el ${formatoFecha(profile.plan_vence)}`
@@ -138,7 +138,7 @@ export default function Suscripcion() {
       )}
 
       {/* Elegir paquete: tocar cualquiera abre el pago ya con ese elegido. */}
-      <Card className="relative -mt-14 space-y-4 p-5">
+      <Card className="relative space-y-4 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 className="text-base font-bold text-slate-900">Elige tu paquete</h2>
           <p className="text-xs text-slate-500">Pago con QR de cualquier banco</p>
