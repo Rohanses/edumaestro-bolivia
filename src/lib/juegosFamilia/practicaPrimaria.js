@@ -1533,6 +1533,236 @@ act(
 )
 
 /** Todos los juegos prácticos de Primaria (los registra cartillaPrimaria.js). */
+// ═══════ Lo que faltaba (dueño, 30-12-2026: «quiero que todo sea haciendo») ═══════
+// Cada tema de Artes y Música que sólo tenía preguntas lleva ahora su práctica.
+act(
+  2,
+  'art',
+  [0, 0],
+  'disenos-pueblos',
+  '🧶',
+  'Dibuja los diseños de los pueblos',
+  'tecnica',
+  'Los tejidos y la cerámica repiten formas. Míralas y dibújalas con el dedo.',
+  {
+    tecnicas: [
+      [
+        'La greca escalonada de los tejidos',
+        'greca',
+        'Empieza abajo, a la izquierda.|Sube un escalón y avanza, sube otro y avanza.|Después baja igual, escalón por escalón.|Repite: así se hacen las grecas de los aguayos.',
+      ],
+      [
+        'La onda del río',
+        'onda',
+        'Pon el dedo a la izquierda.|Sube suave como una loma y baja suave.|No hagas picos: la onda es redondita.',
+      ],
+      [
+        'La espiral del caracol',
+        'espiral',
+        'Empieza en el centro, chiquito.|Da vueltas cada vez más grandes, sin tocar la vuelta anterior.|Termina afuera, sin levantar el dedo.',
+      ],
+      [
+        'La flor de ocho pétalos',
+        'mandala',
+        'Primero el círculo de afuera.|Después el de adentro.|Pinta cada parte de un color y repite los colores en orden.',
+      ],
+    ],
+  },
+)
+act(
+  6,
+  'art',
+  [0, 0],
+  'colores-aguayo',
+  '🧣',
+  'Los colores del aguayo',
+  'color',
+  'Prepara los colores fuertes de los tejidos de nuestros pueblos.',
+  {
+    retos: [
+      C(
+        'r1 y1',
+        'Haz el naranja del aguayo.',
+        'Rojo y amarillo en partes iguales dan naranja.',
+        'ryb',
+      ),
+      C('y1 b1', 'Haz el verde de las franjas.', 'Amarillo y azul dan verde.', 'ryb'),
+      C(
+        'r2 b1',
+        'Haz el magenta (fucsia).',
+        'Mucho rojo y un poco de azul dan un rojo violáceo.',
+        'rbw',
+      ),
+      C(
+        'r1 y1 b1',
+        'Haz el café de la cerámica.',
+        'Los tres primarios juntos dan café, el color de la arcilla.',
+        'ryb',
+      ),
+      C(
+        'y2 r1 w1',
+        'Haz el ocre de la tierra.',
+        'Mucho amarillo, un poco de rojo y blanco dan ocre.',
+        'ryw',
+      ),
+    ],
+  },
+)
+act(
+  6,
+  'art',
+  [2, 0],
+  'como-artistas',
+  '🖼️',
+  'Dibuja como los artistas de Bolivia',
+  'tecnica',
+  'Cada artista tiene su forma de dibujar. Prueba la de cada uno.',
+  {
+    tecnicas: [
+      [
+        'Como Mamani Mamani: contorno fuerte',
+        'contorno',
+        'Mamani Mamani pinta con colores fuertes y bordes marcados.|Repasa el contorno con línea gruesa.|Pinta adentro con colores vivos, sin mezclar.',
+        'calidos',
+      ],
+      [
+        'Como Marina Núñez del Prado: curvas suaves',
+        'onda',
+        'Ella esculpió formas redondas, como montañas y cuerpos.|Dibuja la curva sin picos.|Repite la curva más abajo, siguiendo la primera.',
+      ],
+      [
+        'Como María Luisa Pacheco: montañas',
+        'greca',
+        'Ella pintó los Andes con formas geométricas.|Dibuja los picos con líneas rectas.|Rellena cada pico con otro tono.',
+        'frios',
+      ],
+      [
+        'Luz y sombra en el rostro',
+        'degradado',
+        'Los retratos tienen un lado con luz y otro con sombra.|Pinta de claro a oscuro, cuadro por cuadro.|El paso entre un tono y otro debe ser suave.',
+        'grises',
+      ],
+    ],
+  },
+)
+act(
+  2,
+  'mus',
+  [0, 0],
+  'largos-cortos',
+  '👏',
+  'Largos y cortos con palmadas',
+  'ritmo',
+  'Escucha el ritmo y repítelo: un sonido corto es una palmada; uno largo, palmada y silencio.',
+  {
+    patrones: [
+      ['Cortos: ta ta ta ta', 'xxxx'],
+      ['Largos: taa taa', 'x.x.'],
+      ['Corto, corto, largo', 'xxx.'],
+      ['Largo, corto, corto', 'x.xx'],
+      ['Muy largo y cortos', 'x...xx'],
+      ['Corto, largo, corto', 'xx.x'],
+    ],
+  },
+)
+act(
+  3,
+  'mus',
+  [1, 0],
+  'como-quena',
+  '🪈',
+  'Toca como la quena',
+  'melodia',
+  'La quena y el siku usan pocas notas: do, re, mi, sol y la. Escucha y toca.',
+  {
+    melodias: [
+      ['Las cinco notas andinas', 'do re mi sol la'],
+      ['Bajando del cerro', 'la sol mi re do'],
+      ['Eco de la quena', 'mi sol la sol mi'],
+      ['Saludo al sol', 'do mi sol la sol mi do'],
+      ['El viento en la puna', 're mi sol mi re do'],
+    ],
+  },
+)
+act(
+  3,
+  'mus',
+  [2, 0],
+  'paso-danza',
+  '💃',
+  'Marca el paso de la danza',
+  'ritmo',
+  'Las danzas tienen un pulso que se marca con los pies. Repítelo con palmadas.',
+  {
+    patrones: [
+      ['Pulso de dos: un, dos', 'x.x.x.x.'],
+      ['Pulso de tres: un, dos, tres', 'x..x..x..'],
+      ['Zapateo rápido', 'xxxxxxxx'],
+      ['Paso y descanso', 'xx..xx..'],
+      ['Saltito y paso', 'x.xxx.xx'],
+      ['Vuelta y zapateo', 'x...xxxx'],
+    ],
+  },
+)
+act(
+  4,
+  'mus',
+  [1, 0],
+  'ira-arca',
+  '🎋',
+  'Ira y arca: toca el siku',
+  'melodia',
+  'El siku se toca entre dos: uno tiene unas notas (ira) y el otro las demás (arca). Toca las dos partes.',
+  {
+    melodias: [
+      ['Las notas de la ira', 'do mi sol'],
+      ['Las notas de la arca', 're la do2'],
+      ['Una y una, como en la tropa', 'do re mi la sol do2'],
+      ['La pregunta y la respuesta', 'do mi sol re la do2'],
+      ['La subida del sikuri', 'do re mi sol la do2'],
+    ],
+  },
+)
+act(
+  5,
+  'mus',
+  [1, 0],
+  'escalas-signos',
+  '🎼',
+  'Lee y toca las escalas',
+  'melodia',
+  'La escala son las notas en orden, como en el pentagrama. Escucha y tócala.',
+  {
+    melodias: [
+      ['Escala de do mayor, subiendo', 'do re mi fa sol la si do2'],
+      ['Escala de do mayor, bajando', 'do2 si la sol fa mi re do'],
+      ['De tres en tres (terceras)', 'do mi re fa mi sol fa la'],
+      ['El acorde de do: do, mi, sol', 'do mi sol mi do'],
+      ['Saltos de quinta', 'do sol re la mi si'],
+    ],
+  },
+)
+act(
+  6,
+  'mus',
+  [2, 0],
+  'seis-por-ocho',
+  '🥁',
+  'El compás de seis por ocho',
+  'ritmo',
+  'En 6/8 se cuenta «uno-dos-tres, cuatro-cinco-seis», con fuerza en el 1 y el 4. Repítelo.',
+  {
+    patrones: [
+      ['Los dos acentos: 1 y 4', 'x..x..'],
+      ['Las seis corcheas', 'xxxxxx'],
+      ['Largo y corto', 'x.xx.x'],
+      ['Dos compases seguidos', 'x..x..x..x..'],
+      ['El zapateo en seis', 'xx.xx.'],
+      ['Silencio en el seis', 'xxxxx.'],
+    ],
+  },
+)
+
 export const JUEGOS_PRACTICA_PRI = lista.map((x) => x.juego)
 
 /**

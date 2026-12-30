@@ -1716,6 +1716,431 @@ act(
   },
 )
 
+// ═══════ Lo que faltaba (dueño, 30-12-2026: «quiero que todo sea haciendo») ═══════
+// Cada tema de Artes y Música que sólo tenía preguntas lleva ahora su práctica.
+act(
+  2,
+  'art',
+  [0, 0],
+  'letra-bloque',
+  '🔤',
+  'Dibuja letras y figuras planas',
+  'tecnica',
+  'La tipografía se dibuja sobre una cuadrícula. Practica las letras de bloque.',
+  {
+    tecnicas: [
+      [
+        'La cuadrícula de las letras',
+        'cuadricula',
+        'Toda letra de bloque cabe en la misma cuadrícula.|Repasa las líneas: la altura y el ancho son iguales para todas.|Así las letras de un cartel quedan parejas.',
+      ],
+      [
+        'La A de palo',
+        'A',
+        'Dos líneas inclinadas que se juntan arriba.|Una línea recta en la mitad.|Mismo grosor en todos los trazos.',
+      ],
+      [
+        'La M de bloque',
+        'M',
+        'Dos palos derechos a los lados.|Dos diagonales que bajan al centro.|Cuida que los dos lados sean iguales (simetría).',
+      ],
+      [
+        'Figuras planas con contorno',
+        'contorno',
+        'Una figura plana sólo tiene largo y ancho.|Repasa el contorno con una línea continua.|Rellénala con un solo color plano, sin sombras.',
+      ],
+    ],
+  },
+)
+act(
+  2,
+  'art',
+  [2, 0],
+  'disenos-precolombinos',
+  '🏺',
+  'Diseños precolombinos y estampados',
+  'tecnica',
+  'Los textiles y cerámicas de Tiwanaku y otras culturas repiten formas. Dibújalas.',
+  {
+    tecnicas: [
+      [
+        'La greca escalonada',
+        'greca',
+        'Es la forma escalonada de los textiles andinos.|Sube y avanza siempre la misma medida.|Repetida en fila, forma una franja de estampado.',
+      ],
+      [
+        'La espiral',
+        'espiral',
+        'Aparece en cerámicas y petroglifos.|Empieza en el centro y abre las vueltas parejas.|Sin cruzar ninguna vuelta.',
+      ],
+      [
+        'El estampado que se repite',
+        'mandala',
+        'Un estampado es un módulo que se repite.|Pinta cada parte con su color.|Repite el mismo orden de colores en cada vuelta.',
+        'calidos',
+      ],
+      [
+        'La textura del tejido',
+        'textura',
+        'Cada cuadro, una textura distinta: líneas, puntos, cruces, zigzag.|Así se imita el tejido en un dibujo.|Mantén la textura pareja en todo el cuadro.',
+      ],
+    ],
+  },
+)
+act(
+  3,
+  'art',
+  [0, 0],
+  'trazo-curvas',
+  '⭕',
+  'Traza curvas y cónicas',
+  'tecnica',
+  'Practica las curvas con el dedo antes de hacerlas con compás.',
+  {
+    tecnicas: [
+      [
+        'La circunferencia',
+        'puntillismo',
+        'Todos sus puntos están a la misma distancia del centro.|Repasa la guía despacio, sin cambiar de radio.|Ciérrala justo donde empezaste.',
+      ],
+      [
+        'La espiral',
+        'espiral',
+        'Cada vuelta se aleja un poco más del centro.|Empieza adentro y abre parejo.|No cruces las vueltas.',
+      ],
+      [
+        'La onda (curva sinusoidal)',
+        'onda',
+        'Sube y baja con la misma altura.|Las lomas y los valles miden lo mismo.|Sin esquinas: la curva es continua.',
+      ],
+      [
+        'La esfera y su sombra',
+        'esfera',
+        'Primero la circunferencia.|Sombrea el lado contrario a la luz, de claro a oscuro.|Debajo, la sombra que proyecta en el piso.',
+        'grises',
+      ],
+    ],
+  },
+)
+act(
+  3,
+  'art',
+  [2, 0],
+  'acrilico-saturacion',
+  '🖌️',
+  'Saturación y valor con acrílico',
+  'color',
+  'Con acrílico se aclara con blanco, se oscurece con negro y se apaga con gris. Pruébalo.',
+  {
+    retos: [
+      C(
+        'b1 w1',
+        'Haz un azul claro (más valor).',
+        'El blanco sube el valor: el color se aclara.',
+        'bwk',
+      ),
+      C(
+        'b1 k1',
+        'Haz un azul oscuro (menos valor).',
+        'El negro baja el valor: el color se oscurece.',
+        'bwk',
+      ),
+      C(
+        'r1 g1',
+        'Apaga el rojo con gris (menos saturación).',
+        'El gris quita fuerza al color sin aclararlo ni oscurecerlo mucho.',
+        'rgw',
+      ),
+      C('y1 b1 w2', 'Haz un verde pastel.', 'Verde con mucho blanco: un tinte suave.', 'ybw'),
+      C(
+        'r1 y1 k1',
+        'Haz un naranja quemado.',
+        'Naranja con negro da una sombra del naranja.',
+        'ryk',
+      ),
+    ],
+  },
+)
+act(
+  4,
+  'art',
+  [2, 0],
+  'paleta-colonial',
+  '⛪',
+  'La paleta de la pintura colonial',
+  'color',
+  'Los pintores coloniales usaban tierras, ocres y rojos oscuros. Prepáralos.',
+  {
+    retos: [
+      C(
+        'y2 r1 w1',
+        'Haz el ocre.',
+        'Amarillo con un poco de rojo y blanco: el color de la tierra amarilla.',
+        'ryw',
+      ),
+      C(
+        'r2 y1 k1',
+        'Haz el siena tostado.',
+        'Rojo y amarillo oscurecidos con negro: una tierra rojiza.',
+        'ryk',
+      ),
+      C(
+        'r1 y1 b1 k1',
+        'Haz el color sombra.',
+        'Los tres primarios y negro: un café muy oscuro para las sombras.',
+        'rybk',
+      ),
+      C(
+        'r2 b1',
+        'Haz el carmín de los mantos.',
+        'Rojo con un poco de azul: un rojo profundo.',
+        'rbk',
+      ),
+      C(
+        'b2 k1',
+        'Haz el azul del fondo oscuro.',
+        'Azul con negro: el fondo que hace brillar las figuras (claroscuro).',
+        'bwk',
+      ),
+    ],
+  },
+)
+act(
+  5,
+  'art',
+  [0, 0],
+  'geometria-descriptiva',
+  '📐',
+  'Dibuja en tres dimensiones',
+  'tecnica',
+  'La geometría descriptiva pasa los cuerpos al papel. Practica cada paso.',
+  {
+    tecnicas: [
+      [
+        'La cuadrícula de proyección',
+        'cuadricula',
+        'Las vistas (frente, planta, perfil) se alinean en una cuadrícula.|Repasa las líneas guía.|Cada medida pasa de una vista a otra por la misma línea.',
+      ],
+      [
+        'El cubo en perspectiva',
+        'cubo',
+        'Primero la cara de arriba (un rombo).|Baja las aristas verticales, todas iguales.|Cierra abajo con líneas paralelas a las de arriba.',
+      ],
+      [
+        'Perspectiva con punto de fuga',
+        'perspectiva',
+        'El horizonte va a la altura de los ojos.|Todas las líneas que se alejan van al punto de fuga.|Las verticales se quedan verticales.',
+      ],
+      [
+        'La esfera con luz y sombra',
+        'esfera',
+        'Decide de dónde viene la luz.|El brillo va hacia la luz; la sombra, al otro lado.|La sombra proyectada va en el piso, del lado contrario.',
+        'grises',
+      ],
+    ],
+  },
+)
+act(
+  5,
+  'art',
+  [2, 0],
+  'tecnicas-artistas',
+  '🖼️',
+  'Las técnicas de los artistas bolivianos',
+  'tecnica',
+  'Prueba la manera de trabajar de artistas que están en nuestros museos.',
+  {
+    tecnicas: [
+      [
+        'Como Melchor Pérez de Holguín: claroscuro',
+        'degradado',
+        'El pintor colonial de Potosí ponía figuras con luz sobre fondos oscuros.|Pasa de claro a oscuro, cuadro por cuadro.|El contraste fuerte da drama a la escena.',
+        'grises',
+      ],
+      [
+        'Como Mamani Mamani: color y contorno',
+        'contorno',
+        'Colores puros y bordes marcados.|Repasa el contorno con trazo grueso.|Rellena con colores vivos, uno al lado del otro.',
+        'calidos',
+      ],
+      [
+        'Como María Luisa Pacheco: los Andes',
+        'greca',
+        'Ella pintó montañas con formas geométricas.|Traza los picos con líneas rectas.|Rellena cada plano con un tono frío distinto.',
+        'frios',
+      ],
+      [
+        'Como Marina Núñez del Prado: volumen',
+        'esfera',
+        'Sus esculturas son de formas redondas y suaves.|Sombrea poco a poco para que se vea el volumen.|Sin bordes duros: la luz pasa suave a la sombra.',
+        'grises',
+      ],
+    ],
+  },
+)
+act(
+  6,
+  'art',
+  [2, 0],
+  'tecnica-ismos',
+  '🎭',
+  'Pinta como los «ismos»',
+  'tecnica',
+  'Cada movimiento del arte tiene su técnica. Pruébala con el dedo.',
+  {
+    tecnicas: [
+      [
+        'Puntos de color (neoimpresionismo)',
+        'puntillismo',
+        'Seurat pintaba con puntos de color puro, sin mezclar.|Pon puntos de dos colores juntos.|De lejos, el ojo los mezcla.',
+        'calidos',
+      ],
+      [
+        'Formas geométricas (cubismo)',
+        'cubo',
+        'Picasso y Braque mostraban un objeto desde varios lados a la vez.|Repasa el cubo cara por cara.|Pinta cada cara de un tono distinto.',
+        'frios',
+      ],
+      [
+        'El dibujo del sueño (surrealismo)',
+        'espiral',
+        'Dalí y Magritte pintaban escenas de sueño.|Empieza una espiral y deja que la mano siga sola.|Agrega algo que no debería estar ahí.',
+      ],
+      [
+        'La arquitectura en perspectiva',
+        'perspectiva',
+        'Los edificios se dibujan con punto de fuga.|Las líneas de las ventanas van al punto.|Las paredes se quedan verticales.',
+      ],
+    ],
+  },
+)
+act(
+  1,
+  'mus',
+  [0, 0],
+  'sikuri',
+  '🎋',
+  'Toca como una tropa de sikuris',
+  'melodia',
+  'La música originaria andina usa cinco notas (pentatónica) y el siku se toca entre dos (ira y arca).',
+  {
+    melodias: [
+      ['La escala pentatónica', 'do re mi sol la'],
+      ['Las notas de la ira', 'do mi sol do2'],
+      ['Las notas de la arca', 're la re'],
+      ['Ira y arca, una y una', 'do re mi la sol do2'],
+      ['Bajada pentatónica', 'do2 la sol mi re do'],
+    ],
+  },
+)
+act(
+  2,
+  'mus',
+  [0, 0],
+  'armonia-colonial',
+  '⛪',
+  'Escalas y acordes de la música colonial',
+  'melodia',
+  'En la colonia llegó la música europea con escalas mayores y acordes. Tócalos.',
+  {
+    melodias: [
+      ['Escala mayor de do', 'do re mi fa sol la si do2'],
+      ['El acorde de do (do, mi, sol)', 'do mi sol do2'],
+      ['El acorde de fa (fa, la, do)', 'fa la do2'],
+      ['El acorde de sol (sol, si, re)', 'sol si re'],
+      ['Cadencia: do, fa, sol, do', 'do mi sol fa la do2 sol si re do mi sol'],
+    ],
+  },
+)
+act(
+  3,
+  'mus',
+  [0, 0],
+  'compases-folclore',
+  '🪘',
+  'Los compases del folclore',
+  'ritmo',
+  'Los conjuntos folclóricos tocan en compases de 2, 3 o 6 tiempos. Repite cada uno.',
+  {
+    patrones: [
+      ['Binario: un, dos', 'x.x.x.x.'],
+      ['Ternario: un, dos, tres', 'x..x..x..'],
+      ['Seis por ocho', 'x..x..x..x..'],
+      ['Contratiempo', '.x.x.x.x'],
+      ['Síncopa', 'x.xx.x'],
+      ['Cierre con remate', 'x.x.xxx.'],
+    ],
+  },
+)
+act(
+  4,
+  'mus',
+  [2, 0],
+  'exp-ruido',
+  '🔇',
+  'Experimento: ¿qué tapa el ruido?',
+  'experimento',
+  'Un experimento de verdad, en casa, sobre el ruido.',
+  {
+    experimentos: [
+      X(
+        '¿Qué material tapa mejor el ruido?',
+        'Un celular o radio con música baja|Una caja de cartón|Una toalla gruesa|Una almohada',
+        ['¿Con qué se oirá menos?', 'Con la almohada', 'Con la caja de cartón', 'Igual con todos'],
+        'Pon la música a un volumen bajo.|Tápala con la caja y escucha desde un metro.|Ahora envuélvela en la toalla y escucha.|Después ponla bajo la almohada y escucha.',
+        ['¿Con qué se oyó menos?', 'Con la almohada', 'Con la caja de cartón', 'Igual con todos'],
+        'Los materiales blandos y con aire adentro (espuma, tela) absorben el sonido. Por eso los estudios de grabación tienen paredes acolchadas.',
+      ),
+      X(
+        '¿La distancia baja el ruido?',
+        'Un celular o radio con música|Un adulto que ayude',
+        ['¿Qué pasa al alejarte?', 'Se oye más bajo', 'Se oye igual', 'Se oye más fuerte'],
+        'Pon la música a volumen medio.|Escucha a un paso.|Aléjate cinco pasos y escucha.|Aléjate diez pasos y escucha otra vez.',
+        ['¿Qué pasó al alejarte?', 'Se oye más bajo', 'Se oye igual', 'Se oye más fuerte'],
+        'El sonido pierde fuerza al alejarse de la fuente. Por eso alejarse del ruido (o bajar el volumen de los audífonos) cuida el oído.',
+      ),
+    ],
+  },
+)
+act(
+  5,
+  'mus',
+  [0, 0],
+  'mayor-menor',
+  '🎶',
+  'Alegre o triste: mayor y menor',
+  'melodia',
+  'Los géneros usan escalas distintas: la mayor suena alegre; la menor, triste. Tócalas.',
+  {
+    melodias: [
+      ['Escala mayor (alegre)', 'do re mi fa sol la si do2'],
+      ['Inicio de la escala menor (triste)', 'la si do2'],
+      ['Acorde mayor: do, mi, sol', 'do mi sol'],
+      ['Acorde menor: la, do, mi', 'la do2 mi'],
+      ['Pentatónica (andina)', 'do re mi sol la'],
+    ],
+  },
+)
+act(
+  6,
+  'mus',
+  [0, 0],
+  'clasicos',
+  '🎻',
+  'Toca a los clásicos',
+  'melodia',
+  'Melodías de la música universal que caben en el xilófono.',
+  {
+    melodias: [
+      ['Beethoven: Himno a la alegría (inicio)', 'mi mi fa sol sol fa mi re do do re mi mi re re'],
+      ['Canon «Martinillo» (renacimiento)', 'do re mi do do re mi do mi fa sol mi fa sol'],
+      ['Arpegio clásico', 'do mi sol mi do mi sol mi'],
+      ['Escala barroca', 'do re mi fa sol la si do2'],
+      ['Beethoven: Himno a la alegría (final)', 'mi mi fa sol sol fa mi re do do re mi re do do'],
+    ],
+  },
+)
+
 export const JUEGOS_PRACTICA_SEC = lista.map((x) => x.juego)
 export const PRACTICA_SEC = {}
 for (const { juego, en } of lista) {
