@@ -27,8 +27,11 @@
 // cartillaSecundaria.js): este archivo es liviano y no arrastra ningún juego.
 const NIVELES = {}
 /** Lo llama el archivo de cada nivel al cargarse. */
-export function registrarCartilla(nivel, { cartilla, materias, todoElTrimestre, resolver }) {
-  NIVELES[nivel] = { cartilla, materias, todoElTrimestre, resolver }
+export function registrarCartilla(
+  nivel,
+  { cartilla, materias, todoElTrimestre, resolver, preguntas },
+) {
+  NIVELES[nivel] = { cartilla, materias, todoElTrimestre, resolver, preguntas }
 }
 
 /**
@@ -87,6 +90,14 @@ export function resolverJuego(j, grado, nivel = 'Primaria') {
   return NIVELES[nivelDe(nivel)]?.resolver(j, grado) ?? null
 }
 
+/**
+ * Ejercicios de un juego del camino (Primaria) o de una capacidad (Secundaria),
+ * para la prueba del tema (pruebaTema.js). Cada nivel sabe armar los suyos.
+ */
+export function preguntasDeJuego(j, grado, nivel = 'Primaria') {
+  return NIVELES[nivelDe(nivel)]?.preguntas?.(j, grado) ?? []
+}
+
 /** Los temas de una materia y grado, numerados de corrido como en el texto. */
 export function temasDe(grado, area, nivel = 'Primaria') {
   const tris = cartillaDe(nivel)[Number(grado)]?.[area] ?? []
@@ -135,11 +146,19 @@ export function guardarJugados(hijoId, jugados) {
   }
 }
 
+// El reto de vacaciones (retoVacaciones.js) se entera de cada juego que
+// termina y agrega la marca de su día a la misma lista.
+let alJugar = null
+export function alJugarDesdeCartilla(fn) {
+  alJugar = fn
+}
+
 export function marcarJugado(hijoId, clave) {
   if (!clave) return
   const s = leerJugados(hijoId)
-  if (s.has(clave)) return
-  s.add(clave)
+  const nuevas = [clave, ...(alJugar?.(hijoId, clave) ?? [])].filter((c) => !s.has(c))
+  if (!nuevas.length) return
+  for (const c of nuevas) s.add(c)
   guardarJugados(hijoId, s)
   alMarcar?.(hijoId, [...s])
 }

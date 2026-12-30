@@ -18,6 +18,8 @@ import { APRENDIZAJE_TIENDITA, tieneTiendita } from '../../lib/juegosFamilia/tie
 import Tiendita from './Tiendita.jsx'
 import Columna, { CuadernoCuentas } from './Columna.jsx'
 import TortaFraccion from './TortaFraccion.jsx'
+import { ExplicaDibujo, Mirame } from './ExplicaDibujo.jsx'
+import { marcarMirame, vioMirame } from '../../lib/juegosFamilia/explicaDibujo.js'
 import CuadriculaPorcentaje from './CuadriculaPorcentaje.jsx'
 import { porcentajeListo } from '../../lib/juegosFamilia/porcentajes.js'
 import {
@@ -165,6 +167,12 @@ import {
 } from '../../lib/juegosFamilia/escenas.js'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import BuhoSaluda from './BuhoSaluda.jsx'
+import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
+import {
+  libreEnReto,
+  marcarDiaDelReto,
+  salirDelReto,
+} from '../../lib/juegosFamilia/retoVacaciones.js'
 import VozYLetras from './VozYLetras.jsx'
 import { juegoVoz } from '../../lib/juegosFamilia/vozYLetras.js'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
@@ -378,6 +386,12 @@ function PantallasFamilia({
   // El tema de la cartilla que se eligió: la franja lo muestra en vez del
   // aprendizaje suelto (dueño, 21-12-2026: «que muestre el tema correcto»).
   const [temaCartilla, setTemaCartilla] = useState(null)
+  // El reto de vacaciones (30-12-2026) se juega por los caminos de la
+  // cartilla: al volver de un juego, si el reto está abierto se ve el reto.
+  const [retoAbierto, setRetoAbierto] = useState(false)
+  useEffect(() => {
+    if (pantalla.tipo === 'materias') salirDelReto()
+  }, [pantalla.tipo])
   const hoy = fechaLocal()
 
   const aprendizajes = useMemo(() => aprendizajesDelGrado(hijo.grado), [hijo.grado])
@@ -385,7 +399,12 @@ function PantallasFamilia({
   // El grado siguiente, para el reto que se abre con monedas (dueño, 10-11-2026).
   // Sólo se juega desde su mapa: el informe y la semana siguen siendo de su curso.
   const delSiguiente = useMemo(() => aprendizajesDelGrado(Number(hijo.grado) + 1), [hijo.grado])
-  const todos = useMemo(() => [...aprendizajes, ...delSiguiente], [aprendizajes, delSiguiente])
+  // El del grado anterior, para el reto de vacaciones de un niño que ya pasó de curso.
+  const delAnterior = useMemo(() => aprendizajesDelGrado(Number(hijo.grado) - 1), [hijo.grado])
+  const todos = useMemo(
+    () => [...aprendizajes, ...delSiguiente, ...delAnterior],
+    [aprendizajes, delSiguiente, delAnterior],
+  )
 
   const buscar = (id) => buscarEn(todos, id)
 
@@ -517,7 +536,9 @@ function PantallasFamilia({
   // El aprendizaje que mandó el maestro nunca lleva candado: es el refuerzo de
   // la escuela. «En general» sí, pasada la prueba (dueño, 09-11-2026).
   const conCandado = (a) =>
-    !encargoGratis(encargo?.id, a.id) && juegoConCandado(pase?.estado, a, gratis)
+    !encargoGratis(encargo?.id, a.id) &&
+    !libreEnReto(hijo.id, a.id) &&
+    juegoConCandado(pase?.estado, a, gratis)
   const abrirPase = () => setPantalla((p) => ({ tipo: 'pase', desde: p }))
   const delMaestro = encargoGratis(encargo?.id, encargo?.id) ? { docente: encargo.docente } : null
   const franjaPase = (
@@ -539,7 +560,14 @@ function PantallasFamilia({
     // Paso 1 de la Estrategia: la primera vez, una prueba corta lo ubica en
     // su escalón (lib/juegosFamilia/pruebaInicio.js).
     if (a && !reto && a.modo === 'juego' && necesitaPrueba(prActual(id)))
-      return setPantalla({ tipo: 'juego', id, prueba: true, vez: nuevaVez() })
+      return setPantalla({
+        tipo: 'juego',
+        id,
+        prueba: true,
+        variante: v,
+        desde: desde ?? null,
+        vez: nuevaVez(),
+      })
     if (!reto) recordarJuego(hijo.id, id, v)
     setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez(), desde: desde ?? null })
   }
@@ -695,7 +723,9 @@ function PantallasFamilia({
               // Prefiere empezar desde el primer escalón: se anota como prueba
               // hecha para no volver a ofrecerla.
               guardar(a.id, cerrarPrueba(pr, [], [], fechaLocal()).pr)
-              jugar(a.id)
+              // Sigue con el juego que eligió (antes, desde la cartilla, se
+              // perdía y abría otro juego del mismo aprendizaje).
+              jugar(a.id, false, pantalla.variante ?? null, pantalla.desde)
             }}
             onTerminar={(fin) => {
               if (fin.reto) return setPantalla({ tipo: 'reto', id: a.id, bien: fin.bien })
@@ -705,6 +735,8 @@ function PantallasFamilia({
                 return setPantalla({ tipo: 'cerrado', id: a.id, cierre })
               }
               if (fin.prueba) {
+                // En el reto de vacaciones, la prueba de inicio también cuenta como el día.
+                marcarDiaDelReto(hijo.id, a.id)
                 const cierre = cerrarPrueba(pr, fin.niveles, fin.res, fechaLocal())
                 guardar(a.id, cierre.pr)
                 return setPantalla({ tipo: 'ubicado', id: a.id, cierre })
@@ -1068,6 +1100,7 @@ function PantallasFamilia({
           <JuegoCiencia
             key={pantalla.vez}
             juego={jc}
+            hijoId={hijo.id}
             chico={Number(hijo.grado) <= 2}
             volverTexto="A la cartilla"
             onSalir={() => setPantalla({ tipo: 'cartilla' })}
@@ -1111,49 +1144,66 @@ function PantallasFamilia({
   }
 
   if (pantalla.tipo === 'cartilla') {
+    // Naturales y Sociales no tienen aprendizaje: gratis el primer tema (y en el reto gratis).
+    const cienciaCerrada = (j) => pase?.estado === 'cerrado' && !j.libre && !libreEnReto(hijo.id)
+    const bloqueado = (j) => {
+      if (j.ciencia) return cienciaCerrada(j)
+      const a = j.aprendizaje && buscar(j.aprendizaje)
+      return Boolean(a && conCandado(a))
+    }
+    const jugarDeCartilla = (j, t) => {
+      setTemaCartilla(t ? { titulo: t.titulo, n: t.n } : null)
+      if (j.ciencia) {
+        if (cienciaCerrada(j)) return abrirPase()
+        return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: nuevaVez() })
+      }
+      if (j.explorador)
+        return setPantalla({ tipo: 'explorador', desde: 'cartilla', cual: j.explorador })
+      if (j.voz) {
+        const a = buscar(j.aprendizaje)
+        if (a && conCandado(a)) return abrirPase()
+        return setPantalla({ tipo: 'voz', juego: j.voz, vez: nuevaVez() })
+      }
+      if (j.patio === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'cartilla')
+      if (j.patio) {
+        const a = buscar(j.aprendizaje)
+        if (a && conCandado(a)) return abrirPase()
+        return setPantalla({
+          tipo: 'patioJuego',
+          juego: j.patio,
+          vez: nuevaVez(),
+          desde: 'cartilla',
+        })
+      }
+      jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla')
+    }
     return (
       <div className="juegos-familia min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           {aviso}
-          <Cartilla
-            hijo={hijo}
-            hoy={hoy}
-            vista={vistaCartilla}
-            onVista={setVistaCartilla}
-            bloqueado={(j) => {
-              // Naturales y Sociales no tienen aprendizaje: gratis el primer tema.
-              if (j.ciencia) return pase?.estado === 'cerrado' && !j.libre
-              const a = j.aprendizaje && buscar(j.aprendizaje)
-              return Boolean(a && conCandado(a))
-            }}
-            onVolver={() => setPantalla({ tipo: 'materias' })}
-            onJugar={(j, t) => {
-              setTemaCartilla(t ? { titulo: t.titulo, n: t.n } : null)
-              if (j.ciencia) {
-                if (pase?.estado === 'cerrado' && !j.libre) return abrirPase()
-                return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: nuevaVez() })
-              }
-              if (j.explorador)
-                return setPantalla({ tipo: 'explorador', desde: 'cartilla', cual: j.explorador })
-              if (j.voz) {
-                const a = buscar(j.aprendizaje)
-                if (a && conCandado(a)) return abrirPase()
-                return setPantalla({ tipo: 'voz', juego: j.voz, vez: nuevaVez() })
-              }
-              if (j.patio === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'cartilla')
-              if (j.patio) {
-                const a = buscar(j.aprendizaje)
-                if (a && conCandado(a)) return abrirPase()
-                return setPantalla({
-                  tipo: 'patioJuego',
-                  juego: j.patio,
-                  vez: nuevaVez(),
-                  desde: 'cartilla',
-                })
-              }
-              jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla')
-            }}
-          />
+          {retoAbierto ? (
+            <RetoVacaciones
+              hijo={hijo}
+              hoy={hoy}
+              bloqueado={bloqueado}
+              cargarGrado={cargarGrado}
+              onVolver={() => {
+                setRetoAbierto(false)
+                setPantalla({ tipo: 'materias' })
+              }}
+              onJugar={jugarDeCartilla}
+            />
+          ) : (
+            <Cartilla
+              hijo={hijo}
+              hoy={hoy}
+              vista={vistaCartilla}
+              onVista={setVistaCartilla}
+              bloqueado={bloqueado}
+              onVolver={() => setPantalla({ tipo: 'materias' })}
+              onJugar={jugarDeCartilla}
+            />
+          )}
         </div>
         {capa}
       </div>
@@ -1238,6 +1288,14 @@ function PantallasFamilia({
             setPantalla({ tipo: 'cartilla' })
           }}
         />
+        <TarjetaRetoVacaciones
+          hijo={hijo}
+          hoy={hoy}
+          onAbrir={() => {
+            setRetoAbierto(true)
+            setPantalla({ tipo: 'cartilla' })
+          }}
+        />
         <JugarHoy
           plan={plan}
           propuesta={planDeHoy(aprendizajes, prog, hoy, { conCandado })}
@@ -1255,7 +1313,11 @@ function PantallasFamilia({
           onAlbum={() => setPantalla({ tipo: 'album' })}
           onAldea={() => setPantalla({ tipo: 'aldea' })}
           onPatio={() => setPantalla({ tipo: 'patio' })}
-          onCartilla={() => setPantalla({ tipo: 'cartilla' })}
+          onCartilla={() => {
+            salirDelReto()
+            setRetoAbierto(false)
+            setPantalla({ tipo: 'cartilla' })
+          }}
           onArea={(area, grado) => alCamino(area, grado)}
           onPuente={onPuente}
           delSiguiente={delSiguiente}
@@ -3489,6 +3551,13 @@ function Juego({
   })
   const e = j.ronda[j.i]
   const terminado = useRef(false)
+  // «Mírame primero» (informe de calidad, 30-12-2026): antes de la primera
+  // pregunta de un juego con dibujo, una vez por niño. No en pruebas ni retos.
+  const claveMirame = `${a.id}:${j.ronda.find((y) => y.dibujo)?.dibujo.tipo ?? ''}`
+  const [mirame, setMirame] = useState(() => {
+    const d = j.ronda[0]?.dibujo
+    return d && !prueba && !reto && !retomada && !vioMirame(hijo.id, claveMirame) ? d : null
+  })
   useEffect(() => {
     if (reto || j.carrera) return
     if (j.fin || terminado.current) return borrarRonda(claveRonda)
@@ -3706,6 +3775,8 @@ function Juego({
         res: Object.assign([...x.res], { [x.i]: r }),
         marca: {
           ok: true,
+          // Con dibujo, se queda a mirar el desarrollo hasta que toque seguir.
+          esperar: Boolean(e.dibujo) && !x.carrera && !prueba,
           elegida: String(o),
           texto:
             r !== 'solo'
@@ -3786,6 +3857,18 @@ function Juego({
   const total = j.carrera ? null : j.ronda.length
   const verSorpresa =
     sorpresa && !sorpresaLista && total && j.i === Math.floor(total / 2) && !j.marca
+  if (mirame)
+    return (
+      <section className={`juego ${chico ? 'chiquito' : ''}`}>
+        <Mirame
+          d={mirame}
+          onListo={() => {
+            marcarMirame(hijo.id, claveMirame)
+            setMirame(null)
+          }}
+        />
+      </section>
+    )
   return (
     <section className={`juego ${chico ? 'chiquito' : ''}`}>
       {verSorpresa ? (
@@ -4095,6 +4178,17 @@ function Juego({
               <Ic n={ETIQUETA_AYUDA[e.ayudaTipo][0]} /> {ETIQUETA_AYUDA[e.ayudaTipo][1]}
             </button>
           </>
+        ) : null}
+        {j.marca && j.marca.ok && j.marca.esperar && e.dibujo && !cuenta ? (
+          <>
+            <ExplicaDibujo d={e.dibujo} ok />
+            <button type="button" className="jugar ex-seguir" onClick={avanzar}>
+              {j.i + 1 >= j.ronda.length ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
+            </button>
+          </>
+        ) : null}
+        {j.marca && !j.marca.ok && !j.carrera && e.dibujo ? (
+          <ExplicaDibujo d={e.dibujo} texto="El búho te muestra por qué:" />
         ) : null}
         {j.marca && !j.marca.ok && !j.carrera ? (
           <Explica

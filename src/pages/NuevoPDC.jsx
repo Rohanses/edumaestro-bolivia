@@ -2,6 +2,13 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { objetivoParaPdc } from '../lib/poa/poa.js'
 import { TourContext } from '../hooks/tourContext.js'
 import PreguntasPDC from '../components/nuevo-pdc/PreguntasPDC.jsx'
+import PDCListo from '../components/nuevo-pdc/PDCListo.jsx'
+import {
+  numeroDePaso,
+  pasoAnterior,
+  PASOS_TERMINAR,
+  terminarConPreguntas,
+} from '../lib/terminarPDC.js'
 import {
   abrirConPreguntas,
   indicePregunta,
@@ -70,6 +77,16 @@ import {
   puedeLlevarIntegrador,
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
+import {
+  agregarUnidadIntegrada,
+  puedeLlevarUnidad,
+  unidadesParaPdc,
+} from '../lib/sentido/unidadIntegrada.js'
+import {
+  agregarMiniProyecto,
+  proyectosDelArea,
+  puedeLlevarMiniProyecto,
+} from '../lib/sentido/miniProyecto.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -129,6 +146,8 @@ import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
 import { CabeceraAzul } from '../components/DisenoH.jsx'
+import { BuhoDice } from '../components/buho/Buho.jsx'
+import { lineaDelBuho } from '../lib/chatBuho.js'
 import { traducirError } from '../lib/traducirError.js'
 
 // Modalidades que no son el PDC de aula de todos los días. Van detrás de
@@ -402,6 +421,9 @@ export default function NuevoPDC() {
     }),
   )
   const [guardandoBorrador, setGuardandoBorrador] = useState(false)
+  // El PDC con preguntas sigue después de «¿Qué PDC te toca?» (lib/terminarPDC.js):
+  // 'temas' → 'sumar' → 'listo'. `null` = el editor entero, como siempre.
+  const [terminar, setTerminar] = useState(null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
   const [numPdcTocado, setNumPdcTocado] = useState(false)
 
@@ -663,7 +685,7 @@ export default function NuevoPDC() {
     setPdcGuardadoId(null) // cambiar de nivel = PDC nuevo → vuelve a contar
   }
 
-  const irAPaso2 = async () => {
+  const irAPaso2 = async ({ guiado = false } = {}) => {
     // Solo lo esencial es obligatorio. Las fechas son opcionales (se pueden
     // completar después o a mano en el documento).
     if (!datos.nivel || !datos.grado) {
@@ -709,8 +731,16 @@ export default function NuevoPDC() {
     setAreaActiva(0)
     setEntrandoEditor(false)
     setSiguienteDe(null)
+    const conPreguntasHastaElWord =
+      guiado === true &&
+      terminarConPreguntas({
+        modoPreguntas,
+        guiaActiva: guiaEnVivo?.activo,
+        pdcGuardado: idGuardado,
+      })
+    setTerminar(conPreguntasHastaElWord ? 'temas' : null)
     setPaso(2)
-    track('pdc_paso2', { nivel: datos.nivel })
+    track('pdc_paso2', { nivel: datos.nivel, con_preguntas: conPreguntasHastaElWord })
   }
 
   const limpiarBorrador = async () => {
@@ -1390,6 +1420,15 @@ export default function NuevoPDC() {
   // cuaderno de la cuenta y por número la maestra saltaba sin tocar nada.
   const [pregunta, setPregunta] = useState(null)
   const volverAlFinal = useRef(false)
+  // La primera pregunta también se fija por su nombre en cuanto se ve: si el
+  // cuaderno de la cuenta llega del respaldo un instante después, «¿Para
+  // quién es?» se metía delante y la maestra que ya iba a tocar «Secundaria»
+  // perdía la pantalla (E2E del 30-12-2026). Esa pregunta se hace al final
+  // (preguntaQueFalta), como cualquier otra que aparece detrás.
+  // Se ajusta durante el render (patrón de React para estado derivado): con
+  // un efecto se alcanzaba a pintar una vez sin fijar.
+  if (conPreguntas && !pregunta && pasosPreguntas.length)
+    setPregunta({ nombre: pasosPreguntas[0], i: 0 })
   const preguntaActual = indicePregunta(pasosPreguntas, pregunta)
   const setPreguntaActual = (cambio) => {
     const pedido = typeof cambio === 'function' ? cambio(preguntaActual) : cambio
@@ -1405,7 +1444,7 @@ export default function NuevoPDC() {
       setPregunta({ nombre: falta, i: pasosPreguntas.indexOf(falta) })
       return
     }
-    irAPaso2()
+    irAPaso2({ guiado: true })
   }
   const soloArmarSiguiente =
     modoPreguntas &&
@@ -1420,6 +1459,125 @@ export default function NuevoPDC() {
     setError('')
   }
   const ilimitado = esIlimitado(profile)
+
+  // Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
+  // eran dos renglones más el selector de hoja, y en el celular el panel
+  // se comía media pantalla.
+  const lineaGuardado = !profile
+    ? ''
+    : pdcGuardadoId
+      ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
+      : [
+          guardandoBorrador
+            ? 'Guardando…'
+            : borradorId
+              ? 'Guardado en tu cuenta'
+              : 'Se guarda solo',
+          !ilimitado &&
+            `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
+              materiasEnPlan === 1 ? 'materia' : 'materias'
+            }) · tienes ${creditosDe(profile)}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+  // Después de descargar: el PDC que sigue y el puente al Cuaderno.
+  const queSigue = (titulo = '✓ Tu PDC ya está descargado.') => (
+    <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-slate-700">{titulo}</span>
+        {numSiguiente && (
+          <Button size="sm" onClick={irAlSiguiente}>
+            {ceaPorModulo
+              ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+              : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+            {numSiguiente.trimestre !== Number(datos.trimestre)
+              ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+              : ''}{' '}
+            →
+          </Button>
+        )}
+      </div>
+      {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
+                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
+                    les decía que el paso siguiente era ése. */}
+      <button
+        type="button"
+        onClick={irAlCuaderno}
+        className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
+      >
+        <span className="text-xl" aria-hidden="true">
+          📒
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-800">Sigue en tu Cuaderno</span>
+          <span className="block text-xs text-slate-500">
+            Pega la lista de tu curso y pasa lista con este PDC.
+          </span>
+        </span>
+        <span className="text-slate-400" aria-hidden="true">
+          ›
+        </span>
+      </button>
+    </div>
+  )
+
+  // Lo mismo, como respuestas al búho: tras descargar, lo que sigue es otra
+  // pregunta del chat y no un aviso aparte.
+  const queSigueEnChat = () => (
+    <div className="space-y-2.5">
+      <BuhoDice flota={false}>
+        <span className="text-[17px] font-extrabold">¿Qué hacemos ahora?</span>
+      </BuhoDice>
+      <div className="entra-burbuja space-y-2.5">
+        {numSiguiente && (
+          <button
+            type="button"
+            onClick={irAlSiguiente}
+            className="arcilla-principal w-full px-5 text-base"
+          >
+            {ceaPorModulo
+              ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
+              : `Crear el PDC N° ${numSiguiente.num_pdc}`}
+            {numSiguiente.trimestre !== Number(datos.trimestre)
+              ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
+              : ''}{' '}
+            ›
+          </button>
+        )}
+        <button type="button" onClick={irAlCuaderno} className="arcilla w-full px-5 text-base">
+          📒 Sigue en tu Cuaderno
+        </button>
+        <p className="buho-suave px-2 text-center text-xs">
+          Ahí pegas la lista de tu curso y pasas lista con este PDC.
+        </p>
+      </div>
+    </div>
+  )
+
+  // ── PDC con preguntas hasta el Word (lib/terminarPDC.js) ──
+  const pasoTerminar = paso === 2 && terminar ? terminar : null
+  const irAPasoTerminar = (p) => {
+    track('pdc_preguntas_paso', { paso: p ?? 'datos', nivel: datos.nivel })
+    window.scrollTo({ top: 0 })
+    if (p) setTerminar(p)
+    else setPaso(1)
+  }
+  const verLaTabla = () => {
+    track('pdc_preguntas_a_tabla', { desde: terminar, nivel: datos.nivel })
+    setTerminar(null)
+    window.scrollTo({ top: 0 })
+  }
+  // Si lo que impide descargar es el plan (no el saldo), se abre la tabla: ahí
+  // está lo que falta y la validación lleva a ello.
+  const descargarDesdeListo = () => {
+    const sinSaldo = profile && !puedeGenerar(profile, costoCreditos) && !pdcGuardadoId
+    if (!sinSaldo && (sinArmar || areasSinObjetivo.length > 0)) setTerminar(null)
+    onDescargarDesdePrevia()
+  }
+  const TITULOS_TERMINAR = {
+    temas: { detalle: 'Si te sirven, toca «Sí» y armo tu plan con ellos.' },
+    sumar: { detalle: 'Es opcional. Sólo te muestro lo que va con tu curso.' },
+  }
 
   // Resumen legible del borrador restaurado (nivel · grado · N áreas · % completo)
   // para el banner de «tienes un PDC sin terminar».
@@ -1442,35 +1600,49 @@ export default function NuevoPDC() {
     return partes.filter(Boolean).join(' · ')
   }
 
+  // Con preguntas, la pantalla entera es la conversación con el búho: sin la
+  // cabecera azul, que le quitaba medio celular a la primera pregunta.
+  const enChat = conPreguntas || Boolean(pasoTerminar)
+
   return (
-    <div className="max-w-4xl space-y-5">
-      <CabeceraAzul
-        titulo="Nuevo PDC"
-        subtitulo={
-          conPreguntas
-            ? 'Te pregunto una cosa a la vez.'
-            : paso === 1
-              ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
-              : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
-        }
-        accion={
-          // En el editor (paso 2) queda un acceso discreto para descartar; en el
-          // paso 1 la decisión se toma en el banner de abajo con dos botones.
-          borradorRestaurado &&
-          paso === 2 && (
-            <button
-              type="button"
-              onClick={limpiarBorrador}
-              className="shrink-0 text-xs text-white/80 underline hover:text-white"
-            >
-              Descartar borrador
-            </button>
-          )
-        }
-      />
+    <div
+      className={
+        enChat
+          ? 'chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] max-w-4xl space-y-4 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6'
+          : 'max-w-4xl space-y-5'
+      }
+    >
+      {enChat ? (
+        <p className="buho-suave text-sm font-extrabold uppercase tracking-wide">Nuevo PDC</p>
+      ) : (
+        <CabeceraAzul
+          titulo="Nuevo PDC"
+          subtitulo={
+            conPreguntas || (paso === 2 && terminar)
+              ? 'Te pregunto una cosa a la vez.'
+              : paso === 1
+                ? 'Paso 1: tus datos. Después armamos el plan con el catálogo oficial.'
+                : 'Paso 2: revisa el plan, ajusta lo que quieras y descárgalo.'
+          }
+          accion={
+            // En el editor (paso 2) queda un acceso discreto para descartar; en el
+            // paso 1 la decisión se toma en el banner de abajo con dos botones.
+            borradorRestaurado &&
+            paso === 2 && (
+              <button
+                type="button"
+                onClick={limpiarBorrador}
+                className="shrink-0 text-xs text-white/80 underline hover:text-white"
+              >
+                Descartar borrador
+              </button>
+            )
+          }
+        />
+      )}
 
       {/* Los pasos, flotando sobre la cabecera como los accesos del Inicio. */}
-      {!conPreguntas && (
+      {!conPreguntas && !(paso === 2 && terminar) && (
         <Card className="relative -mt-14 px-5 pt-5">
           <StepIndicator paso={paso} />
         </Card>
@@ -1480,7 +1652,7 @@ export default function NuevoPDC() {
 
       {/* ── PASO 1: Datos básicos ────────────────────────────────── */}
       {paso === 1 && (
-        <div className={`space-y-4 ${conPreguntas ? 'relative -mt-14' : ''}`}>
+        <div className="space-y-4">
           {/* El PDC que sigue, con un toque. POR QUÉ (31-10-2026): «Nuevo PDC» empezaba
               siempre en Primaria y con todo en blanco, aunque la maestra hiciera
               siempre Secundaria; el atajo sólo estaba en «Mis PDC» y el Inicio. */}
@@ -1598,7 +1770,12 @@ export default function NuevoPDC() {
           ) : soloArmarSiguiente ? (
             <div className="space-y-3">
               {error && <p className="text-sm text-danger">{error}</p>}
-              <Button size="lg" className="w-full" onClick={irAPaso2} loading={entrandoEditor}>
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={() => irAPaso2({ guiado: true })}
+                loading={entrandoEditor}
+              >
                 Armar mi plan →
               </Button>
               <button
@@ -2241,8 +2418,106 @@ export default function NuevoPDC() {
         </div>
       )}
 
+      {/* ── PASO 2 con preguntas: temas → ¿sumar algo? → listo ───── */}
+      {pasoTerminar && pasoTerminar !== 'listo' && (
+        <div className="space-y-4">
+          <div className="flex gap-1.5" aria-hidden="true">
+            {PASOS_TERMINAR.map((p) => (
+              <span
+                key={p}
+                className={`h-1.5 flex-1 rounded-full ${
+                  numeroDePaso(p) <= numeroDePaso(pasoTerminar)
+                    ? 'bg-[var(--buho-violeta)]'
+                    : 'bg-[var(--buho-arcilla-sombra)]'
+                }`}
+              />
+            ))}
+          </div>
+          <BuhoDice key={pasoTerminar}>
+            <h2 className="text-[19px] font-extrabold leading-tight">
+              {lineaDelBuho(pasoTerminar, {
+                numero: ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`,
+                area: pdc.areas[0]?.area,
+                variasAreas: pdc.areas.length > 1,
+                grado: datos.grado,
+                paralelo: datos.paralelo,
+                nivel: datos.nivel,
+              })}
+            </h2>
+            <p className="buho-suave mt-1 text-sm font-semibold">
+              {TITULOS_TERMINAR[pasoTerminar].detalle}
+            </p>
+          </BuhoDice>
+          <EditorPDCTabla
+            datos={datos}
+            pdc={pdc}
+            onChange={setPdc}
+            pdcsDelMaestro={pdcs}
+            pdcGuardadoId={pdcGuardadoId}
+            areaActiva={areaActiva}
+            onAreaActiva={setAreaActiva}
+            necesidadesCuaderno={necesidadesCuaderno}
+            guiado={{
+              paso: pasoTerminar,
+              onAtras: () => irAPasoTerminar(pasoAnterior(pasoTerminar)),
+              onSeguir: () =>
+                irAPasoTerminar(PASOS_TERMINAR[PASOS_TERMINAR.indexOf(pasoTerminar) + 1]),
+              onTabla: verLaTabla,
+            }}
+          />
+          {error && <p className="px-1 text-sm text-danger">{error}</p>}
+          <button
+            type="button"
+            onClick={verLaTabla}
+            className="block w-full text-center text-sm text-slate-500 underline underline-offset-2"
+          >
+            Prefiero ver todo en una sola pantalla
+          </button>
+        </div>
+      )}
+      {pasoTerminar === 'listo' && (
+        <div>
+          <PDCListo
+            datos={datos}
+            pdc={pdc}
+            titulo={[
+              ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`,
+              pdc.areas.length === 1 ? pdc.areas[0].area : null,
+              rotuloPeriodo(datos),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            numero={ceaPorModulo ? nombreDelNumero(datos) : `PDC ${datos.num_pdc}`}
+            lineaCosto={lineaGuardado}
+            descargando={descargando}
+            yaDescargado={yaDescargado}
+            onDescargar={descargarDesdeListo}
+            onVistaPrevia={onAbrirVistaPrevia}
+            onTabla={verLaTabla}
+            onAtras={() => irAPasoTerminar('sumar')}
+            queSigue={yaDescargado ? queSigueEnChat() : null}
+            opcionesWord={
+              <>
+                {puedeElegirOrientacion(datos.nivel) && (
+                  <div className="flex justify-center">
+                    <SelectorOrientacion valor={orientacionActual} onCambiar={cambiarOrientacion} />
+                  </div>
+                )}
+                <MembreteDelPDC
+                  sinMembrete={sinMembrete}
+                  onCambiar={setSinMembrete}
+                  documentos={colorPdc}
+                  onDocumentos={setColorPdc}
+                />
+              </>
+            }
+          />
+          {error && <p className="mt-2 px-1 text-sm text-danger">{error}</p>}
+        </div>
+      )}
+
       {/* ── PASO 2: Editor tabla viva multi-área ─────────────────── */}
-      {paso === 2 && (
+      {paso === 2 && !pasoTerminar && (
         <div className="space-y-4">
           <EditorPDCTabla
             datos={datos}
@@ -2323,68 +2598,14 @@ export default function NuevoPDC() {
               {/* Que se vea que su trabajo está a salvo y cuánto cuesta, en UNA línea:
                 eran dos renglones más el selector de hoja, y en el celular el panel
                 se comía media pantalla. */}
-              {profile && (
+              {lineaGuardado && (
                 <p className="text-center text-[11px] leading-snug text-slate-500">
-                  {pdcGuardadoId
-                    ? 'Ya guardado: corregirlo y volver a descargarlo no gasta créditos.'
-                    : [
-                        guardandoBorrador
-                          ? 'Guardando…'
-                          : borradorId
-                            ? 'Guardado en tu cuenta'
-                            : 'Se guarda solo',
-                        !ilimitado &&
-                          `descargar usa ⚡${costoCreditos} (${materiasEnPlan} ${
-                            materiasEnPlan === 1 ? 'materia' : 'materias'
-                          }) · tienes ${creditosDe(profile)}`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                  {lineaGuardado}
                 </p>
               )}
               {/* La hoja se elegía sólo dentro de la vista previa: quien descargaba
                 directo se llevaba siempre la vertical sin saber que había otra. */}
-              {yaDescargado && (
-                <div className="flex flex-col gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-slate-700">✓ Tu PDC ya está descargado.</span>
-                    {numSiguiente && (
-                      <Button size="sm" onClick={irAlSiguiente}>
-                        {ceaPorModulo
-                          ? `Planificar ${nombreDelNumero(datos, numSiguiente.num_pdc)}`
-                          : `Crear el PDC N° ${numSiguiente.num_pdc}`}
-                        {numSiguiente.trimestre !== Number(datos.trimestre)
-                          ? ` del ${rotuloPeriodo({ ...datos, trimestre: numSiguiente.trimestre })}`
-                          : ''}{' '}
-                        →
-                      </Button>
-                    )}
-                  </div>
-                  {/* El puente al cuaderno. De 120 que bajaron su PDC en un mes, 30
-                    abrieron el cuaderno y 4 cargaron su lista (15-10-2026): nada
-                    les decía que el paso siguiente era ése. */}
-                  <button
-                    type="button"
-                    onClick={irAlCuaderno}
-                    className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-left hover:border-primary"
-                  >
-                    <span className="text-xl" aria-hidden="true">
-                      📒
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-slate-800">
-                        Sigue en tu Cuaderno
-                      </span>
-                      <span className="block text-xs text-slate-500">
-                        Pega la lista de tu curso y pasa lista con este PDC.
-                      </span>
-                    </span>
-                    <span className="text-slate-400" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
-                </div>
-              )}
+              {yaDescargado && queSigue()}
               {/* En el celular la hoja se elige dentro de la vista previa (también
                 tiene el selector): aquí era otro renglón tapando el plan. */}
               {puedeElegirOrientacion(datos.nivel) && (
@@ -2475,6 +2696,86 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
+        miniProyectos={
+          vistaPreviaAbierta
+            ? (() => {
+                const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+                return a ? proyectosDelArea(a, { nivel: datos.nivel }) : []
+              })()
+            : []
+        }
+        // Ya puesto en la Producción, no se ofrece de nuevo; la hoja aparte sí.
+        onMiniProyecto={
+          vistaPreviaAbierta &&
+          pdc.areas.some((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
+            ? (proyectoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) =>
+                    agregarMiniProyecto(a, {
+                      nivel: datos.nivel,
+                      numPdc: datos.num_pdc,
+                      proyectoId,
+                    }),
+                  ),
+                }))
+            : null
+        }
+        onFichaMiniProyecto={async (proyectoId) => {
+          const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+          if (!a) return
+          const opciones = proyectosDelArea(a, { nivel: datos.nivel })
+          const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
+          const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
+          fichaMiniProyectoPdf(p, {
+            area: a.area,
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`mini-proyecto-${p.id}.pdf`)
+        }}
+        unidades={vistaPreviaAbierta ? unidadesParaPdc(pdc.areas, { nivel: datos.nivel }) : []}
+        onUnidad={
+          vistaPreviaAbierta && pdc.areas.some(puedeLlevarUnidad)
+            ? (fenomenoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) => agregarUnidadIntegrada(a, { fenomenoId })),
+                }))
+            : null
+        }
+        onFichaUnidad={async (fenomenoId) => {
+          const f = unidadesParaPdc(pdc.areas, { nivel: datos.nivel }).find(
+            (x) => x.id === fenomenoId,
+          )
+          if (!f) return
+          const { fichaUnidadIntegradaPdf } =
+            await import('../lib/sentido/fichaUnidadIntegradaPdf.js')
+          fichaUnidadIntegradaPdf(f, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`unidad-integrada-${f.id}.pdf`)
+        }}
+        // Las fichas pesan: se bajan recién al pedir una. La lista sólo filtra el nivel.
+        areasConOficios={
+          vistaPreviaAbierta && /secundaria/i.test(String(datos.nivel ?? ''))
+            ? [...new Set(pdc.areas.map((a) => a.area).filter(Boolean))]
+            : []
+        }
+        onFichaOficios={async (area) => {
+          const [{ fichaDeOficios }, { fichaOficiosPdf }] = await Promise.all([
+            import('../lib/sentido/oficiosPorArea.js'),
+            import('../lib/sentido/fichaOficiosPdf.js'),
+          ])
+          const ficha = fichaDeOficios({ nivel: datos.nivel, area })
+          if (!ficha) {
+            toast('Esta área todavía no tiene ficha de oficios y carreras.', 'info')
+            return
+          }
+          fichaOficiosPdf(ficha, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`oficios-y-carreras-${ficha.id}.pdf`)
+        }}
       />
       <EvaluacionModal
         open={evaluacionAbierta}
