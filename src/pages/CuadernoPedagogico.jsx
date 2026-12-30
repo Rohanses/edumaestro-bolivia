@@ -163,6 +163,7 @@ import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
+import { conCursosLegibles } from "../lib/cursoLegible.js";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
@@ -1445,7 +1446,9 @@ function CuadernoEditor({ userId }) {
   const [guardarEnEquipo, setGuardarEnEquipo] = useState(guardado != null);
   const [yaExporto, setYaExporto] = useState(false);
 
-  const [data, setData] = useState(guardado?.data ?? null);
+  const [dataGuardada, setData] = useState(guardado?.data ?? null);
+  // Lo guardado puede traer «Secundaria · 1° A»: se muestra «1.° A de Secundaria».
+  const data = useMemo(() => conCursosLegibles(dataGuardada), [dataGuardada]);
   // El curso de ejemplo (lib/cursoEjemplo.js): nombres inventados, para recorrer
   // el cuaderno antes de tener la lista. Ni se sube a la cuenta ni cobra.
   const esEjemplo = esCuadernoDeEjemplo(data);
