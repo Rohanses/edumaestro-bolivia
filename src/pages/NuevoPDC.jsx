@@ -85,9 +85,12 @@ import {
 } from '../lib/sentido/unidadIntegrada.js'
 import {
   agregarMiniProyecto,
+  MARCA_MINI_PROYECTO,
   proyectosDelArea,
   puedeLlevarMiniProyecto,
 } from '../lib/sentido/miniProyecto.js'
+import { descargarPdf } from '../lib/descargarArchivo.js'
+import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -289,6 +292,24 @@ export default function NuevoPDC() {
   // El PDC que le toca según sus PDC guardados (el mismo cálculo que el Inicio).
   const toca = useMemo(() => proximoPDC(pdcs), [pdcs])
   const { toast, confirmar } = useToast()
+
+  // Las hojas aparte (mini proyecto, unidad integrada, oficios) se bajaban con
+  // `doc.save()` de jsPDF (30-12-2026, «no pude descargar el mini proyecto»).
+  // Ese camino no mira si el toque sigue vigente: entre el toque y la hoja lista
+  // se carga la librería del PDF, y en el celular Chrome bloquea en silencio la
+  // descarga sin toque, sobre todo si ya se bajó el Word en la misma pantalla.
+  // Por `descargarPdf` sale «Tu archivo está listo» con su botón; y si algo
+  // falla, el maestro lo ve en vez de quedarse tocando un botón mudo.
+  const bajarHoja = async (armar) => {
+    try {
+      const hoja = await armar()
+      if (hoja) descargarPdf(hoja.doc, hoja.nombre)
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, 'info') })) return
+      console.error(e)
+      toast('No se pudo preparar la hoja. Revisa tu internet y vuelve a tocar el botón.', 'error')
+    }
+  }
   const navigate = useNavigate()
   const { abrirRecarga } = useRecarga()
   const { abrirAyuda } = useAyuda()
@@ -380,6 +401,17 @@ export default function NuevoPDC() {
   // Tras descargar se ofrece el PDC que sigue.
   const [yaDescargado, setYaDescargado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
+  // Con la vista previa abierta se traen ya las hojas aparte: así el toque en
+  // «Hoja aparte» arma el PDF al instante, con el toque todavía vigente, y en el
+  // celular la descarga sale directa en vez de pedir un segundo toque.
+  useEffect(() => {
+    if (!vistaPreviaAbierta) return
+    const t = setTimeout(() => {
+      import('../lib/sentido/fichaMiniProyectoPdf.js').catch(() => {})
+      import('../lib/sentido/fichaUnidadIntegradaPdf.js').catch(() => {})
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [vistaPreviaAbierta])
   // «Revisa antes de descargar»: lo que la revisión de coherencia marca y se
   // puede arreglar sin preguntar se arregla con un toque desde la vista previa.
   // Se aplica sobre el área DEL EDITOR, así que el arreglo queda en el borrador
@@ -2757,17 +2789,29 @@ export default function NuevoPDC() {
                 }))
             : null
         }
-        onFichaMiniProyecto={async (proyectoId) => {
+        miniProyectoPuesto={
+          vistaPreviaAbierta &&
+          pdc.areas.some((a) =>
+            (a.semanas ?? []).some((s) =>
+              String(s?.secuencia?.produccion?.texto ?? '').includes(MARCA_MINI_PROYECTO),
+            ),
+          )
+        }
+        onFichaMiniProyecto={(proyectoId) => {
           const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
-          if (!a) return
+          if (!a) return undefined
           const opciones = proyectosDelArea(a, { nivel: datos.nivel })
           const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
-          const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
-          fichaMiniProyectoPdf(p, {
-            area: a.area,
-            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
-            unidadEducativa: datos.unidad_educativa,
-          }).save(`mini-proyecto-${p.id}.pdf`)
+          return bajarHoja(async () => {
+            const { fichaMiniProyectoPdf } =
+              await import('../lib/sentido/fichaMiniProyectoPdf.js')
+            const doc = fichaMiniProyectoPdf(p, {
+              area: a.area,
+              curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+              unidadEducativa: datos.unidad_educativa,
+            })
+            return { doc, nombre: `mini-proyecto-${p.id}.pdf` }
+          })
         }}
         unidades={vistaPreviaAbierta ? unidadesParaPdc(pdc.areas, { nivel: datos.nivel }) : []}
         onUnidad={
@@ -2779,17 +2823,20 @@ export default function NuevoPDC() {
                 }))
             : null
         }
-        onFichaUnidad={async (fenomenoId) => {
+        onFichaUnidad={(fenomenoId) => {
           const f = unidadesParaPdc(pdc.areas, { nivel: datos.nivel }).find(
             (x) => x.id === fenomenoId,
           )
-          if (!f) return
-          const { fichaUnidadIntegradaPdf } =
-            await import('../lib/sentido/fichaUnidadIntegradaPdf.js')
-          fichaUnidadIntegradaPdf(f, {
-            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
-            unidadEducativa: datos.unidad_educativa,
-          }).save(`unidad-integrada-${f.id}.pdf`)
+          if (!f) return undefined
+          return bajarHoja(async () => {
+            const { fichaUnidadIntegradaPdf } =
+              await import('../lib/sentido/fichaUnidadIntegradaPdf.js')
+            const doc = fichaUnidadIntegradaPdf(f, {
+              curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+              unidadEducativa: datos.unidad_educativa,
+            })
+            return { doc, nombre: `unidad-integrada-${f.id}.pdf` }
+          })
         }}
         // Las fichas pesan: se bajan recién al pedir una. La lista sólo filtra el nivel.
         areasConOficios={
@@ -2797,21 +2844,24 @@ export default function NuevoPDC() {
             ? [...new Set(pdc.areas.map((a) => a.area).filter(Boolean))]
             : []
         }
-        onFichaOficios={async (area) => {
-          const [{ fichaDeOficios }, { fichaOficiosPdf }] = await Promise.all([
-            import('../lib/sentido/oficiosPorArea.js'),
-            import('../lib/sentido/fichaOficiosPdf.js'),
-          ])
-          const ficha = fichaDeOficios({ nivel: datos.nivel, area })
-          if (!ficha) {
-            toast('Esta área todavía no tiene ficha de oficios y carreras.', 'info')
-            return
-          }
-          fichaOficiosPdf(ficha, {
-            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
-            unidadEducativa: datos.unidad_educativa,
-          }).save(`oficios-y-carreras-${ficha.id}.pdf`)
-        }}
+        onFichaOficios={(area) =>
+          bajarHoja(async () => {
+            const [{ fichaDeOficios }, { fichaOficiosPdf }] = await Promise.all([
+              import('../lib/sentido/oficiosPorArea.js'),
+              import('../lib/sentido/fichaOficiosPdf.js'),
+            ])
+            const ficha = fichaDeOficios({ nivel: datos.nivel, area })
+            if (!ficha) {
+              toast('Esta área todavía no tiene ficha de oficios y carreras.', 'info')
+              return null
+            }
+            const doc = fichaOficiosPdf(ficha, {
+              curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+              unidadEducativa: datos.unidad_educativa,
+            })
+            return { doc, nombre: `oficios-y-carreras-${ficha.id}.pdf` }
+          })
+        }
       />
       <EvaluacionModal
         open={evaluacionAbierta}

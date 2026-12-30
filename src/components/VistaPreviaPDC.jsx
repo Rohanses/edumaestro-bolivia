@@ -83,6 +83,7 @@ export default function VistaPreviaPDC({
   miniProyectos = [],
   onMiniProyecto = null,
   onFichaMiniProyecto = null,
+  miniProyectoPuesto = false,
   areasConOficios = [],
   onFichaOficios = null,
   unidades = [],
@@ -104,6 +105,18 @@ export default function VistaPreviaPDC({
   // El mini proyecto que eligió el maestro; si no eligió (o ya no está en la
   // lista), el sugerido por sus temas.
   const [elegidoMP, setProyectoElegido] = useState('')
+  // Mientras se arma la hoja aparte el botón lo dice: antes no pasaba nada a la
+  // vista y el maestro volvía a tocar (30-12-2026).
+  const [preparandoHoja, setPreparandoHoja] = useState(false)
+  const pedirHojaMP = async () => {
+    if (preparandoHoja) return
+    setPreparandoHoja(true)
+    try {
+      await onFichaMiniProyecto(proyectoElegido)
+    } finally {
+      setPreparandoHoja(false)
+    }
+  }
   const [elegidaUI, setUnidadElegida] = useState('')
   const unidadElegida = unidades.some((u) => u.id === elegidaUI)
     ? elegidaUI
@@ -491,7 +504,9 @@ export default function VistaPreviaPDC({
                       aria-label="Mini proyecto"
                       value={proyectoElegido}
                       onChange={(event) => setProyectoElegido(event.target.value)}
-                      className="arcilla arcilla-chica min-w-0 flex-1 px-3 text-xs"
+                      // En su propia fila: al lado de los botones el celular
+                      // cortaba el nombre del proyecto («Antes de firr…»).
+                      className="arcilla arcilla-chica w-full min-w-0 basis-full px-3 text-xs"
                     >
                       {miniProyectos.map((p, i) => (
                         <option key={p.id} value={p.id}>
@@ -512,13 +527,24 @@ export default function VistaPreviaPDC({
                     {onFichaMiniProyecto && (
                       <button
                         type="button"
-                        onClick={() => onFichaMiniProyecto(proyectoElegido)}
+                        onClick={pedirHojaMP}
+                        disabled={preparandoHoja}
+                        aria-busy={preparandoHoja}
                         className="arcilla arcilla-chica shrink-0 px-3 text-xs"
                       >
-                        Hoja aparte para el curso
+                        {preparandoHoja ? 'Preparando la hoja…' : 'Hoja aparte para el curso'}
                       </button>
                     )}
                   </div>
+                  {/* Antes el botón desaparecía sin decir nada y parecía que no
+                      había hecho caso. */}
+                  {miniProyectoPuesto && !onMiniProyecto && (
+                    <p className="buho-suave text-xs" role="status">
+                      <span aria-hidden="true">✅ </span>
+                      Ya está en la Producción de la última semana del PDC. La hoja aparte se
+                      puede bajar las veces que quieras.
+                    </p>
+                  )}
                 </div>
               )}
 
