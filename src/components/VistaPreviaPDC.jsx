@@ -43,6 +43,9 @@ import {
  *    onFichaMiniProyecto(id) baja la hoja aparte
  *  - areasConOficios: las áreas (Secundaria) que tienen ficha de oficios y
  *    carreras; onFichaOficios(area) la baja (lib/sentido/oficiosPorArea.js)
+ *  - unidades: fenómenos para la unidad integrada del trimestre ([{ id, titulo }],
+ *    lib/sentido/unidadIntegrada.js); onUnidad(id) suma la línea a la
+ *    Producción de la primera semana y onFichaUnidad(id) baja la hoja para los colegas
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -77,6 +80,9 @@ export default function VistaPreviaPDC({
   onFichaMiniProyecto = null,
   areasConOficios = [],
   onFichaOficios = null,
+  unidades = [],
+  onUnidad = null,
+  onFichaUnidad = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -88,6 +94,10 @@ export default function VistaPreviaPDC({
   // El mini proyecto que eligió el maestro; si no eligió (o ya no está en la
   // lista), el sugerido por sus temas.
   const [elegidoMP, setProyectoElegido] = useState('')
+  const [elegidaUI, setUnidadElegida] = useState('')
+  const unidadElegida = unidades.some((u) => u.id === elegidaUI)
+    ? elegidaUI
+    : (unidades[0]?.id ?? '')
   const proyectoElegido = miniProyectos.some((p) => p.id === elegidoMP)
     ? elegidoMP
     : (miniProyectos[0]?.id ?? '')
@@ -443,6 +453,52 @@ export default function VistaPreviaPDC({
                 className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
               >
                 Hoja aparte para el curso
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Unidad integrada: una línea en la Producción de la primera semana,
+          nunca un apartado (Art. 5, RM 0001/2026), y una hoja para los colegas. */}
+      {unidades.length > 0 && (onUnidad || onFichaUnidad) && (
+        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <p className="text-slate-700">
+            <span aria-hidden="true">🔗 </span>
+            Unidad integrada del trimestre: un fenómeno de la comunidad que trabajan dos o tres
+            áreas a la vez. Ponlo en la Producción de la primera semana y comparte la hoja con los
+            maestros de las otras áreas.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Unidad integrada"
+              value={unidadElegida}
+              onChange={(event) => setUnidadElegida(event.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-xs"
+            >
+              {unidades.map((u, i) => (
+                <option key={u.id} value={u.id}>
+                  {u.titulo}
+                  {i === 0 ? ' (sugerida por tus áreas)' : ''}
+                </option>
+              ))}
+            </select>
+            {onUnidad && (
+              <button
+                type="button"
+                onClick={() => onUnidad(unidadElegida)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Agregar a la Producción
+              </button>
+            )}
+            {onFichaUnidad && (
+              <button
+                type="button"
+                onClick={() => onFichaUnidad(unidadElegida)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Hoja para los colegas
               </button>
             )}
           </div>

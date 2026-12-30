@@ -71,6 +71,11 @@ import {
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
 import {
+  agregarUnidadIntegrada,
+  puedeLlevarUnidad,
+  unidadesParaPdc,
+} from '../lib/sentido/unidadIntegrada.js'
+import {
   agregarMiniProyecto,
   proyectosDelArea,
   puedeLlevarMiniProyecto,
@@ -2516,6 +2521,28 @@ export default function NuevoPDC() {
             curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
             unidadEducativa: datos.unidad_educativa,
           }).save(`mini-proyecto-${p.id}.pdf`)
+        }}
+        unidades={vistaPreviaAbierta ? unidadesParaPdc(pdc.areas, { nivel: datos.nivel }) : []}
+        onUnidad={
+          vistaPreviaAbierta && pdc.areas.some(puedeLlevarUnidad)
+            ? (fenomenoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) => agregarUnidadIntegrada(a, { fenomenoId })),
+                }))
+            : null
+        }
+        onFichaUnidad={async (fenomenoId) => {
+          const f = unidadesParaPdc(pdc.areas, { nivel: datos.nivel }).find(
+            (x) => x.id === fenomenoId,
+          )
+          if (!f) return
+          const { fichaUnidadIntegradaPdf } =
+            await import('../lib/sentido/fichaUnidadIntegradaPdf.js')
+          fichaUnidadIntegradaPdf(f, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`unidad-integrada-${f.id}.pdf`)
         }}
         // Las fichas pesan: se bajan recién al pedir una. La lista sólo filtra el nivel.
         areasConOficios={
