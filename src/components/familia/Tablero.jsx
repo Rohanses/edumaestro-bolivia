@@ -190,6 +190,7 @@ export function Une({ paso, chico, onListo, onRepasar }) {
   const color = (k) => `c${unidas.indexOf(k) % 5}`
   return (
     <div className="tb-mesa">
+      {paso.titulo ? <h3 className="vl-titulo">{paso.titulo}</h3> : null}
       <div className="tb-une">
         <div className="tb-col">
           {paso.izq.map((t) => (

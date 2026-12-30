@@ -35,16 +35,19 @@ describe('mesas para manipular', () => {
     expect([...new Set(malos)]).toEqual([])
   })
 
-  it('parejas: cada mesa con 3 a 5 parejas, sin dos iguales de un lado', () => {
+  it('parejas y dibujo: cada mesa con 3 a 5 parejas, sin dos iguales de un lado', () => {
     const malos = []
-    for (const j of de(['parejas']))
+    for (const j of de(['parejas', 'dibujo']))
       for (let s = 1; s <= 5; s++)
         for (const m of armarJuego(j, semilla(s)).pasos) {
           expect(m.tipo).toBe('une')
           const a = m.izq.map((t) => t.texto)
           const b = m.der.map((t) => t.texto)
           const ok =
-            a.length >= 3 && a.length <= 5 && new Set(a).size === a.length && new Set(b).size === b.length
+            a.length >= 3 &&
+            a.length <= 5 &&
+            new Set(a).size === a.length &&
+            new Set(b).size === b.length
           if (!ok) malos.push(j.id)
         }
     expect([...new Set(malos)]).toEqual([])

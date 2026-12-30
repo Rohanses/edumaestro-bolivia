@@ -8,6 +8,7 @@
  *                     queda; lo mal puesto rebota y dice dónde va.
  *   parejas         → «une»: dos columnas; toca una y su pareja.
  *   linea           → sólo armar la secuencia (sin el «¿qué va primero?»).
+ *   dibujo          → «une»: cada parte del dibujo con su nombre.
  *
  * El resto de los moldes sigue igual (armarCiencia). Las preguntas de opción
  * siguen sirviendo para la prueba del tema (pruebaTema.js): primero se juega
@@ -22,7 +23,7 @@ export const CANASTAS = 4
 /** Parejas a la vez. */
 export const PAREJAS = 5
 
-export const MOLDES_TABLERO = ['canastas', 'mapa', 'parejas', 'linea']
+export const MOLDES_TABLERO = ['canastas', 'mapa', 'parejas', 'linea', 'dibujo']
 
 const tarjeta = (t) => {
   const [emoji, texto] = conEmoji(t)
@@ -123,6 +124,17 @@ export function armarJuego(j, rnd = Math.random) {
     const otra = mesaUne(j, rnd, new Set(mesas[0].izq.map((t) => t.crudo)))
     if (otra.izq.length >= 3) mesas.push(otra)
     return { pasos: mesas, total: mesas.reduce((s, m) => s + m.izq.length, 0) }
+  }
+  if (j.molde === 'dibujo') {
+    // Las partes son «pista=nombre», igual que una pareja.
+    const como = { ...j, data: { pares: j.data.partes } }
+    const mesas = [mesaUne(como, rnd)]
+    const otra = mesaUne(como, rnd, new Set(mesas[0].izq.map((t) => t.crudo)))
+    if (otra.izq.length >= 3) mesas.push(otra)
+    return {
+      pasos: mesas.map((m) => ({ ...m, titulo: j.data.titulo })),
+      total: mesas.reduce((s, m) => s + m.izq.length, 0),
+    }
   }
   if (j.molde === 'linea') {
     const r = armarCiencia(j, rnd)
