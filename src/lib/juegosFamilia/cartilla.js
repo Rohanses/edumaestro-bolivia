@@ -27,8 +27,11 @@
 // cartillaSecundaria.js): este archivo es liviano y no arrastra ningún juego.
 const NIVELES = {}
 /** Lo llama el archivo de cada nivel al cargarse. */
-export function registrarCartilla(nivel, { cartilla, materias, todoElTrimestre, resolver }) {
-  NIVELES[nivel] = { cartilla, materias, todoElTrimestre, resolver }
+export function registrarCartilla(
+  nivel,
+  { cartilla, materias, todoElTrimestre, resolver, preguntas },
+) {
+  NIVELES[nivel] = { cartilla, materias, todoElTrimestre, resolver, preguntas }
 }
 
 /**
@@ -85,6 +88,14 @@ export const claveJuego = (j) => (Array.isArray(j) ? `${j[0]}:${j[1] ?? ''}` : n
 export function resolverJuego(j, grado, nivel = 'Primaria') {
   if (!Array.isArray(j)) return { clave: null, nombre: j.pronto, que: j.que, pronto: true }
   return NIVELES[nivelDe(nivel)]?.resolver(j, grado) ?? null
+}
+
+/**
+ * Ejercicios de un juego del camino (Primaria) o de una capacidad (Secundaria),
+ * para la prueba del tema (pruebaTema.js). Cada nivel sabe armar los suyos.
+ */
+export function preguntasDeJuego(j, grado, nivel = 'Primaria') {
+  return NIVELES[nivelDe(nivel)]?.preguntas?.(j, grado) ?? []
 }
 
 /** Los temas de una materia y grado, numerados de corrido como en el texto. */

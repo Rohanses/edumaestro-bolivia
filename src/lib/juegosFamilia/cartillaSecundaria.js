@@ -4,7 +4,7 @@
  * Primaria no descarga los juegos de Secundaria (22-12-2026).
  */
 import { CARTILLA_SEC, MATERIAS_SEC } from '../familiaSecundaria/juegosCartillaSec.js'
-import { juegosCap } from '../familiaSecundaria/rondasSecundaria.js'
+import { armarRonda, juegosCap } from '../familiaSecundaria/rondasSecundaria.js'
 import { juegoCiencia } from './ciencias.js'
 import './cienciasSecundaria.js'
 import { claveJuego, registrarCartilla } from './cartilla.js'
@@ -30,4 +30,7 @@ registrarCartilla('Secundaria', {
   materias: MATERIAS_SEC,
   todoElTrimestre,
   resolver: resolverSecundaria,
+  // Para la prueba del tema: ejercicios del juego, en su nivel del medio.
+  preguntas: (j, grado) =>
+    j.capacidad ? armarRonda(j.capacidad, 'P', { variante: j.variante, grado: Number(grado) }) : [],
 })

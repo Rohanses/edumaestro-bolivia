@@ -45,6 +45,7 @@ import { esParaOtro, masNuevoQueElFijado, porFijar } from "../lib/pdcsDelCuadern
 const pdfCuaderno = () => import("../lib/cuadernoPdf.js");
 const pdfCredenciales = () => import("../lib/credencialesPdf.js");
 const pdfRegistroDetallado = () => import("../lib/registroDetalladoPdf.js");
+const libRespaldo = () => import("../lib/respaldoTrimestre.js");
 const pdfFichasAutoevaluacion = () => import("../lib/fichasAutoevaluacionPdf.js");
 const pdfNee = () => import("../lib/neePdf.js");
 const pdfFicha = () => import("../lib/fichaEstudiantePdf.js");
@@ -3745,6 +3746,41 @@ function CuadernoEditor({ userId }) {
     }
   }
 
+  // «Respaldo del trimestre» (30-12-2026): trabajos con fecha y casilla, notas,
+  // comentarios, permisos y fotos del curso en un .zip (lib/respaldoTrimestre.js).
+  async function descargarRespaldo(group, periodoId) {
+    const periodo = periodosCuaderno.find((p) => p.id === periodoId) ?? periodosCuaderno.at(-1);
+    if (!periodo) return;
+    try {
+      const { descargarRespaldoTrimestre } = await libRespaldo();
+      const r = await descargarRespaldoTrimestre({
+        userId,
+        config: configParaExportar,
+        curso: group,
+        periodo: {
+          id: periodo.id,
+          label: periodo.label,
+          plan: planesParaPasarLista?.[group.id]?.[periodo.id] ?? null,
+          fechas: calendarMap[group.id]?.[periodo.id] || [],
+        },
+        area: config.area,
+        notasCurso: notas?.[group.id],
+        marcasCurso: marcas?.[group.id],
+        metas: metas?.[group.id],
+        trabajosCurso: trabajos?.[group.id] ?? [],
+        proyectos,
+        diasSinClases: config.diasSinClases,
+        cierresCurso: cierres?.[group.id],
+        permisosConFoto: permisosFoto,
+      });
+      toast(`Respaldo listo en Descargas: ${r.trabajos} ${r.trabajos === 1 ? "trabajo" : "trabajos"} y ${r.fotos} ${r.fotos === 1 ? "foto" : "fotos"}.`, "exito");
+      track("respaldo_trimestre_descargado", { trabajos: r.trabajos, fotos: r.fotos });
+    } catch (e) {
+      if (siEsVersionVieja(e, { avisar: (m) => toast(m, "info") })) return;
+      toast(`No se pudo armar el respaldo: ${traducirError(e)}`, "error");
+    }
+  }
+
   async function descargarDetallado(group) {
     try {
       const { crearRegistroDetalladoPdf } = await pdfRegistroDetallado();
@@ -6130,6 +6166,7 @@ function CuadernoEditor({ userId }) {
                     cierres={cierres}
                     onCierres={setCierres}
                     onDescargarDetallado={descargarDetallado}
+                    onDescargarRespaldo={descargarRespaldo}
                     onDescargarEvaluacion={descargarCierre}
                   />
                 </div>
@@ -6199,6 +6236,7 @@ function CuadernoEditor({ userId }) {
               cierres={cierres}
               onCierres={setCierres}
               onDescargarDetallado={descargarDetallado}
+              onDescargarRespaldo={descargarRespaldo}
               onDescargarEvaluacion={descargarCierre}
               onPonerNotas={(curso, fecha) => {
                 setCierreAbierto(false);
@@ -6256,6 +6294,8 @@ function CuadernoEditor({ userId }) {
           notas={notas}
           onNotas={setNotas}
           onCalificar={calificarTrabajo}
+          periodos={periodosCuaderno}
+          onDescargarRespaldo={descargarRespaldo}
           userId={userId}
           fotosPorTrabajo={fotosPorTrabajo}
           onFotos={recargarFotos}

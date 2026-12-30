@@ -56,6 +56,8 @@ export default function TrabajosCuaderno({
   lecturas = {},
   onLecturas,
   onAbrirPrueba,
+  periodos = [],
+  onDescargarRespaldo,
 }) {
   const { toast, confirmar } = useToast()
   const [rubricaDe, setRubricaDe] = useState(null)
@@ -401,6 +403,63 @@ export default function TrabajosCuaderno({
           })}
         </ul>
       ) : null}
+
+      {onDescargarRespaldo && periodos.length ? (
+        <RespaldoDelTrimestre curso={curso} periodos={periodos} onDescargar={onDescargarRespaldo} />
+      ) : null}
     </Modal>
+  )
+}
+
+/**
+ * «Respaldo del trimestre» (30-12-2026): la hoja única sólo tiene unas casillas
+ * por dimensión; lo que las sostiene —cada trabajo con su fecha, la nota de
+ * cada estudiante, los comentarios, los permisos y las fotos— baja aparte, en un
+ * .zip por curso (lib/respaldoTrimestre.js).
+ */
+export function RespaldoDelTrimestre({ curso, periodos = [], onDescargar }) {
+  const [periodoId, setPeriodoId] = useState(periodos.at(-1)?.id ?? '')
+  const [ocupado, setOcupado] = useState(false)
+  if (!curso || !periodos.length) return null
+  const bajar = async () => {
+    setOcupado(true)
+    try {
+      await onDescargar(curso, periodoId || periodos.at(-1)?.id)
+    } finally {
+      setOcupado(false)
+    }
+  }
+  return (
+    <div className="mt-4 rounded-xl border border-border bg-card p-3">
+      <p className="text-sm font-semibold text-slate-800">📦 Respaldo del trimestre · {curso.label}</p>
+      <p className="mt-0.5 text-xs text-slate-600">
+        Cada trabajo con su fecha y la casilla de la hoja a la que va, la nota de cada estudiante,
+        tus comentarios, los permisos y las fotos en carpetas. Baja a Descargas en un .zip.
+      </p>
+      <div className="mt-2 flex gap-2">
+        {periodos.length > 1 ? (
+          <select
+            aria-label="Trimestre del respaldo"
+            value={periodoId}
+            onChange={(e) => setPeriodoId(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-card px-2 py-2 text-sm"
+          >
+            {periodos.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={bajar}
+          className="flex-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+        >
+          {ocupado ? 'Armando el respaldo…' : '⬇️ Bajar el respaldo'}
+        </button>
+      </div>
+    </div>
   )
 }
