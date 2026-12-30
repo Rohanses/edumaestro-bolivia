@@ -50,3 +50,25 @@ export function mensajeInvitacion({ colegio, rol, codigo, vence }, origen) {
     .filter(Boolean)
     .join('\n')
 }
+
+// ── Paso 4: los cursos de cada docente ──────────────────────────────────────
+/** Lo que devuelve direccion_mis_estudiantes, agrupado por curso (y área). */
+export function agruparPorCurso(filas, cursos = []) {
+  const grupos = new Map()
+  for (const f of filas ?? []) {
+    const k = `${f.curso_id}|${f.area ?? ''}`
+    if (!grupos.has(k))
+      grupos.set(k, {
+        curso: cursos.find((c) => c.id === f.curso_id) ?? null,
+        area: f.area ?? '',
+        estudiantes: [],
+      })
+    grupos.get(k).estudiantes.push(f)
+  }
+  const orden = (g) => `${g.curso?.nivel ?? ''}${g.curso?.grado ?? 0}${g.curso?.paralelo ?? ''}`
+  return [...grupos.values()].sort((a, b) => orden(a).localeCompare(orden(b)))
+}
+
+/** Los cursos asignados a un docente (para la pantalla del director). */
+export const cursosDeDocente = (asignaciones, userId) =>
+  (asignaciones ?? []).filter((a) => a.user_id === userId)

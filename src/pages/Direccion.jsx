@@ -12,6 +12,7 @@ import RecojoSecretaria from '../components/direccion/RecojoSecretaria.jsx'
 import Licencias from '../components/direccion/Licencias.jsx'
 import Conducta from '../components/direccion/Conducta.jsx'
 import Personal from '../components/direccion/Personal.jsx'
+import MisCursos from '../components/direccion/MisCursos.jsx'
 import {
   Configuracion,
   Estudiantes,
@@ -54,6 +55,8 @@ const PESTANAS = [
   { id: 'config', titulo: '⚙️ Configuración', roles: ['director', 'secretaria'] },
   // Datos por colegio, paso 3 (30-12-2026): el personal entra con un código.
   { id: 'personal', titulo: '👥 Personal', roles: ['director'] },
+  // Paso 4: el docente ve sólo a los estudiantes de los cursos que le asignan.
+  { id: 'miscursos', titulo: '📚 Mis cursos', roles: ['docente'] },
 ]
 
 export default function Direccion() {
@@ -128,10 +131,11 @@ function Unidad({ ue, userId }) {
           </Button>
         ))}
       </nav>
-      {pestana === 'personal' && <Personal ue={ue} />}
+      {pestana === 'personal' && <Personal ue={ue} config={config} />}
+      {pestana === 'miscursos' && <MisCursos ue={ue} config={config} />}
       {pestana === 'puerta' && <Puerta ue={ue} userId={userId} turnos={config.turnos} />}
       {pestana === 'salida' && <Salida ue={ue} userId={userId} />}
-      {!['puerta', 'salida', 'config', 'personal'].includes(pestana) && (
+      {!['puerta', 'salida', 'config', 'personal', 'miscursos'].includes(pestana) && (
         <ConEstudiantes ue={ue} config={config} pestana={pestana} toast={toast} />
       )}
       {pestana === 'config' && <Configuracion ue={ue} config={config} recargar={recargar} />}

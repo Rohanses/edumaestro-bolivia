@@ -549,3 +549,34 @@ export const personalDe = async (ueId) =>
 /** Canjea el código: { ue_id, nombre, rol }. */
 export const unirmeAlColegio = async (codigo) =>
   ok(await supabase.rpc('direccion_unirme', { p_codigo: codigo }))?.[0] ?? null
+
+// ── Datos por colegio, paso 4 (30-12-2026): el docente ve sólo sus cursos ──
+export const asignacionesDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_docente_cursos')
+      .select('curso_id, user_id, area')
+      .eq('ue_id', ueId),
+  )
+
+export const asignarCurso = async (ueId, cursoId, userId, area = '') =>
+  ok(
+    await supabase
+      .from('direccion_docente_cursos')
+      .insert({ ue_id: ueId, curso_id: cursoId, user_id: userId, area }),
+  )
+
+export const quitarAsignacion = async (ueId, { curso_id, user_id, area }) =>
+  ok(
+    await supabase
+      .from('direccion_docente_cursos')
+      .delete()
+      .eq('ue_id', ueId)
+      .eq('curso_id', curso_id)
+      .eq('user_id', user_id)
+      .eq('area', area ?? ''),
+  )
+
+/** Los estudiantes de los cursos del docente: nombre, apellido y curso (sin RUDE). */
+export const misEstudiantes = async (ueId) =>
+  ok(await supabase.rpc('direccion_mis_estudiantes', { p_ue: ueId }))

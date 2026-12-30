@@ -12,7 +12,8 @@ const leer = (n) =>
 const sql =
   leer('2026-12-24-direccion-base.sql') +
   leer('2026-12-24-direccion-licencias-conducta.sql') +
-  leer('2026-12-30-colegio-sie-invitaciones.sql')
+  leer('2026-12-30-colegio-sie-invitaciones.sql') +
+  leer('2026-12-30-docente-sus-cursos.sql')
 const tablas = [
   ...sql.matchAll(/CREATE TABLE IF NOT EXISTS public\.(direccion_\w+) \(([\s\S]*?)\n\);/g),
 ]
@@ -63,5 +64,18 @@ describe('colegio por SIE e invitaciones (datos por colegio, paso 3)', () => {
       sie.indexOf('REVOKE ALL ON FUNCTION public.colegio_por_sie'),
     )
     expect(f).not.toMatch(/RETURNS TABLE \([^)]*director_id/)
+  })
+})
+
+describe('el docente ve sólo sus cursos (datos por colegio, paso 4)', () => {
+  const sql4 = leer('2026-12-30-docente-sus-cursos.sql')
+  it('no abre la tabla de estudiantes al docente: lee por la función, sin RUDE', () => {
+    expect(sql4).not.toMatch(/CREATE POLICY \w+ ON public\.direccion_estudiantes/)
+    const f = sql4.slice(sql4.indexOf('FUNCTION public.direccion_mis_estudiantes'))
+    expect(f.slice(0, f.indexOf('$$;'))).not.toMatch(/rude/i)
+  })
+  it('el docente no se asigna cursos: sólo dirección y secretaría', () => {
+    const p = sql4.slice(sql4.indexOf('CREATE POLICY asignar'))
+    expect(p.slice(0, p.indexOf(';'))).toMatch(/ARRAY\['director','secretaria'\]/)
   })
 })

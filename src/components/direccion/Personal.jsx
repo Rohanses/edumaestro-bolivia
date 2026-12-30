@@ -6,13 +6,18 @@ import Select from '../ui/Select.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import {
   anularInvitacion,
+  asignacionesDe,
+  asignarCurso,
   crearInvitacion,
   invitacionesDe,
   personalDe,
+  quitarAsignacion,
 } from '../../lib/direccion/consultas.js'
+import { nombreCurso } from '../../lib/direccion/reglas.js'
 import {
   ROLES_INVITABLES,
   codigoLegible,
+  cursosDeDocente,
   mensajeInvitacion,
   nombreRol,
 } from '../../lib/direccion/personal.js'
@@ -23,13 +28,17 @@ import {
  * «Unirme a mi colegio» queda con ese rol en ESTA unidad educativa. Nadie se
  * suma solo: así la base sabe de verdad quién es de cada colegio.
  */
-export default function Personal({ ue }) {
+export default function Personal({ ue, config }) {
   const { toast } = useToast()
   const [version, setVersion] = useState(0)
   const [rol, setRol] = useState('docente')
   const { data, error } = useCarga(`direccion-personal:${ue.id}|${version}`, async () => {
-    const [personal, codigos] = await Promise.all([personalDe(ue.id), invitacionesDe(ue.id)])
-    return { personal, codigos }
+    const [personal, codigos, asignaciones] = await Promise.all([
+      personalDe(ue.id),
+      invitacionesDe(ue.id),
+      asignacionesDe(ue.id),
+    ])
+    return { personal, codigos, asignaciones }
   })
   const recargar = () => setVersion((v) => v + 1)
 
@@ -50,6 +59,18 @@ export default function Personal({ ue }) {
       toast(e.message, 'error')
     }
   }
+
+  // Paso 4: la dirección asigna los cursos de cada docente; él ve sólo esos.
+  const cambiar =
+    (f) =>
+    async (...a) => {
+      try {
+        await f(...a)
+        recargar()
+      } catch (e) {
+        toast(e.message, 'error')
+      }
+    }
 
   if (error) return <p className="p-4 text-sm text-slate-600">{error.message}</p>
   if (!data) return <p className="p-4 text-sm text-slate-600">Cargando…</p>
@@ -119,9 +140,22 @@ export default function Personal({ ue }) {
         {data.personal.length ? (
           <ul className="divide-y divide-border">
             {data.personal.map((p) => (
-              <li key={`${p.user_id}-${p.rol}`} className="flex justify-between py-2 text-sm">
-                <span>{p.nombre}</span>
-                <span className="text-slate-500">{nombreRol(p.rol)}</span>
+              <li key={`${p.user_id}-${p.rol}`} className="py-2 text-sm">
+                <div className="flex justify-between">
+                  <span>{p.nombre}</span>
+                  <span className="text-slate-500">{nombreRol(p.rol)}</span>
+                </div>
+                {p.rol === 'docente' ? (
+                  <CursosDelDocente
+                    docente={p}
+                    cursos={config?.cursos ?? []}
+                    asignados={cursosDeDocente(data.asignaciones, p.user_id)}
+                    onAsignar={cambiar((cursoId, area) =>
+                      asignarCurso(ue.id, cursoId, p.user_id, area),
+                    )}
+                    onQuitar={cambiar((a) => quitarAsignacion(ue.id, a))}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>
@@ -129,6 +163,78 @@ export default function Personal({ ue }) {
           <p className="text-sm text-slate-600">Todavía nadie se unió con un código.</p>
         )}
       </Card>
+    </div>
+  )
+}
+
+/** Los cursos de un docente: los que tiene (con ✕) y cómo sumar otro. */
+function CursosDelDocente({ docente, cursos, asignados, onAsignar, onQuitar }) {
+  const [curso, setCurso] = useState('')
+  const [area, setArea] = useState('')
+  const elegido = cursos.find((c) => c.id === curso)
+  return (
+    <div className="mt-1.5 space-y-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {asignados.length ? (
+          asignados.map((a) => (
+            <span
+              key={`${a.curso_id}-${a.area}`}
+              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+            >
+              {nombreCurso(cursos.find((c) => c.id === a.curso_id))}
+              {a.area ? ` · ${a.area}` : ''}
+              <button
+                type="button"
+                aria-label={`Quitar el curso a ${docente.nombre}`}
+                className="ml-0.5"
+                onClick={() => onQuitar(a)}
+              >
+                ✕
+              </button>
+            </span>
+          ))
+        ) : (
+          <span className="text-xs text-slate-500">Sin cursos: todavía no ve estudiantes.</span>
+        )}
+      </div>
+      {cursos.length ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <select
+            aria-label={`Curso para ${docente.nombre}`}
+            className="rounded-xl border border-border bg-card/70 px-2 py-1.5 text-xs"
+            value={curso}
+            onChange={(e) => setCurso(e.target.value)}
+          >
+            <option value="">Asignar un curso…</option>
+            {cursos.map((c) => (
+              <option key={c.id} value={c.id}>
+                {nombreCurso(c)}
+              </option>
+            ))}
+          </select>
+          {elegido?.nivel === 'Secundaria' ? (
+            <input
+              aria-label="Área"
+              placeholder="Área (Matemática…)"
+              className="rounded-xl border border-border bg-card/70 px-2 py-1.5 text-xs"
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+            />
+          ) : null}
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={!curso}
+            onClick={() => {
+              onAsignar(curso, elegido?.nivel === 'Secundaria' ? area.trim() : '')
+              setCurso('')
+              setArea('')
+            }}
+          >
+            Asignar
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }
