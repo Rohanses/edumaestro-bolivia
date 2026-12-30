@@ -135,11 +135,19 @@ export function guardarJugados(hijoId, jugados) {
   }
 }
 
+// El reto de vacaciones (retoVacaciones.js) se entera de cada juego que
+// termina y agrega la marca de su día a la misma lista.
+let alJugar = null
+export function alJugarDesdeCartilla(fn) {
+  alJugar = fn
+}
+
 export function marcarJugado(hijoId, clave) {
   if (!clave) return
   const s = leerJugados(hijoId)
-  if (s.has(clave)) return
-  s.add(clave)
+  const nuevas = [clave, ...(alJugar?.(hijoId, clave) ?? [])].filter((c) => !s.has(c))
+  if (!nuevas.length) return
+  for (const c of nuevas) s.add(c)
   guardarJugados(hijoId, s)
   alMarcar?.(hijoId, [...s])
 }
