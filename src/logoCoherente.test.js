@@ -1,47 +1,42 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 
 /**
  * EL LOGO DE LA APP Y EL ÍCONO DEL CELULAR SON EL MISMO DIBUJO.
  *
- * Viven en dos archivos distintos porque hacen cosas distintas: el componente
- * apila capas para dar relieve y girar, y el script escribe un PNG plano, que es
- * lo único que el sistema operativo admite como ícono. Pero la CARA tiene que
- * ser idéntica, o el maestro ve un rayo en la pestaña y otro dentro de la app.
- * El aviso de «mantener en sincronía» ya estaba escrito en ambos archivos desde
- * el principio y no impide nada por sí solo: esto sí.
- *
- * Los cortes de las bandas (19.1 y 29.1) tampoco son decorativos: girado -28°,
- * el rayo ocupa de 9.1 a 39.1 en ese sistema, así que ahí caen los tercios.
- * Repartirlos como si fuera un cuadrado deja el rojo casi fuera del rayo — pasó,
- * y el ícono salió sin rojo.
+ * Desde el estilo del búho (30-12-2026) los dos salen del mismo script
+ * (scripts/iconos-buho/generar.py): el logo de la cabecera es logo-buho.webp y
+ * el ícono es pwa-*.png. Antes eran un componente y un script mantenidos a mano,
+ * con un aviso de «mantener en sincronía» que no impedía nada; esto sí.
  */
 describe('el logo y el ícono del celular no se pueden desincronizar', () => {
   const raiz = new URL('..', import.meta.url)
-  const logo = readFileSync(new URL('src/components/Logo.jsx', raiz), 'utf-8')
-  const iconos = readFileSync(new URL('scripts/generar-iconos.mjs', raiz), 'utf-8')
+  const leer = (ruta) => readFileSync(new URL(ruta, raiz), 'utf-8')
+  const logo = leer('src/components/Logo.jsx')
+  const script = leer('scripts/iconos-buho/generar.py')
 
-  const RAYO = 'M8.5 26.5 28.8 4.6 24.4 20.6h15.9L20 43.2l4.4-16.7H8.5Z'
-
-  it('dibujan el mismo rayo', () => {
-    expect(logo).toContain(RAYO)
-    expect(iconos).toContain(RAYO)
-  })
-
-  it('reparten el tricolor con los mismos cortes, calculados para el rayo girado', () => {
-    for (const fuente of [logo, iconos]) {
-      expect(fuente).toMatch(/rotate\(-28 24 24\)/)
-      expect(fuente).toMatch(/y="19\.1"/)
-      expect(fuente).toMatch(/y="29\.1"/)
+  it('el logo usa las imágenes que escribe el script de los íconos', () => {
+    for (const archivo of ['logo-buho.webp', 'rayo-arcilla.webp']) {
+      expect(logo).toContain(`/icons/${archivo}`)
+      expect(script).toContain(`public/icons/${archivo}`)
+      expect(existsSync(new URL(`public/icons/${archivo}`, raiz))).toBe(true)
     }
   })
 
-  it('usan los colores oficiales de la bandera', () => {
-    for (const fuente of [logo, iconos]) {
-      expect(fuente).toContain('#DA291C')
-      expect(fuente).toContain('#FFD100')
-      expect(fuente).toContain('#007A33')
+  it('el manifest de PDCFast y el de CHISPA apuntan a íconos que existen, con su maskable aparte', () => {
+    const vite = leer('vite.config.js')
+    for (const m of [JSON.parse(leer('public/manifest.json')), JSON.parse(leer('public/chispa.webmanifest'))]) {
+      for (const i of m.icons) expect(existsSync(new URL(`public${i.src}`, raiz)), i.src).toBe(true)
+      expect(m.icons.some((i) => i.purpose === 'maskable')).toBe(true)
     }
+    expect(vite).toContain("'/icons/pwa-maskable-512x512.png'")
+  })
+
+  it('el rayo sigue llevando el tricolor de la bandera', () => {
+    const rayo = leer('scripts/iconos-buho/rayo.html')
+    expect(rayo).toMatch(/rotate\(-28\*Math\.PI\/180\)/)
+    expect(rayo).toContain('19.1')
+    expect(rayo).toContain('29.1')
   })
 })
 
@@ -60,8 +55,7 @@ describe('el giro del logo', () => {
     expect(reduce).toBeGreaterThan(logo)
   })
 
-  it('el relieve no depende de ninguna librería 3D', () => {
-    expect(css).toMatch(/transform-style:\s*preserve-3d/)
+  it('no depende de ninguna librería 3D', () => {
     const paquetes = readFileSync(new URL('../package.json', import.meta.url), 'utf-8')
     expect(paquetes).not.toMatch(/"three"|"@react-three/)
   })

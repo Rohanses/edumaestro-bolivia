@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { useRecarga } from '../hooks/recargaContext.js'
+import Icono3D from '../components/buho/Icono3D.jsx'
 import Logo from '../components/Logo.jsx'
 import MarcaChispa from '../components/MarcaChispa.jsx'
 import { esChispa } from '../lib/sitio.js'
@@ -1879,7 +1880,7 @@ function ComoAgregar({ primero, onCodigo, onPropio }) {
           aria-hidden="true"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl"
         >
-          👧
+          <Icono3D emoji="👧" tam={36} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-slate-900">Agregar a mi hijo</span>
@@ -1896,7 +1897,7 @@ function ComoAgregar({ primero, onCodigo, onPropio }) {
           aria-hidden="true"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success/10 text-xl"
         >
-          🔑
+          <Icono3D emoji="🔑" tam={34} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-bold text-slate-900">Tengo un código del maestro</span>

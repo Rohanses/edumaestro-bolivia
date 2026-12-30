@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BuscadorInicio from '../BuscadorInicio.jsx'
 import ProgresoPerfil from '../ProgresoPerfil.jsx'
+import Icono3D from '../buho/Icono3D.jsx'
 
 const HERRAMIENTAS = [
-  { a: '/packs', icono: '🧰', titulo: 'Packs didácticos' },
+  { a: '/packs', icono: '🎁', titulo: 'Packs didácticos' },
   { a: '/cuaderno', estado: { herramienta: 'ruta' }, icono: '🗺️', titulo: 'Ruta de refuerzo' },
   { a: '/biblioteca', icono: '📚', titulo: 'Formatos' },
   { a: '/suscripcion', icono: '🧾', titulo: 'Mis créditos' },
@@ -26,8 +27,9 @@ export default function MasHerramientas() {
         onClick={() => setAbierto((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-base font-semibold text-slate-700"
       >
-        <span>
-          <span aria-hidden="true">🧰 </span>Más herramientas
+        <span className="flex items-center gap-2">
+          <Icono3D emoji="🧰" tam={30} />
+          Más herramientas
         </span>
         <span
           aria-hidden="true"
@@ -46,9 +48,7 @@ export default function MasHerramientas() {
                 state={h.estado}
                 className="flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-center text-xs font-semibold text-slate-600 hover:bg-primary/5"
               >
-                <span className="text-2xl" aria-hidden="true">
-                  {h.icono}
-                </span>
+                <Icono3D emoji={h.icono} tam={40} />
                 {h.titulo}
               </Link>
             ))}

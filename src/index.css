@@ -275,49 +275,38 @@ body::before {
   }
 }
 
-/* ── Logo con volumen ────────────────────────────────────────────────────────
-   El relieve son capas apiladas en profundidad: nada de librerías 3D, que
-   habrían pesado más que el chunk de Excel. El giro lo mueve la tarjeta
-   gráfica, no el procesador, y sólo ocurre cuando significa algo (ver
-   src/components/Logo.jsx). El bloque de «reducir movimiento» de más abajo lo
-   deja quieto sin quitarle el relieve. */
+/* ── Logo del búho (30-12-2026) ──────────────────────────────────────────────
+   Dos imágenes chicas (src/components/Logo.jsx): el búho con el rayo, con las
+   esquinas y la sombra de arcilla, y el rayo solo cuando la app trabaja. El
+   giro lo mueve la tarjeta gráfica y sólo ocurre cuando dice algo; el bloque
+   de «reducir movimiento» de más abajo lo deja quieto. */
 .logo3d-escena {
   perspective: 260px;
 }
-.logo3d-placa {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateX(8deg) rotateY(-16deg);
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.logo3d-escena:hover .logo3d-placa {
-  transform: rotateX(8deg) rotateY(18deg);
-}
-.logo3d-capa,
-.logo3d-cara {
-  position: absolute;
-  inset: 0;
-  border-radius: 25%;
-}
-.logo3d-frente {
-  background: linear-gradient(145deg, #1f63ea, #07286b);
-  box-shadow:
-    inset 0 2px 7px rgb(255 255 255 / 0.28),
-    inset 0 -6px 12px rgb(0 0 0 / 0.35);
-}
-.logo3d-svg {
+.logo3d-buho,
+.logo3d-rayo {
   display: block;
   width: 100%;
   height: 100%;
+  transform-style: preserve-3d;
+}
+.logo3d-buho {
+  border-radius: 27%;
+  box-shadow: 0 2px 0 var(--buho-arcilla-sombra, #d9d0f5);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.logo3d-escena:hover .logo3d-buho {
+  transform: rotateY(18deg);
+}
+.logo3d-rayo {
+  object-fit: contain;
 }
 @keyframes logo3d-vuelta {
   from {
-    transform: rotateX(8deg) rotateY(-16deg);
+    transform: rotateY(0deg);
   }
   to {
-    transform: rotateX(8deg) rotateY(344deg);
+    transform: rotateY(360deg);
   }
 }
 .logo3d-bienvenida {
@@ -672,6 +661,17 @@ body::before {
 .nav-buho-abajo-activo {
   color: var(--buho-violeta);
   font-weight: 800;
+}
+/* Los dibujos 3D de la barra del celular: el de la pantalla abierta se levanta
+   un poco y los demás quedan algo apagados, para que se note dónde se está sin
+   depender sólo del color de la letra. Sólo transform/filter: nada que repinte. */
+.icono-barra {
+  transition: transform 0.2s ease;
+  filter: saturate(0.7) opacity(0.8);
+}
+.nav-buho-abajo-activo .icono-barra {
+  transform: translateY(-2px) scale(1.12);
+  filter: none;
 }
 
 /* ── Cuaderno con el estilo del búho (30-12-2026) ────────────────────────────
