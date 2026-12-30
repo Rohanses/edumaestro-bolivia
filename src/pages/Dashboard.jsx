@@ -190,7 +190,9 @@ export default function Dashboard() {
       return navigate('/cuaderno', {
         state: b.cursoId ? { pasarLista: b.cursoId } : { herramienta: 'lista' },
       })
-    if (b.id === 'notas') return navigate('/cuaderno', { state: { herramienta: 'notas' } })
+    // «Poner notas» abría «Notas del trimestre», que sólo muestra los totales:
+    // la nota de la clase se pone en «Evaluar la clase» (revisión 30-12-2026).
+    if (b.id === 'notas') return navigate('/cuaderno', { state: { herramienta: 'evaluar' } })
     return navigate('/cuaderno', { state: { herramienta: 'descargar' } })
   }
   // «Martes 29»: con el mes, la fecha se cortaba en el celular.
