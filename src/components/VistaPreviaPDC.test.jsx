@@ -393,4 +393,24 @@ describe('VistaPreviaPDC — mini proyecto comunitario', () => {
     expect(screen.queryByText('Agregar a la Producción')).toBeNull()
     expect(screen.getByText('Hoja aparte para el curso')).toBeTruthy()
   })
+
+  it('trae las hojas al abrir las ideas, no al abrir la vista previa', () => {
+    let precargas = 0
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        miniProyectos={proyectos}
+        onFichaMiniProyecto={() => {}}
+        onAbrirIdeas={() => (precargas += 1)}
+      />,
+    )
+    expect(precargas).toBe(0)
+    abrirIdeas()
+    expect(precargas).toBe(1)
+    abrirIdeas() // cerrar no vuelve a pedirlas
+    expect(precargas).toBe(1)
+  })
 })

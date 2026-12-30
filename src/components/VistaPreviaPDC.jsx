@@ -85,6 +85,7 @@ export default function VistaPreviaPDC({
   onMiniProyecto = null,
   onFichaMiniProyecto = null,
   miniProyectoPuesto = false,
+  onAbrirIdeas = null,
   areasConOficios = [],
   onFichaOficios = null,
   unidades = [],
@@ -456,7 +457,10 @@ export default function VistaPreviaPDC({
         <div className="tarjeta-buho mb-3 px-4 py-3 text-sm">
           <button
             type="button"
-            onClick={() => setExtrasAbiertos((v) => !v)}
+            onClick={() => {
+              if (!extrasAbiertos) onAbrirIdeas?.()
+              setExtrasAbiertos((v) => !v)
+            }}
             aria-expanded={extrasAbiertos}
             className="buho-tinta flex w-full items-center gap-2 text-left font-bold"
           >

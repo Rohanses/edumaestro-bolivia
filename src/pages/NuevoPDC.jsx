@@ -402,17 +402,16 @@ export default function NuevoPDC() {
   // Tras descargar se ofrece el PDC que sigue.
   const [yaDescargado, setYaDescargado] = useState(false)
   const [vistaPreviaAbierta, setVistaPreviaAbierta] = useState(false)
-  // Con la vista previa abierta se traen ya las hojas aparte: así el toque en
-  // «Hoja aparte» arma el PDF al instante, con el toque todavía vigente, y en el
-  // celular la descarga sale directa en vez de pedir un segundo toque.
-  useEffect(() => {
-    if (!vistaPreviaAbierta) return
-    const t = setTimeout(() => {
-      import('../lib/sentido/fichaMiniProyectoPdf.js').catch(() => {})
-      import('../lib/sentido/fichaUnidadIntegradaPdf.js').catch(() => {})
-    }, 1500)
-    return () => clearTimeout(t)
-  }, [vistaPreviaAbierta])
+  // Al abrir «¿Quieres sumar algo más?» se traen ya las hojas aparte: así el
+  // toque en «Hoja aparte» arma el PDF al instante, con el toque todavía
+  // vigente, y en el celular la descarga sale directa. NO al abrir la vista
+  // previa (como salió en #319): en desarrollo Vite descubre jsPDF recién ahí y
+  // RECARGA la página, y el E2E que baja el Word volvía a «Datos básicos»; y el
+  // maestro que sólo viene a descargar el Word no carga una librería de más.
+  const precargarHojas = () => {
+    import('../lib/sentido/fichaMiniProyectoPdf.js').catch(() => {})
+    import('../lib/sentido/fichaUnidadIntegradaPdf.js').catch(() => {})
+  }
   // «Revisa antes de descargar»: lo que la revisión de coherencia marca y se
   // puede arreglar sin preguntar se arregla con un toque desde la vista previa.
   // Se aplica sobre el área DEL EDITOR, así que el arreglo queda en el borrador
@@ -2765,6 +2764,7 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
+        onAbrirIdeas={precargarHojas}
         miniProyectos={
           vistaPreviaAbierta
             ? (() => {
