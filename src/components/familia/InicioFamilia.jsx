@@ -31,6 +31,12 @@ import { CAPACIDADES_FAMILIA, LUGARES } from '../../lib/familiaSecundaria/capaci
 import { fraseKusi } from '../../lib/juegosFamilia/kusiHabla.js'
 import { leerMascota, mascotaDe } from '../../lib/juegosFamilia/mascota.js'
 import { ALDEA, aldeaDe } from '../../lib/aldeaNavidena.js'
+import {
+  RETO_VACACIONES,
+  diasHechos,
+  retoEmpezo,
+  retoVisible,
+} from '../../lib/juegosFamilia/retoVacaciones.js'
 import { TarjetaInforme } from './JuegosComunes.jsx'
 import { CaraHijo, ElegirAvatar } from './AvatarHijo.jsx'
 import { useAvatar } from '../../lib/juegosFamilia/avatar.js'
@@ -196,17 +202,27 @@ function Estrellas({ hijo, prog }) {
   )
 }
 
+// Pasada la Navidad, la Aldea deja el lugar grande (revisión del 30-12-2026,
+// dueño «Las cuatro»): desde el 7 de enero va como enlace chico, al final.
+const ALDEA_GRANDE_HASTA = '2027-01-06'
+
 /** Lo que ve el niño al entrar. El título («¡Hola, Ana!») lo pone el Marco. */
-export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
+export function PantallaNino({ hijo, onJugar, onPatio, onAldea, onReto }) {
   const prog = useProgresoJuegos(hijo)
   const chico = esChico(hijo)
   const conJuegos = hijo.nivel !== 'Inicial'
+  const hoy = fechaLocal()
+  // El reto de vacaciones, arriba de todo mientras dura (antes sólo se veía al
+  // tocar «¡A jugar!»). El reto de 6.° a 1.° de Secundaria no lleva cartilla.
+  const conReto = conJuegos && onReto && !hijo.puente && retoVisible(hoy)
+  const aldeaGrande = hoy <= ALDEA_GRANDE_HASTA
   const mosaico = `flex flex-col items-center justify-center gap-1 rounded-3xl px-2 py-3.5 text-center font-display font-black ${chico ? 'text-xl' : 'text-lg'}`
   // En la computadora no se estira: el niño ve lo mismo que en el celular.
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
       <CaraEditable hijo={hijo} />
       <KusiDice hijo={hijo} prog={prog} chico={chico} />
+      {conReto ? <TarjetaReto hijo={hijo} hoy={hoy} chico={chico} onAbrir={onReto} /> : null}
       <button
         type="button"
         onClick={onJugar}
@@ -227,7 +243,7 @@ export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
             <button
               type="button"
               onClick={onPatio}
-              className={`${mosaico} bg-accent/10 text-accent-strong`}
+              className={`${mosaico} bg-accent/10 text-accent-strong ${onAldea && aldeaGrande ? '' : 'col-span-2'}`}
             >
               <span aria-hidden="true" className="text-4xl leading-none">
                 🎠
@@ -235,11 +251,11 @@ export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
               Patio
             </button>
           ) : null}
-          {onAldea ? (
+          {onAldea && aldeaGrande ? (
             <button
               type="button"
               onClick={onAldea}
-              className={`${mosaico} bg-success/10 text-success ${hijo.nivel === 'Primaria' ? '' : 'col-span-2'}`}
+              className={`${mosaico} bg-success/10 text-success ${hijo.nivel === 'Primaria' && onPatio ? '' : 'col-span-2'}`}
             >
               <span aria-hidden="true" className="text-4xl leading-none">
                 🎄
@@ -252,7 +268,51 @@ export function PantallaNino({ hijo, onJugar, onPatio, onAldea }) {
           ) : null}
         </div>
       ) : null}
+      {conJuegos && onAldea && !aldeaGrande ? (
+        <button
+          type="button"
+          onClick={onAldea}
+          className="self-center text-sm font-bold text-success underline"
+        >
+          🎄 Mi Aldea navideña · {aldeaDe(totalMonedas(prog)).abiertas} de {ALDEA.length}
+        </button>
+      ) : null}
     </div>
+  )
+}
+
+/** La tarjeta grande del reto en la pantalla del niño: en qué día va y cuántos lleva. */
+function TarjetaReto({ hijo, hoy, chico, onAbrir }) {
+  const hechos = diasHechos(hijo.id).size
+  const empezo = retoEmpezo(hoy)
+  const meta = RETO_VACACIONES.diploma
+  return (
+    <button
+      type="button"
+      onClick={onAbrir}
+      className="flex w-full items-center gap-3 rounded-3xl bg-accent/15 px-4 py-3.5 text-left shadow-sm"
+    >
+      <span aria-hidden="true" className="text-4xl leading-none">
+        🏆
+      </span>
+      <span className="min-w-0 flex-1">
+        <span
+          className={`block font-display font-black text-accent-strong ${chico ? 'text-xl' : 'text-lg'}`}
+        >
+          Reto de vacaciones
+        </span>
+        <span className="block text-sm font-bold text-slate-700">
+          {!empezo
+            ? 'Empieza el lunes 4 de enero · 10 minutos al día'
+            : hechos >= meta
+              ? `¡${hechos} días! Tu diploma ya está listo`
+              : `${hechos} de 20 días · con ${meta} ganas tu diploma`}
+        </span>
+      </span>
+      <span aria-hidden="true" className="text-2xl font-black text-accent-strong">
+        ›
+      </span>
+    </button>
   )
 }
 

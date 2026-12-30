@@ -247,6 +247,8 @@ function primeraPantalla(hijo, pase, encargo, inicio) {
   if (inicio === 'guia') return { tipo: 'guia' }
   // Desde «La semana de…» de los papás (30-12-2026): directo al tema que le cuesta.
   if (inicio === 'cartilla') return { tipo: 'cartilla' }
+  // Desde la tarjeta del reto en la pantalla del niño (enero 2027): el reto, que va en la cartilla.
+  if (inicio === 'reto') return { tipo: 'cartilla' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -393,7 +395,7 @@ function PantallasFamilia({
   const [temaCartilla, setTemaCartilla] = useState(null)
   // El reto de vacaciones (30-12-2026) se juega por los caminos de la
   // cartilla: al volver de un juego, si el reto está abierto se ve el reto.
-  const [retoAbierto, setRetoAbierto] = useState(false)
+  const [retoAbierto, setRetoAbierto] = useState(inicio === 'reto')
   useEffect(() => {
     if (pantalla.tipo === 'materias') salirDelReto()
   }, [pantalla.tipo])
