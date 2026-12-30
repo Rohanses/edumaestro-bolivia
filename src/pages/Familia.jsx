@@ -115,6 +115,7 @@ const claveNav = (n) =>
     'aprendizajes',
     'patio',
     'aldea',
+    'reto',
     'cartilla',
     'actividad',
     'actividadPropia',
@@ -429,6 +430,7 @@ export default function Familia() {
     (vista === 'aprendizajes' ||
       vista === 'patio' ||
       vista === 'aldea' ||
+      vista === 'reto' ||
       vista === 'guia' ||
       vista === 'cartilla' ||
       (vista === 'inicio' && porQr)) &&
@@ -437,8 +439,10 @@ export default function Familia() {
     return (
       <Suspense fallback={<PreparandoJuegos />}>
         <JuegosFamilia
-          key={['patio', 'aldea', 'guia', 'cartilla'].includes(vista) ? vista : 'juegos'}
-          inicio={['patio', 'aldea', 'guia', 'cartilla'].includes(vista) ? vista : undefined}
+          key={['patio', 'aldea', 'reto', 'guia', 'cartilla'].includes(vista) ? vista : 'juegos'}
+          inicio={
+            ['patio', 'aldea', 'reto', 'guia', 'cartilla'].includes(vista) ? vista : undefined
+          }
           cartilla={vista === 'cartilla' ? (nav.tema ?? null) : null}
           hijo={propio}
           encargo={encargo}
@@ -479,7 +483,8 @@ export default function Familia() {
   // espacio, con el hijo de siempre (sus monedas y su pase) visto en 1.°.
   const puente = vista === 'puente' && propio?.nivel === 'Primaria' && Number(propio.grado) === 6
   if (
-    ((vista === 'aprendizajes' || vista === 'aldea') && propio?.nivel === 'Secundaria') ||
+    ((vista === 'aprendizajes' || vista === 'aldea' || vista === 'reto') &&
+      propio?.nivel === 'Secundaria') ||
     puente
   ) {
     return (
@@ -644,6 +649,7 @@ export default function Familia() {
             onJugar={() => abrirHijo(elegido.id, 'aprendizajes')}
             onPatio={() => abrirHijo(elegido.id, 'patio')}
             onAldea={() => abrirHijo(elegido.id, 'aldea')}
+            onReto={() => abrirHijo(elegido.id, 'reto')}
           />
         ) : null
       ) : null}
