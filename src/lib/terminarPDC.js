@@ -1,4 +1,5 @@
 import { tienePlan } from './editorPlan.js'
+import { cortoFrecuencia } from './frecuenciaPruebas.js'
 
 /**
  * Lo que sigue a «¿Qué PDC te toca?» cuando el PDC se hace con preguntas
@@ -67,6 +68,8 @@ export function extrasDelPDC(pdc = {}) {
   const nee = (pdc.adaptaciones?.significativas ?? []).length
   if (nee) extras.push(`adaptaciones para ${nee} ${nee === 1 ? 'estudiante' : 'estudiantes'}`)
   else if (String(pdc.adaptaciones?.general ?? '').trim()) extras.push('adaptaciones curriculares')
+  const pruebas = cortoFrecuencia(pdc.pruebas)
+  if (pruebas) extras.push(`una prueba escrita ${pruebas}`)
   return extras
 }
 

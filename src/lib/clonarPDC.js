@@ -116,6 +116,11 @@ export function clonarPDCComoBorrador(
         ...(reemplazar && pdcGuardado.formato_salida?.fortalecimiento?.length
           ? { fortalecimiento: pdcGuardado.formato_salida.fortalecimiento }
           : {}),
+        // Cada cuánto toma prueba sigue también en el PDC siguiente: es una
+        // costumbre del maestro, no de un PDC.
+        ...(pdcGuardado.formato_salida?.pruebas
+          ? { pruebas: pdcGuardado.formato_salida.pruebas }
+          : {}),
       },
       ...(reemplazar ? { pdcGuardadoId: pdcGuardado.id } : {}),
       // Abierto desde el cuaderno: el único lugar donde se corrige un PDC del

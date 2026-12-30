@@ -6371,6 +6371,7 @@ function CuadernoEditor({ userId }) {
             setEvaluacionesAbierto(false);
             setPruebaAbierta({ cursoId, id, desde: "evaluaciones" });
           }}
+          planes={planesParaPasarLista}
           otras={[
             { id: "auto", icono: "🙋", titulo: "Autoevaluación", que: "Los 5 puntos de cada estudiante.", onClick: () => { setEvaluacionesAbierto(false); alCargarAMano("auto"); } },
             { id: "imprimir-auto", icono: "🖨️", titulo: "Imprimir autoevaluación", que: "Las fichas en papel.", onClick: () => { setEvaluacionesAbierto(false); setAutoImprimirAbierto(true); } },

@@ -1,3 +1,4 @@
+import { esFrecuencia } from './frecuenciaPruebas.js'
 /**
  * Qué hay que recordar del formato elegido para que el documento que se baja
  * DEL HISTORIAL sea el mismo que el de la vista previa.
@@ -54,11 +55,14 @@ export function formatoParaGuardar(d) {
   // Las actividades de fortalecimiento son del documento, no de un área: sin
   // esto, del historial bajaba el PDC sin su apartado.
   const fortalecimiento = Array.isArray(d?.fortalecimiento) ? d.fortalecimiento : []
+  // Cada cuánto toma prueba (lib/frecuenciaPruebas.js): el Cuaderno la lee de aquí.
+  const pruebas = esFrecuencia(d?.pruebas) ? d.pruebas : null
   const cea = datosCEA(d)
   const esElDeSiempre =
     (!id || id === FORMATO_COMUN) &&
     orientacion === 'vertical' &&
     !fortalecimiento.length &&
+    !pruebas &&
     !Object.keys(cea).length
   if (esElDeSiempre) return null
 
@@ -69,6 +73,7 @@ export function formatoParaGuardar(d) {
     orientacion,
     objetivoHolistico: d.objetivoHolistico ?? '',
     ...(fortalecimiento.length ? { fortalecimiento } : {}),
+    ...(pruebas ? { pruebas } : {}),
     ...cea,
   }
 

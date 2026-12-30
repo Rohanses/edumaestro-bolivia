@@ -879,6 +879,7 @@ export default function NuevoPDC() {
         adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
         // Las actividades de fortalecimiento van en su propio apartado del documento.
         fortalecimiento: pdc.fortalecimiento ?? [],
+        pruebas: pdc.pruebas ?? null,
       }
     }
     // Camino comun (Primaria, Secundaria e Inicial en formato A o B).
@@ -908,6 +909,7 @@ export default function NuevoPDC() {
       adaptaciones: pdc.adaptaciones ?? adaptacionesVacias(),
       // Las actividades de fortalecimiento van en su propio apartado del documento.
       fortalecimiento: pdc.fortalecimiento ?? [],
+      pruebas: pdc.pruebas ?? null,
       // El objetivo del POA: siempre en la planificación de CEA; en Regular sólo
       // si el maestro lo tiene (llega con el enlace del director, lib/poa/poa.js).
       objetivoPOA: datos.objetivo_poa || '',

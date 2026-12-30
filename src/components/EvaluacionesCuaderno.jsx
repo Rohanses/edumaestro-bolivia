@@ -16,7 +16,9 @@ import {
   planDeImpresion,
   trimestreDe,
 } from '../lib/evaluacionesCuaderno.js'
+import { FRECUENCIAS, pruebasDelPlan, yaHayPrueba } from '../lib/frecuenciaPruebas.js'
 
+const CLAVE_FRECUENCIA = 'edumaestro:frecuencia-pruebas'
 const ddmm = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '')
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const conDia = (iso) => `${DIAS[new Date(`${iso}T12:00:00`).getDay()]} ${ddmm(iso)}`
@@ -82,6 +84,7 @@ export default function EvaluacionesCuaderno({
   lecturas = {},
   config = {},
   onAbrirPrueba,
+  planes = {},
   otras = [],
   vistaInicial = 'lista',
 }) {
@@ -104,6 +107,54 @@ export default function EvaluacionesCuaderno({
     cursoIds: cursoId ? [cursoId] : null,
   })
   const nombreTrimestre = (id) => trimestres.find((t) => t.id === id)?.label ?? ''
+
+  // «Las pruebas de tu PDC»: cada cuánto, como lo eligió en el PDC; aquí puede
+  // cambiarlo para este equipo (el Cuaderno vive en el celular).
+  const [frecuencia, setFrecuencia] = useState(() => {
+    try {
+      return localStorage.getItem(CLAVE_FRECUENCIA) || null
+    } catch {
+      return null
+    }
+  })
+  const elegirFrecuencia = (f) => {
+    const nueva = frecuencia === f ? null : f
+    setFrecuencia(nueva)
+    try {
+      if (nueva) localStorage.setItem(CLAVE_FRECUENCIA, nueva)
+      else localStorage.removeItem(CLAVE_FRECUENCIA)
+    } catch {
+      /* sin almacenamiento: vale para esta vez */
+    }
+  }
+  const propuestas = cursos
+    .filter((c) => !cursoId || c.id === cursoId)
+    .flatMap((c) =>
+      Object.entries(planes?.[c.id] ?? {})
+        .filter(([periodoId]) => !trimestreId || periodoId === trimestreId)
+        .flatMap(([, plan]) =>
+          pruebasDelPlan(plan, { frecuencia }).map((p) => ({ ...p, curso: c })),
+        ),
+    )
+    .filter((p) => !yaHayPrueba(trabajos, p.curso.id, p.fecha))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+  // Primero las que vienen; las de fechas pasadas, al final (una prueba
+  // atrasada también se puede tomar).
+  const proximas = [
+    ...propuestas.filter((p) => p.fecha >= hoy),
+    ...propuestas.filter((p) => p.fecha < hoy),
+  ]
+  const hayPlanes = cursos.some((c) => Object.values(planes?.[c.id] ?? {}).some(Boolean))
+  const [verTodas, setVerTodas] = useState(false)
+  const armarPropuesta = (p) => {
+    const r = crearPruebaEnCursos(trabajos, [{ cursoId: p.curso.id, fecha: p.fecha }], {
+      titulo: p.titulo,
+    })
+    if (!r) return
+    onTrabajos(r.trabajos)
+    toast('Prueba creada. Ahora pon su clave.')
+    onAbrirPrueba?.(r.creadas[0].cursoId, r.creadas[0].id)
+  }
 
   if (!cursos.length) return null
 
@@ -267,6 +318,71 @@ export default function EvaluacionesCuaderno({
                 </button>
               ))}
             </div>
+          </div>
+        ) : null}
+
+        {hayPlanes ? (
+          <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+            <p className="text-sm font-bold text-slate-800">🗓️ Las pruebas de tu PDC</p>
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Cada cuánto tomas prueba"
+            >
+              {FRECUENCIAS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={frecuencia === f.id}
+                  onClick={() => elegirFrecuencia(f.id)}
+                  className={chip(frecuencia === f.id)}
+                >
+                  {f.texto}
+                </button>
+              ))}
+            </div>
+            {proximas.length ? (
+              <ul className="space-y-1.5">
+                {(verTodas ? proximas : proximas.slice(0, 4)).map((p) => (
+                  <li
+                    key={`${p.curso.id}-${p.fecha}-${p.num}`}
+                    className="flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-slate-800">
+                        {p.titulo}
+                      </span>
+                      <span className="block text-xs text-slate-500">
+                        {conDia(p.fecha)} · {p.curso.label} · PDC {p.num}, semana {p.semana}
+                        {p.fecha < hoy ? ' · ya pasó' : ''}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => armarPropuesta(p)}
+                      className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary/90"
+                    >
+                      Armar ›
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-slate-500">
+                {frecuencia || proximas.length
+                  ? 'No hay pruebas por armar en este trimestre.'
+                  : 'Elige cada cuánto tomas prueba y te propongo las fechas y los temas de tu PDC.'}
+              </p>
+            )}
+            {proximas.length > 4 ? (
+              <button
+                type="button"
+                onClick={() => setVerTodas((v) => !v)}
+                className="text-xs font-semibold text-primary underline underline-offset-2"
+              >
+                {verTodas ? 'Ver menos' : `Ver las ${proximas.length}`}
+              </button>
+            ) : null}
           </div>
         ) : null}
 

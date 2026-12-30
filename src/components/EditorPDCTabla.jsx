@@ -46,6 +46,7 @@ import Modal from './ui/Modal.jsx'
 import Icono from './ui/Icono.jsx'
 
 import { areaVacia } from '../lib/pdcAreasVacias.js'
+import { FRECUENCIAS } from '../lib/frecuenciaPruebas.js'
 import { extrasDelPDC } from '../lib/terminarPDC.js'
 
 /**
@@ -526,6 +527,34 @@ export default function EditorPDCTabla({
           valor={pdc.fortalecimiento ?? []}
           onChange={(fortalecimiento) => onChange({ ...pdc, fortalecimiento })}
         />
+        {/* Cada cuánto toma prueba escrita: el Cuaderno propone las pruebas con
+            esa frecuencia (lib/frecuenciaPruebas.js). No va al Word. */}
+        <div className="tarjeta-buho p-4">
+          <p className="buho-tinta text-base font-extrabold">
+            📝 ¿Cada cuánto tomas prueba escrita?
+          </p>
+          <p className="buho-suave mt-0.5 text-xs font-semibold">
+            Tu Cuaderno te las propone con su fecha y su tema.
+          </p>
+          <div
+            className="mt-3 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Cada cuánto tomas prueba"
+          >
+            {FRECUENCIAS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={pdc.pruebas === f.id}
+                onClick={() => onChange({ ...pdc, pruebas: pdc.pruebas === f.id ? null : f.id })}
+                className="arcilla px-4 text-sm"
+                style={{ minHeight: 42 }}
+              >
+                {f.texto}
+              </button>
+            ))}
+          </div>
+        </div>
         {verAdaptaciones ? (
           <div id="sec-adaptaciones">
             <AdaptacionesCurriculares

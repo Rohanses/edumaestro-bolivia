@@ -61,7 +61,9 @@ describe('el formato elegido sobrevive al historial', () => {
   })
 
   it('en Regular no guarda las cabeceras de CEA aunque vengan derivadas', () => {
-    expect(formatoParaGuardar({ nivel: 'Primaria', productoModulo: 'x', tiempoModulo: 'MAYO' })).toBeNull()
+    expect(
+      formatoParaGuardar({ nivel: 'Primaria', productoModulo: 'x', tiempoModulo: 'MAYO' }),
+    ).toBeNull()
   })
 
   it('una fila vieja, sin formato guardado, no aporta nada', () => {
@@ -81,5 +83,12 @@ describe('Inicial entrega SIEMPRE el documento globalizado', () => {
 
   it('los demás niveles sí eligen', () => {
     expect(formatosDeNivel('Primaria').length).toBeGreaterThan(1)
+  })
+})
+
+describe('cada cuánto se toma prueba', () => {
+  it('se guarda aunque el formato sea el de siempre, y sólo si es válida', () => {
+    expect(formatoParaGuardar({ pruebas: 'semana' })).toMatchObject({ pruebas: 'semana' })
+    expect(formatoParaGuardar({ pruebas: 'cada rato' })).toBeNull()
   })
 })
