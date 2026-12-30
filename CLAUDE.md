@@ -121,6 +121,14 @@ Todo lo de abajo está en `main` y desplegado salvo lo que se indique.
   editables. El usuario eligió **banco ya escrito, no IA** (la IA de `generar-pdc` nunca se
   publicó). Hoy sólo Matemática 4.° de Primaria (`lib/bancoPreguntas/`); cada tema se reconoce
   por palabras del título del contenido, no por el título exacto del catálogo.
+- **Diagnóstico de inicio 2027 (29-12-2026).** Prueba por año (1.° a 6.° de Primaria y de
+  Secundaria) de lectura, escritura y matemática que mide lo del año ANTERIOR
+  (`lib/diagnosticoInicioDatos.js`); 1.° de Primaria es individual. Usa la hoja de burbujas y la
+  cámara de siempre (la escritura va como preguntas abiertas 0-2 con rúbrica). NO es nota: se
+  guarda en `refuerzo[curso]['diag2027']`, que ya se respalda sin nombres en
+  `estrategia_respaldos`; sin migración. La nivelación pasa al PDC por el banco de
+  fortalecimiento (grado anterior) en Primaria y por la capacidad de la Estrategia en Secundaria.
+  Es propuesta de PDCFaster: el Ministerio aún no publicó instrumento ni escala.
 - **Educación Especial**, siguiente paso natural: vista mensual del PDC —rotulada como
   *organización temporal del PDC*, porque la Guía Metodológica no contempla un «plan mensual»
   como instrumento aparte. El análisis de tarea por pasos ya está (`lib/analisisTarea.js`): el

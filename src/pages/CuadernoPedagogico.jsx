@@ -103,6 +103,8 @@ const EvaluacionLogros = diferido(() => import("../components/EvaluacionLogros.j
 // Los indicadores y actividades de los Anexos pesan: se bajan al abrir la ruta.
 const RutaRefuerzo = lazy(() => import("../components/RutaRefuerzo.jsx"));
 const EstrategiaSecundariaCuaderno = lazy(() => import("../components/EstrategiaSecundariaCuaderno.jsx"));
+// El diagnóstico de inicio 2027 (lib/diagnosticoInicio.js, 29-12-2026).
+const DiagnosticoInicio = lazy(() => import("../components/DiagnosticoInicio.jsx"));
 const ImprimirAutoevaluacion = diferido(() => import("../components/ImprimirAutoevaluacion.jsx"));
 import DocumentosPorActualizar from "../components/DocumentosPorActualizar.jsx";
 import { documentosDesactualizados, huellaDe, olvidarDescarga, registrarDescarga } from "../lib/documentosVinculados.js";
@@ -139,6 +141,7 @@ import {
   empaquetarCuaderno,
   PREFIJO_CUADERNO,
 } from "../lib/cuadernoPaquete.js";
+import { recuperarCis } from "../lib/ciRespaldo.js";
 import {
   borrarRespaldoCuaderno,
   guardarRespaldoCuaderno,
@@ -163,6 +166,7 @@ import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
 import { traducirError } from "../lib/traducirError.js";
+import { conDiagnostico } from "../lib/diagnosticoInicio.js";
 
 // Las ventanas que se bajan aparte (ver lib/cargaDiferida.js). Pasar lista va
 // primero: es la que se abre todos los días.
@@ -1509,6 +1513,7 @@ function CuadernoEditor({ userId }) {
   const [refuerzo, setRefuerzo] = useState(guardado?.refuerzo ?? {});
   const [rutaAbierta, setRutaAbierta] = useState(abrirAlEntrar === "ruta");
   const [estrategiaSecAbierta, setEstrategiaSecAbierta] = useState(false);
+  const [diagnosticoAbierto, setDiagnosticoAbierto] = useState(abrirAlEntrar === "diagnostico");
   const [autoImprimirAbierto, setAutoImprimirAbierto] = useState(false);
   // Qué documentos se descargaron y con qué versión de cada PDC (02-10-2026):
   // si el PDC cambia después, el documento aparece «por actualizar».
@@ -1778,6 +1783,8 @@ function CuadernoEditor({ userId }) {
   // Secundaria tiene su propio documento de la Estrategia, por capacidades
   // (lib/estrategiaSecundaria.js, 19-10-2026).
   const conEstrategiaSecundaria = (selectedGroups ?? []).some((c) => String(c.level ?? "").toLowerCase().includes("secundaria"));
+  // El diagnóstico de inicio 2027: Primaria y Secundaria, 1.° a 6.° (lib/diagnosticoInicio.js).
+  const conDiagnosticoInicio = (selectedGroups ?? []).some(conDiagnostico);
   const feriados = useMemo(() => feriadosNacionales(config.gestion), [config.gestion]);
   const sinClase = useMemo(
     () => fechasSinClase({ gestion: config.gestion, quitados: config.feriadosQuitados, agregadas: config.sinClase }),
@@ -2180,7 +2187,9 @@ function CuadernoEditor({ userId }) {
           // Lo de la cuenta manda, pero los días que SÓLO están en este equipo
           // (una lista pasada sin internet) se quedan: antes se perdían aquí.
           const r = hayDatosLocales.current ? fusionarPaquetes(estado, guardado) : { paquete: estado, traidos: 0 };
-          aplicarCuaderno(r.paquete, true);
+          // La cuenta sólo tiene los últimos 4 del C.I.: el carnet completo de
+          // este equipo se queda (lib/ciRespaldo.js).
+          aplicarCuaderno(recuperarCis(r.paquete, guardado), true);
           if (tsKey) localStorage.setItem(tsKey, String(fila.actualizado_en));
           if (r.traidos) {
             toast(
@@ -2364,7 +2373,7 @@ function CuadernoEditor({ userId }) {
         toast("No encontramos un cuaderno guardado en tu cuenta.", "error");
         return;
       }
-      aplicarCuaderno(estado, true);
+      aplicarCuaderno(recuperarCis(estado, paquete), true);
       if (tsKey && fila?.actualizado_en) localStorage.setItem(tsKey, String(fila.actualizado_en));
       setEnMiCuenta(true);
       if (syncKey) localStorage.setItem(syncKey, "1");
@@ -4634,6 +4643,7 @@ function CuadernoEditor({ userId }) {
     { id: "logros", corto: "No suma a la nota", grupo: "notas", icono: "🏅", tono: "success", oculta: !conPuntaje, titulo: "Evaluación de logros", que: "La evaluación de logros del trimestre. No suma a la nota.", claves: "logros", onClick: () => setLogrosAbierto(true) },
     { id: "cierre", corto: "Lo que falta del mes", grupo: "notas", icono: "✅", tono: "slate", oculta: !conPuntaje, titulo: "Cierre del PDC", que: "Lo que falta de cada clase del mes, su resultado y confirmar.", claves: "cerrar mes pdc confirmar pendientes", contador: mesesSinConfirmar.length, contadorAlerta: mesesSinConfirmar.length > 0, onClick: () => setCierreAbierto(true) },
     { id: "ruta", corto: "Quién necesita refuerzo", grupo: "estudiantes", icono: "🧭", tono: "accent", destacada: conRutaRefuerzo, oculta: !conRutaRefuerzo, titulo: "Ruta de refuerzo", que: "Quién no logró cada indicador, estaciones, aviso a la familia y verificación.", claves: "refuerzo fortalecimiento estaciones nivelacion familia", onClick: () => setRutaAbierta(true) },
+    { id: "diagnostico", corto: "Lectura, escritura y matemática", grupo: "estudiantes", icono: "🧪", tono: "accent", destacada: conDiagnosticoInicio, oculta: !conDiagnosticoInicio, titulo: "Diagnóstico de inicio 2027", que: "La prueba del primer día por curso, con hoja de burbujas y cámara; los grupos por nivel, la nivelación para los PDC de febrero y marzo y el informe para la dirección.", claves: "diagnostico inicio 2027 nivelacion lectura escritura matematica prueba primer dia", onClick: () => setDiagnosticoAbierto(true) },
     { id: "estrategia-sec", corto: "Diagnóstico y cierre", grupo: "estudiantes", icono: "🎯", tono: "accent", destacada: conEstrategiaSecundaria, oculta: !conEstrategiaSecundaria, titulo: "Estrategia Nacional", que: "Diagnóstico y cierre por capacidad (Inicial, En proceso, Logrado), sesiones e informe de diciembre.", claves: "estrategia fortalecimiento capacidades lectura escritura oral indagacion diagnostico secundaria", onClick: () => setEstrategiaSecAbierta(true) },
     // Corregir nombres, RUDE y la lista sin volver a «Preparar» (dueño,
     // 08-11-2026: «quise modificar el nombre de algunos estudiantes y corregir
@@ -6400,6 +6410,19 @@ function CuadernoEditor({ userId }) {
             area={config.area}
             maestro={config.maestro}
             onDescargar={descargarRuta}
+            guardadoEn={estrategiaEn}
+          />
+        </Suspense>
+      ) : null}
+      {diagnosticoAbierto && conDiagnosticoInicio ? (
+        <Suspense fallback={null}>
+          <DiagnosticoInicio
+            abierto
+            onCerrar={() => setDiagnosticoAbierto(false)}
+            cursos={selectedGroups}
+            refuerzo={refuerzo}
+            onRefuerzo={setRefuerzo}
+            config={configParaExportar}
             guardadoEn={estrategiaEn}
           />
         </Suspense>

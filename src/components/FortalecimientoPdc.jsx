@@ -15,6 +15,16 @@ import {
   relacionadosConAvance,
   rotuloFortalecimiento,
 } from '../lib/bancoFortalecimiento.js'
+import { useDiagnosticoDelPdc } from '../hooks/useDiagnosticoDelPdc.js'
+import {
+  GESTION_DIAG,
+  etiquetaNivel,
+  nivelacionSugerida,
+  nombreParte,
+  objetivosDeNivelacion,
+  textoDiagnostico,
+} from '../lib/diagnosticoInicio.js'
+import { track } from '../lib/analytics.js'
 
 /**
  * «Añadir actividades de fortalecimiento», debajo de «Armar mi plan» (pedido
@@ -30,6 +40,11 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
   const [id, setId] = useState(null)
   // El banco llega al abrir la ventana (lib/bancoFortalecimiento.js).
   const [listo, setListo] = useState(false)
+  // El diagnóstico de inicio del curso, si el maestro lo registró en el
+  // cuaderno (lib/diagnosticoInicio.js): la nivelación de febrero y marzo.
+  const diagnostico = useDiagnosticoDelPdc(datos)
+  const sugeridas = diagnostico?.escolar === 'primaria' ? nivelacionSugerida(diagnostico) : []
+  const [anadiendo, setAnadiendo] = useState(false)
 
   // Sin banco para ninguna materia del PDC (Secundaria, por ahora), el botón
   // no promete nada que no pueda dar.
@@ -84,6 +99,46 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
         Para los estudiantes que aún no logran un contenido básico del grado. Van en un apartado
         propio del PDC (RM 0001/2026, Art. 50).
       </p>
+
+      {sugeridas.length ? (
+        <div className="mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2.5 text-xs text-slate-700">
+          <p className="font-semibold text-slate-800">🧪 Tu diagnóstico de inicio {GESTION_DIAG} pide nivelar:</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {sugeridas.map((s) => (
+              <li key={s.parte}>
+                {nombreParte(s.parte)}: {s.n} de {s.de} en {etiquetaNivel('primaria', 'N')} o{' '}
+                {etiquetaNivel('primaria', 'P')}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            disabled={anadiendo}
+            onClick={async () => {
+              setAnadiendo(true)
+              try {
+                const banco = await cargarBanco()
+                let lista = valor
+                for (const s of objetivosDeNivelacion(banco, sugeridas)) {
+                  if (cuantosDe(lista, s.clave) >= MAX_POR_MATERIA) continue
+                  const item = fortalecimientoParaPdc({ clave: s.clave, id: s.objetivo.id })
+                  if (item) lista = agregarFortalecimiento(lista, { ...item, diagnostico: textoDiagnostico(diagnostico, s.parte) })
+                }
+                onChange?.(lista)
+                track('diagnostico_inicio_al_pdc', { grado: diagnostico.grado, partes: sugeridas.length })
+              } finally {
+                setAnadiendo(false)
+              }
+            }}
+            className="mt-2 w-full rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+          >
+            {anadiendo ? 'Añadiendo…' : 'Añadir la nivelación a este PDC'}
+          </button>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Para los PDC de febrero y marzo. Sale del grado anterior, que es lo que midió la prueba. Sin nombres.
+          </p>
+        </div>
+      ) : null}
 
       {valor.length ? (
         <ul className="mt-2 space-y-1.5">

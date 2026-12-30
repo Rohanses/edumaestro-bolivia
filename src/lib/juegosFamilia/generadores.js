@@ -3,6 +3,8 @@
 // Los dibujos salen como SVG/HTML propios: nada viene de afuera ni del usuario.
 // Las lecturas sí están escritas a mano y se eligen al azar.
 
+import { LECTURAS_NUEVAS } from './lecturasMas.js'
+import { PAREJAS, REDONDAS, REGALOS, VENTAS, VEHICULOS, contexto } from './contextos.js'
 import { GEN_456, cuerpo } from './generadores456.js'
 import { GEN_MAS, LECTURAS_MAS } from './generadoresMas.js'
 import { PUESTOS, QUIENES, elegir } from './productos.js'
@@ -200,43 +202,49 @@ export const GEN = {
     P() {
       if (Math.random() < 0.5) {
         const a = rnd(12, 35),
-          b = rnd(8, 19)
+          b = rnd(8, 19),
+          v = contexto(VEHICULOS)
+        const pregunta = `En ${v.que} van ${a} personas. Suben ${b}. ¿Cuántas van ahora?`
         return {
-          pregunta: `En el micro van ${a} personas. Suben ${b}. ¿Cuántas van ahora?`,
-          visual: '<div class="visual grande">🚌</div>',
+          pregunta,
+          visual: `<div class="visual grande">${v.emoji}</div>`,
           correcta: a + b,
           ops: opciones(a + b, [a - b, a + b + 10, a + b - 10, a + b + 1]),
           // En columna: el niño elige si suma o resta y después la escribe.
           columna: { nums: [a, b], op: '+', elegir: true },
           pista: '¿Suben o bajan? Si suben, son más: hay que sumar.',
-          hablar: `En el micro van ${a} personas. Suben ${b}. ¿Cuántas van ahora?`,
+          hablar: pregunta,
         }
       }
       const a = rnd(30, 50),
-        b = rnd(11, 19)
+        b = rnd(11, 19),
+        r = contexto(REGALOS),
+        pregunta = `${r.quien} tenía ${a} ${r.que}. Le regaló ${b} a ${r.a}. ¿${r.f ? 'Cuántas' : 'Cuántos'} le quedan?`
       return {
-        pregunta: `Juan tenía ${a} figuritas. Le regaló ${b} a su primo. ¿Cuántas le quedan?`,
-        visual: '<div class="visual grande">🃏</div>',
+        pregunta,
+        visual: `<div class="visual grande">${r.emoji}</div>`,
         correcta: a - b,
         ops: opciones(a - b, [a + b, a - b + 10, a - b - 10, a - b + 1]),
         columna: { nums: [a, b], op: '-', elegir: true },
         pista: 'Si regala, le quedan menos: hay que restar.',
-        hablar: `Juan tenía ${a} figuritas. Le regaló ${b} a su primo. ¿Cuántas le quedan?`,
+        hablar: pregunta,
       }
     },
     L() {
       const t = rnd(70, 95),
         m = rnd(20, 35),
         tt = rnd(15, t - m - 8),
-        q = t - m - tt
+        q = t - m - tt,
+        c = contexto(VENTAS)
+      const pregunta = `${c.quien} llevó ${t} ${c.que} a ${c.donde}. Vendió ${m} en la mañana y ${tt} a mediodía. ¿${c.f ? 'Cuántas' : 'Cuántos'} le quedan?`
       return {
-        pregunta: `Doña Rosa llevó ${t} salteñas a la feria. Vendió ${m} en la mañana y ${tt} a mediodía. ¿Cuántas le quedan?`,
-        visual: '<div class="visual grande">🥟</div>',
+        pregunta,
+        visual: `<div class="visual grande">${c.emoji}</div>`,
         correcta: q,
         ops: opciones(q, [m + tt, t - m, t - tt, q + 10]),
         pista:
           'Hazlo en dos pasos: primero suma todo lo que vendió, después réstalo de lo que llevó.',
-        hablar: `Doña Rosa llevó ${t} salteñas a la feria. Vendió ${m} en la mañana y ${tt} a mediodía. ¿Cuántas le quedan?`,
+        hablar: pregunta,
       }
     },
   },
@@ -904,10 +912,13 @@ export const GEN = {
       const d = pick([6, 8, 10, 12]),
         a = rnd(1, Math.floor(d / 2) - 1),
         b = rnd(1, Math.floor(d / 2) - 1),
-        q = d - a - b
+        q = d - a - b,
+        r = contexto(REDONDAS),
+        [n1, n2] = contexto(PAREJAS),
+        Rn = r.n[0].toUpperCase() + r.n.slice(1)
       if (Math.random() < 0.5)
         return {
-          pregunta: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte de la torta comieron entre los dos?`,
+          pregunta: `${Rn} tiene ${d} partes iguales. ${n1} comió ${a} y ${n2} ${b}. ¿Qué parte ${r.de} comieron entre los dos?`,
           torta: {
             partes: d,
             comieron: [
@@ -924,15 +935,15 @@ export const GEN = {
             `${a + b + 1}/${d}`,
           ]),
           pista: 'Suma lo que comió cada uno. Las partes son del mismo tamaño.',
-          hablar: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte comieron entre los dos?`,
+          hablar: `${Rn} tiene ${d} partes iguales. ${n1} comió ${a} y ${n2} ${b}. ¿Qué parte comieron entre los dos?`,
         }
       return {
-        pregunta: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte de la torta queda?`,
+        pregunta: `${Rn} tiene ${d} partes iguales. ${n1} comió ${a} y ${n2} ${b}. ¿Qué parte ${r.de} queda?`,
         torta: {
           partes: d,
           comieron: [
-            ['Ana', a],
-            ['Luis', b],
+            [n1, a],
+            [n2, b],
           ],
           pregunta: 'queda',
         },
@@ -943,8 +954,8 @@ export const GEN = {
           `${q + 1}/${d}`,
           `${d - a}/${d}`,
         ]),
-        pista: `Toda la torta es ${d}/${d}. Resta lo que comieron los dos.`,
-        hablar: `La torta tiene ${d} partes iguales. Ana comió ${a} y Luis ${b}. ¿Qué parte queda?`,
+        pista: `Entera, ${r.n} es ${d}/${d}. Resta lo que comieron los dos.`,
+        hablar: `${Rn} tiene ${d} partes iguales. ${n1} comió ${a} y ${n2} ${b}. ¿Qué parte queda?`,
       }
     },
   },
@@ -1373,7 +1384,7 @@ const RELATOS_3 = {
     },
   ],
 }
-export const LECTURAS_POR = {
+const LECTURAS_BASE = {
   ...LECTURAS_MAS,
   'cyl-2-cl-f0': { banco: LECTURAS, pistas: PISTA_LECTURA },
   'cyl-3-cl-f0': {
@@ -1394,6 +1405,18 @@ export const LECTURAS_POR = {
     },
   },
 }
+
+// Cinco textos por nivel: con dos, el niño se aprendía las respuestas (revisión 30-12-2026).
+export const LECTURAS_POR = Object.fromEntries(
+  Object.entries(LECTURAS_BASE).map(([id, lp]) => {
+    const mas = LECTURAS_NUEVAS[id]
+    if (!mas) return [id, lp]
+    const banco = Object.fromEntries(
+      Object.entries(lp.banco).map(([n, ts]) => [n, [...ts, ...(mas[n] ?? [])]]),
+    )
+    return [id, { ...lp, banco }]
+  }),
+)
 
 /** Una ronda: 6 ejercicios (3 preguntas si es lectura); el reto son 40 de cálculo rápido. */
 export function armarRonda(id, nivel, reto = false, variante = null) {
