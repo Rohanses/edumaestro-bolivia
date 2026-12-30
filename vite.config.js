@@ -254,6 +254,13 @@ const WORKBOX = {
 
 export default defineConfig({
   define: { __VERSION_APP__: JSON.stringify(versionApp) },
+  // El servidor de desarrollo busca dependencias en TODOS los .html del repo. Los
+  // dibujos de scripts/ (dibujos-3d, iconos-buho) importan «three», que no es
+  // dependencia de la app: la búsqueda fallaba, Vite se saltaba el pre-armado y
+  // descubría docx, jspdf… recién al usarlos, recargando la página en pleno uso.
+  // En el E2E eso devolvía al paso 1 justo al pulsar «Sí, descargar» y el Word
+  // nunca bajaba. Sólo afecta a `npm run dev`; el sitio publicado no cambia.
+  optimizeDeps: { entries: ['index.html'] },
   build: {
     rolldownOptions: {
       output: {
