@@ -26,7 +26,7 @@
  * Sólo se ponen juegos del MISMO grado: uno de otro grado movería la escalera
  * de un aprendizaje que no es el suyo.
  */
-import { juegosDe } from './generadores.js'
+import { armarRonda, juegosDe } from './generadores.js'
 import { juegosDelPatio } from './patio.js'
 import { juegoVoz } from './vozYLetras.js'
 import { CARTILLA_456 } from './cartilla456.js'
@@ -754,4 +754,9 @@ registrarCartilla('Primaria', {
   materias: MATERIAS_CARTILLA,
   todoElTrimestre: (area) => GRATIS_TRIMESTRE.has(area),
   resolver: resolverPrimaria,
+  // Para la prueba del tema: ejercicios de los dos primeros escalones del juego.
+  preguntas: (j) =>
+    j.aprendizaje && !j.patio && !j.voz
+      ? ['N', 'P'].flatMap((n) => armarRonda(j.aprendizaje, n, false, j.variante ?? null))
+      : [],
 })

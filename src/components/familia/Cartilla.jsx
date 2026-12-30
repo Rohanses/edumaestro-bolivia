@@ -9,6 +9,15 @@ import {
   trimestreDe,
 } from '../../lib/juegosFamilia/cartilla.js'
 import { sincronizarJugados } from '../../lib/juegosFamilia/progreso.js'
+import {
+  armarPruebaTema,
+  claveTema,
+  contarMedallas,
+  guardarMedalla,
+  medallaDe,
+  medallaDelTema,
+} from '../../lib/juegosFamilia/pruebaTema.js'
+import PruebaTema, { SelloMedalla } from './PruebaTema.jsx'
 
 const Ic = ({ n, className = '' }) => (
   <img className={`ic3d ${className}`} src={img3d(n)} alt="" loading="lazy" />
@@ -51,7 +60,40 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
   const primeroSinMedalla = delTri[avances.findIndex((a) => !a.medalla)]?.n ?? delTri[0]?.n
   const abierto = vista?.abierto !== undefined ? vista.abierto : primeroSinMedalla
   const cambiar = (x) => onVista({ area, tri, abierto: vista?.abierto, ...x })
+  // La prueba del tema (medalla por saber, 30-12-2026): sólo se arma la del
+  // tema abierto, para saber si junta preguntas.
+  const [prueba, setPrueba] = useState(null)
+  const temaAbierto = delTri.find((t) => t.n === abierto) ?? null
+  const hayPrueba = useMemo(
+    () => (temaAbierto ? Boolean(armarPruebaTema(temaAbierto, grado, nivel)) : false),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [temaAbierto?.n, area, grado, nivel],
+  )
   if (!tieneCartilla(grado, nivel)) return null
+  const claveDe = (t) => claveTema(nivel, grado, area, t)
+  // La cartilla suele estar bajada hasta el tema: sin esto la prueba abre a media pantalla.
+  const empezarPrueba = (t) => {
+    setPrueba({ tema: t, preguntas: armarPruebaTema(t, grado, nivel), vez: Date.now() })
+    window.scrollTo?.(0, 0)
+  }
+
+  if (prueba?.preguntas)
+    return (
+      <PruebaTema
+        key={prueba.vez}
+        tema={prueba.tema}
+        preguntas={prueba.preguntas}
+        mejor={medallaDelTema(jugados, claveDe(prueba.tema))}
+        onTerminar={(aciertos, total) => {
+          guardarMedalla(hijo.id, claveDe(prueba.tema), medallaDe(aciertos, total))
+          setJugados(leerJugados(hijo.id))
+        }}
+        onOtra={() => empezarPrueba(prueba.tema)}
+        onSalir={() => setPrueba(null)}
+      />
+    )
+  const saber = contarMedallas(hijo.id, jugados)
+  const conSaber = saber.oro + saber.plata + saber.bronce
   const medallas = temas.flat().filter((t) => avanceTema(t, jugados).medalla).length
 
   return (
@@ -72,6 +114,13 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
         </span>
       </header>
 
+      {conSaber ? (
+        <p className="ca-saber-resumen" aria-label="Medallas por saber">
+          <span>🥇 {saber.oro}</span>
+          <span>🥈 {saber.plata}</span>
+          <span>🥉 {saber.bronce}</span>
+        </p>
+      ) : null}
       <div className="ca-pestanas" role="tablist" aria-label="Materia">
         {Object.entries(materias).map(([k, m]) => (
           <button
@@ -116,6 +165,7 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
           const abiertoEste = abierto === t.n
           const listos = t.juegos.filter((j) => !j.pronto)
           const pronto = t.juegos.filter((j) => j.pronto)
+          const sabe = medallaDelTema(jugados, claveDe(t))
           return (
             <li key={t.n} className={`ca-tema ${av.medalla ? 'con-medalla' : ''}`}>
               <button
@@ -134,6 +184,15 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
                       : listos.length
                         ? `${av.hechos} de ${av.total} ${av.total === 1 ? 'juego' : 'juegos'}${av.medalla ? ' · ¡medalla!' : ''}`
                         : 'Juegos nuevos muy pronto'}
+                    {sabe ? (
+                      <i
+                        className="ca-saber"
+                        aria-label={`Medalla de ${sabe.nombre.toLowerCase()}`}
+                      >
+                        {' '}
+                        · {sabe.id === 'oro' ? '🥇' : sabe.id === 'plata' ? '🥈' : '🥉'}
+                      </i>
+                    ) : null}
                   </span>
                 </span>
                 <span className="ca-flecha" aria-hidden="true">
@@ -172,6 +231,37 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
                           </button>
                         )
                       })}
+                    </div>
+                  ) : null}
+                  {abiertoEste && hayPrueba && !t.lectura ? (
+                    <div className="ca-prueba-caja">
+                      <div className="ca-prueba">
+                        {sabe ? (
+                          <SelloMedalla id={sabe.id} />
+                        ) : (
+                          <Ic n={ICONO.medalla} className="grande" />
+                        )}
+                        <div>
+                          <strong>Prueba del tema</strong>
+                          <small>
+                            {sabe
+                              ? `Ya tienes ${sabe.nombre.toLowerCase()}. ${sabe.id === 'oro' ? '¡Lo sabes todo!' : '¿Vas por más?'}`
+                              : '10 preguntas: bronce con 6, plata con 8, oro con 10.'}
+                          </small>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="ca-prueba-boton"
+                        disabled={!av.medalla}
+                        onClick={() => empezarPrueba(t)}
+                      >
+                        {av.medalla
+                          ? sabe
+                            ? 'Hacer la prueba otra vez'
+                            : 'Hacer la prueba'
+                          : `Se abre al jugar los ${av.total} juegos`}
+                      </button>
                     </div>
                   ) : null}
                   {pronto.length ? (
