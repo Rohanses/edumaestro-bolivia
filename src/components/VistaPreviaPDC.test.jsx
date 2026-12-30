@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '../test/domTesting.js'
+import { act, cleanup, fireEvent, render, screen } from '../test/domTesting.js'
 import VistaPreviaPDC from './VistaPreviaPDC.jsx'
 
 // La regla que fija este archivo: la vista previa tiene que dibujar EL FORMATO
@@ -315,5 +315,82 @@ describe('VistaPreviaPDC — aula sin internet', () => {
       />,
     )
     expect(screen.queryByText('Cambiar por material impreso')).toBeNull()
+  })
+})
+
+describe('VistaPreviaPDC — mini proyecto comunitario', () => {
+  // «No pude descargar el mini proyecto» (dueño, 30-12-2026): el botón tiene que
+  // decir que está trabajando y, una vez puesto en la Producción, decir que ya
+  // está en vez de desaparecer sin explicar nada.
+  const proyectos = [
+    { id: 'agua', titulo: 'El agua del barrio' },
+    { id: 'basura', titulo: 'La basura del barrio' },
+  ]
+  const abrirIdeas = () => fireEvent.click(screen.getByText(/¿Quieres sumar algo más\?/))
+  const esperar = () => act(async () => {})
+
+  it('los dos botones usan el proyecto elegido', async () => {
+    const agregados = []
+    const hojas = []
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        miniProyectos={proyectos}
+        onMiniProyecto={(id) => agregados.push(id)}
+        onFichaMiniProyecto={(id) => hojas.push(id)}
+      />,
+    )
+    abrirIdeas()
+    fireEvent.click(screen.getByText('Agregar a la Producción'))
+    fireEvent.click(screen.getByText('Hoja aparte para el curso'))
+    await esperar()
+    expect(agregados).toEqual(['agua'])
+    expect(hojas).toEqual(['agua'])
+  })
+
+  it('mientras arma la hoja dice «Preparando» y no se pide dos veces', async () => {
+    let terminar
+    let pedidos = 0
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        miniProyectos={proyectos}
+        onFichaMiniProyecto={() => {
+          pedidos += 1
+          return new Promise((r) => (terminar = r))
+        }}
+      />,
+    )
+    abrirIdeas()
+    fireEvent.click(screen.getByText('Hoja aparte para el curso'))
+    await esperar()
+    fireEvent.click(screen.getByText('Preparando la hoja…'))
+    expect(pedidos).toBe(1)
+    await act(async () => terminar())
+    expect(screen.getByText('Hoja aparte para el curso')).toBeTruthy()
+  })
+
+  it('ya puesto en la Producción lo dice, y la hoja aparte sigue', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        miniProyectos={proyectos}
+        miniProyectoPuesto
+        onFichaMiniProyecto={() => {}}
+      />,
+    )
+    abrirIdeas()
+    expect(screen.getByText(/Ya está en la Producción de la última semana/)).toBeTruthy()
+    expect(screen.queryByText('Agregar a la Producción')).toBeNull()
+    expect(screen.getByText('Hoja aparte para el curso')).toBeTruthy()
   })
 })
