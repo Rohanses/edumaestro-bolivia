@@ -10,7 +10,7 @@ import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
 import {
-  llevaSentido,
+  bancoSentido,
   marcaSinSentido,
   quitoSentido,
   temaConSentido,
@@ -747,10 +747,13 @@ export default function EditorPDCTabla({
                             titulo: semana.contenido.titulo,
                           })
                         : null
+                      const bancoDelArea = bancoSentido({
+                        nivel: datos.nivel,
+                        area: areaActual.area,
+                      })
                       const sentido =
-                        semana?.contenido &&
-                        llevaSentido({ nivel: datos.nivel, area: areaActual.area })
-                          ? temaConSentido(semana.contenido)
+                        semana?.contenido && bancoDelArea
+                          ? temaConSentido(semana.contenido, bancoDelArea)
                           : null
                       return (
                         <SemanaCard
