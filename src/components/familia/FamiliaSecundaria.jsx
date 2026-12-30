@@ -116,14 +116,14 @@ export default function FamiliaSecundaria({
   // El atrás del celular vuelve a la pantalla anterior (lib/historialFamilia.js).
   const [pantalla, setPantalla] = usePantallaFamilia(
     1,
-    { tipo: entrada === 'aldea' ? 'aldea' : 'inicio' },
+    { tipo: entrada === 'aldea' ? 'aldea' : entrada === 'reto' ? 'cartilla' : 'inicio' },
     { reemplazar: pasoDeJuego },
   )
   const [fiestas, setFiestas] = useState([])
   // La cartilla (19-12-2026) recuerda materia, trimestre y tema al volver de un juego.
   const [vistaCartilla, setVistaCartilla] = useState(null)
   // El reto de vacaciones (30-12-2026) va por los caminos de la cartilla.
-  const [retoAbierto, setRetoAbierto] = useState(false)
+  const [retoAbierto, setRetoAbierto] = useState(entrada === 'reto')
   useEffect(() => {
     if (pantalla.tipo === 'inicio') salirDelReto()
   }, [pantalla.tipo])

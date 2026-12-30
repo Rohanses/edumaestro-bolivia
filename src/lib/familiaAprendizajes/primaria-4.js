@@ -1,3 +1,4 @@
+import { NORMA } from '../normaVigente.js'
 // GENERADO por scripts/familia-aprendizajes/generar.mjs: no editar a mano.
 // Actividades para la casa de primaria-4, en escalera: N aún no lo logra, P en proceso, L ya lo logra.
 export const ACTIVIDADES = {
@@ -1687,7 +1688,7 @@ export const ACTIVIDADES = {
    "logro": "Escribe a mano una descripción corta con una oración de inicio, detalles en el medio y una oración de cierre.",
    "sinMateriales": "Basta con papel y lápiz. Puede describir algo que esté viendo en ese momento.",
    "seFrustro": "Que escriba solo tres oraciones: una de cada parte. Usted puede escribir la primera palabra de cada una.",
-   "fuente": "Indicador del Anexo 2 (4.°): «Redacta textos… descriptivos respetando la estructura básica de introducción, desarrollo y cierre». Anexo 3: «Producción guiada de textos… descriptivos». Relacionado con el Cuaderno de Actividades 2025, «El adjetivo y sus grados», págs. 86-88. RM 0001/2026, Art. 52: escritura a mano.",
+   "fuente": `Indicador del Anexo 2 (4.°): «Redacta textos… descriptivos respetando la estructura básica de introducción, desarrollo y cierre». Anexo 3: «Producción guiada de textos… descriptivos». Relacionado con el Cuaderno de Actividades 2025, «El adjetivo y sus grados», págs. 86-88. ${NORMA.rm}, Art. 52: escritura a mano.`,
    "imagen": {
     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 230\" role=\"img\" aria-label=\"El texto de Michi en tres cajas. Introducción, qué es: Michi es el gato de mi casa. Desarrollo, cómo es: es pequeño y gordito, pelo gris con rayas negras, ojos verdes, le gusta dormir al sol y jugar con una bolita de lana. Cierre, qué piensa: Michi es mi mejor compañero de las tardes.\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<rect x=\"104\" y=\"8\" width=\"230\" height=\"34\" rx=\"6\" class=\"soft\"/><rect x=\"104\" y=\"8\" width=\"230\" height=\"34\" rx=\"6\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl\" x=\"112\" y=\"29\" font-size=\"13\" text-anchor=\"start\">Michi es el gato de mi casa.</text>\n<text class=\"lbl b\" x=\"6\" y=\"23\" font-size=\"13\" text-anchor=\"start\">Introducción</text>\n<text class=\"lbl\" x=\"6\" y=\"40\" font-size=\"13\" text-anchor=\"start\">qué es</text>\n<rect x=\"104\" y=\"52\" width=\"230\" height=\"106\" rx=\"6\" class=\"warm\"/><rect x=\"104\" y=\"52\" width=\"230\" height=\"106\" rx=\"6\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl\" x=\"112\" y=\"73\" font-size=\"13\" text-anchor=\"start\">Es pequeño y gordito. Tiene el</text><text class=\"lbl\" x=\"112\" y=\"91\" font-size=\"13\" text-anchor=\"start\">pelo gris con rayas negras y los</text><text class=\"lbl\" x=\"112\" y=\"109\" font-size=\"13\" text-anchor=\"start\">ojos verdes. Le gusta dormir al</text><text class=\"lbl\" x=\"112\" y=\"127\" font-size=\"13\" text-anchor=\"start\">sol en el techo y jugar con una</text><text class=\"lbl\" x=\"112\" y=\"145\" font-size=\"13\" text-anchor=\"start\">bolita de lana.</text>\n<text class=\"lbl b\" x=\"6\" y=\"103\" font-size=\"13\" text-anchor=\"start\">Desarrollo</text>\n<text class=\"lbl\" x=\"6\" y=\"120\" font-size=\"13\" text-anchor=\"start\">cómo es</text>\n<rect x=\"104\" y=\"168\" width=\"230\" height=\"52\" rx=\"6\" class=\"accent\"/><rect x=\"104\" y=\"168\" width=\"230\" height=\"52\" rx=\"6\" class=\"ink\" stroke-width=\"2\"/>\n<text class=\"lbl\" x=\"112\" y=\"189\" font-size=\"13\" text-anchor=\"start\">Michi es mi mejor compañero</text><text class=\"lbl\" x=\"112\" y=\"207\" font-size=\"13\" text-anchor=\"start\">de las tardes.</text>\n<text class=\"lbl b\" x=\"6\" y=\"192\" font-size=\"13\" text-anchor=\"start\">Cierre</text>\n<text class=\"lbl\" x=\"6\" y=\"209\" font-size=\"13\" text-anchor=\"start\">qué piensa</text>\n</svg>",
     "alt": "El texto de Michi en tres cajas. Introducción, qué es: Michi es el gato de mi casa. Desarrollo, cómo es: es pequeño y gordito, pelo gris con rayas negras, ojos verdes, le gusta dormir al sol y jugar con una bolita de lana. Cierre, qué piensa: Michi es mi mejor compañero de las tardes.",
@@ -1731,7 +1732,7 @@ export const ACTIVIDADES = {
    "logro": "Escribe a mano una receta con inicio, desarrollo y cierre, la revisa en borrador y la pasa en limpio.",
    "sinMateriales": "Basta con papel y lápiz. Puede escribir la receta de algo que usted cocina seguido.",
    "seFrustro": "Que escriba solo el título y tres pasos. Los ingredientes y el pasado en limpio pueden quedar para mañana.",
-   "fuente": "Anexo 3 (4.°): «Producción guiada de textos… instructivos» y «Uso de borradores para revisar y mejorar el escrito». Relacionado con el Cuaderno de Actividades 2025, «La receta: comprensión lectora y producción escrita», págs. 82-84. RM 0001/2026, Art. 52: escritura a mano."
+   "fuente": `Anexo 3 (4.°): «Producción guiada de textos… instructivos» y «Uso de borradores para revisar y mejorar el escrito». Relacionado con el Cuaderno de Actividades 2025, «La receta: comprensión lectora y producción escrita», págs. 82-84. ${NORMA.rm}, Art. 52: escritura a mano.`
   },
   "L": {
    "titulo": "Mi fábula",
@@ -1771,7 +1772,7 @@ export const ACTIVIDADES = {
    "logro": "Escribe a mano una fábula con inicio, desarrollo, cierre y moraleja, la mejora en borrador y la pasa en limpio.",
    "sinMateriales": "Basta con papel y lápiz. Puede usar animales del lugar: el zorro, la vizcacha, el cóndor, la llama.",
    "seFrustro": "Que escriba solo el inicio y el problema hoy. El final y la moraleja, mañana. Lo importante es que la historia sea suya.",
-   "fuente": "Indicador del Anexo 2 (4.°): «Redacta textos narrativos… respetando la estructura básica de introducción, desarrollo y cierre». Anexo 3: «Uso de borradores para revisar y mejorar el escrito». Relacionado con el Cuaderno de Actividades 2025, «La fábula: comprensión lectora y producción escrita», págs. 93-95. RM 0001/2026, Art. 52: escritura a mano."
+   "fuente": `Indicador del Anexo 2 (4.°): «Redacta textos narrativos… respetando la estructura básica de introducción, desarrollo y cierre». Anexo 3: «Uso de borradores para revisar y mejorar el escrito». Relacionado con el Cuaderno de Actividades 2025, «La fábula: comprensión lectora y producción escrita», págs. 93-95. ${NORMA.rm}, Art. 52: escritura a mano.`
   }
  },
  "cyl-4-go-f0": {

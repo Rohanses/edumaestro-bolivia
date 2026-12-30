@@ -20,6 +20,7 @@ import {
   textoHora,
   textoMotivoExtra,
 } from '../lib/clasesExtra.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 /**
  * «⭐ Clase extra»: la clase fuera de horario (sábado, tarde, demostración
@@ -163,7 +164,7 @@ function Editar({ clase, cursos, hoy, maestro, area, eventosPoa = [], onGuardar,
       </label>
 
       <p className="rounded-lg bg-primary/5 p-2 text-xs text-slate-600">
-        Fuera de horario la asistencia no se puede exigir (RM 0001/2026, Art. 53): quien no venga no
+        Fuera de horario la asistencia no se puede exigir ({NORMA.rm}, Art. 53): quien no venga no
         tiene falta. Quien venga recibe «⭐ Vino a la clase extra» en sus observaciones del Ser. Tus PDC
         no se mueven.
       </p>

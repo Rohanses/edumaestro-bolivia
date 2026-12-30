@@ -16,6 +16,7 @@ import {
   totalesDe,
 } from './diagnosticoInicio.js'
 import { CAPACIDADES } from './estrategiaSecundariaDatos.js'
+import { NORMA } from './normaVigente.js'
 
 /**
  * El diagnóstico de inicio en papel (ver lib/diagnosticoInicio.js):
@@ -448,7 +449,7 @@ export async function crearInformePdf({ curso, config = {}, armado, resumen, niv
   c.y = doc.lastAutoTable.finalY + 4
 
   seccion(doc, c, '2. GRUPOS DE NIVELACIÓN')
-  parrafo(doc, c, 'Por parte, cada estudiante en el grupo de su nivel. Los grupos rotan por estaciones en las horas de clase (RM 0001/2026, Art. 50).', {
+  parrafo(doc, c, `Por parte, cada estudiante en el grupo de su nivel. Los grupos rotan por estaciones en las horas de clase (${NORMA.rm}, Art. 50).`, {
     tam: 9,
     estilo: 'italic',
     color: FORMAL.suave,

@@ -30,6 +30,7 @@ import {
   riesgoVacio,
   textoMeses,
 } from '../lib/poa/poa.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 /**
  * POA DEL COLEGIO (29-12-2026): el director lo arma paso a paso, lo baja en
@@ -150,7 +151,7 @@ export default function Poa() {
             📋 POA del colegio · Gestión {poa.gestion}
           </h1>
           <p className="buho-suave mt-0.5 text-sm font-semibold leading-snug">
-            El Plan Operativo Anual paso a paso, como lo pide la RM 0001/2026 (Art. 5). Se guarda solo
+            El Plan Operativo Anual paso a paso, como lo pide la {NORMA.rm} (Art. 5). Se guarda solo
             en este aparato. Al final lo bajas en Word y mandas el objetivo a tus maestros.
           </p>
         </div>
@@ -279,7 +280,7 @@ function PasoDiagnostico({ poa, cambiar, alternar }) {
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-slate-700">Prioridades</legend>
         <p className="mb-2 text-xs text-slate-500">
-          La RM 0001/2026 (Art. 5) pide priorizar las tres en todos los niveles y áreas. Deja marcadas
+          La {NORMA.rm} (Art. 5) pide priorizar las tres en todos los niveles y áreas. Deja marcadas
           las tres salvo que tengas una razón.
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -329,7 +330,7 @@ function PasoAcciones({ poa, sumar, cambiarFila, quitarFila }) {
     <>
       <h2 className="font-semibold">4. Acciones con responsable y fecha</h2>
       <p className="text-sm text-slate-600">
-        De aquí sale el cronograma, que es con lo que se evalúa al director (RM 0001/2026, Disp. Final
+        De aquí sale el cronograma, que es con lo que se evalúa al director ({NORMA.rm}, Disp. Final
         7.ª). Marca como «evento» lo que se hace fuera de la clase de siempre: solo esas actividades
         extracurriculares quedan autorizadas (Art. 53).
       </p>
@@ -496,7 +497,7 @@ function PasoListo({ poa, ir, toast }) {
           <p className="mt-1 text-xs">Puedes bajarlo igual y completarlo en Word.</p>
         </div>
       ) : (
-        <p className="rounded-xl bg-success/10 p-3 text-sm text-success">Tiene todo lo que pide la RM 0001/2026, Art. 5.</p>
+        <p className="rounded-xl bg-success/10 p-3 text-sm text-success">Tiene todo lo que pide la {NORMA.rm}, Art. 5.</p>
       )}
       <Button onClick={bajar} loading={bajando}>
         📄 Bajar el POA en Word

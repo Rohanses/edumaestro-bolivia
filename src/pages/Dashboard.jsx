@@ -27,6 +27,7 @@ import MasHerramientas from '../components/inicio/MasHerramientas.jsx'
 import { hoySegunResumen, leerResumenHoy } from '../lib/resumenHoy.js'
 import useAhora from '../hooks/useAhora.js'
 import AvisoGraciasFundador from '../components/AvisoGraciasFundador.jsx'
+import AvisoFinIlimitado from '../components/AvisoFinIlimitado.jsx'
 import { areasDePDC, proximoPDC } from '../lib/misPDC.js'
 import { useAbrirSiguientePDC } from '../hooks/useAbrirSiguientePDC.js'
 import { leerBorrador, listarBorradores } from '../lib/pdcBorradoresQueries.js'
@@ -283,6 +284,7 @@ export default function Dashboard() {
       )}
 
       <AvisoGraciasFundador profile={profile} />
+      <AvisoFinIlimitado profile={profile} />
 
       {/* Sin créditos ni plan vigente: no puede generar hasta recargar. */}
       {!puedeGenerar(profile) && <AvisoActivar variant="banner" />}

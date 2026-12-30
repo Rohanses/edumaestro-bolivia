@@ -6,6 +6,7 @@ import BotonesFlotantes from '../components/BotonesFlotantes.jsx'
 import { hrefContactoAdmin } from '../constants/legal.js'
 import { track } from '../lib/analytics.js'
 import { URL_CHISPA } from '../lib/sitio.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 const PASOS = [
   { n: 1, t: 'Elige', d: 'Nivel, grado y las áreas de tu clase.' },
@@ -31,7 +32,7 @@ const BENEFICIOS = [
   {
     icono: '📋',
     t: 'Evaluación lista',
-    d: 'Rúbricas, listas de cotejo y autoevaluación según la RM N° 0001/2026.',
+    d: `Rúbricas, listas de cotejo y autoevaluación según la ${NORMA.rmLarga}.`,
   },
   {
     icono: '♿',
@@ -68,7 +69,7 @@ const ACTIVACION = [
 const FAQ = [
   {
     q: '¿Qué es un PDC y por qué lo necesito?',
-    a: 'El Plan de Desarrollo Curricular (PDC) es la planificación de clases que toda maestra y maestro del Sistema Educativo Plurinacional de Bolivia presenta en su unidad educativa. PDCFast lo arma en minutos desde un catálogo curricular alineado a los planes y programas vigentes y a la RM N° 0001/2026.',
+    a: `El Plan de Desarrollo Curricular (PDC) es la planificación de clases que toda maestra y maestro del Sistema Educativo Plurinacional de Bolivia presenta en su unidad educativa. PDCFast lo arma en minutos desde un catálogo curricular alineado a los planes y programas vigentes y a la ${NORMA.rmLarga}.`,
   },
   {
     q: '¿Cómo genera PDCFast mi Plan de Desarrollo Curricular?',
@@ -127,7 +128,7 @@ export default function Landing() {
                 🇧🇴 Bolivia
               </span>
               <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-white/80">
-                RM 0001/2026
+                {NORMA.rm}
               </span>
             </div>
 
@@ -196,7 +197,7 @@ export default function Landing() {
             <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f3f5fb] p-3">
               <img src="/familia/3d/ic-brujula.webp" alt="" className="h-9 w-9 shrink-0" />
               <p className="text-xs leading-snug text-slate-600">
-                Basado en la normativa vigente del Ministerio de Educación (RM N° 0001/2026).
+                Basado en la normativa vigente del Ministerio de Educación ({NORMA.rmLarga}).
               </p>
             </div>
             <div className="mt-auto pt-5 text-center text-sm text-slate-500">
@@ -348,8 +349,8 @@ export default function Landing() {
                 ¿Qué es el PDC? Definición y partes
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                Qué es el Plan de Desarrollo Curricular, para qué sirve y qué lleva, según la RM N°
-                0001/2026.
+                Qué es el Plan de Desarrollo Curricular, para qué sirve y qué lleva, según la
+                {NORMA.rmLarga}.
               </p>
             </a>
             <a
@@ -371,7 +372,7 @@ export default function Landing() {
                 Objetivo holístico: cómo redactarlo
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                Ser, Saber y Hacer según la RM 0001/2026, con ejemplos.
+                Ser, Saber y Hacer según la {NORMA.rm}, con ejemplos.
               </p>
             </a>
             <a
