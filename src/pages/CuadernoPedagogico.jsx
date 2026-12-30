@@ -6265,6 +6265,13 @@ function CuadernoEditor({ userId }) {
               return Boolean(tramo?.tienePdc);
             })
           }
+          cierreDe={(g, fecha) => {
+            for (const p of periodosCuaderno) {
+              const tramo = planesParaPasarLista?.[g.id]?.[p.id]?.avance?.find((t) => (t.fechas ?? []).includes(fecha));
+              if (tramo?.cierre) return { pregunta: tramo.cierre, tema: tramo.contenido };
+            }
+            return null;
+          }}
           lecturas={lecturas}
           onLecturas={setLecturas}
           onAbrirPrueba={(cursoId, id) => {
