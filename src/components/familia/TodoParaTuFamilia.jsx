@@ -48,6 +48,7 @@ import {
 import { useTalleres } from './useTalleres.js'
 import MuroLogros from './MuroLogros.jsx'
 import VotarTaller from './VotarTaller.jsx'
+import BuhoDice from './BuhoDice.jsx'
 
 const TONO = {
   gratis: 'bg-amber-200 text-amber-900',
@@ -1020,7 +1021,12 @@ export function Talleres({ inicial = '', nombreHijo = '', hijos = [] }) {
     setConteo((c) => ({ ...c, [tallerId]: Math.max(0, (c[tallerId] ?? 0) + (si ? 1 : -1)) }))
   }
 
-  if (!lista) return <p className="py-10 text-center text-slate-500">Cargando…</p>
+  if (!lista)
+    return (
+      <BuhoDice titulo="Un momentito" tam="grande">
+        Estoy buscando todo para tu familia…
+      </BuhoDice>
+    )
   // Uno «Próximamente» todavía no se abre: se queda en la lista.
   const t = abierto ? lista.find((x) => x.id === abierto && !x.proximamente) : null
   if (t)

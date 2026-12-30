@@ -167,6 +167,7 @@ import {
 } from '../../lib/juegosFamilia/escenas.js'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import BuhoSaluda from './BuhoSaluda.jsx'
+import BuhoDice, { BUHO_3D } from './BuhoDice.jsx'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
 import {
   diaEnCurso,
@@ -472,7 +473,9 @@ function PantallasFamilia({
   if (!prog) {
     return (
       <Marco titulo={`Juegos de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
-        <p className="py-10 text-center text-slate-500">Cargando…</p>
+        <BuhoDice titulo="Un momentito" tam="grande">
+          Estoy buscando sus juegos…
+        </BuhoDice>
       </Marco>
     )
   }
@@ -3307,7 +3310,7 @@ function Fiesta({ tipo, a, pr, msg, onCerrar }) {
     ) : tipo === 'repaso' ? (
       '🔁'
     ) : (
-      <Ic n={ICONO.corazon} className="grande" />
+      <img className="ic3d grande f-buho" src={BUHO_3D} alt="" />
     )
   const titulo =
     tipo === 'super'
@@ -4046,9 +4049,9 @@ function Juego({
           <div dangerouslySetInnerHTML={{ __html: conRelieve3d(e.visual) }} />
         ) : null}
         {j.pista ? (
-          <div className="pista">
-            <Ic n={ICONO.pista} /> <span>{j.pista}</span>
-          </div>
+          <BuhoDice titulo="Una pista" tam="chico" className="pista">
+            {j.pista}
+          </BuhoDice>
         ) : null}
         {conMesa ? (
           <div className="mesa">

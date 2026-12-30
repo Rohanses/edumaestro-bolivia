@@ -18,6 +18,7 @@ import {
 import { FIGURITA_3D, ICONO, ICONO_ESCALON, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import { BotonOir } from './chiquito.jsx'
 import { useChico, useKusiDice } from './chiquitoVoz.js'
+import BuhoDice from './BuhoDice.jsx'
 // ── Íconos 3D (dueño, 04-11-2026): el mismo estilo de los Packs en todo ──────
 /** Un ícono 3D del banco; `alt` vacío porque al lado siempre va el texto. */
 export function Ic({ n, alt = '', className = '' }) {
@@ -315,11 +316,9 @@ export function Explica({ elegida, correcta, porque, ordenar, ultima, onSeguir }
       <div className="ex-fila bien">
         <span aria-hidden="true">✓</span> Lo correcto es: <b>{ver(correcta)}</b>
       </div>
-      {porque ? (
-        <p className="ex-porque">
-          <b>¿Por qué?</b> {porque}
-        </p>
-      ) : null}
+      <BuhoDice titulo={porque ? 'Casi. Mira por qué' : 'Casi'} tono="mal">
+        {porque || 'Mira cuál era la correcta y seguimos.'}
+      </BuhoDice>
       <BotonOir texto={dicho} />
       <button type="button" className="jugar ex-seguir" onClick={onSeguir}>
         {ultima ? 'Entendí, ver cómo me fue ›' : 'Entendí, sigamos ›'}
