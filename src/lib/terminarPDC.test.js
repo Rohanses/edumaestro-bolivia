@@ -84,3 +84,10 @@ describe('resumen de «Tu PDC está listo»', () => {
     ).toEqual(['adaptaciones curriculares'])
   })
 })
+
+describe('cada cuánto se toma prueba, en el resumen', () => {
+  it('se nombra entre lo que se sumó', () => {
+    expect(extrasDelPDC({ areas: [], pruebas: 'tema' })).toEqual(['una prueba escrita por tema'])
+    expect(extrasDelPDC({ areas: [], pruebas: null })).toEqual([])
+  })
+})
