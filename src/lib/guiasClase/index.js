@@ -13,10 +13,59 @@ import {
   GUIAS_JUEGOS,
 } from './capacidadesJuegos.js'
 import { FAMILIA_BALONMANO, FAMILIA_FERIA, GUIAS_BALONMANO, GUIAS_FERIA } from './balonmanoFeria.js'
-import { FAMILIA_MATEMATICA, GUIAS_MATEMATICA } from './matematica.js'
-import { FAMILIA_COMUNICACION, GUIAS_COMUNICACION } from './comunicacion.js'
-import { FAMILIA_CIENCIAS_NATURALES, GUIAS_CIENCIAS_NATURALES } from './cienciasNaturales.js'
-import { FAMILIA_CIENCIAS_SOCIALES, GUIAS_CIENCIAS_SOCIALES } from './cienciasSociales.js'
+
+// Las guías de aula (Matemática, Comunicación, Ciencias Naturales y Sociales,
+// 1.° a 6.° de Primaria) eran ~780 KB de los ~1,3 MB del Cuaderno, y sólo las usa
+// quien tiene un curso de Primaria: el 76 % de los PDC son de Secundaria. Se
+// bajan aparte con cargarGuiasDeAula() (revisión de botones, 30-12-2026). Hasta
+// entonces su lugar en FAMILIAS lo ocupa una familia vacía que no casa con nada,
+// igual que un tema sin guía. Las pruebas las cargan antes (cargarEnPruebas.js).
+const AULA = [
+  {
+    id: 'matematica',
+    nombre: 'Matemática',
+    cargar: () =>
+      import('./matematica.js').then((m) => ({ ...m.FAMILIA_MATEMATICA, guias: m.GUIAS_MATEMATICA })),
+  },
+  {
+    id: 'comunicacion',
+    nombre: 'Comunicación y Lenguajes',
+    cargar: () =>
+      import('./comunicacion.js').then((m) => ({
+        ...m.FAMILIA_COMUNICACION,
+        guias: m.GUIAS_COMUNICACION,
+      })),
+  },
+  {
+    id: 'ciencias-naturales',
+    nombre: 'Ciencias Naturales',
+    cargar: () =>
+      import('./cienciasNaturales.js').then((m) => ({
+        ...m.FAMILIA_CIENCIAS_NATURALES,
+        guias: m.GUIAS_CIENCIAS_NATURALES,
+      })),
+  },
+  {
+    id: 'ciencias-sociales',
+    nombre: 'Ciencias Sociales',
+    cargar: () =>
+      import('./cienciasSociales.js').then((m) => ({
+        ...m.FAMILIA_CIENCIAS_SOCIALES,
+        guias: m.GUIAS_CIENCIAS_SOCIALES,
+      })),
+  },
+]
+const familiaPorBajar = ({ id, nombre }) => ({
+  id,
+  nombre,
+  area: /(?!)/,
+  grados: [],
+  deporte: false,
+  lugar: 'aula',
+  temas: { test: () => false },
+  guias: {},
+  porBajar: true,
+})
 
 /**
  * Qué guía de clase le toca a cada clase de un mes.
@@ -50,11 +99,28 @@ export const FAMILIAS = [
   { ...FAMILIA_CAPACIDADES, guias: GUIAS_CAPACIDADES },
   { ...FAMILIA_JUEGOS, guias: GUIAS_JUEGOS },
   { ...FAMILIA_SALUD, guias: GUIAS_SALUD },
-  { ...FAMILIA_MATEMATICA, guias: GUIAS_MATEMATICA },
-  { ...FAMILIA_COMUNICACION, guias: GUIAS_COMUNICACION },
-  { ...FAMILIA_CIENCIAS_NATURALES, guias: GUIAS_CIENCIAS_NATURALES },
-  { ...FAMILIA_CIENCIAS_SOCIALES, guias: GUIAS_CIENCIAS_SOCIALES },
+  ...AULA.map(familiaPorBajar),
 ]
+
+let bajandoAula = null
+/** ¿Ya están las guías de aula? */
+export const guiasDeAulaListas = () => !FAMILIAS.some((f) => f.porBajar)
+/**
+ * Baja las guías de aula y las pone en su lugar de FAMILIAS (el mismo arreglo:
+ * quien ya lo importó las ve). Una sola vez; si falla la red, se puede reintentar.
+ */
+export function cargarGuiasDeAula() {
+  bajandoAula ??= Promise.all(AULA.map((a) => a.cargar())).then(
+    (familias) => {
+      for (const f of familias) FAMILIAS[FAMILIAS.findIndex((x) => x.id === f.id)] = f
+    },
+    (e) => {
+      bajandoAula = null
+      throw e
+    },
+  )
+  return bajandoAula
+}
 
 /**
  * Lo que la guía de una clase lleva de su familia. `lugar` y `rotulos` son de
