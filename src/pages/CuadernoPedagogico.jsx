@@ -163,6 +163,7 @@ import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
+import { EstiloBuho } from "../components/ui/estiloBuho.js";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
@@ -4857,7 +4858,8 @@ function CuadernoEditor({ userId }) {
   return (
     // Estilo del búho (30-12-2026): fondo y cabecera del búho; los colores de
     // las herramientas salen del puente de index.css (.chat-buho).
-    <div className="chat-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
+    <EstiloBuho.Provider value={true}>
+    <div className="chat-buho cuaderno-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
       <CabeceraAzul
         buho
         sinFlotante={!!data?.groups?.length}
@@ -6722,5 +6724,6 @@ function CuadernoEditor({ userId }) {
         />
       ) : null}
     </div>
+    </EstiloBuho.Provider>
   );
 }
