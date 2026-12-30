@@ -520,3 +520,32 @@ export const firmarSalidaSola = async (ueId, estudianteId, desde, hasta) =>
       .from('direccion_permisos_salida_solo')
       .insert({ ue_id: ueId, estudiante_id: estudianteId, desde, hasta }),
   )
+
+// ── Datos por colegio, paso 3 (30-12-2026): SIE e invitaciones del personal ──
+/** Si ya hay un colegio con ese SIE: { id, nombre, con_director } o null. */
+export const colegioPorSie = async (sie) =>
+  ok(await supabase.rpc('colegio_por_sie', { p_sie: sie }))?.[0] ?? null
+
+export const crearInvitacion = async (ueId, rol, usos) =>
+  ok(await supabase.rpc('direccion_crear_invitacion', { p_ue: ueId, p_rol: rol, p_usos: usos }))
+
+export const invitacionesDe = async (ueId) =>
+  ok(
+    await supabase
+      .from('direccion_invitaciones')
+      .select('id, codigo, rol, usos, usos_max, vence, anulada')
+      .eq('ue_id', ueId)
+      .eq('anulada', false)
+      .gt('vence', new Date().toISOString())
+      .order('created_at', { ascending: false }),
+  )
+
+export const anularInvitacion = async (id) =>
+  ok(await supabase.from('direccion_invitaciones').update({ anulada: true }).eq('id', id))
+
+export const personalDe = async (ueId) =>
+  ok(await supabase.rpc('direccion_personal', { p_ue: ueId }))
+
+/** Canjea el código: { ue_id, nombre, rol }. */
+export const unirmeAlColegio = async (codigo) =>
+  ok(await supabase.rpc('direccion_unirme', { p_codigo: codigo }))?.[0] ?? null

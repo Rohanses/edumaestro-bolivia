@@ -17,4 +17,7 @@ sed '1,/^-- casos$/d' $T | $PSQL $DB
   $PSQL $DB -f supabase/tests/direccion-licencias-conducta.test.sql
 [ -f supabase/tests/direccion-recojo.test.sql ] &&
   $PSQL $DB -f supabase/tests/direccion-recojo.test.sql
+# Datos por colegio, paso 3 (30-12-2026): la prueba aplica su migración.
+[ -f supabase/tests/colegio-sie.test.sql ] &&
+  $PSQL $DB -f supabase/tests/colegio-sie.test.sql
 true

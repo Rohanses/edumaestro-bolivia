@@ -44,6 +44,7 @@ const CentroAyuda = lazy(() => import('./pages/CentroAyuda.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const Direccion = lazy(() => import('./pages/Direccion.jsx'))
 const MiColegio = lazy(() => import('./pages/MiColegio.jsx'))
+const UnirmeColegio = lazy(() => import('./pages/UnirmeColegio.jsx'))
 const Poa = lazy(() => import('./pages/Poa.jsx'))
 const PoaRecibir = lazy(() => import('./pages/PoaRecibir.jsx'))
 const Terminos = lazy(() => import('./pages/Terminos.jsx'))
@@ -304,6 +305,16 @@ export default function App() {
                         element={
                           <RutaAdmin>
                             <Direccion />
+                          </RutaAdmin>
+                        }
+                      />
+                      {/* Canjear el código de la dirección (datos por colegio, paso 3):
+                          cerrado como Dirección hasta que el dueño lo abra. */}
+                      <Route
+                        path="/unirme"
+                        element={
+                          <RutaAdmin>
+                            <UnirmeColegio />
                           </RutaAdmin>
                         }
                       />
