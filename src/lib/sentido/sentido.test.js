@@ -5,6 +5,7 @@ import { SENTIDO_QUIMICA_SECUNDARIA as BANCO_QUIMICA } from './quimicaSecundaria
 import { SENTIDO_BIOLOGIA_SECUNDARIA as BANCO_BIOLOGIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecundaria.js'
 import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecundaria.js'
+import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -29,6 +30,7 @@ describe.each([
   ['Biología-Geografía', BANCO_BIOLOGIA.filter((t) => !t.sinBloque)],
   ['Ciencias Sociales', BANCO_SOCIALES],
   ['Comunicación y Lenguajes', BANCO_LENGUAJE],
+  ['Lengua Extranjera', BANCO_INGLES],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -187,6 +189,7 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Comunicación y Lenguajes' })).toBe(true)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Lengua Extranjera' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -359,4 +362,19 @@ describe('Comunicación y Lenguajes', () => {
     ['Taller de razonamiento verbal: analogías', 'razonamiento-verbal'],
     ['Acentuación: agudas, graves y esdrújulas', 'acentuacion'],
   ])('«%s» → %s', (titulo, id) => expect(idCyl(titulo)).toBe(id))
+})
+
+describe('Lengua Extranjera', () => {
+  const idLe = (titulo) => temaConSentido({ titulo }, BANCO_INGLES)?.id ?? null
+
+  // El tema de la vida gana a la estructura gramatical que lo acompaña.
+  it.each([
+    ['Uyuni: el salar más grande del mundo (Uyuni: The Largest Salt Flat)', 'turismo-bolivia'],
+    ['Ciberacoso y el past perfect (Cyberbullying and Past Perfect)', 'ciberacoso'],
+    ['Saludos e información personal (Greetings & Personal Information)', 'saludos'], // no «salud»
+    ['Los falsos amigos en la traducción (False Friends)', 'traduccion'], // no «friends»
+    ['El estilo indirecto (Reported Speech)', 'gramatica'],
+    ['El presente continuo (The Present Continuous)', 'presente'],
+    ['El condicional tipo 1 (First Conditional)', 'futuro-condicional'],
+  ])('«%s» → %s', (titulo, id) => expect(idLe(titulo)).toBe(id))
 })

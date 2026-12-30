@@ -14,6 +14,7 @@ import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
 import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
+import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -36,6 +37,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_BIOLOGIA_SECUNDARIA,
         ...SENTIDO_SOCIALES_SECUNDARIA,
         ...SENTIDO_LENGUAJE_SECUNDARIA,
+        ...SENTIDO_INGLES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -160,5 +162,17 @@ describe('mini proyecto de Comunicación y Lenguajes', () => {
       'La oración simple',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cyl-radio')
+  })
+})
+
+describe('mini proyecto de Lengua Extranjera', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Lengua Extranjera', [
+      'Touristic places around Bolivia',
+      'Bolivian typical food',
+      'Uyuni: el salar más grande del mundo (Uyuni: The Largest Salt Flat)',
+      'El present perfect (Present Perfect Tense)',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('le-turismo')
   })
 })

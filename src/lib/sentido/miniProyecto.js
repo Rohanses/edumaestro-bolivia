@@ -571,6 +571,55 @@ const LENGUAJE_GENERAL = P(
   'las familias y otros cursos',
 )
 
+const INGLES = [
+  P(
+    'le-turismo',
+    ['turismo-bolivia', 'cultura-bolivia', 'comida', 'saludos', 'numeros'],
+    'Guía bilingüe de nuestra zona',
+    'los visitantes que llegan a la zona no encuentran información en inglés',
+    'una lista de lugares, comidas y fiestas de la zona con lo que un turista necesita saber',
+    'una guía o unos carteles bilingües castellano-inglés',
+    'la unidad educativa, el municipio y los negocios de la zona',
+  ),
+  P(
+    'le-tecnologia',
+    ['internet-tecnologia', 'ciberacoso', 'traduccion', 'gramatica'],
+    'El inglés de la pantalla',
+    'muchos en la familia no entienden los menús y avisos en inglés del celular y caen en engaños',
+    'los veinte mensajes y botones en inglés que más aparecen en celulares y páginas',
+    'un glosario ilustrado y un taller corto para las familias',
+    'las familias del curso',
+  ),
+  P(
+    'le-salud',
+    ['salud', 'emociones', 'ambiente', 'lenguaje-igualdad'],
+    'Campaña bilingüe de salud y ambiente',
+    'hay hábitos de salud o de cuidado del ambiente que la comunidad descuida',
+    'una encuesta breve sobre el hábito elegido en el curso y el barrio',
+    'afiches o un video corto en inglés y castellano con la campaña',
+    'el colegio y el centro de salud',
+  ),
+  P(
+    'le-oficios',
+    ['trabajo-oficios', 'futuro-condicional', 'escritura-oratoria', 'pasado', 'presente'],
+    'Entrevistas de trabajo en inglés',
+    'los egresados no se sienten preparados para una entrevista o una beca en inglés',
+    'preguntas reales de entrevistas y becas y las palabras de cada oficio',
+    'una hoja de vida en inglés por estudiante y una entrevista simulada grabada',
+    'los cursos que egresan y las familias',
+  ),
+]
+
+const INGLES_GENERAL = P(
+  'le-canciones',
+  [],
+  'Nuestra comunidad en inglés',
+  'la comunidad casi nunca escucha ni usa el inglés que se aprende en el colegio',
+  'frases de la vida diaria del barrio traducidas por el curso',
+  'una presentación con canciones, diálogos y carteles en inglés',
+  'las familias en la feria del colegio',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -578,6 +627,7 @@ const PROYECTOS = [
   { area: /^biologia/, lista: BIOLOGIA, general: BIOLOGIA_GENERAL },
   { area: /^ciencias sociales/, lista: SOCIALES, general: SOCIALES_GENERAL },
   { area: /^comunicacion y lenguajes/, lista: LENGUAJE, general: LENGUAJE_GENERAL },
+  { area: /^lengua extranjera/, lista: INGLES, general: INGLES_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
