@@ -437,57 +437,18 @@ export default function Historial() {
         }
       />
 
-      {/* Un solo formato de hoja para todos (05-10-2026): antes cada PDC salía
-          como se guardó, unos verticales y otros horizontales. */}
-      <Card className="relative space-y-3 p-4">
-        {pdcs.length > 6 && (
-          <input
-            type="search"
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar materia, grado o nivel"
-            aria-label="Buscar en mis PDC"
-            className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
-          />
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-slate-700">
-            <strong>Hoja de todos tus PDC</strong>
-            <span className="block text-xs text-slate-500">
-              {hoja
-                ? 'Todos se descargan así, también los ya guardados.'
-                : 'Por ahora cada uno sale como lo guardaste. Elige una y todos saldrán igual.'}
-            </span>
-          </span>
-          <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
-            {['vertical', 'horizontal'].map((o) => (
-              <button
-                key={o}
-                type="button"
-                aria-pressed={hoja === o}
-                onClick={() =>
-                  (setHojaElegida(o), guardarOrientacionPreferida(user?.id, o))
-                    .then(() => {
-                      refreshProfile?.()
-                      toast(
-                        `Listo: todos tus PDC se descargan en hoja ${nombreOrientacion(o).toLowerCase()}.`,
-                        'exito',
-                      )
-                    })
-                    .catch((e) => toast(`No se pudo guardar: ${traducirError(e)}`, 'error'))
-                }
-                className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
-                  hoja === o
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-border bg-card text-slate-600'
-                }`}
-              >
-                {nombreOrientacion(o)}
-              </button>
-            ))}
-          </span>
-        </div>
-      </Card>
+      {/* El buscador queda arriba; la hoja de todos va plegada al final (2026-12-30):
+          se elige una vez y estorbaba antes de la lista. */}
+      {pdcs.length > 6 && (
+        <input
+          type="search"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Buscar materia, grado o nivel"
+          aria-label="Buscar en mis PDC"
+          className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+      )}
 
       {cuantosParaOtros > 0 && (
         <div className="flex gap-1.5" role="group" aria-label="Qué PDC ver">
@@ -732,6 +693,54 @@ export default function Historial() {
           })}
         </div>
       )}
+
+      {/* Un solo formato de hoja para todos (05-10-2026): antes cada PDC salía
+          como se guardó, unos verticales y otros horizontales. */}
+      <details className="tarjeta-buho group p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm text-slate-700">
+          <span>
+            📄 <strong>Hoja de todos tus PDC:</strong>{' '}
+            {hoja ? nombreOrientacion(hoja).toLowerCase() : 'como guardaste cada uno'}
+          </span>
+          <span className="text-xs font-semibold text-primary group-open:hidden">Cambiar</span>
+        </summary>
+        <div className="mt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-slate-500">
+              {hoja
+                ? 'Todos se descargan así, también los ya guardados.'
+                : 'Por ahora cada uno sale como lo guardaste. Elige una y todos saldrán igual.'}
+            </span>
+            <span className="flex gap-1" role="group" aria-label="Hoja de todos tus PDC">
+              {['vertical', 'horizontal'].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  aria-pressed={hoja === o}
+                  onClick={() =>
+                    (setHojaElegida(o), guardarOrientacionPreferida(user?.id, o))
+                      .then(() => {
+                        refreshProfile?.()
+                        toast(
+                          `Listo: todos tus PDC se descargan en hoja ${nombreOrientacion(o).toLowerCase()}.`,
+                          'exito',
+                        )
+                      })
+                      .catch((e) => toast(`No se pudo guardar: ${traducirError(e)}`, 'error'))
+                  }
+                  className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                    hoja === o
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border bg-card text-slate-600'
+                  }`}
+                >
+                  {nombreOrientacion(o)}
+                </button>
+              ))}
+            </span>
+          </div>
+        </div>
+      </details>
 
       {/* Generar evaluación */}
       <EvaluacionModal open={!!aEvaluar} onClose={() => setAEvaluar(null)} pdc={aEvaluar} />
