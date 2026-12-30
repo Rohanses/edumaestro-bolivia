@@ -70,6 +70,11 @@ import {
   puedeLlevarIntegrador,
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
+import {
+  agregarMiniProyecto,
+  proyectosDelArea,
+  puedeLlevarMiniProyecto,
+} from '../lib/sentido/miniProyecto.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -2475,6 +2480,43 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
+        miniProyectos={
+          vistaPreviaAbierta
+            ? (() => {
+                const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+                return a ? proyectosDelArea(a, { nivel: datos.nivel }) : []
+              })()
+            : []
+        }
+        // Ya puesto en la Producción, no se ofrece de nuevo; la hoja aparte sí.
+        onMiniProyecto={
+          vistaPreviaAbierta &&
+          pdc.areas.some((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
+            ? (proyectoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) =>
+                    agregarMiniProyecto(a, {
+                      nivel: datos.nivel,
+                      numPdc: datos.num_pdc,
+                      proyectoId,
+                    }),
+                  ),
+                }))
+            : null
+        }
+        onFichaMiniProyecto={async (proyectoId) => {
+          const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+          if (!a) return
+          const opciones = proyectosDelArea(a, { nivel: datos.nivel })
+          const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
+          const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
+          fichaMiniProyectoPdf(p, {
+            area: a.area,
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`mini-proyecto-${p.id}.pdf`)
+        }}
       />
       <EvaluacionModal
         open={evaluacionAbierta}
