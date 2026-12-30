@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema, esperarDescarga } from './editor.js'
 import { formularioDeSiempre } from './sesion.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
@@ -55,10 +55,18 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
 
   // ── 2. Ahora sí: confirma, se descarga y queda guardado ──
   await page.getByRole('dialog').getByRole('button', { name: /Descargar \.docx/ }).click()
-  const [primera] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
-    page.getByRole('dialog').filter({ hasText: /crédito/ }).getByRole('button', { name: /Sí, descargar/ }).click(),
+  const [primera, guardado] = await Promise.all([
+    esperarDescarga(page, () =>
+      page.getByRole('dialog').filter({ hasText: /crédito/ }).getByRole('button', { name: /Sí, descargar/ }).click(),
+    ),
+    page.waitForResponse(
+      (r) => r.request().method() === 'POST' && /\/rest\/v1\/pdcs\b/.test(r.url()) && r.ok(),
+      { timeout: 60_000 },
+    ),
   ])
+  const fila = await guardado.json()
+  const idGuardado = (Array.isArray(fila) ? fila[0] : fila)?.id
+  expect(idGuardado).toBeTruthy()
   expect(primera.suggestedFilename()).toMatch(/\.docx$/)
 
   // ── 3. Corrige un dato y vuelve a descargar: ya no cobra ──
@@ -68,20 +76,28 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   await page.getByLabel('Director/a').fill(marca)
   await irAlEditor(page)
   await page.getByRole('button', { name: /Vista previa/ }).click()
-  const [segunda] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
+  const segunda = await esperarDescarga(page, () =>
     page.getByRole('dialog').getByRole('button', { name: /Descargar \.docx/ }).click(),
-  ])
+  )
   expect(segunda.suggestedFilename()).toMatch(/\.docx$/)
 
   // ── 4. Lo que baja del HISTORIAL trae la corrección ──
+  // La cuenta de pruebas es compartida y acumula cientos de PDC parecidos (de
+  // otras corridas y de las que fallaron antes de limpiar): «el primer
+  // Descargar» a veces era otro PDC 3 de 1.° de Secundaria. El historial sólo
+  // ve aquí el PDC que guardó ESTA prueba, y la limpieza borra ese y no otro.
+  // Sólo se filtra la respuesta en el navegador: la base no se toca.
+  await page.route(/\/rest\/v1\/pdcs\b/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const resp = await route.fetch()
+    const datos = await resp.json().catch(() => null)
+    if (!Array.isArray(datos)) return route.fulfill({ response: resp })
+    return route.fulfill({ response: resp, json: datos.filter((p) => p.id === idGuardado) })
+  })
   await page.goto('/historial')
-  // Lo hecho en «Elaborar PDC» queda en «Colegas y pruebas» (dueño, 30-12-2026).
-  // Si la cuenta tiene PDC del Cuaderno, Mis PDC abre en esa otra pestaña y el
-  // primer «Descargar» (y el «Eliminar» de la limpieza) serían de otro PDC.
-  await expect(page.getByRole('button', { name: 'Descargar' }).first()).toBeVisible({ timeout: 20_000 })
-  const otros = page.getByRole('button', { name: /Colegas y pruebas/ })
-  if (await otros.isVisible()) await otros.click()
+  // El respaldo del equipo se pinta al instante con todos; hay que esperar a que
+  // la lista del servidor (ya filtrada) lo reemplace.
+  await expect(page.getByText(/^1 PDC guardado ·/)).toBeVisible({ timeout: 20_000 })
   const btn = page.getByRole('button', { name: 'Descargar' }).first()
   await expect(btn).toBeVisible({ timeout: 20_000 })
   const [delHistorial] = await Promise.all([
