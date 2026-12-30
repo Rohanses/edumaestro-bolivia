@@ -151,7 +151,12 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
               ) : paso.tipo === 'camino' ? (
                 <Camino key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
               ) : paso.tipo === 'reto' ? (
-                <Reto key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+                <Reto
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  sec={juego.sec || /-s\d+$/.test(juego.id)}
+                  onListo={siguiente}
+                />
               ) : paso.tipo === 'clasifica' ? (
                 <Clasifica
                   key={`${vez}-${i}`}
@@ -548,7 +553,7 @@ function Elegir({ paso, chico, onListo, onRepasar }) {
 const esDibujo = (op) => /^[\p{Extended_Pictographic}\p{EMod}\uFE0F\u200D\d\s]{1,8}$/u.test(op)
 
 // ── reto en casa: se hace fuera de la pantalla y el adulto lo marca ─────────
-function Reto({ paso, onListo }) {
+function Reto({ paso, sec, onListo }) {
   return (
     <div className="vl-ordenar jc-reto">
       <ol className="vl-hoja">
@@ -561,7 +566,8 @@ function Reto({ paso, onListo }) {
       </ol>
       {paso.papa ? (
         <p className="vl-pista">
-          <b>Para la mamá o el papá:</b> {paso.papa}
+          {/* En Secundaria el reto lo hace el estudiante: la nota es para él. */}
+          <b>{sec ? 'Ojo:' : 'Para la mamá o el papá:'}</b> {paso.papa}
         </p>
       ) : null}
       <button type="button" className="jugar" onClick={() => onListo(true)}>
