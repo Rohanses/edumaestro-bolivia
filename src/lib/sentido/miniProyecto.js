@@ -669,6 +669,55 @@ const EDUCACION_FISICA_GENERAL = P(
   'la junta vecinal y las familias',
 )
 
+const MUSICA = [
+  P(
+    'mu-memoria',
+    ['folclore-bolivia', 'compositores-bolivia', 'charango-instrumentos', 'historia-musica'],
+    'La música de nuestra zona',
+    'las canciones, ritmos e instrumentos propios de la zona se tocan cada vez menos',
+    'grabaciones y entrevistas a músicos, abuelos y bandas de la zona sobre sus canciones e instrumentos',
+    'un cancionero con letras, ritmos y un audio de cada canción',
+    'las familias y la casa de la cultura del municipio',
+  ),
+  P(
+    'mu-ruido',
+    ['acustica-audicion', 'voz', 'tecnologia-musical'],
+    'Menos ruido, mejores oídos',
+    'en el colegio y el barrio hay ruido fuerte todo el día y muchos usan audífonos a todo volumen',
+    'medidas de ruido con una app de decibeles en puntos del colegio y el barrio, y una encuesta de uso de audífonos',
+    'un mapa del ruido y una campaña para cuidar el oído',
+    'la comunidad educativa y la junta vecinal',
+  ),
+  P(
+    'mu-cancion',
+    ['composicion', 'tecnologia-musical', 'musica-valores', 'ritmo-lectura', 'teoria'],
+    'Una canción para nuestra comunidad',
+    'hay un mensaje que la comunidad necesita escuchar (cuidar el agua, no a la violencia) y no llega',
+    'lo que piensa el curso sobre el problema elegido, en una encuesta breve',
+    'una canción compuesta, grabada con el celular y presentada en vivo',
+    'la unidad educativa y la radio de la zona',
+  ),
+  P(
+    'mu-coro',
+    ['coro', 'himnos', 'voz'],
+    'El coro del colegio',
+    'en los actos cívicos se canta sin preparación y muchos no saben qué dicen las letras',
+    'las canciones e himnos de los actos del trimestre y qué significan sus estrofas',
+    'un coro a dos o más voces que canta en los actos con una explicación de cada canción',
+    'la unidad educativa y las familias',
+  ),
+]
+
+const MUSICA_GENERAL = P(
+  'mu-festival',
+  [],
+  'Nuestro festival de música',
+  'los talentos musicales del colegio casi nunca se escuchan',
+  'un registro de quién canta o toca qué en el curso',
+  'un festival con números del curso y de invitados de la comunidad',
+  'las familias y otros cursos',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -678,6 +727,7 @@ const PROYECTOS = [
   { area: /^comunicacion y lenguajes/, lista: LENGUAJE, general: LENGUAJE_GENERAL },
   { area: /^lengua extranjera/, lista: INGLES, general: INGLES_GENERAL },
   { area: /^educacion fisica/, lista: EDUCACION_FISICA, general: EDUCACION_FISICA_GENERAL },
+  { area: /^educacion musical/, lista: MUSICA, general: MUSICA_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */

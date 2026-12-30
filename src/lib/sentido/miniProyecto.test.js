@@ -16,6 +16,7 @@ import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
 import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria.js'
+import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -40,6 +41,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_LENGUAJE_SECUNDARIA,
         ...SENTIDO_INGLES_SECUNDARIA,
         ...SENTIDO_EDUCACION_FISICA_SECUNDARIA,
+        ...SENTIDO_MUSICA_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -187,5 +189,17 @@ describe('mini proyecto de Educación Física y Deportes', () => {
       'Postura corporal y cuidado de la columna vertebral',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ef-torneo')
+  })
+})
+
+describe('mini proyecto de Educación Musical', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Educación Musical', [
+      'Contaminación acústica y cuidado auditivo',
+      'La acústica: la ciencia detrás del sonido',
+      'Ambiente musical: sonido de la naturaleza y música ambiental',
+      'El compás',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('mu-ruido')
   })
 })

@@ -7,6 +7,7 @@ import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecunda
 import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisicaSecundaria.js'
+import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -33,6 +34,7 @@ describe.each([
   ['Comunicación y Lenguajes', BANCO_LENGUAJE],
   ['Lengua Extranjera', BANCO_INGLES],
   ['Educación Física y Deportes', BANCO_EF.filter((t) => !t.sinBloque)],
+  ['Educación Musical', BANCO_MUSICA],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -403,4 +405,18 @@ describe('Educación Física y Deportes', () => {
     'Conocimiento del propio cuerpo, la sexualidad y las relaciones entre hombres y mujeres',
     'Las relaciones de pareja y la responsabilidad afectiva, la prevención de noviazgos violentos',
   ])('«%s» no lleva bloque', (titulo) => expect(idEf(titulo)).toBeNull())
+})
+
+describe('Educación Musical', () => {
+  const idMu = (titulo) => temaConSentido({ titulo }, BANCO_MUSICA)?.id ?? null
+
+  it.each([
+    ['El solfeo entonado por grados conjuntos', 'ritmo-lectura'], // no «conjuntos folclóricos»
+    ['Compás simple y valores', 'ritmo-lectura'], // valores de las figuras, no éticos
+    ['La estructura del Himno Nacional: verso y coro', 'himnos'],
+    ['Música y danza de Brasil, Paraguay y Argentina', 'folclore-bolivia'],
+    ['Origen del charango y su importancia en la música boliviana', 'charango-instrumentos'],
+    ['Los formatos de audio y partitura: PDF, MP3 y MIDI', 'tecnologia-musical'],
+    ['Contaminación acústica y cuidado auditivo', 'acustica-audicion'],
+  ])('«%s» → %s', (titulo, id) => expect(idMu(titulo)).toBe(id))
 })
