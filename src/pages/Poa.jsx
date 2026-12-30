@@ -1,3 +1,4 @@
+import { Buho } from '../components/buho/Buho.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../components/ui/Button.jsx'
@@ -140,13 +141,19 @@ export default function Poa() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <header className="space-y-1">
-        <h1 className="text-xl font-bold">📋 POA del colegio · Gestión {poa.gestion}</h1>
-        <p className="text-sm text-slate-600">
-          El Plan Operativo Anual paso a paso, como lo pide la RM 0001/2026 (Art. 5). Se guarda solo en
-          este aparato. Al final lo bajas en Word y mandas el objetivo a tus maestros.
-        </p>
+    // Estilo del búho (30-12-2026), como el resto de la app del maestro.
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] max-w-3xl space-y-4 px-4 pb-8 pt-4 md:mx-auto md:mt-0 md:rounded-3xl md:px-6">
+      <header className="flex items-end gap-2">
+        <Buho tamano={52} />
+        <div className="burbuja-del-buho min-w-0 px-4 py-2.5">
+          <h1 className="buho-tinta text-lg font-extrabold leading-tight">
+            📋 POA del colegio · Gestión {poa.gestion}
+          </h1>
+          <p className="buho-suave mt-0.5 text-sm font-semibold leading-snug">
+            El Plan Operativo Anual paso a paso, como lo pide la RM 0001/2026 (Art. 5). Se guarda solo
+            en este aparato. Al final lo bajas en Word y mandas el objetivo a tus maestros.
+          </p>
+        </div>
       </header>
 
       <nav aria-label="Pasos del POA" className="flex flex-wrap gap-1.5">
