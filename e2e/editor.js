@@ -51,3 +51,22 @@ export async function elegirTema(page, tema) {
   const otraVez = page.getByRole('button', { name: 'Sí, usarlo otra vez' })
   if (await otraVez.isVisible({ timeout: 1_500 }).catch(() => false)) await otraVez.click()
 }
+
+// Espera la descarga que dispara `accion`. Si armar el Word tardó más de lo que
+// el navegador cuenta como un toque (la primera vez que el servidor de prueba
+// arma la librería, o un runner lento), la app no la lanza sola: muestra
+// «Tu archivo está listo» con un botón (lib/descargarArchivo.js). Ahí la prueba
+// toca «Descargar», igual que lo haría el maestro. Antes eso dejaba la prueba
+// esperando una descarga que la app, a propósito, no iba a lanzar.
+export async function esperarDescarga(page, accion, timeout = 60_000) {
+  const descarga = page.waitForEvent('download', { timeout })
+  await accion()
+  const aviso = page.getByRole('dialog', { name: 'Tu archivo está listo' })
+  const tocar = aviso
+    .getByRole('button', { name: /Descargar/ })
+    .click({ timeout })
+    .catch(() => {})
+  const archivo = await descarga
+  void tocar
+  return archivo
+}

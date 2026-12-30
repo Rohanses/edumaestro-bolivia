@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema, esperarDescarga } from './editor.js'
 import { formularioDeSiempre } from './sesion.js'
 
 // ── Avisar ANTES de cobrar, y que el historial siga al maestro ──
@@ -56,12 +56,13 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   // ── 2. Ahora sí: confirma, se descarga y queda guardado ──
   await page.getByRole('dialog').getByRole('button', { name: /Descargar \.docx/ }).click()
   const [primera, guardado] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
+    esperarDescarga(page, () =>
+      page.getByRole('dialog').filter({ hasText: /crédito/ }).getByRole('button', { name: /Sí, descargar/ }).click(),
+    ),
     page.waitForResponse(
       (r) => r.request().method() === 'POST' && /\/rest\/v1\/pdcs\b/.test(r.url()) && r.ok(),
       { timeout: 60_000 },
     ),
-    page.getByRole('dialog').filter({ hasText: /crédito/ }).getByRole('button', { name: /Sí, descargar/ }).click(),
   ])
   const fila = await guardado.json()
   const idGuardado = (Array.isArray(fila) ? fila[0] : fila)?.id
@@ -75,10 +76,9 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
   await page.getByLabel('Director/a').fill(marca)
   await irAlEditor(page)
   await page.getByRole('button', { name: /Vista previa/ }).click()
-  const [segunda] = await Promise.all([
-    page.waitForEvent('download', { timeout: 60_000 }),
+  const segunda = await esperarDescarga(page, () =>
     page.getByRole('dialog').getByRole('button', { name: /Descargar \.docx/ }).click(),
-  ])
+  )
   expect(segunda.suggestedFilename()).toMatch(/\.docx$/)
 
   // ── 4. Lo que baja del HISTORIAL trae la corrección ──

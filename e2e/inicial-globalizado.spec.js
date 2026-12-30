@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { EMAIL, PASSWORD, exigirCredenciales } from './credenciales.js'
-import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema } from './editor.js'
+import { botonArmar, esperarPlanArmado, irAlEditor, elegirTema, esperarDescarga } from './editor.js'
 import { formularioDeSiempre } from './sesion.js'
 
 // ── Inicial: lo que se descarga DEL HISTORIAL es el documento globalizado ──
@@ -46,8 +46,9 @@ test('el PDC de Inicial baja del historial en formato globalizado', async ({ pag
   // Guardar es gratis desde 2026-09-23; el crédito se cobra al descargar, así
   // que el PDC llega al historial descargándolo desde el editor.
   await page.getByRole('button', { name: /Descargar mi PDC/i }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click()
-  await page.waitForEvent('download', { timeout: 60_000 })
+  await esperarDescarga(page, () =>
+    page.getByRole('dialog').getByRole('button', { name: /Sí, descargar/ }).click(),
+  )
   await page.goto('/historial')
   // Lo hecho en «Elaborar PDC» queda en «Colegas y pruebas», nunca en el
   // Cuaderno (dueño, 30-12-2026). Si la cuenta también tiene PDC del Cuaderno,
