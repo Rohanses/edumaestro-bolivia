@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest'
 const leer = (n) =>
   readFileSync(new URL(`../../../supabase/migrations/${n}`, import.meta.url), 'utf8')
 const sql =
-  leer('2026-12-24-direccion-base.sql') + leer('2026-12-24-direccion-licencias-conducta.sql')
+  leer('2026-12-24-direccion-base.sql') +
+  leer('2026-12-24-direccion-licencias-conducta.sql') +
+  leer('2026-12-30-colegio-sie-invitaciones.sql')
 const tablas = [
   ...sql.matchAll(/CREATE TABLE IF NOT EXISTS public\.(direccion_\w+) \(([\s\S]*?)\n\);/g),
 ]
@@ -43,5 +45,23 @@ describe('salud y conducta reservadas', () => {
       sql.indexOf('CREATE POLICY director ON public.direccion_licencia_adjuntos'),
     )
     expect(adj.slice(0, adj.indexOf(';'))).toMatch(/ARRAY\['director'\]\)/)
+  })
+})
+
+describe('colegio por SIE e invitaciones (datos por colegio, paso 3)', () => {
+  const sie = leer('2026-12-30-colegio-sie-invitaciones.sql')
+  it('nadie inserta códigos a mano: sólo la función del director', () => {
+    expect(sie).not.toMatch(/CREATE POLICY \w+ ON public\.direccion_invitaciones FOR (INSERT|ALL)/)
+    expect(sie).toMatch(/REVOKE INSERT, DELETE ON public\.direccion_invitaciones/)
+  })
+  it('no se invita a otro director', () => {
+    expect(sie).toMatch(/rol IN \('secretaria','regente','portero','docente'\)/)
+  })
+  it('buscar por SIE no dice quién es el director', () => {
+    const f = sie.slice(
+      sie.indexOf('FUNCTION public.colegio_por_sie'),
+      sie.indexOf('REVOKE ALL ON FUNCTION public.colegio_por_sie'),
+    )
+    expect(f).not.toMatch(/RETURNS TABLE \([^)]*director_id/)
   })
 })

@@ -11,13 +11,20 @@ import Salida from '../components/direccion/Salida.jsx'
 import RecojoSecretaria from '../components/direccion/RecojoSecretaria.jsx'
 import Licencias from '../components/direccion/Licencias.jsx'
 import Conducta from '../components/direccion/Conducta.jsx'
+import Personal from '../components/direccion/Personal.jsx'
 import {
   Configuracion,
   Estudiantes,
   PanelDia,
   Reportes,
 } from '../components/direccion/Secciones.jsx'
-import { configuracion, crearUnidad, misUnidades } from '../lib/direccion/consultas.js'
+import {
+  colegioPorSie,
+  configuracion,
+  crearUnidad,
+  misUnidades,
+} from '../lib/direccion/consultas.js'
+import { normalizarSie, sieValido } from '../lib/direccion/personal.js'
 import { nombreCurso } from '../lib/direccion/reglas.js'
 import { descargarPdf } from '../lib/descargarArchivo.js'
 
@@ -45,6 +52,8 @@ const PESTANAS = [
   { id: 'estudiantes', titulo: '🎒 Estudiantes', roles: ['director', 'secretaria'] },
   { id: 'reportes', titulo: '📊 Reportes', roles: ['director', 'secretaria', 'regente'] },
   { id: 'config', titulo: '⚙️ Configuración', roles: ['director', 'secretaria'] },
+  // Datos por colegio, paso 3 (30-12-2026): el personal entra con un código.
+  { id: 'personal', titulo: '👥 Personal', roles: ['director'] },
 ]
 
 export default function Direccion() {
@@ -119,9 +128,10 @@ function Unidad({ ue, userId }) {
           </Button>
         ))}
       </nav>
+      {pestana === 'personal' && <Personal ue={ue} />}
       {pestana === 'puerta' && <Puerta ue={ue} userId={userId} turnos={config.turnos} />}
       {pestana === 'salida' && <Salida ue={ue} userId={userId} />}
-      {!['puerta', 'salida', 'config'].includes(pestana) && (
+      {!['puerta', 'salida', 'config', 'personal'].includes(pestana) && (
         <ConEstudiantes ue={ue} config={config} pestana={pestana} toast={toast} />
       )}
       {pestana === 'config' && <Configuracion ue={ue} config={config} recargar={recargar} />}
@@ -158,14 +168,21 @@ function ConEstudiantes({ ue, config, pestana, toast }) {
 
 function NuevaUnidad({ userId, onCreada }) {
   const { toast } = useToast()
+  // Datos por colegio, paso 3: el SIE identifica al colegio. Si ya está
+  // registrado, no se crea otro: se pide el código a su dirección.
+  const [yaExiste, setYaExiste] = useState(null)
   async function crear(e) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
+    const sie = normalizarSie(f.get('sie'))
+    if (!sieValido(sie)) return toast('El código SIE tiene 8 dígitos.', 'error')
     try {
+      const existe = await colegioPorSie(sie)
+      if (existe) return setYaExiste(existe)
       await crearUnidad(
         {
           nombre: String(f.get('nombre')).trim(),
-          codigo_sie: String(f.get('sie')).trim(),
+          codigo_sie: sie,
           distrito: String(f.get('distrito')).trim(),
           departamento: String(f.get('departamento')).trim(),
         },
@@ -183,9 +200,23 @@ function NuevaUnidad({ userId, onCreada }) {
         <p className="text-sm text-slate-600 mb-4">
           Quedas como director o directora. Luego sumas al personal.
         </p>
+        {yaExiste ? (
+          <p className="mb-3 rounded-xl bg-accent/10 p-3 text-sm text-slate-700">
+            <b>{yaExiste.nombre}</b> ya está registrada en pdcfaster.{' '}
+            {yaExiste.con_director
+              ? 'Pide a su dirección un código y entra en «Unirme a mi colegio».'
+              : 'Escríbenos por WhatsApp para que te pasemos la dirección.'}
+          </p>
+        ) : null}
         <form onSubmit={crear} className="space-y-3">
           <Input name="nombre" label="Nombre de la unidad educativa" required />
-          <Input name="sie" label="Código SIE (opcional)" />
+          <Input
+            name="sie"
+            label="Código SIE"
+            helper="Los 8 dígitos del Ministerio: así nadie registra tu colegio dos veces."
+            inputMode="numeric"
+            required
+          />
           <Input name="distrito" label="Distrito" />
           <Input name="departamento" label="Departamento" />
           <Button type="submit" className="w-full">
