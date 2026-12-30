@@ -18,6 +18,7 @@ import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria.js'
 import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
 import { SENTIDO_ARTES_SECUNDARIA } from './artesSecundaria.js'
+import { SENTIDO_TECNICA_SECUNDARIA } from './tecnicaSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -44,6 +45,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_EDUCACION_FISICA_SECUNDARIA,
         ...SENTIDO_MUSICA_SECUNDARIA,
         ...SENTIDO_ARTES_SECUNDARIA,
+        ...SENTIDO_TECNICA_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -215,5 +217,17 @@ describe('mini proyecto de Artes Plásticas y Visuales', () => {
       'El retrato y el autorretrato',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ar-planos')
+  })
+})
+
+describe('mini proyecto de Técnica Tecnológica General', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Técnica Tecnológica General', [
+      'Economía familiar: presupuesto, gastos y ahorro',
+      'Los riesgos financieros',
+      'Modalidades de facturación',
+      'Componentes electrónicos',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('tt-finanzas')
   })
 })

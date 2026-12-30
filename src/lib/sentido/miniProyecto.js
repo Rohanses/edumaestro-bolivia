@@ -767,6 +767,55 @@ const ARTES_GENERAL = P(
   'las familias y otros cursos',
 )
 
+const TECNICA = [
+  P(
+    'tt-emprendimiento',
+    ['emprendimiento', 'costos', 'marketing', 'diagnostico-comunitario', 'economia'],
+    'El emprendimiento del curso',
+    'la comunidad necesita un producto o servicio que nadie ofrece cerca, y el curso quiere aprender a emprender',
+    'una encuesta a vecinos sobre qué comprarían, y precios y costos reales de materiales',
+    'un producto con su costo, su precio, su marca y una venta de prueba en la feria',
+    'la comunidad educativa y los vecinos',
+  ),
+  P(
+    'tt-finanzas',
+    ['finanzas', 'tributos', 'contabilidad', 'consumidores', 'ciberseguridad'],
+    'Cuentas claras en la familia',
+    'muchas familias no llevan cuentas, caen en préstamos caros o en estafas por celular',
+    'una encuesta anónima sobre ahorro, deudas y estafas conocidas, y tasas de interés de bancos y apps',
+    'una planilla de presupuesto familiar y una guía para reconocer préstamos y estafas peligrosas',
+    'las familias del curso',
+  ),
+  P(
+    'tt-electricidad',
+    ['electricidad', 'electronica', 'materiales-produccion'],
+    'Instalaciones seguras en el colegio',
+    'hay enchufes rotos, cables sueltos o focos quemados en el colegio y nadie los reporta',
+    'un recorrido del colegio con un registro de cada falla, con fotos y su riesgo',
+    'un informe con prioridades para la dirección y un afiche de seguridad eléctrica',
+    'la dirección y la junta escolar',
+  ),
+  P(
+    'tt-objeto',
+    ['objetos-tecnologicos', 'mecanismos', 'robotica', 'dibujo-tecnico', 'ofimatica'],
+    'Un invento para un problema del barrio',
+    'hay un problema práctico en el colegio o el barrio (agua que se pierde, puerta que no cierra, basura) que se podría resolver con un objeto simple',
+    'cómo se presenta el problema, cuántas veces y a quiénes afecta, en una observación de dos semanas',
+    'un prototipo con materiales del contexto, su plano con medidas y una presentación',
+    'la unidad educativa en la feria',
+  ),
+]
+
+const TECNICA_GENERAL = P(
+  'tt-feria',
+  [],
+  'Feria tecnológica y productiva',
+  'lo que el curso aprende en Técnica Tecnológica no se muestra a la comunidad',
+  'un registro de los trabajos y talleres del trimestre',
+  'una feria con demostraciones de cada grupo',
+  'las familias y otros cursos',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -778,6 +827,7 @@ const PROYECTOS = [
   { area: /^educacion fisica/, lista: EDUCACION_FISICA, general: EDUCACION_FISICA_GENERAL },
   { area: /^educacion musical/, lista: MUSICA, general: MUSICA_GENERAL },
   { area: /^artes plasticas/, lista: ARTES, general: ARTES_GENERAL },
+  { area: /^tecnica tecnologica/, lista: TECNICA, general: TECNICA_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */

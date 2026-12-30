@@ -9,6 +9,7 @@ import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisicaSecundaria.js'
 import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js'
 import { SENTIDO_ARTES_SECUNDARIA as BANCO_ARTES } from './artesSecundaria.js'
+import { SENTIDO_TECNICA_SECUNDARIA as BANCO_TECNICA } from './tecnicaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -37,6 +38,7 @@ describe.each([
   ['Educación Física y Deportes', BANCO_EF.filter((t) => !t.sinBloque)],
   ['Educación Musical', BANCO_MUSICA],
   ['Artes Plásticas y Visuales', BANCO_ARTES],
+  ['Técnica Tecnológica General', BANCO_TECNICA],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -435,4 +437,17 @@ describe('Artes Plásticas y Visuales', () => {
     ['Serigrafía (aplicación de recursos caseros de la región)', 'diseno-grafico'],
     ['El sistema isométrico', 'perspectiva-sistemas'],
   ])('«%s» → %s', (titulo, id) => expect(idAr(titulo)).toBe(id))
+})
+
+describe('Técnica Tecnológica General', () => {
+  const idTt = (titulo) => temaConSentido({ titulo }, BANCO_TECNICA)?.id ?? null
+
+  it.each([
+    ['Herramientas de marketing digital para emprendimientos productivos', 'marketing'], // no mecanismos
+    ['Servicios financieros: Cuenta de ahorro, cuenta corriente, créditos', 'finanzas'], // no «corriente eléctrica»
+    ['Crédito, microcrédito y medios de pago electrónicos', 'finanzas'], // no electrónica
+    ['Sistemas programables en las empresas y fábricas', 'robotica'],
+    ['Formularios tributarios: IVA, IT, IUE, RC-IVA', 'tributos'],
+    ['Punto de equilibrio y precio de venta del producto', 'costos'],
+  ])('«%s» → %s', (titulo, id) => expect(idTt(titulo)).toBe(id))
 })
