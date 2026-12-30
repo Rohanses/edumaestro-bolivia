@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  FLECHAS,
-  NOMBRE_MOLDE,
-  armarCiencia,
-  correrCamino,
-} from '../../lib/juegosFamilia/ciencias.js'
+import { FLECHAS, NOMBRE_MOLDE, correrCamino } from '../../lib/juegosFamilia/ciencias.js'
 import { marcarMirame, vioMirame } from '../../lib/juegosFamilia/explicaDibujo.js'
 import { ExplicaDibujo, Mirame } from './ExplicaDibujo.jsx'
+import { leccionDe, marcarLeccion, vioLeccion } from '../../lib/juegosFamilia/practica.js'
+import { ComoSeHace, Experimento, Leccion, Melodia, Sesion, TallerColor } from './Practica.jsx'
+import { GUIAS_TECNICA, PALETAS } from './practicaDibujos.js'
+import { armarJuego } from '../../lib/juegosFamilia/tablero.js'
+import { Clasifica, Une } from './Tablero.jsx'
 
 /** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
 function decir(texto, lang = 'es-ES') {
@@ -29,7 +29,14 @@ function decir(texto, lang = 'es-ES') {
  * tema.
  */
 export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSalir, onTerminar }) {
-  const [ronda, setRonda] = useState(() => armarCiencia(juego))
+  const [ronda, setRonda] = useState(() => armarJuego(juego))
+  // «Aprende primero» (dueño, 30-12-2026): sin la cartilla del colegio el niño
+  // no podía responder. La primera vez se enseña con las mismas tarjetas; después
+  // queda el botón 📖 para repasar cuando quiera.
+  const [leccion] = useState(() => leccionDe(juego))
+  const [viendo, setViendo] = useState(() =>
+    leccion && !(hijoId && vioLeccion(hijoId, juego.id)) ? 'primera' : null,
+  )
   // «Mírame primero»: con la primera tarjeta de canastas, una vez por niño y juego.
   const [mirame, setMirame] = useState(() => {
     const d = ronda.pasos.find((p) => p.dibujo)?.dibujo
@@ -49,6 +56,12 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
   }, [fin, vez])
 
   const siguiente = (aLaPrimera) => {
+    // Una mesa de manipular cuenta cuántas tarjetas salieron a la primera.
+    if (typeof aLaPrimera === 'number') {
+      setBien((b) => b + aLaPrimera)
+      setI((x) => x + 1)
+      return
+    }
     if (aLaPrimera) setBien((b) => b + 1)
     // La tarjeta que costó vuelve al final de la ronda (una sola vez): así
     // termina acertándola. No suma a «a la primera».
@@ -58,7 +71,7 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
     setI((x) => x + 1)
   }
   const otraVez = () => {
-    setRonda(armarCiencia(juego))
+    setRonda(armarJuego(juego))
     setI(0)
     setBien(0)
     setHechas([])
@@ -74,61 +87,125 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
         <span className="vl-nombre">
           <span aria-hidden="true">{juego.emoji}</span> {juego.nombre}
         </span>
+        {leccion && !viendo ? (
+          <button type="button" className="pr-repasar" onClick={() => setViendo('repaso')}>
+            📖 Aprender
+          </button>
+        ) : null}
       </div>
 
-      {mirame ? (
-        <Mirame
-          d={mirame}
+      {viendo ? (
+        <Leccion
+          leccion={leccion}
+          chico={chico}
+          repaso={viendo === 'repaso'}
           onListo={() => {
-            marcarMirame(hijoId, juego.id)
-            setMirame(null)
+            if (hijoId) marcarLeccion(hijoId, juego.id)
+            setViendo(null)
           }}
         />
-      ) : !fin ? (
-        <>
-          <p className="vl-consigna">{juego.consigna}</p>
-          {ronda.reloj ? <Reloj key={vez} segundos={ronda.reloj} parado={fin} /> : null}
-          {ronda.pasos.length > 1 ? (
-            <div className="jc-avance" aria-label={`Paso ${i + 1} de ${ronda.pasos.length}`}>
-              {ronda.pasos.map((_, k) => (
-                <span key={k} className={k < i ? 'hecho' : k === i ? 'aqui' : ''} />
-              ))}
-            </div>
-          ) : null}
-          {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
-          {paso.tipo === 'pinta' ? (
-            <Pinta key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
-          ) : paso.tipo === 'ritmo' ? (
-            <Ritmo key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
-          ) : paso.tipo === 'camino' ? (
-            <Camino key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
-          ) : paso.tipo === 'reto' ? (
-            <Reto key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
-          ) : paso.tipo === 'orden' ? (
-            <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
+      ) : null}
+      {/* Al repasar, la mesa queda montada (escondida): no se pierde lo ya puesto. */}
+      {viendo === 'primera' ? null : (
+        <div hidden={viendo === 'repaso'}>
+          {mirame ? (
+            <Mirame
+              d={mirame}
+              onListo={() => {
+                marcarMirame(hijoId, juego.id)
+                setMirame(null)
+              }}
+            />
+          ) : !fin ? (
+            <>
+              <p className="vl-consigna">{juego.consigna}</p>
+              {ronda.reloj ? <Reloj key={vez} segundos={ronda.reloj} parado={fin} /> : null}
+              {ronda.pasos.length > 1 ? (
+                <div className="jc-avance" aria-label={`Paso ${i + 1} de ${ronda.pasos.length}`}>
+                  {ronda.pasos.map((_, k) => (
+                    <span key={k} className={k < i ? 'hecho' : k === i ? 'aqui' : ''} />
+                  ))}
+                </div>
+              ) : null}
+              {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
+              {paso.tipo === 'pinta' ? (
+                <Pinta key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'color' ? (
+                <TallerColor key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'sesion' ? (
+                <Sesion
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  juegoId={juego.id}
+                  hijoId={hijoId}
+                  primero={i === 0}
+                  papa={ronda.papa}
+                  onListo={siguiente}
+                />
+              ) : paso.tipo === 'melodia' ? (
+                <Melodia key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'experimento' ? (
+                <Experimento key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'ritmo' ? (
+                <Ritmo key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'camino' ? (
+                <Camino key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+              ) : paso.tipo === 'reto' ? (
+                <Reto
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  sec={juego.sec || /-s\d+$/.test(juego.id)}
+                  onListo={siguiente}
+                />
+              ) : paso.tipo === 'clasifica' ? (
+                <Clasifica
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  chico={chico}
+                  onListo={siguiente}
+                  onRepasar={leccion ? () => setViendo('repaso') : null}
+                />
+              ) : paso.tipo === 'une' ? (
+                <Une
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  chico={chico}
+                  onListo={siguiente}
+                  onRepasar={leccion ? () => setViendo('repaso') : null}
+                />
+              ) : paso.tipo === 'orden' ? (
+                <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
+              ) : (
+                <Elegir
+                  key={`${vez}-${i}`}
+                  paso={paso}
+                  chico={chico}
+                  onListo={siguiente}
+                  onRepasar={leccion ? () => setViendo('repaso') : null}
+                />
+              )}
+            </>
           ) : (
-            <Elegir key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
+            <div className="vl-fin">
+              <div className="vl-fin-emoji" aria-hidden="true">
+                🎉
+              </div>
+              <h2>¡Lo lograste!</h2>
+              <p>
+                {bien} de {ronda.total ?? ronda.pasos.length} a la primera. Este juego ya cuenta
+                para la medalla del tema.
+              </p>
+              <p className="jc-molde">{NOMBRE_MOLDE[juego.molde]}</p>
+              <div className="botones">
+                <button type="button" className="jugar" onClick={otraVez}>
+                  Jugar otra vez
+                </button>
+                <button type="button" className="sec" onClick={onSalir}>
+                  {volverTexto}
+                </button>
+              </div>
+            </div>
           )}
-        </>
-      ) : (
-        <div className="vl-fin">
-          <div className="vl-fin-emoji" aria-hidden="true">
-            🎉
-          </div>
-          <h2>¡Lo lograste!</h2>
-          <p>
-            {bien} de {ronda.pasos.length} a la primera. Este juego ya cuenta para la medalla del
-            tema.
-          </p>
-          <p className="jc-molde">{NOMBRE_MOLDE[juego.molde]}</p>
-          <div className="botones">
-            <button type="button" className="jugar" onClick={otraVez}>
-              Jugar otra vez
-            </button>
-            <button type="button" className="sec" onClick={onSalir}>
-              {volverTexto}
-            </button>
-          </div>
         </div>
       )}
     </section>
@@ -389,7 +466,7 @@ function Hoja({ ronda, hechas, actual }) {
 }
 
 // ── elegir una: canastas, mapa, parejas, ¿qué harías?, arma el dibujo ────────
-function Elegir({ paso, chico, onListo }) {
+function Elegir({ paso, chico, onListo, onRepasar }) {
   const [malas, setMalas] = useState([])
   const [ok, setOk] = useState(false)
   useEffect(() => {
@@ -447,7 +524,14 @@ function Elegir({ paso, chico, onListo }) {
             texto="Mira por qué ahí no va. Prueba otra."
           />
         ) : (
-          <p className="vl-pista">{paso.pista ?? 'Todavía no. Prueba otra.'}</p>
+          <p className="vl-pista">
+            {paso.pista ?? 'Todavía no. Prueba otra.'}{' '}
+            {onRepasar ? (
+              <button type="button" className="pr-repasar en-pista" onClick={onRepasar}>
+                📖 Repasa la lección
+              </button>
+            ) : null}
+          </p>
         )
       ) : null}
       {malas.length && ok && paso.dibujo ? (
@@ -469,7 +553,7 @@ function Elegir({ paso, chico, onListo }) {
 const esDibujo = (op) => /^[\p{Extended_Pictographic}\p{EMod}\uFE0F\u200D\d\s]{1,8}$/u.test(op)
 
 // ── reto en casa: se hace fuera de la pantalla y el adulto lo marca ─────────
-function Reto({ paso, onListo }) {
+function Reto({ paso, sec, onListo }) {
   return (
     <div className="vl-ordenar jc-reto">
       <ol className="vl-hoja">
@@ -482,7 +566,8 @@ function Reto({ paso, onListo }) {
       </ol>
       {paso.papa ? (
         <p className="vl-pista">
-          <b>Para la mamá o el papá:</b> {paso.papa}
+          {/* En Secundaria el reto lo hace el estudiante: la nota es para él. */}
+          <b>{sec ? 'Ojo:' : 'Para la mamá o el papá:'}</b> {paso.papa}
         </p>
       ) : null}
       <button type="button" className="jugar" onClick={() => onListo(true)}>
@@ -620,8 +705,25 @@ function ContornoGuia({ guia }) {
 }
 
 function Pinta({ paso, onListo }) {
+  // Técnicas de dibujo: primero el ejemplo hecho y los pasos, después la práctica.
+  const [mirando, setMirando] = useState(Boolean(paso.como?.length))
+  if (mirando) return <ComoSeHace paso={paso} onListo={() => setMirando(false)} />
+  return (
+    <Lienzo
+      paso={paso}
+      onListo={onListo}
+      onVerComo={paso.como?.length ? () => setMirando(true) : null}
+    />
+  )
+}
+
+const GROSOR = { fino: 4, medio: 10, grueso: 18 }
+
+function Lienzo({ paso, onListo, onVerComo }) {
   const lienzo = useRef(null)
-  const [color, setColor] = useState(COLORES[0])
+  const paleta = PALETAS[paso.paleta] ?? COLORES
+  const [color, setColor] = useState(paleta[paso.paleta === 'grises' ? 3 : 0])
+  const [grosor, setGrosor] = useState(paso.como ? 'fino' : 'medio')
   const [trazos, setTrazos] = useState(0)
   const ultimo = useRef(null)
   const punto = (e) => {
@@ -637,7 +739,7 @@ function Pinta({ paso, onListo }) {
     if (!ctx) return
     const p = punto(e)
     ctx.strokeStyle = color
-    ctx.lineWidth = 10
+    ctx.lineWidth = GROSOR[grosor]
     ctx.lineCap = 'round'
     ctx.beginPath()
     ctx.moveTo(...ultimo.current)
@@ -650,7 +752,16 @@ function Pinta({ paso, onListo }) {
     ctx?.clearRect(0, 0, lienzo.current.width, lienzo.current.height)
     setTrazos(0)
   }
-  const svg = GUIAS[paso.guia]
+  // Un toque sin arrastrar deja un punto (el puntillismo se hace así).
+  const puntito = (p) => {
+    const ctx = lienzo.current?.getContext?.('2d')
+    if (!ctx) return
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(p[0], p[1], GROSOR[grosor] / 2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const svg = GUIAS[paso.guia] ?? GUIAS_TECNICA[paso.guia]
   return (
     <div className="vl-ordenar jc-pinta">
       <h3 className="vl-titulo">{paso.titulo}</h3>
@@ -676,6 +787,7 @@ function Pinta({ paso, onListo }) {
           aria-label="Lienzo para pintar"
           onPointerDown={(e) => {
             ultimo.current = punto(e)
+            puntito(ultimo.current)
             setTrazos((t) => t + 1)
           }}
           onPointerMove={pintar}
@@ -684,7 +796,7 @@ function Pinta({ paso, onListo }) {
         />
       </div>
       <div className="jc-colores" role="radiogroup" aria-label="Colores">
-        {COLORES.map((c) => (
+        {paleta.map((c) => (
           <button
             key={c}
             type="button"
@@ -697,7 +809,28 @@ function Pinta({ paso, onListo }) {
           />
         ))}
       </div>
+      {paso.como ? (
+        <div className="pr-grosor" role="radiogroup" aria-label="Grosor del trazo">
+          {Object.entries(GROSOR).map(([g, w]) => (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={grosor === g}
+              className={grosor === g ? 'sel' : ''}
+              onClick={() => setGrosor(g)}
+            >
+              <span style={{ width: w, height: w }} /> {g}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="botones">
+        {onVerComo ? (
+          <button type="button" className="sec" onClick={onVerComo}>
+            👀 Ver cómo
+          </button>
+        ) : null}
         <button type="button" className="sec" onClick={borrar}>
           🧽 Borrar
         </button>

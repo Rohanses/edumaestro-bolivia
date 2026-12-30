@@ -37,6 +37,8 @@
  * Las tarjetas se escriben en el archivo de cada grado (porGrado/cienciaN.js).
  */
 
+import { MOLDES_PRACTICA, NOMBRE_PRACTICA, armarPractica } from './practica.js'
+
 /** Los de Secundaria llevan `sec: true`: su grado es de otro nivel. */
 // Se llena al cargarse cada nivel (porGrado.js para cada grado de Primaria, cienciasSecundaria.js),
 // para que un niño de Primaria no baje los de Secundaria y al revés.
@@ -67,8 +69,10 @@ export const MOLDES = [
   'grafica',
   'sudoku',
   'simulacro',
+  ...MOLDES_PRACTICA,
 ]
 export const NOMBRE_MOLDE = {
+  ...NOMBRE_PRACTICA,
   canastas: 'Canastas',
   mapa: 'Mapa',
   parejas: 'Parejas',
@@ -93,7 +97,7 @@ export const juegosCienciaDe = (grado, area, sec = false) =>
     (j) => j.grado === Number(grado) && Boolean(j.sec) === sec && (!area || j.area === area),
   )
 
-function mezclar(xs, rnd) {
+export function mezclar(xs, rnd) {
   const a = [...xs]
   for (let i = a.length - 1; i > 0; i--) {
     const k = Math.floor(rnd() * (i + 1))
@@ -101,14 +105,14 @@ function mezclar(xs, rnd) {
   }
   return a
 }
-const lista = (s) =>
+export const lista = (s) =>
   String(s)
     .split('|')
     .map((x) => x.trim())
     .filter(Boolean)
 
 /** «🦴 Protege el cerebro» → ['🦴', 'Protege el cerebro'] (el emoji es opcional). */
-function conEmoji(s) {
+export function conEmoji(s) {
   // También una imagen del banco («/familia/…webp texto»): los planetas en 3D.
   const img = /^(\/familia\/\S+\.webp)\s+(.*)$/.exec(s)
   if (img) return [img[1], img[2]]
@@ -456,6 +460,8 @@ export function armarCiencia(j, rnd = Math.random) {
       }))
     return { pasos, reloj: (d.minutos ?? 10) * 60 }
   }
+  const practica = armarPractica(j, rnd)
+  if (practica) return practica
   throw new Error(`Molde desconocido: ${j.molde}`)
 }
 

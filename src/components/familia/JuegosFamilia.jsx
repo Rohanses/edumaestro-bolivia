@@ -43,6 +43,7 @@ import { cuentaDe, sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import PatioEscena from './patio/PatioEscena.jsx'
 import JuegoPatio from './patio/JuegoPatio.jsx'
 import { JUEGOS_PATIO } from './patio/juegos.jsx'
+import TallerPatio from './patio/TallerPatio.jsx'
 import {
   PATIO,
   delArea as juegosDeArea,
@@ -1025,6 +1026,10 @@ function PantallasFamilia({
     )
   }
 
+  // Naturales, Sociales y las prácticas no tienen aprendizaje: gratis el primer
+  // tema (y en el reto gratis). Lo usan la cartilla y el taller del patio.
+  const cienciaCerrada = (j) => pase?.estado === 'cerrado' && !j.libre && !libreEnReto(hijo.id)
+
   if (pantalla.tipo === 'patio') {
     return (
       <Marco amplio titulo={`Patio de juegos de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
@@ -1045,6 +1050,11 @@ function PantallasFamilia({
             prDe={prDe}
             prog={prog}
             onExplorador={() => setPantalla({ tipo: 'explorador' })}
+            cienciaCerrada={cienciaCerrada}
+            onPracticar={(j) => {
+              if (cienciaCerrada(j)) return abrirPase()
+              setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: nuevaVez(), desde: 'patio' })
+            }}
             onJugar={(j) => {
               if (j.id === 'tiendita') return jugar(j.aprendizaje, false, TIENDITA, 'patio')
               const a = buscar(j.aprendizaje)
@@ -1112,8 +1122,8 @@ function PantallasFamilia({
             juego={jc}
             hijoId={hijo.id}
             chico={Number(hijo.grado) <= 2}
-            volverTexto="A la cartilla"
-            onSalir={() => setPantalla({ tipo: 'cartilla' })}
+            volverTexto={pantalla.desde === 'patio' ? 'Al patio' : 'A la cartilla'}
+            onSalir={() => setPantalla({ tipo: pantalla.desde === 'patio' ? 'patio' : 'cartilla' })}
             onTerminar={() => marcarJugado(hijo.id, `ciencia:${jc.id}`)}
           />
         </div>
@@ -1154,8 +1164,6 @@ function PantallasFamilia({
   }
 
   if (pantalla.tipo === 'cartilla') {
-    // Naturales y Sociales no tienen aprendizaje: gratis el primer tema (y en el reto gratis).
-    const cienciaCerrada = (j) => pase?.estado === 'cerrado' && !j.libre && !libreEnReto(hijo.id)
     const bloqueado = (j) => {
       if (j.ciencia) return cienciaCerrada(j)
       const a = j.aprendizaje && buscar(j.aprendizaje)
@@ -1638,7 +1646,18 @@ function BotonPatio({ hijo, onAbrir }) {
  * El patio: juegos largos que se eligen. Cada uno dice para qué aprendizaje del
  * grado cuenta, porque suma monedas y escalera igual que el camino.
  */
-function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplorador }) {
+function Patio({
+  hijo,
+  total,
+  prog,
+  buscar,
+  conCandado,
+  prDe,
+  onJugar,
+  onExplorador,
+  cienciaCerrada,
+  onPracticar,
+}) {
   const juegos = juegosDelPatio(hijo.grado)
   // La montañita del escalón sólo cuando ya jugó ese aprendizaje.
   const nivelDe = (j) =>
@@ -1672,6 +1691,11 @@ function Patio({ hijo, total, prog, buscar, conCandado, prDe, onJugar, onExplora
           hoy={hoyJuego}
           onJugar={onJugar}
         />
+      ) : null}
+      {/* Dueño, 30-12-2026: lo práctico de Artes, Ed. Física, Música y Ciencias
+          también en el patio, para el niño que no tiene la cartilla. */}
+      {onPracticar ? (
+        <TallerPatio grado={hijo.grado} cerrado={cienciaCerrada} onPracticar={onPracticar} />
       ) : null}
       {/* Dueño, 19-11-2026: banderas y capitales. No es de la Estrategia: va
           aparte, sin chispas. En 1.° y 2.°, versión con voz y sin capitales. */}

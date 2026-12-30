@@ -15,10 +15,11 @@ import { RETOS as R4 } from './retos4.js'
 import { RETOS as R5 } from './retos5.js'
 import { RETOS as R6 } from './retos6.js'
 import { registrarCiencias } from '../ciencias.js'
+import { JUEGOS_PRACTICA_PRI } from '../practicaPrimaria.js'
 import { registrarRetos } from '../miniRetos.js'
 
 /** Ciencias, Inglés, Valores, Música, Técnica, Artes y Ed. Física, 1.° a 6.°. */
-export const TODOS_CIENCIA = [...C1, ...C2, ...C3, ...C4, ...C5, ...C6]
+export const TODOS_CIENCIA = [...C1, ...C2, ...C3, ...C4, ...C5, ...C6, ...JUEGOS_PRACTICA_PRI]
 /** Sólo Ciencias Naturales y Sociales (lo que antes era cienciasDatos.js). */
 export const CIENCIA_CN_CS = TODOS_CIENCIA.filter((j) => j.area === 'cn' || j.area === 'cs')
 export const TODOS_RETOS = { ...R1, ...R2, ...R3, ...R4, ...R5, ...R6 }

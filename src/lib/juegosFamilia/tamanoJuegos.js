@@ -6,6 +6,8 @@
  * cuántas tarjetas usa una ronda de cada molde: con ese banco, dos rondas
  * seguidas ya no se parecen.
  */
+import { MINIMO_PRACTICA, piezasPractica } from './practica.js'
+
 const lista = (x) =>
   (Array.isArray(x) ? x : String(x ?? '').split('|')).map((s) => String(s).trim()).filter(Boolean)
 
@@ -22,6 +24,7 @@ export const MINIMO_MOLDE = {
   linea: 3,
   pasos: 3,
   grafica: 3,
+  ...MINIMO_PRACTICA,
 }
 
 /** Las piezas (tarjetas, pares, casos…) que tiene el juego para armar rondas. */
@@ -52,7 +55,7 @@ export function piezasDe(j) {
     case 'grafica':
       return (d.casos ?? []).map((c) => `${c[0]} → ${c[1]}`)
     default:
-      return []
+      return piezasPractica(j)
   }
 }
 
