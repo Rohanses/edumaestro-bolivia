@@ -76,6 +76,12 @@ test('avisa antes de cobrar y el historial recoge las correcciones', async ({ pa
 
   // ── 4. Lo que baja del HISTORIAL trae la corrección ──
   await page.goto('/historial')
+  // Lo hecho en «Elaborar PDC» queda en «Colegas y pruebas» (dueño, 30-12-2026).
+  // Si la cuenta tiene PDC del Cuaderno, Mis PDC abre en esa otra pestaña y el
+  // primer «Descargar» (y el «Eliminar» de la limpieza) serían de otro PDC.
+  await expect(page.getByRole('button', { name: 'Descargar' }).first()).toBeVisible({ timeout: 20_000 })
+  const otros = page.getByRole('button', { name: /Colegas y pruebas/ })
+  if (await otros.isVisible()) await otros.click()
   const btn = page.getByRole('button', { name: 'Descargar' }).first()
   await expect(btn).toBeVisible({ timeout: 20_000 })
   const [delHistorial] = await Promise.all([
