@@ -13,6 +13,14 @@ import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
 import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
 import { SENTIDO_SOCIALES_SECUNDARIA } from './socialesSecundaria.js'
+import { SENTIDO_LENGUAJE_SECUNDARIA } from './lenguajeSecundaria.js'
+import { SENTIDO_INGLES_SECUNDARIA } from './inglesSecundaria.js'
+import { SENTIDO_EDUCACION_FISICA_SECUNDARIA } from './educacionFisicaSecundaria.js'
+import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
+import { SENTIDO_ARTES_SECUNDARIA } from './artesSecundaria.js'
+import { SENTIDO_TECNICA_SECUNDARIA } from './tecnicaSecundaria.js'
+import { SENTIDO_COSMOVISIONES_SECUNDARIA } from './cosmovisionesSecundaria.js'
+import { SENTIDO_VALORES_SECUNDARIA } from './valoresSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -34,6 +42,14 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_QUIMICA_SECUNDARIA,
         ...SENTIDO_BIOLOGIA_SECUNDARIA,
         ...SENTIDO_SOCIALES_SECUNDARIA,
+        ...SENTIDO_LENGUAJE_SECUNDARIA,
+        ...SENTIDO_INGLES_SECUNDARIA,
+        ...SENTIDO_EDUCACION_FISICA_SECUNDARIA,
+        ...SENTIDO_MUSICA_SECUNDARIA,
+        ...SENTIDO_ARTES_SECUNDARIA,
+        ...SENTIDO_TECNICA_SECUNDARIA,
+        ...SENTIDO_COSMOVISIONES_SECUNDARIA,
+        ...SENTIDO_VALORES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -59,7 +75,6 @@ describe('el mini proyecto comunitario del trimestre', () => {
 
   it('sólo en las áreas con banco de Secundaria', () => {
     expect(proyectoDelArea(area('Matemática', ['Fracciones']), { nivel: 'Primaria' })).toBeNull()
-    expect(proyectoDelArea(area('Educación Física y Deportes', ['Atletismo']), sec)).toBeNull()
     expect(proyectoDelArea(area('Lengua Originaria', ['Saludos']), sec)).toBeNull()
   })
 
@@ -146,5 +161,101 @@ describe('mini proyecto de Ciencias Sociales', () => {
   it('sin temas que casen, propone el general del área', () => {
     const a = area('Ciencias Sociales', ['Un tema que no está en el banco'])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cs-historia-barrio')
+  })
+})
+
+describe('mini proyecto de Comunicación y Lenguajes', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Comunicación y Lenguajes', [
+      'El lenguaje radiofónico y sus elementos expresivos',
+      'La producción radial y audiovisual',
+      'Los géneros periodísticos: noticia, entrevista y reportaje',
+      'La oración simple',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('cyl-radio')
+  })
+})
+
+describe('mini proyecto de Lengua Extranjera', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Lengua Extranjera', [
+      'Touristic places around Bolivia',
+      'Bolivian typical food',
+      'Uyuni: el salar más grande del mundo (Uyuni: The Largest Salt Flat)',
+      'El present perfect (Present Perfect Tense)',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('le-turismo')
+  })
+})
+
+describe('mini proyecto de Educación Física y Deportes', () => {
+  it('sale de los temas del PDC, no del banco de Física', () => {
+    const a = area('Educación Física y Deportes', [
+      'Voleibol: reglamento y arbitraje',
+      'Fútbol: sistemas de juego',
+      'Interpretación, análisis de reglamento, arbitraje y planillaje',
+      'Postura corporal y cuidado de la columna vertebral',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ef-torneo')
+  })
+})
+
+describe('mini proyecto de Educación Musical', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Educación Musical', [
+      'Contaminación acústica y cuidado auditivo',
+      'La acústica: la ciencia detrás del sonido',
+      'Ambiente musical: sonido de la naturaleza y música ambiental',
+      'El compás',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('mu-ruido')
+  })
+})
+
+describe('mini proyecto de Artes Plásticas y Visuales', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Artes Plásticas y Visuales', [
+      'Introducción al dibujo arquitectónico',
+      'La planta arquitectónica',
+      'Escalas gráficas y sistemas de acotación',
+      'El retrato y el autorretrato',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('ar-planos')
+  })
+})
+
+describe('mini proyecto de Técnica Tecnológica General', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Técnica Tecnológica General', [
+      'Economía familiar: presupuesto, gastos y ahorro',
+      'Los riesgos financieros',
+      'Modalidades de facturación',
+      'Componentes electrónicos',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('tt-finanzas')
+  })
+})
+
+describe('mini proyecto de Cosmovisiones, Filosofía y Psicología', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Cosmovisiones, Filosofía y Psicología', [
+      'Importancia y utilidad de la lógica',
+      'Silogismos',
+      'Moral y ética',
+      'La resiliencia',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('co-debate')
+  })
+})
+
+describe('mini proyecto de Valores, Espiritualidades y Religiones', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Valores, Espiritualidades y Religiones', [
+      'Ley 045 contra el racismo y la discriminación',
+      'Estereotipos que promueven discriminación y racismo',
+      'El respeto como base de la inclusión social',
+      'Ritos de gratitud del oriente boliviano',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('va-convivencia')
   })
 })
