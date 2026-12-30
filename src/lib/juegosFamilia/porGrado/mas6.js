@@ -313,4 +313,17 @@ export const MAS_6 = {
       },
     },
   },
+  // 1.° y 5.° ya usan arroz, pan, papa y huevo: 6.° clasifica otros alimentos.
+  'arma-plato-6': {
+    cambiar: {
+      grupos: {
+        '🍞 Carbohidratos':
+          '🍠 la yuca|🍞 la marraqueta|🌽 el mote de maíz|🍌 el plátano verde|🍚 el arroz integral',
+        '💪 Proteínas': '🥩 el charque|🍗 el pollo|🧀 el queso|🐟 el surubí|🥚 la clara de huevo',
+        '🧈 Grasas': '🌰 la castaña|🫒 la aceituna|🥥 el coco|🧈 la manteca|🥑 la palta',
+        '🍊 Vitaminas y minerales':
+          '🥭 la papaya|🥬 la espinaca|🍅 el tomate|🍊 la mandarina|🍈 la guayaba',
+      },
+    },
+  },
 }

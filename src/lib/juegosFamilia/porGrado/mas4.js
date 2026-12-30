@@ -268,4 +268,15 @@ export const MAS_4 = {
       },
     },
   },
+  // 3.° ubica pueblos por región; 4.° separa tierras altas y bajas con otros
+  // pueblos. Para revisar: grafía de cada nombre.
+  'pueblos-4': {
+    cambiar: {
+      grupos: {
+        '🏔️ Tierras altas': 'kallawaya|chipaya|aymara|quechua',
+        '🌴 Tierras bajas':
+          'ayoreo|guarayo|yuracaré|tsimane’|esse ejja|movima|cavineño|baure|sirionó|itonama|tapiete',
+      },
+    },
+  },
 }

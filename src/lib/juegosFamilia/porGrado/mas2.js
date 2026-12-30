@@ -263,10 +263,11 @@ export const MAS_2 = {
   'saludos-2': {
     pares: '✅ «sí» en quechua=Arí|💧 «agua» en quechua=Yaku|💧 «agua» en aymara=Uma',
   },
+  // Cada respuesta una sola vez (si no, dos opciones serían buenas). Para revisar.
   'cultura-instrumento-2': {
     cambiar: {
       pares:
-        '🎻 el violín chiquitano=de Santa Cruz|🪈 la tarka=de Oruro y La Paz|📯 el erke=de Tarija|🥁 la caja chapaca=de Tarija|🎺 el bajón=del Beni|💃 los macheteros=del Beni|🪕 el charango=de Potosí|🥁 la saya afroboliviana=de los Yungas|💃 la cueca chuquisaqueña=de Chuquisaca',
+        '🎻 el violín chiquitano=de Santa Cruz|🪈 la tarka=de La Paz|📯 el erke=de Tarija|🎭 la morenada=de Oruro|🎺 el bajón=del Beni|💃 la cueca cochabambina=de Cochabamba|🪕 el charango=de Potosí|🥁 la saya afroboliviana=de los Yungas|💃 la cueca chuquisaqueña=de Chuquisaca',
     },
   },
   'cruza-seguro-2': {
