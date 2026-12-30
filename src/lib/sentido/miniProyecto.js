@@ -767,6 +767,171 @@ const ARTES_GENERAL = P(
   'las familias y otros cursos',
 )
 
+const TECNICA = [
+  P(
+    'tt-emprendimiento',
+    ['emprendimiento', 'costos', 'marketing', 'diagnostico-comunitario', 'economia'],
+    'El emprendimiento del curso',
+    'la comunidad necesita un producto o servicio que nadie ofrece cerca, y el curso quiere aprender a emprender',
+    'una encuesta a vecinos sobre qué comprarían, y precios y costos reales de materiales',
+    'un producto con su costo, su precio, su marca y una venta de prueba en la feria',
+    'la comunidad educativa y los vecinos',
+  ),
+  P(
+    'tt-finanzas',
+    ['finanzas', 'tributos', 'contabilidad', 'consumidores', 'ciberseguridad'],
+    'Cuentas claras en la familia',
+    'muchas familias no llevan cuentas, caen en préstamos caros o en estafas por celular',
+    'una encuesta anónima sobre ahorro, deudas y estafas conocidas, y tasas de interés de bancos y apps',
+    'una planilla de presupuesto familiar y una guía para reconocer préstamos y estafas peligrosas',
+    'las familias del curso',
+  ),
+  P(
+    'tt-electricidad',
+    ['electricidad', 'electronica', 'materiales-produccion'],
+    'Instalaciones seguras en el colegio',
+    'hay enchufes rotos, cables sueltos o focos quemados en el colegio y nadie los reporta',
+    'un recorrido del colegio con un registro de cada falla, con fotos y su riesgo',
+    'un informe con prioridades para la dirección y un afiche de seguridad eléctrica',
+    'la dirección y la junta escolar',
+  ),
+  P(
+    'tt-objeto',
+    ['objetos-tecnologicos', 'mecanismos', 'robotica', 'dibujo-tecnico', 'ofimatica'],
+    'Un invento para un problema del barrio',
+    'hay un problema práctico en el colegio o el barrio (agua que se pierde, puerta que no cierra, basura) que se podría resolver con un objeto simple',
+    'cómo se presenta el problema, cuántas veces y a quiénes afecta, en una observación de dos semanas',
+    'un prototipo con materiales del contexto, su plano con medidas y una presentación',
+    'la unidad educativa en la feria',
+  ),
+]
+
+const TECNICA_GENERAL = P(
+  'tt-feria',
+  [],
+  'Feria tecnológica y productiva',
+  'lo que el curso aprende en Técnica Tecnológica no se muestra a la comunidad',
+  'un registro de los trabajos y talleres del trimestre',
+  'una feria con demostraciones de cada grupo',
+  'las familias y otros cursos',
+)
+
+const COSMOVISIONES = [
+  P(
+    'co-convivencia',
+    ['emociones', 'habilidades-sociales', 'resiliencia'],
+    'Un curso que se escucha',
+    'en el curso hay peleas, burlas o grupos que no se hablan, y los conflictos se resuelven a gritos o no se resuelven',
+    'una encuesta anónima sobre cómo se sienten en el curso y qué conflictos son más comunes',
+    'un acuerdo de convivencia escrito por el curso y un rincón o una cartilla para calmarse y pedir ayuda',
+    'el curso, su asesor y la dirección',
+  ),
+  P(
+    'co-proyecto-vida',
+    ['proyecto-vida', 'personalidad-inteligencia', 'adolescencia'],
+    'Mi camino después del colegio',
+    'muchos estudiantes no saben qué estudiar o en qué trabajar, y eligen por lo que dicen otros',
+    'entrevistas a tres personas de distintos oficios o carreras y una lista de dónde se estudia cada uno en la región',
+    'un proyecto de vida personal con metas y pasos, y un mural de oficios y carreras',
+    'el curso y las familias',
+  ),
+  P(
+    'co-saberes',
+    ['cosmovisiones', 'filosofia-bolivia'],
+    'Saberes de nuestros abuelos',
+    'las prácticas de reciprocidad, los mitos y los saberes de la comunidad se están perdiendo porque los jóvenes no los conocen',
+    'entrevistas grabadas o escritas a abuelos y sabios de la comunidad sobre ayni, minka, ritos y relatos',
+    'un libro o un audio de relatos y saberes con lo que cada uno enseña hoy',
+    'la comunidad y los otros cursos',
+  ),
+  P(
+    'co-debate',
+    ['logica', 'conocimiento', 'etica', 'antropologia', 'filosofia'],
+    'Debatir sin pelear',
+    'en las redes y en el curso se discute con insultos y noticias falsas, sin razones',
+    'una colección de diez discusiones reales de redes o de la comunidad, marcando las falacias que aparecen',
+    'un debate público del curso sobre un problema ético actual, con reglas, argumentos y jurado',
+    'otros cursos y las familias',
+  ),
+  P(
+    'co-proyecto-social',
+    ['proyectos-sociales', 'genero'],
+    'Un proyecto para la comunidad',
+    'hay un problema social cerca del colegio que nadie atiende',
+    'un diagnóstico con encuestas y observación, y lo que dice el Plan Nacional de Desarrollo sobre ese problema',
+    'un proyecto escrito con objetivo, actividades, costos y responsables, presentado a quien pueda apoyarlo',
+    'la junta escolar y la autoridad local',
+  ),
+]
+
+const COSMOVISIONES_GENERAL = P(
+  'co-preguntas',
+  [],
+  'Las grandes preguntas del curso',
+  'los estudiantes tienen preguntas sobre la vida, la sociedad y sí mismos que nunca se conversan en el colegio',
+  'un buzón de preguntas anónimas del curso durante el trimestre',
+  'un conversatorio donde el curso responde sus preguntas con lo aprendido',
+  'el curso y otros cursos',
+)
+
+const VALORES = [
+  P(
+    'va-fiestas',
+    ['cosmovision-pueblos', 'dialogo-interreligioso', 'religiones-mundo', 'espiritualidad'],
+    'Las fiestas y lugares sagrados de mi comunidad',
+    'los jóvenes participan en fiestas, ritos y celebraciones de la comunidad sin saber de dónde vienen ni qué significan',
+    'entrevistas a abuelos, autoridades y responsables de cada fiesta o lugar, con fotos y fechas',
+    'un calendario ilustrado de fiestas y lugares sagrados con lo que significa cada uno, respetando todas las creencias',
+    'la comunidad educativa y los vecinos',
+  ),
+  P(
+    'va-vocacion',
+    ['vocacion', 'liderazgo'],
+    'Feria de oficios y vocaciones',
+    'muchos estudiantes no conocen los oficios y carreras que hay en su región ni a quienes los ejercen',
+    'entrevistas a personas de la comunidad sobre su trabajo, qué estudiaron y qué les costó',
+    'una feria o un mural con testimonios, y el proyecto de vida de cada estudiante',
+    'el curso, las familias y los cursos menores',
+  ),
+  P(
+    'va-convivencia',
+    ['convivencia', 'genero', 'derechos'],
+    'Un colegio sin discriminación',
+    'en el colegio hay burlas por el apellido, el color de piel, la forma de hablar o de vestir, y pocos se animan a frenarlas',
+    'una encuesta anónima sobre burlas y discriminación vistas o vividas, y lo que dicen la Ley 045 y la Ley 548',
+    'una campaña con afiches y un acuerdo del curso contra la discriminación',
+    'toda la unidad educativa',
+  ),
+  P(
+    'va-redes',
+    ['redes', 'etica'],
+    'Redes con valores',
+    'circulan en los grupos del curso noticias falsas, fotos sin permiso y mensajes que dañan',
+    'una revisión de diez publicaciones reales (sin nombres) y cuántas eran falsas o dañinas',
+    'una guía de cinco reglas para usar redes con respeto y una charla para otros cursos',
+    'los cursos menores y las familias',
+  ),
+  P(
+    'va-madre-tierra',
+    ['madre-tierra', 'investigacion'],
+    'Consumir menos, cuidar más',
+    'la basura y el consumo innecesario dañan el entorno del colegio y del barrio',
+    'un registro de una semana de lo que se compra y se bota en el curso',
+    'una campaña de consumo responsable con propuestas concretas para el colegio',
+    'la comunidad educativa',
+  ),
+]
+
+const VALORES_GENERAL = P(
+  'va-gratitud',
+  [],
+  'Gracias a quienes nos sirven',
+  'el trabajo de porteros, cocineras, maestros y vecinos que sostienen el colegio casi nunca se reconoce',
+  'entrevistas a quienes sirven a la comunidad educativa sobre su trabajo',
+  'un acto o un mural de reconocimiento con sus historias',
+  'toda la unidad educativa',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -778,6 +943,9 @@ const PROYECTOS = [
   { area: /^educacion fisica/, lista: EDUCACION_FISICA, general: EDUCACION_FISICA_GENERAL },
   { area: /^educacion musical/, lista: MUSICA, general: MUSICA_GENERAL },
   { area: /^artes plasticas/, lista: ARTES, general: ARTES_GENERAL },
+  { area: /^tecnica tecnologica/, lista: TECNICA, general: TECNICA_GENERAL },
+  { area: /^cosmovisiones/, lista: COSMOVISIONES, general: COSMOVISIONES_GENERAL },
+  { area: /^valores/, lista: VALORES, general: VALORES_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
