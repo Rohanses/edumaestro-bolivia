@@ -37,6 +37,8 @@
  * Las tarjetas se escriben en el archivo de cada grado (porGrado/cienciaN.js).
  */
 
+import { MOLDES_PRACTICA, NOMBRE_PRACTICA, armarPractica } from './practica.js'
+
 /** Los de Secundaria llevan `sec: true`: su grado es de otro nivel. */
 // Se llena al cargarse cada nivel (porGrado.js para cada grado de Primaria, cienciasSecundaria.js),
 // para que un niño de Primaria no baje los de Secundaria y al revés.
@@ -67,8 +69,10 @@ export const MOLDES = [
   'grafica',
   'sudoku',
   'simulacro',
+  ...MOLDES_PRACTICA,
 ]
 export const NOMBRE_MOLDE = {
+  ...NOMBRE_PRACTICA,
   canastas: 'Canastas',
   mapa: 'Mapa',
   parejas: 'Parejas',
@@ -456,6 +460,8 @@ export function armarCiencia(j, rnd = Math.random) {
       }))
     return { pasos, reloj: (d.minutos ?? 10) * 60 }
   }
+  const practica = armarPractica(j, rnd)
+  if (practica) return practica
   throw new Error(`Molde desconocido: ${j.molde}`)
 }
 

@@ -33,6 +33,7 @@ import { CARTILLA_456 } from './cartilla456.js'
 import { CARTILLA_CIENCIAS, EXPLORADOR } from './cartillaCiencias.js'
 import { CARTILLA_OTRAS } from './cartillaOtras.js'
 import { juegoCiencia } from './ciencias.js'
+import { PRACTICA_PRI, conPractica } from './practicaPrimaria.js'
 import { MATERIAS_CARTILLA, claveJuego, registrarCartilla } from './cartilla.js'
 
 // ── 1.° de Primaria ──────────────────────────────────────────────────────────
@@ -698,8 +699,13 @@ const LYM = {
   ...CARTILLA_456,
 }
 export const CARTILLA = Object.fromEntries(
-  Object.entries(LYM).map(([g, m]) => [g, { ...m, ...CARTILLA_CIENCIAS[g], ...CARTILLA_OTRAS[g] }]),
+  Object.entries(LYM).map(([g, m]) => [
+    g,
+    // Aprender haciendo (dueño, 30-12-2026): lo práctico va primero en su tema.
+    conPractica({ ...m, ...CARTILLA_CIENCIAS[g], ...CARTILLA_OTRAS[g] }, PRACTICA_PRI[g]),
+  ]),
 )
+
 
 /**
  * Un juego de la cartilla, listo para mostrar: nombre, a qué aprendizaje suma

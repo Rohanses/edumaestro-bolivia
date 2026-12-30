@@ -14,6 +14,8 @@ import { CARTILLA } from './cartillaPrimaria.js'
 import './cartillaSecundaria.js'
 import { temasDe } from './cartilla.js'
 
+const PRACTICOS = ['color', 'sesion', 'melodia', 'experimento']
+
 // En la app cada grado llega en su trozo (porGrado.js); aquí, todos.
 registrarTodo()
 
@@ -39,9 +41,11 @@ describe('juegos de Ciencias Naturales y Sociales', () => {
       for (let s = 1; s <= 25; s++) {
         const { pasos } = armarCiencia(j, semilla(s * 7919))
         expect(pasos.length, j.id).toBeGreaterThanOrEqual(
-          ['linea', 'reto'].includes(j.molde) ? 1 : 4,
+          ['linea', 'reto', 'experimento'].includes(j.molde) ? 1 : 4,
         )
         for (const p of pasos) {
+          // Los moldes prácticos tienen su propia prueba (practica.test.js).
+          if (PRACTICOS.includes(p.tipo)) continue
           if (p.tipo === 'pinta') {
             expect(p.titulo && p.guia, j.id).toBeTruthy()
             continue

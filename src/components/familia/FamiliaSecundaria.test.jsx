@@ -204,6 +204,7 @@ describe('FamiliaSecundaria', () => {
     fireEvent.click(boton('Números complejos'))
     fireEvent.click(boton('Las potencias de i'))
     expect(document.querySelector('.juego-ciencia')).toBeTruthy()
+    if (document.querySelector('.pr-leccion')) fireEvent.click(boton('Ya lo sé, jugar'))
     expect(document.querySelector('.jc-tarjeta, .vl-dato').textContent).toBeTruthy()
     // Responde bien cada paso: la buena es la que no queda marcada como mala.
     for (let k = 0; k < 10 && !document.querySelector('.vl-fin'); k++) {

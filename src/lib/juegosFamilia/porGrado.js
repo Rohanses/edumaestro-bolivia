@@ -16,6 +16,7 @@
  */
 import { registrarCiencias } from './ciencias.js'
 import { registrarRetos } from './miniRetos.js'
+import { JUEGOS_PRACTICA_PRI } from './practicaPrimaria.js'
 
 // Rutas escritas una por una: Vite sólo parte en trozos un import() que ve.
 const CIENCIA = {
@@ -52,7 +53,11 @@ export function cargarGrado(grado) {
   if (!enCurso.has(g)) {
     const vecinos = [g - 1, g, g + 1].filter((x) => RETOS[x])
     const p = Promise.all([
-      CIENCIA[g]().then((m) => registrarCiencias(m.JUEGOS)),
+      CIENCIA[g]().then((m) => {
+        registrarCiencias(m.JUEGOS)
+        // Aprender haciendo (30-12-2026): los prácticos del grado, que viven aparte.
+        registrarCiencias(JUEGOS_PRACTICA_PRI.filter((j) => j.grado === g))
+      }),
       ...vecinos.map((x) => RETOS[x]().then((m) => registrarRetos(m.RETOS))),
     ]).then(
       () => {

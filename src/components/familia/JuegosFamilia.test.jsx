@@ -636,7 +636,12 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('2.º trimestre'))
     fireEvent.click(boton('Animales, materia y calor'))
     fireEvent.click(boton('¿Tiene huesos?'))
-    // La primera vez sale «Mírame primero» con el búho; se puede saltar.
+    // Aprender haciendo (30-12-2026): la primera vez sale la mini clase con las
+    // mismas tarjetas del juego; se puede saltar.
+    expect(document.querySelector('.pr-leccion').textContent).toContain('Aprende primero')
+    expect(document.querySelector('.pr-leccion').textContent).toContain('Mira cada grupo')
+    fireEvent.click(boton('Ya lo sé, jugar'))
+    // Después, «Mírame primero» con el búho; también se puede saltar.
     expect(document.querySelector('.mirame').textContent).toContain('Mírame primero')
     fireEvent.click(boton('Saltar'))
     expect(document.querySelector('.vl-consigna').textContent).toContain('columna')
@@ -671,6 +676,9 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('2.º trimestre'))
     fireEvent.click(boton('Animales, materia y calor'))
     fireEvent.click(boton('¿Tiene huesos?'))
+    if (document.querySelector('.pr-leccion')) fireEvent.click(boton('Ya lo sé, jugar'))
+    // Vista o saltada la lección, queda el botón para repasarla.
+    expect(boton('📖 Aprender')).toBeTruthy()
     expect(document.querySelector('.mirame')).toBeNull()
     const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
     const grupo = new Map(
@@ -715,6 +723,9 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('Inglés'))
     fireEvent.click(boton('1.er trimestre'))
     fireEvent.click(boton('Colores en inglés'))
+    // La mini clase de Inglés: cada palabra con su 🔊 para oírla antes de jugar.
+    expect(document.querySelectorAll('.pr-leccion .pr-oir').length).toBeGreaterThan(0)
+    fireEvent.click(boton('Ya lo sé, jugar'))
     expect(document.querySelector('.jc-oir').textContent).toContain('Escuchar otra vez')
     expect(document.querySelectorAll('.jc-dibujos .vl-parte').length).toBe(4)
     fireEvent.click(boton('A la cartilla'))

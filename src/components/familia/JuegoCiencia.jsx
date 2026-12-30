@@ -7,6 +7,9 @@ import {
 } from '../../lib/juegosFamilia/ciencias.js'
 import { marcarMirame, vioMirame } from '../../lib/juegosFamilia/explicaDibujo.js'
 import { ExplicaDibujo, Mirame } from './ExplicaDibujo.jsx'
+import { leccionDe, marcarLeccion, vioLeccion } from '../../lib/juegosFamilia/practica.js'
+import { ComoSeHace, Experimento, Leccion, Melodia, Sesion, TallerColor } from './Practica.jsx'
+import { GUIAS_TECNICA, PALETAS } from './practicaDibujos.js'
 
 /** La voz del celular, para 1.° y 2.°. Sin voz, el texto sigue en pantalla. */
 function decir(texto, lang = 'es-ES') {
@@ -30,6 +33,13 @@ function decir(texto, lang = 'es-ES') {
  */
 export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSalir, onTerminar }) {
   const [ronda, setRonda] = useState(() => armarCiencia(juego))
+  // «Aprende primero» (dueño, 30-12-2026): sin la cartilla del colegio el niño
+  // no podía responder. La primera vez se enseña con las mismas tarjetas; después
+  // queda el botón 📖 para repasar cuando quiera.
+  const [leccion] = useState(() => leccionDe(juego))
+  const [viendo, setViendo] = useState(() =>
+    leccion && !(hijoId && vioLeccion(hijoId, juego.id)) ? 'primera' : null,
+  )
   // «Mírame primero»: con la primera tarjeta de canastas, una vez por niño y juego.
   const [mirame, setMirame] = useState(() => {
     const d = ronda.pasos.find((p) => p.dibujo)?.dibujo
@@ -74,9 +84,24 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
         <span className="vl-nombre">
           <span aria-hidden="true">{juego.emoji}</span> {juego.nombre}
         </span>
+        {leccion && !viendo ? (
+          <button type="button" className="pr-repasar" onClick={() => setViendo('repaso')}>
+            📖 Aprender
+          </button>
+        ) : null}
       </div>
 
-      {mirame ? (
+      {viendo ? (
+        <Leccion
+          leccion={leccion}
+          chico={chico}
+          repaso={viendo === 'repaso'}
+          onListo={() => {
+            if (hijoId) marcarLeccion(hijoId, juego.id)
+            setViendo(null)
+          }}
+        />
+      ) : mirame ? (
         <Mirame
           d={mirame}
           onListo={() => {
@@ -98,6 +123,22 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
           {ronda.hoja ? <Hoja ronda={ronda} hechas={hechas} actual={paso.parte} /> : null}
           {paso.tipo === 'pinta' ? (
             <Pinta key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'color' ? (
+            <TallerColor key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'sesion' ? (
+            <Sesion
+              key={`${vez}-${i}`}
+              paso={paso}
+              juegoId={juego.id}
+              hijoId={hijoId}
+              primero={i === 0}
+              papa={ronda.papa}
+              onListo={siguiente}
+            />
+          ) : paso.tipo === 'melodia' ? (
+            <Melodia key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
+          ) : paso.tipo === 'experimento' ? (
+            <Experimento key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
           ) : paso.tipo === 'ritmo' ? (
             <Ritmo key={`${vez}-${i}`} paso={paso} onListo={siguiente} />
           ) : paso.tipo === 'camino' ? (
@@ -107,7 +148,13 @@ export default function JuegoCiencia({ juego, chico, hijoId, volverTexto, onSali
           ) : paso.tipo === 'orden' ? (
             <Orden key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
           ) : (
-            <Elegir key={`${vez}-${i}`} paso={paso} chico={chico} onListo={siguiente} />
+            <Elegir
+              key={`${vez}-${i}`}
+              paso={paso}
+              chico={chico}
+              onListo={siguiente}
+              onRepasar={leccion ? () => setViendo('repaso') : null}
+            />
           )}
         </>
       ) : (
@@ -389,7 +436,7 @@ function Hoja({ ronda, hechas, actual }) {
 }
 
 // ── elegir una: canastas, mapa, parejas, ¿qué harías?, arma el dibujo ────────
-function Elegir({ paso, chico, onListo }) {
+function Elegir({ paso, chico, onListo, onRepasar }) {
   const [malas, setMalas] = useState([])
   const [ok, setOk] = useState(false)
   useEffect(() => {
@@ -447,7 +494,14 @@ function Elegir({ paso, chico, onListo }) {
             texto="Mira por qué ahí no va. Prueba otra."
           />
         ) : (
-          <p className="vl-pista">{paso.pista ?? 'Todavía no. Prueba otra.'}</p>
+          <p className="vl-pista">
+            {paso.pista ?? 'Todavía no. Prueba otra.'}{' '}
+            {onRepasar ? (
+              <button type="button" className="pr-repasar en-pista" onClick={onRepasar}>
+                📖 Repasa la lección
+              </button>
+            ) : null}
+          </p>
         )
       ) : null}
       {malas.length && ok && paso.dibujo ? (
@@ -620,8 +674,25 @@ function ContornoGuia({ guia }) {
 }
 
 function Pinta({ paso, onListo }) {
+  // Técnicas de dibujo: primero el ejemplo hecho y los pasos, después la práctica.
+  const [mirando, setMirando] = useState(Boolean(paso.como?.length))
+  if (mirando) return <ComoSeHace paso={paso} onListo={() => setMirando(false)} />
+  return (
+    <Lienzo
+      paso={paso}
+      onListo={onListo}
+      onVerComo={paso.como?.length ? () => setMirando(true) : null}
+    />
+  )
+}
+
+const GROSOR = { fino: 4, medio: 10, grueso: 18 }
+
+function Lienzo({ paso, onListo, onVerComo }) {
   const lienzo = useRef(null)
-  const [color, setColor] = useState(COLORES[0])
+  const paleta = PALETAS[paso.paleta] ?? COLORES
+  const [color, setColor] = useState(paleta[paso.paleta === 'grises' ? 3 : 0])
+  const [grosor, setGrosor] = useState(paso.como ? 'fino' : 'medio')
   const [trazos, setTrazos] = useState(0)
   const ultimo = useRef(null)
   const punto = (e) => {
@@ -637,7 +708,7 @@ function Pinta({ paso, onListo }) {
     if (!ctx) return
     const p = punto(e)
     ctx.strokeStyle = color
-    ctx.lineWidth = 10
+    ctx.lineWidth = GROSOR[grosor]
     ctx.lineCap = 'round'
     ctx.beginPath()
     ctx.moveTo(...ultimo.current)
@@ -650,7 +721,16 @@ function Pinta({ paso, onListo }) {
     ctx?.clearRect(0, 0, lienzo.current.width, lienzo.current.height)
     setTrazos(0)
   }
-  const svg = GUIAS[paso.guia]
+  // Un toque sin arrastrar deja un punto (el puntillismo se hace así).
+  const puntito = (p) => {
+    const ctx = lienzo.current?.getContext?.('2d')
+    if (!ctx) return
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(p[0], p[1], GROSOR[grosor] / 2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  const svg = GUIAS[paso.guia] ?? GUIAS_TECNICA[paso.guia]
   return (
     <div className="vl-ordenar jc-pinta">
       <h3 className="vl-titulo">{paso.titulo}</h3>
@@ -676,6 +756,7 @@ function Pinta({ paso, onListo }) {
           aria-label="Lienzo para pintar"
           onPointerDown={(e) => {
             ultimo.current = punto(e)
+            puntito(ultimo.current)
             setTrazos((t) => t + 1)
           }}
           onPointerMove={pintar}
@@ -684,7 +765,7 @@ function Pinta({ paso, onListo }) {
         />
       </div>
       <div className="jc-colores" role="radiogroup" aria-label="Colores">
-        {COLORES.map((c) => (
+        {paleta.map((c) => (
           <button
             key={c}
             type="button"
@@ -697,7 +778,28 @@ function Pinta({ paso, onListo }) {
           />
         ))}
       </div>
+      {paso.como ? (
+        <div className="pr-grosor" role="radiogroup" aria-label="Grosor del trazo">
+          {Object.entries(GROSOR).map(([g, w]) => (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={grosor === g}
+              className={grosor === g ? 'sel' : ''}
+              onClick={() => setGrosor(g)}
+            >
+              <span style={{ width: w, height: w }} /> {g}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="botones">
+        {onVerComo ? (
+          <button type="button" className="sec" onClick={onVerComo}>
+            👀 Ver cómo
+          </button>
+        ) : null}
         <button type="button" className="sec" onClick={borrar}>
           🧽 Borrar
         </button>
