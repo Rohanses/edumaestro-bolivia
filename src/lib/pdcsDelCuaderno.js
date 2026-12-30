@@ -16,17 +16,59 @@
  *   · el cuaderno FIJA los que usa (los guarda en `eleccionesPDC`): uno nuevo
  *     ya no los mueve. Sólo se cambian desde el cuaderno;
  *   · «Mis PDC» sabe cuáles son, los marca y no deja borrarlos por fuera.
+ *
+ * DOS LÍNEAS DE TRABAJO (dueño, 30-12-2026: «un maestro puede entrar a realizar
+ * planes de clase quizá para sus colegas y otras personas, pero eso no se puede
+ * mezclar con los planes utilizados en el cuaderno pedagógico»). Hasta aquí
+ * todo lo que no era «para otro» contaba como del maestro, también los hechos
+ * de prueba o al azar, y el cuaderno tomaba solo el más nuevo. Ahora:
+ *   · el PDC para sus cursos se guarda marcado `destino: 'cuaderno'` y con la
+ *     unidad educativa del cuaderno (`unidad`); sólo esos entran solos, y sólo
+ *     a esa unidad (la «U.E. de Prueba» no se mezcla con la de verdad);
+ *   · uno sin marca (de antes, o hecho sin cuaderno) es «suelto»: el cuaderno
+ *     lo ofrece, nunca lo toma solo; al usarlo queda marcado;
+ *   · lo ya fijado en `eleccionesPDC` no se mueve.
  */
 
 export const DESTINO_OTRO = 'otro'
+export const DESTINO_CUADERNO = 'cuaderno'
 
 /** ¿Es un PDC hecho para otra persona u otro colegio? */
 export const esParaOtro = (pdc) => pdc?.formato_salida?.destino === DESTINO_OTRO
 
-/** El `formato_salida` con la marca de destino (o sin ella). */
-export function conDestino(formatoSalida, destino) {
-  const { destino: _antes, ...resto } = formatoSalida ?? {}
+/** ¿Lo hizo el maestro para su cuaderno? (marcado al guardarlo, 30-12-2026). */
+export const esParaCuaderno = (pdc) => pdc?.formato_salida?.destino === DESTINO_CUADERNO
+
+/** La unidad educativa del cuaderno para la que se hizo (o null si no dice). */
+export const unidadDelPDC = (pdc) => pdc?.formato_salida?.unidad ?? null
+
+/** Ni para el cuaderno ni para otro: de antes, de prueba o hecho sin cuaderno. */
+export const esSuelto = (pdc) => !esParaOtro(pdc) && !esParaCuaderno(pdc)
+
+/** ¿Entra solo al cuaderno de esta unidad? Uno sin unidad vale para cualquiera. */
+export function esDeEsteCuaderno(pdc, unidad) {
+  if (!esParaCuaderno(pdc)) return false
+  const suya = unidadDelPDC(pdc)
+  return !suya || !unidad || suya === unidad
+}
+
+/**
+ * Las dos líneas de «Mis PDC»: 'cuaderno' (marcado o fijado en el cuaderno) u
+ * 'otros' (para otra persona y sueltos).
+ */
+export const lineaDelPDC = (pdc, idsCuaderno = new Set()) =>
+  esParaCuaderno(pdc) || idsCuaderno.has(String(pdc?.id)) ? 'cuaderno' : 'otros'
+
+/**
+ * El `formato_salida` con la marca de destino. «mios» (la respuesta «Para mis
+ * cursos» de siempre) se guarda como 'cuaderno', con la unidad si se sabe.
+ * Sin destino, la marca que había se quita: queda suelto.
+ */
+export function conDestino(formatoSalida, destino, unidad = null) {
+  const { destino: _antes, unidad: _unidad, ...resto } = formatoSalida ?? {}
   if (destino === DESTINO_OTRO) return { ...resto, destino: DESTINO_OTRO }
+  if (destino === DESTINO_CUADERNO || destino === 'mios')
+    return { ...resto, destino: DESTINO_CUADERNO, ...(unidad ? { unidad } : {}) }
   return Object.keys(resto).length ? resto : null
 }
 
@@ -76,6 +118,6 @@ export function porFijar(planes = {}, elecciones = {}, vacio = () => false) {
  */
 export function masNuevoQueElFijado(fijado, sugerido) {
   if (!fijado?.id || !sugerido?.id || sugerido.id === fijado.id) return null
-  if (esParaOtro(sugerido) || sugerido.deParalelo) return null
+  if (!esParaCuaderno(sugerido) || sugerido.deParalelo) return null
   return String(sugerido.created_at ?? '') > String(fijado.created_at ?? '') ? sugerido : null
 }

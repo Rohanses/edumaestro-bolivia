@@ -72,8 +72,9 @@ export default function PreguntasPDC({
     cuerpo = (
       <div className="space-y-2.5">
         {[
-          { valor: 'mios', texto: '🏫 Para mis cursos', detalle: 'Tu cuaderno lo usa.' },
-          { valor: DESTINO_OTRO, texto: '👥 Para otra persona', detalle: 'No toca tu cuaderno.' },
+          // Dos líneas que no se mezclan (dueño, 30-12-2026; lib/pdcsDelCuaderno.js).
+          { valor: 'mios', texto: '📒 Para mi Cuaderno', detalle: 'Para mis cursos: de aquí salen mis notas y pruebas.' },
+          { valor: DESTINO_OTRO, texto: '👥 Para un colega, otro colegio o de prueba', detalle: 'Queda aparte: no entra a tu Cuaderno.' },
         ].map((o) => (
           <button
             key={o.valor}

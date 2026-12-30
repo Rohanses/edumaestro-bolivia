@@ -25,7 +25,7 @@ import { traducirError } from '../lib/traducirError.js'
 import { ICONOS } from '../components/iconosH.jsx'
 import { CabeceraAzul, Fila, Icono } from '../components/DisenoH.jsx'
 import { useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
-import { esParaOtro, idsDelCuaderno } from '../lib/pdcsDelCuaderno.js'
+import { conDestino, esParaCuaderno, idsDelCuaderno, lineaDelPDC } from '../lib/pdcsDelCuaderno.js'
 import { gradoLegible } from '../lib/chatBuho.js'
 
 const COLOR_NIVEL = {
@@ -70,7 +70,7 @@ export default function Historial() {
   // La hoja de todos los PDC: la recién elegida o la de la cuenta.
   const [hojaElegida, setHojaElegida] = useState(null)
   const hoja = hojaElegida ?? orientacionPreferida() ?? profile?.formato_pdc ?? null
-  const { pdcs, loading, fetchPDCs, deletePDC } = usePDC()
+  const { pdcs, loading, fetchPDCs, updatePDC, deletePDC } = usePDC()
   const navigate = useNavigate()
   const { toast, confirmar } = useToast()
   const abrirSiguientePDC = useAbrirSiguientePDC()
@@ -90,7 +90,31 @@ export default function Historial() {
   const cuadernoGuardado = useCuadernoGuardado(user?.id)
   const delCuaderno = useMemo(() => idsDelCuaderno(cuadernoGuardado), [cuadernoGuardado])
   const enCuaderno = (p) => delCuaderno.has(String(p?.id))
-  const [vista, setVista] = useState('mios')
+  // Dos líneas de trabajo que no se mezclan (dueño, 30-12-2026): lo del
+  // Cuaderno y lo hecho para colegas, otros colegios o de prueba.
+  const linea = (p) => lineaDelPDC(p, delCuaderno)
+  const [vista, setVista] = useState('cuaderno')
+  const [moviendoId, setMoviendoId] = useState(null)
+  const moverDeLinea = async (p, aCuaderno) => {
+    setMoviendoId(p.id)
+    try {
+      await updatePDC(p.id, {
+        formato_salida: conDestino(
+          p.formato_salida,
+          aCuaderno ? 'cuaderno' : '',
+          aCuaderno ? (cuadernoGuardado?.unidades?.activa ?? 'u1') : null,
+        ),
+      })
+      toast(aCuaderno ? 'Listo: pasó a Mi Cuaderno.' : 'Listo: quedó aparte, fuera de tu Cuaderno.', 'success')
+      setSeleccionadoId(p.id)
+      setVista(aCuaderno ? 'cuaderno' : 'otros')
+      setAbiertos(null)
+    } catch (e) {
+      toast(traducirError(e), 'error')
+    } finally {
+      setMoviendoId(null)
+    }
+  }
 
   // Descarga con feedback: generar el .docx tarda (carga diferida de `docx`),
   // así que el botón muestra un spinner y avisa si algo falla.
@@ -288,14 +312,18 @@ export default function Historial() {
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .includes(termino)
-  const cuantosParaOtros = pdcs.filter(esParaOtro).length
-  const verParaOtros = vista === 'otros' && cuantosParaOtros > 0
+  const cuantosCuaderno = pdcs.filter((p) => linea(p) === 'cuaderno').length
+  const cuantosOtros = pdcs.length - cuantosCuaderno
+  // Con una sola línea no hay nada que separar: se ve todo, sin pestañas.
+  const conLineas = cuantosCuaderno > 0 && cuantosOtros > 0
+  const lineaVista = conLineas ? vista : null
+  const enLaVista = (p) => !lineaVista || linea(p) === lineaVista
   const bloques = useMemo(
-    () => agruparPDCs(pdcs.filter((p) => esParaOtro(p) === verParaOtros && coincide(p))),
-    [pdcs, termino, verParaOtros], // eslint-disable-line react-hooks/exhaustive-deps
+    () => agruparPDCs(pdcs.filter((p) => enLaVista(p) && coincide(p))),
+    [pdcs, termino, lineaVista, delCuaderno], // eslint-disable-line react-hooks/exhaustive-deps
   )
   const seleccionado =
-    seleccionadoId ?? masReciente(pdcs.filter((p) => esParaOtro(p) === verParaOtros))?.id ?? null
+    seleccionadoId ?? masReciente(pdcs.filter(enLaVista))?.id ?? null
   const abiertosAhora = abiertos ?? new Set(bloques[0] ? [bloques[0].clave] : [])
   const alternarBloque = (clave) => {
     const nuevo = new Set(abiertosAhora)
@@ -450,23 +478,23 @@ export default function Historial() {
         />
       )}
 
-      {cuantosParaOtros > 0 && (
+      {conLineas && (
         <div className="flex gap-1.5" role="group" aria-label="Qué PDC ver">
           {[
-            { valor: 'mios', texto: `🏫 Mis cursos (${pdcs.length - cuantosParaOtros})` },
-            { valor: 'otros', texto: `👥 Para otros (${cuantosParaOtros})` },
+            { valor: 'cuaderno', texto: `📒 Mi Cuaderno (${cuantosCuaderno})` },
+            { valor: 'otros', texto: `👥 Colegas y pruebas (${cuantosOtros})` },
           ].map((o) => (
             <button
               key={o.valor}
               type="button"
-              aria-pressed={(o.valor === 'otros') === verParaOtros}
+              aria-pressed={o.valor === lineaVista}
               onClick={() => {
                 setVista(o.valor)
                 setSeleccionadoId(null)
                 setAbiertos(null)
               }}
               className={`flex-1 rounded-xl border-2 px-3 py-2 text-sm font-semibold ${
-                (o.valor === 'otros') === verParaOtros
+                o.valor === lineaVista
                   ? 'border-primary bg-primary text-white'
                   : 'border-border bg-card text-slate-700'
               }`}
@@ -654,6 +682,23 @@ export default function Historial() {
                                 pedagógico y está protegido: sólo se corrige desde el cuaderno (✏️
                                 Corregir). Aquí puedes descargarlo o clonarlo.
                               </p>
+                            )}
+                            {!enCuaderno(elegido) && (
+                              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                <span>
+                                  {esParaCuaderno(elegido)
+                                    ? '📒 Hecho para tu Cuaderno.'
+                                    : '👥 Aparte: no entra a tu Cuaderno.'}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={moviendoId === elegido.id}
+                                  onClick={() => moverDeLinea(elegido, !esParaCuaderno(elegido))}
+                                  className="rounded-lg border border-primary/40 px-2.5 py-1 font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
+                                >
+                                  {esParaCuaderno(elegido) ? 'Sacar de mi Cuaderno' : 'Pasar a mi Cuaderno'}
+                                </button>
+                              </div>
                             )}
                             {/* Si el mismo N° se guardó varias veces, se puede elegir la versión. */}
                             {(() => {

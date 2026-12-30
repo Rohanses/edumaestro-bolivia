@@ -143,6 +143,7 @@ import {
 } from '../lib/identidadPDC.js'
 import { necesidadesDelCuaderno, useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
 import { DESTINO_OTRO, conDestino, idsDelCuaderno, tieneCuaderno } from '../lib/pdcsDelCuaderno.js'
+import { nombreUnidad } from '../lib/unidadesCuaderno.js'
 import { paralelosDelGrado } from '../lib/neeCuaderno.js'
 import { PREFIJO_CUADERNO } from '../lib/cuadernoPaquete.js'
 import { documentosConElPdc } from '../lib/documentosVinculados.js'
@@ -453,6 +454,8 @@ export default function NuevoPDC() {
   // primero para quién es; sin respuesta, no se trae nada.
   const cuadernoGuardado = useCuadernoGuardado(profile?.id)
   const conCuaderno = tieneCuaderno(cuadernoGuardado)
+  // La unidad educativa que el maestro tiene abierta en su cuaderno.
+  const unidadDelCuaderno = conCuaderno ? (cuadernoGuardado?.unidades?.activa ?? 'u1') : null
   const paraMisCursos = datos.destino === 'mios'
   const cuadernoParaEste = paraMisCursos ? cuadernoGuardado : null
   const necesidadesCuaderno = necesidadesDelCuaderno(cuadernoParaEste, {
@@ -1052,7 +1055,8 @@ export default function NuevoPDC() {
       // Sin esto el historial re-descargaba SIEMPRE la tabla de siempre, aunque
       // el maestro hubiera elegido otra en la vista previa.
       // Con la marca «para otra persona u otro colegio»: el cuaderno no lo toma.
-      formato_salida: conDestino(formatoParaGuardar(formato), datos.destino),
+      // Con su unidad educativa: el cuaderno de otra unidad (la de prueba) no lo toma.
+      formato_salida: conDestino(formatoParaGuardar(formato), datos.destino, unidadDelCuaderno),
     }
   }
 
@@ -1833,13 +1837,13 @@ export default function NuevoPDC() {
                     {[
                       {
                         valor: 'mios',
-                        titulo: '🏫 Para mis cursos',
-                        detalle: 'Puedes traer las adaptaciones de tu lista y tu cuaderno lo usa.',
+                        titulo: '📒 Para mi Cuaderno',
+                        detalle: `Para mis cursos de ${nombreUnidad(cuadernoGuardado)}. De aquí salen tus notas y pruebas.`,
                       },
                       {
                         valor: DESTINO_OTRO,
-                        titulo: '👥 Para otra persona u otro colegio',
-                        detalle: 'No trae nada de tu cuaderno y no cambia tus planes.',
+                        titulo: '👥 Para un colega, otro colegio o de prueba',
+                        detalle: 'Queda aparte: no entra a tu Cuaderno ni trae tu lista.',
                       },
                     ].map((o) => (
                       <button
