@@ -90,6 +90,18 @@ import { diasDeJuego, useProgresoJuegos } from '../lib/juegosFamilia/progresoHij
 import { MATERIAS, totalMonedas } from '../lib/juegosFamilia/escalera.js'
 import { usePantallaFamilia } from '../lib/historialFamilia.js'
 import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
+import BuhoDice from '../components/familia/BuhoDice.jsx'
+
+/** La espera con el búho: antes era un «Cargando…» gris y suelto. */
+function Esperando() {
+  return (
+    <div className="mx-auto max-w-sm py-8" role="status">
+      <BuhoDice titulo="Un momentito" tam="grande">
+        Estoy buscando tus cosas…
+      </BuhoDice>
+    </div>
+  )
+}
 
 /**
  * El Espacio familia (ver lib/familia.js). Pensado para el celular del papá o
@@ -192,7 +204,7 @@ export default function Familia() {
   if (loading)
     return (
       <Pantalla>
-        <p className="py-10 text-center text-slate-500">Cargando…</p>
+        <Esperando />
       </Pantalla>
     )
   if (!user) return <Navigate to="/familia/entrar" replace />
@@ -547,7 +559,7 @@ export default function Familia() {
       amplio={vista === 'inicio' || vista === 'avance' || vista === 'papas'}
     >
       {error ? <p className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p> : null}
-      {hijos === null ? <p className="py-10 text-center text-slate-500">Cargando…</p> : null}
+      {hijos === null ? <Esperando /> : null}
 
       {hijos && vista === 'agregar' ? (
         <ComoAgregar
@@ -733,9 +745,11 @@ function ActividadPendiente({ id, onVolver }) {
   return (
     <Pantalla>
       <div className="rounded-2xl bg-card p-5 text-center shadow-sm">
-        <p className="text-slate-600">
-          {fallo ? 'No se pudo cargar la actividad. Revisa tu conexión.' : 'Cargando…'}
-        </p>
+        <BuhoDice titulo={fallo ? 'Uy, no llegó' : 'Un momentito'} tono={fallo ? 'mal' : ''}>
+          {fallo
+            ? 'No se pudo cargar la actividad. Revisa tu conexión.'
+            : 'Estoy trayendo la actividad…'}
+        </BuhoDice>
         <div className="mt-4 flex justify-center gap-2">
           {fallo ? (
             <Button

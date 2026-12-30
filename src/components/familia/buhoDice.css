@@ -1,0 +1,89 @@
+/* El búho que explica: acabado «arcilla» de la maqueta 30-12-2026. Colores
+   fijos con !important porque el estilo gamer de CHISPAS pinta textos y
+   fondos; sólo anima transform y opacity, para que no trabe un Android medio. */
+.buho-dice {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin: 8px 0;
+  color: #241a4d !important;
+  text-align: left;
+}
+.buho-dice .bd-buho {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px rgba(91, 63, 214, 0.25));
+  animation: bd-flota 3s ease-in-out infinite;
+}
+.buho-dice.bd-chico .bd-buho {
+  width: 52px;
+  height: 52px;
+}
+.buho-dice.bd-grande .bd-buho {
+  width: 104px;
+  height: 104px;
+}
+.buho-dice .bd-globo {
+  flex: 1;
+  min-width: 0;
+  background: #fff !important;
+  border-radius: 22px 22px 22px 6px;
+  box-shadow: 0 3px 0 #d9d0f5;
+  padding: 10px 14px;
+  animation: bd-entra 0.4s ease-out both;
+}
+.buho-dice.bd-mal .bd-globo {
+  box-shadow: 0 3px 0 #f3c2a4;
+}
+.buho-dice .bd-titulo {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #5b3fd6 !important;
+}
+.buho-dice .bd-texto {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #241a4d !important;
+}
+.buho-dice.bd-medio .bd-texto,
+.buho-dice.bd-grande .bd-texto {
+  font-family: var(--display, 'Fredoka', 'Nunito', system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+.buho-dice .bd-texto p {
+  margin: 0;
+}
+@keyframes bd-flota {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bd-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buho-dice .bd-buho,
+  .buho-dice .bd-globo {
+    animation: none;
+  }
+}
+/* La pista de los juegos ya no es una franja amarilla: la dice el búho. */
+.juegos-familia .buho-dice.pista {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  gap: 6px;
+}
+/* Dentro de la tarjeta blanca del error, el globo se tiñe para que se vea. */
+.explica .buho-dice .bd-globo {
+  background: #f4f0ff !important;
+}

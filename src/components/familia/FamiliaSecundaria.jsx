@@ -81,6 +81,8 @@ import { sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import './familiaSecundaria.css'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
+import BuhoSaluda from './BuhoSaluda.jsx'
+import BuhoDice from './BuhoDice.jsx'
 import { libreEnReto, salirDelReto } from '../../lib/juegosFamilia/retoVacaciones.js'
 import JuegoCiencia from './JuegoCiencia.jsx'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
@@ -192,7 +194,9 @@ export default function FamiliaSecundaria({
   if (!prog) {
     return (
       <Marco titulo={`Espacio de ${hijo.apodo}`} subtitulo={cursoDelHijo(hijo)}>
-        <p className="py-10 text-center text-slate-500">Cargando…</p>
+        <BuhoDice titulo="Un momentito" tam="grande">
+          Estoy buscando sus capacidades…
+        </BuhoDice>
       </Marco>
     )
   }
@@ -237,8 +241,23 @@ export default function FamiliaSecundaria({
   const inicio = () => setPantalla({ tipo: 'inicio' })
   const aCartilla = () => setPantalla({ tipo: 'cartilla' })
   // El reto de 6.° de Primaria no lleva cartilla: su curso sigue siendo 6.°.
+  const alTema = (vista) => {
+    salirDelReto()
+    setRetoAbierto(false)
+    setVistaCartilla(vista)
+    aCartilla()
+  }
   const botonCartilla = hijo.puente ? null : (
     <>
+      {/* El mismo búho que saluda en Primaria: en Secundaria pregunta qué
+          materia tocó y abre la cartilla en esa materia (30-12-2026). */}
+      <BuhoSaluda
+        hijo={hijo}
+        hoy={hoy}
+        onMateria={(area) => alTema({ area })}
+        onCartilla={() => alTema(null)}
+        onSeguir={(x) => alTema({ area: x.area, tri: x.tri, abierto: x.tema.n })}
+      />
       <TarjetaRetoVacaciones
         hijo={hijo}
         hoy={hoy}
@@ -1393,9 +1412,9 @@ function Juego({
           <CuadernoCuentas key={`cc-${j.i}`} />
         ) : null}
         {j.conPista && !j.marca ? (
-          <div className="pista">
-            💡 <span>{j.intentos ? `${j.porque || e.pista} Intenta otra vez.` : e.pista}</span>
-          </div>
+          <BuhoDice titulo="Una pista" tam="chico" className="pista">
+            {j.intentos ? `${j.porque || e.pista} Intenta otra vez.` : e.pista}
+          </BuhoDice>
         ) : null}
         <div className="opciones largas">
           {e.ops.map((o) => {
