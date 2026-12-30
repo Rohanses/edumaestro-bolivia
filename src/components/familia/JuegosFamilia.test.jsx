@@ -622,6 +622,9 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('2.º trimestre'))
     fireEvent.click(boton('Animales, materia y calor'))
     fireEvent.click(boton('¿Tiene huesos?'))
+    // La primera vez sale «Mírame primero» con el búho; se puede saltar.
+    expect(document.querySelector('.mirame').textContent).toContain('Mírame primero')
+    fireEvent.click(boton('Saltar'))
     expect(document.querySelector('.vl-consigna').textContent).toContain('columna')
     // Responde bien cada tarjeta: la buena es el grupo donde está escrita.
     const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
@@ -644,6 +647,40 @@ describe('Mi cartilla (19-12-2026)', () => {
     expect(document.querySelector('.vl-fin').textContent).toContain('6 de 6 a la primera')
     fireEvent.click(boton('A la cartilla'))
     expect(document.querySelector('.ca-juego.hecho').textContent).toContain('¿Tiene huesos?')
+  })
+
+  it('canastas: al fallar el búho muestra la tabla «¿va aquí?» y la tarjeta vuelve al final', async () => {
+    localStorage.setItem('familia-mirame:h1:huesos-3', '1')
+    await montar(undefined, null, { ...hijo, grado: 3 })
+    fireEvent.click(boton('Mi cartilla'))
+    fireEvent.click(boton('Naturales'))
+    fireEvent.click(boton('2.º trimestre'))
+    fireEvent.click(boton('Animales, materia y calor'))
+    fireEvent.click(boton('¿Tiene huesos?'))
+    expect(document.querySelector('.mirame')).toBeNull()
+    const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
+    const grupo = new Map(
+      tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
+    )
+    // Busca una pregunta de tarjeta (no al revés) y falla a propósito.
+    for (let k = 0; k < 6 && !document.querySelector('.jc-tarjeta span:last-child'); k++) {
+      const g = /«(.+)»/.exec(document.querySelector('.vl-dato').textContent)[1]
+      const ops = [...document.querySelectorAll('.vl-parte')].map((b) => b.textContent)
+      const enGrupo = new Map(tarjetasDe(juegoCiencia('huesos-3')))
+      fireEvent.click(boton(ops.find((o) => enGrupo.get(o) === g)))
+      fireEvent.click(boton('¡Muy bien! Siguiente ›'))
+    }
+    const antes = document.querySelectorAll('.jc-avance span').length
+    const buena = grupo.get(document.querySelector('.jc-tarjeta span:last-child').textContent)
+    const mala = [...document.querySelectorAll('.vl-parte')].find((b) => b.textContent !== buena)
+    fireEvent.click(mala)
+    expect(document.querySelector('.explica-dibujo .ed-tabla').textContent).toContain(
+      `¿Va en «${mala.textContent}»?✗ No`,
+    )
+    fireEvent.click(boton(buena))
+    expect(document.querySelector('.explica-dibujo.ok').textContent).toContain('vuelve al final')
+    fireEvent.click(boton('¡Muy bien! Siguiente ›'))
+    expect(document.querySelectorAll('.jc-avance span').length).toBe(antes + 1)
   })
 
   it('Sociales: los temas con mapas abren el rincón del explorador y la lectura en familia no tiene juego', async () => {

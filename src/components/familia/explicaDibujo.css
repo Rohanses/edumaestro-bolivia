@@ -1,0 +1,266 @@
+/* Explicación con dibujo: liviano (SVG en línea), anima sólo transform y opacity. */
+.explica-dibujo,
+.mirame {
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: inset 0 -4px 0 #d9d0f5;
+  padding: 12px 14px;
+  color: #241a4d !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+.explica-dibujo.mal {
+  box-shadow: inset 0 -4px 0 #f3c2a4;
+}
+.ed-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ed-cabeza img {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  object-fit: contain;
+}
+.ed-cabeza p {
+  margin: 0;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.ed-cabeza small {
+  display: block;
+  font-weight: 800;
+  color: #5b3fd6;
+  font-size: 13px;
+}
+.ed-flota {
+  animation: ed-flota 3s ease-in-out infinite;
+}
+@keyframes ed-flota {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.ed-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  align-self: center;
+}
+.ed-svg.chico {
+  width: 128px;
+}
+.ed-eje {
+  stroke: #5a4e86;
+  stroke-width: 2.5;
+}
+.ed-num {
+  fill: #241a4d;
+  font-size: 14px;
+  font-weight: 800;
+}
+.ed-arco {
+  fill: none;
+  stroke: #e0892b;
+  stroke-width: 3;
+}
+.ed-arco.diez {
+  stroke: #5b3fd6;
+}
+.ed-mas {
+  fill: #c76a10;
+  font-size: 13px;
+  font-weight: 800;
+}
+.ed-salto,
+.ed-billete,
+.ed-pintada,
+.mi-cuadro {
+  animation: ed-entra 0.45s ease-out both;
+}
+@keyframes ed-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ed-desde {
+  fill: #e0892b;
+}
+.ed-hasta {
+  fill: #2f9e64;
+}
+.ed-billetes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ed-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+}
+.ed-billete {
+  background: var(--c);
+  color: #fff !important;
+  font-weight: 800;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.ed-billete.moneda {
+  border-radius: 999px;
+  padding: 8px 10px;
+}
+.ed-vacio {
+  color: #8a80aa;
+  font-weight: 700;
+  border: 2px dashed #d9d0f5;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.ed-cuenta {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.ed-cuenta b {
+  color: #5a4e86;
+}
+.ed-cuenta b.justo {
+  color: #2f9e64;
+}
+.ed-torta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ed-pintada {
+  fill: #e0892b;
+  stroke: #fff;
+  stroke-width: 2;
+}
+.ed-blanca {
+  fill: #fbeee2;
+  stroke: #e0892b;
+  stroke-width: 2;
+}
+.ed-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.ed-frac span:first-child {
+  border-bottom: 3px solid #241a4d;
+  padding: 0 6px;
+  color: #c76a10;
+}
+.ed-nota {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  color: #5a4e86;
+}
+.ed-canasta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ed-tarjeta {
+  align-self: center;
+  background: #fff1c9;
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: inset 0 -3px 0 #ecd58c;
+}
+.ed-tabla {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  width: 100%;
+  font-size: 15px;
+}
+.ed-tabla th,
+.ed-tabla td {
+  text-align: left;
+  padding: 6px 8px;
+  background: #f4f0ff;
+}
+.ed-tabla th {
+  border-radius: 10px 0 0 10px;
+  font-weight: 800;
+}
+.ed-tabla td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.ed-tabla tr.si td,
+.ed-tabla tr.si th {
+  background: #dff5e8;
+}
+.ed-tabla tr.no td,
+.ed-tabla tr.no th {
+  background: #fde7dc;
+}
+.ed-ej {
+  font-size: 13px;
+  color: #5a4e86;
+}
+.mi-puntos {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.mi-puntos span {
+  width: 28px;
+  height: 6px;
+  border-radius: 99px;
+  background: #e4ddfa;
+}
+.mi-puntos span.hecho {
+  background: #5b3fd6;
+}
+.mi-botones {
+  display: flex;
+  gap: 10px;
+}
+.mirame .mi-ir,
+.mirame .mi-sec {
+  flex: 1;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.mirame .mi-ir {
+  background: #5b3fd6 !important;
+  color: #fff !important;
+  box-shadow: inset 0 -4px 0 #4528b8;
+}
+.mirame .mi-sec {
+  background: #ece4ff !important;
+  color: #4528b8 !important;
+  box-shadow: inset 0 -4px 0 #cdbff5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-flota,
+  .ed-salto,
+  .ed-billete,
+  .ed-pintada,
+  .mi-cuadro {
+    animation: none;
+  }
+}

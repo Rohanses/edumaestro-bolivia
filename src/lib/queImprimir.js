@@ -23,7 +23,7 @@ export const PARTES = [
     porDefecto: true,
   },
   // En el Excel la autoevaluación es una columna del registro: la hoja aparte es del PDF.
-  { clave: 'conAutoevaluacion', grupo: 'cuaderno', etiqueta: 'Registro de autoevaluación', porDefecto: true, soloPdf: true },
+  { clave: 'conAutoevaluacion', grupo: 'cuaderno', etiqueta: 'Autoevaluación (en la misma hoja del registro)', porDefecto: true, soloPdf: true },
   { clave: 'conCentralizador', grupo: 'cuaderno', etiqueta: 'Centralizador de los trimestres', porDefecto: true },
   { clave: 'conAvance', grupo: 'cuaderno', etiqueta: 'Avance de contenidos', porDefecto: true, conPdc: true },
   {

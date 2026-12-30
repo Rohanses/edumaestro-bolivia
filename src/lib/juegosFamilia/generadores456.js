@@ -8,6 +8,22 @@ import { DEPORTES, PUESTOS_FERIA, TRANSPORTE, VERDURAS, etiquetas } from './cosa
 import { ayudaPorcentaje, caminoDe, erroresPorcentaje } from './porcentajes.js'
 import { billeteBo, monedaBo } from './dinero.js'
 import { cuerpo3d, poligono3d } from './figuras3d.js'
+import {
+  AMBIENTES,
+  COMPRAS,
+  ENVASES,
+  FRIOS,
+  JARRAS,
+  PAREJAS,
+  PESADOS,
+  POR_KILO,
+  REBAJAS,
+  REDONDAS,
+  REPARTOS,
+  TERRENOS,
+  VIAJES,
+  contexto,
+} from './contextos.js'
 
 // ── utilidades ────────────────────────────────────────────────────────────────
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a))
@@ -293,25 +309,32 @@ export const GEN_456 = {
     L() {
       const caja = rnd(12, 24),
         cajas = rnd(12, 19),
-        t = caja * cajas
+        t = caja * cajas,
+        e = contexto(ENVASES),
+        // «Una caja» → «cajas»; «Un cajón» → «cajones»; «Un racimo» → «racimos».
+        envase = e.caja.replace(/^Una? /, ''),
+        envases = envase.endsWith('n') ? `${envase.replace('ó', 'o')}es` : `${envase}s`,
+        pregunta = `${e.caja} trae ${caja} ${e.trae}. ¿Cuántos hay en ${cajas} ${envases}?`
       if (Math.random() < 0.5)
         return {
-          pregunta: `Una caja trae ${caja} huevos. ¿Cuántos huevos hay en ${cajas} cajas?`,
-          visual: `<div class="visual">${emojis('📦', 3)}<span>…</span></div>`,
+          pregunta,
+          visual: `<div class="visual">${emojis(e.emoji, 3)}<span>…</span></div>`,
           correcta: t,
           ops: opciones(t, [caja + cajas, t + caja, t - 10, t + 10]),
           pista: `Separa: ${caja} × 10 y ${caja} × ${cajas - 10}, y suma los dos.`,
-          hablar: `Una caja trae ${caja} huevos. ¿Cuántos huevos hay en ${cajas} cajas?`,
+          hablar: pregunta,
         }
       const b = rnd(4, 9),
         c = rnd(21, 99),
-        p = b * c
+        p = b * c,
+        [que, entre, cada] = contexto(REPARTOS),
+        reparto = `Se reparten ${p} ${que} en ${b} ${entre} por igual. ¿Cuántos recibe ${cada}?`
       return {
-        pregunta: `Se reparten ${p} cuadernos en ${b} cursos por igual. ¿Cuántos recibe cada curso?`,
+        pregunta: reparto,
         correcta: c,
         ops: opciones(c, [c + 1, c - 1, c + 10, p - b]),
         pista: `Comprueba con una multiplicación: ${b} × tu respuesta = ${p}.`,
-        hablar: `Se reparten ${p} cuadernos en ${b} cursos por igual. ¿Cuántos recibe cada curso?`,
+        hablar: reparto,
       }
     },
   },
@@ -504,21 +527,23 @@ export const GEN_456 = {
     L() {
       const kg = rnd(1, 4),
         g = pick([100, 200, 250, 500, 750])
-      const t = kg * 1000 + g
+      const t = kg * 1000 + g,
+        pe = contexto(PESADOS)
       if (Math.random() < 0.5)
         return {
-          pregunta: `En la balanza hay ${kg} kg y ${g} g de papa. ¿Cuántos gramos son?`,
-          visual: `<div class="visual grande">⚖️🥔</div>`,
+          pregunta: `En la balanza hay ${kg} kg y ${g} g de ${pe.que}. ¿Cuántos gramos son?`,
+          visual: `<div class="visual grande">⚖️${pe.emoji}</div>`,
           correcta: `${t} g`,
           ops: opciones(`${t} g`, [`${kg + g} g`, `${kg * 100 + g} g`, `${t + 1000} g`]),
           pista: '1 kg son 1000 g. Suma los gramos que sobran.',
-          hablar: `En la balanza hay ${kg} kilos y ${g} gramos de papa. ¿Cuántos gramos son?`,
+          hablar: `En la balanza hay ${kg} kilos y ${g} gramos de ${pe.que}. ¿Cuántos gramos son?`,
         }
       const ml = pick([250, 500]),
         L = rnd(1, 4),
-        v = (L * 1000) / ml
+        v = (L * 1000) / ml,
+        ja = contexto(JARRAS)
       return {
-        pregunta: `¿Cuántos vasos de ${ml} mL se llenan con una jarra de ${L} L?`,
+        pregunta: `¿Cuántos vasos de ${ml} mL se llenan con ${ja} de ${L} L?`,
         visual: `<div class="visual grande">🫙➡️${emojis('🥛', 3)}</div>`,
         correcta: v,
         ops: opciones(v, [v + 1, v - 1, v * 2, L]),
@@ -706,14 +731,15 @@ export const GEN_456 = {
         q = rnd(4, 12),
         m = rnd(2, 4),
         pago = Math.ceil((p * n + q * m) / 10) * 10 + pick([0, 10, 20])
-      const vuelto = pago - (p * n + q * m)
+      const vuelto = pago - (p * n + q * m),
+        [c1, c2, e1, e2] = contexto(COMPRAS)
       return {
-        pregunta: `Compras ${n} cuadernos de ${p} Bs. y ${m} libros de ${q} Bs. Pagas con ${pago} Bs. ¿Cuánto te dan de cambio?`,
-        visual: `<div class="visual">${emojis('📒', Math.min(n, 4))}${emojis('📕', Math.min(m, 3))}</div>`,
+        pregunta: `Compras ${n} ${c1} de ${p} Bs. y ${m} ${c2} de ${q} Bs. Pagas con ${pago} Bs. ¿Cuánto te dan de cambio?`,
+        visual: `<div class="visual">${emojis(e1, Math.min(n, 4))}${emojis(e2, Math.min(m, 3))}</div>`,
         correcta: vuelto,
         ops: opciones(vuelto, [p * n + q * m, pago - p - q, vuelto + 10, vuelto + p]),
         pista: `Primero ${n} × ${p} y ${m} × ${q}, súmalos, y eso réstalo de ${pago}.`,
-        hablar: `Compras ${n} cuadernos de ${p} bolivianos y ${m} libros de ${q}. Pagas con ${pago}. ¿Cuánto te dan de cambio?`,
+        hablar: `Compras ${n} ${c1} de ${p} bolivianos y ${m} ${c2} de ${q}. Pagas con ${pago}. ¿Cuánto te dan de cambio?`,
       }
     },
   },
@@ -773,22 +799,24 @@ export const GEN_456 = {
         [5, 2],
       ])
       const a = rnd(1, b - 1),
-        c = rnd(1, d - 1)
+        c = rnd(1, d - 1),
+        red = contexto(REDONDAS)
       const n = a * d - c * b,
         m = b * d
       if (n <= 0) {
         // Si sale negativo, que quede como suma de lo que comió la familia.
-        const s = a * d + c * b
+        const s = a * d + c * b,
+          [n1, n2] = contexto(PAREJAS)
         return {
-          pregunta: `Del queque, papá comió ${frac(a, b)} y mamá ${frac(c, d)}. ¿Qué parte comieron entre los dos?`,
+          pregunta: `${mayus(red.de)}, ${n1} comió ${frac(a, b)} y ${n2} ${frac(c, d)}. ¿Qué parte comieron entre los dos?`,
           correcta: reducir(s, m),
           ops: opciones(reducir(s, m), [`${a + c}/${b + d}`, `${a + c}/${m}`, `${s + 1}/${m}`]),
           pista: `Pasa las dos a ${m} partes y suma.`,
-          hablar: 'Qué parte del queque comieron entre los dos',
+          hablar: `Qué parte ${red.de} comieron entre los dos`,
         }
       }
       return {
-        pregunta: `Había ${frac(a, b)} de queque y comieron ${frac(c, d)}. ¿Cuánto queda?`,
+        pregunta: `Había ${frac(a, b)} ${red.de} y comieron ${frac(c, d)}. ¿Cuánto queda?`,
         visual: `<div class="visual grande">🍰</div>`,
         correcta: reducir(n, m),
         ops: opciones(reducir(n, m), [
@@ -797,7 +825,7 @@ export const GEN_456 = {
           `${n + 1}/${m}`,
         ]),
         pista: `Pasa las dos fracciones a ${m} partes y resta arriba.`,
-        hablar: `Había ${a} de ${b} de queque y comieron ${c} de ${d}. ¿Cuánto queda?`,
+        hablar: `Había ${a} de ${b} ${red.de} y comieron ${c} de ${d}. ¿Cuánto queda?`,
       }
     },
   },
@@ -947,9 +975,10 @@ export const GEN_456 = {
           hablar: `${m} metros y ${cm} centímetros, ¿cuántos centímetros son?`,
         }
       const g = rnd(1, 4) * 250
-      const kg = rnd(1, 5)
+      const kg = rnd(1, 5),
+        pe2 = contexto(PESADOS)
       return {
-        pregunta: `Una bolsa pesa ${kg} kg y otra ${g} g. ¿Cuántos gramos pesan juntas?`,
+        pregunta: `Una bolsa de ${pe2.que} pesa ${kg} kg y otra ${g} g. ¿Cuántos gramos pesan juntas?`,
         visual: `<div class="visual grande">🛍️🛍️</div>`,
         correcta: `${kg * 1000 + g} g`,
         ops: opciones(`${kg * 1000 + g} g`, [
@@ -1095,11 +1124,12 @@ export const GEN_456 = {
     },
     L() {
       const kg = pick([1.5, 2.5, 0.5, 3.5]),
-        p = rnd(4, 12)
+        p = rnd(4, 12),
+        pk = contexto(POR_KILO)
       if (Math.random() < 0.5)
         return {
-          pregunta: `El kilo de carne cuesta ${p * 5} Bs. ¿Cuánto cuestan ${coma(kg)} kg?`,
-          visual: `<div class="visual grande">🥩⚖️</div>`,
+          pregunta: `El kilo de ${pk.que} cuesta ${p * 5} Bs. ¿Cuánto cuestan ${coma(kg)} kg?`,
+          visual: `<div class="visual grande">${pk.emoji}⚖️</div>`,
           correcta: bs(kg * p * 5),
           ops: opciones(bs(kg * p * 5), [
             bs(p * 5 + kg),
@@ -1107,12 +1137,13 @@ export const GEN_456 = {
             bs(kg * p * 5 + 5),
           ]),
           pista: `Medio kilo es la mitad del precio. Suma los kilos enteros y la mitad.`,
-          hablar: `El kilo de carne cuesta ${p * 5} bolivianos. ¿Cuánto cuestan ${coma(kg)} kilos?`,
+          hablar: `El kilo de ${pk.que} cuesta ${p * 5} bolivianos. ¿Cuánto cuestan ${coma(kg)} kilos?`,
         }
       const precio = rnd(4, 20) * 10,
-        pc = pick([10, 20, 25, 50])
+        pc = pick([10, 20, 25, 50]),
+        rebaja = contexto(REBAJAS)
       return {
-        pregunta: `Una mochila cuesta ${precio} Bs. y tiene ${pc} % de descuento. ¿Cuánto pagas?`,
+        pregunta: `${rebaja} cuesta ${precio} Bs. y tiene ${pc} % de descuento. ¿Cuánto pagas?`,
         visual: `<div class="visual grande">🎒🏷️</div>`,
         correcta: bs(precio - (precio * pc) / 100),
         ops: opciones(bs(precio - (precio * pc) / 100), [
@@ -1124,7 +1155,7 @@ export const GEN_456 = {
         pista: `${caminoDe(pc, precio)} Ese es el descuento: réstalo del precio.`,
         ...ayudaPorcentaje(pc, precio, 'descuento'),
         errores: erroresPorcentaje(pc, precio, 'descuento', bs),
-        hablar: `Una mochila cuesta ${precio} bolivianos con ${pc} por ciento de descuento. ¿Cuánto pagas?`,
+        hablar: `${rebaja} cuesta ${precio} bolivianos con ${pc} por ciento de descuento. ¿Cuánto pagas?`,
       }
     },
   },
@@ -1152,7 +1183,7 @@ export const GEN_456 = {
         sube = Math.random() < 0.5
       const f = sube ? t + c : t - c
       return {
-        pregunta: `En Oruro, a la madrugada hacía ${ent(t)} °C. La temperatura ${sube ? 'subió' : 'bajó'} ${c} grados. ¿Cuánto hace ahora?`,
+        pregunta: `En ${contexto(FRIOS)}, a la madrugada hacía ${ent(t)} °C. La temperatura ${sube ? 'subió' : 'bajó'} ${c} grados. ¿Cuánto hace ahora?`,
         visual: termometro(t, [f]),
         correcta: `${ent(f)} °C`,
         ops: opciones(`${ent(f)} °C`, [
@@ -1206,23 +1237,24 @@ export const GEN_456 = {
     },
     P() {
       const w = rnd(3, 12),
-        h = rnd(2, 9)
+        h = rnd(2, 9),
+        amb = contexto(AMBIENTES)
       if (Math.random() < 0.5)
         return {
-          pregunta: `Un terreno rectangular mide ${w} m por ${h} m. ¿Cuántos metros de alambre se necesitan para rodearlo?`,
+          pregunta: `${contexto(TERRENOS)} es un rectángulo de ${w} m por ${h} m. ¿Cuántos metros de alambre se necesitan para rodearlo?`,
           visual: `<div class="visual grande">🏡</div>`,
           correcta: `${2 * (w + h)} m`,
           ops: opciones(`${2 * (w + h)} m`, [`${w * h} m`, `${w + h} m`, `${2 * (w + h) + 2} m`]),
           pista: 'El perímetro es la vuelta completa: suma los 4 lados.',
-          hablar: `Un terreno mide ${w} por ${h} metros. ¿Cuánto alambre para rodearlo?`,
+          hablar: `Un rectángulo de ${w} por ${h} metros. ¿Cuánto alambre para rodearlo?`,
         }
       return {
-        pregunta: `Un cuarto mide ${w} m por ${h} m. ¿Cuántos metros cuadrados de piso tiene?`,
+        pregunta: `${amb} mide ${w} m por ${h} m. ¿Cuántos metros cuadrados de piso tiene?`,
         visual: `<div class="visual grande">🛏️</div>`,
         correcta: `${w * h} m²`,
         ops: opciones(`${w * h} m²`, [`${2 * (w + h)} m²`, `${w + h} m²`, `${w * h + w} m²`]),
         pista: 'El área de un rectángulo es largo × ancho.',
-        hablar: `Un cuarto mide ${w} por ${h} metros. ¿Cuántos metros cuadrados tiene?`,
+        hablar: `${amb} mide ${w} por ${h} metros. ¿Cuántos metros cuadrados tiene?`,
       }
     },
     L() {
@@ -1328,9 +1360,10 @@ export const GEN_456 = {
             'Para pasar de g a kg divide entre 1000: corre la coma tres lugares a la izquierda.',
           hablar: `${g} gramos son cuántos kilos`,
         }
-      const min = rnd(70, 200)
+      const vi = contexto(VIAJES),
+        min = Math.max(70, rnd(vi.min[0], vi.min[1]))
       return {
-        pregunta: `El viaje de La Paz a Oruro dura ${min} minutos. ¿Cuántas horas y minutos son?`,
+        pregunta: `El viaje de ${vi.de} a ${vi.a} dura ${min} minutos. ¿Cuántas horas y minutos son?`,
         visual: `<div class="visual grande">🚌⏱️</div>`,
         correcta: `${Math.floor(min / 60)} h ${min % 60} min`,
         ops: opciones(`${Math.floor(min / 60)} h ${min % 60} min`, [

@@ -11,6 +11,15 @@
  */
 export const NOVEDADES_CHISPA = [
   {
+    id: '2026-12-30',
+    titulo: 'Nuevo: el Reto de vacaciones 🦉',
+    puntos: [
+      '20 días de 10 minutos, del lunes 4 al viernes 29 de enero.',
+      'Repasa el curso que terminó y la última semana adelanta el siguiente.',
+      'Con 15 días gana su diploma. Gratis para todas las familias.',
+    ],
+  },
+  {
     id: '2026-12-17b',
     titulo: 'Ahora nos llamamos CHISPAS ✨',
     puntos: [

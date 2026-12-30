@@ -551,3 +551,31 @@ export async function revisarPagoFamilia(id, aprobar) {
   })
   if (error) throw error
 }
+
+/**
+ * /admin → Recuperar: maestros que dejaron la app, cada uno con su motivo
+ * (migración 2026-12-29-recuperar-maestros.sql). `faltaMigracion` deja que la
+ * pestaña lo diga en vez de mostrar una lista vacía engañosa.
+ */
+export async function fetchRecuperarMaestros(incluirContactados = false) {
+  await authReady
+  const { data, error } = await supabase.rpc('admin_recuperar_maestros', {
+    p_incluir_contactados: incluirContactados,
+  })
+  if (error) {
+    const falta = error.code === 'PGRST202' || error.code === '42883' || error.code === '42P01'
+    return { filas: [], faltaMigracion: falta, error: falta ? null : error.message }
+  }
+  return { filas: data ?? [], faltaMigracion: false, error: null }
+}
+
+/** «Ya le escribí» o, con `deshacer`, quita la última marca. */
+export async function marcarContactado(userId, motivo, deshacer = false) {
+  await authReady
+  const { error } = await supabase.rpc('admin_marcar_contactado', {
+    p_user: userId,
+    p_motivo: motivo ?? '',
+    p_deshacer: deshacer,
+  })
+  if (error) throw new Error(error.message)
+}

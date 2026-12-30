@@ -1,0 +1,418 @@
+/* Reto de vacaciones: el acabado 3D «arcilla» del estilo búho (maqueta del
+   30-12-2026). Colores propios de la pantalla para que se vea igual en
+   pdcfaster y en CHISPAS (que fuerza el modo oscuro). */
+.reto-vac {
+  --rv-tinta: #241a4d;
+  --rv-suave: #5a4e86;
+  --rv-morado: #5b3fd6;
+  --rv-morado-osc: #4528b8;
+  --rv-borde: #d9d0f5;
+  margin: -1rem -1rem -2.5rem;
+  padding: 14px 18px 40px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #efe9ff 0%, #fff1e6 100%);
+  color: var(--rv-tinta);
+  font-family: var(--font-display, 'Nunito', system-ui, sans-serif);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.reto-vac .ic3d.rv-ic {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.reto-vac .rv-emoji {
+  font-style: normal;
+  font-size: 20px;
+  line-height: 26px;
+}
+.rv-volver {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: #fff;
+  color: var(--rv-morado-osc);
+  font-weight: 800;
+  box-shadow: inset 0 -3px 0 var(--rv-borde);
+}
+.rv-cabeza {
+  position: relative;
+  height: 150px;
+  border-radius: 26px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+.rv-cabeza-tarjeta {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 10px 14px;
+  box-shadow: 0 3px 0 var(--rv-borde);
+}
+.rv-cabeza-tarjeta small {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rv-suave);
+}
+.rv-cabeza-tarjeta h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--rv-morado-osc);
+}
+.rv-curso {
+  margin-top: 2px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rv-morado);
+  text-decoration: underline;
+  text-align: left;
+}
+.rv-buho {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.rv-buho-img {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  object-fit: contain;
+  animation: rv-flota 3s ease-in-out infinite;
+}
+.rv-globo {
+  margin: 0;
+  background: #fff;
+  border-radius: 22px 22px 22px 6px;
+  box-shadow: 0 2px 0 var(--rv-borde);
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  animation: rv-entra 0.4s ease-out both;
+}
+.rv-calendario {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: inset 0 -4px 0 var(--rv-borde);
+  padding: 12px;
+}
+.rv-semana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.rv-dias-nombre {
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--rv-suave);
+}
+.rv-dia {
+  width: 100%;
+  height: 62px;
+  border: none;
+  border-radius: 14px;
+  background: #f6f3ff;
+  box-shadow: inset 0 -3px 0 #e2dcf6;
+  color: var(--rv-suave);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 2px;
+  transition: transform 0.08s ease-out;
+}
+.rv-dia:active {
+  transform: translateY(3px);
+}
+.rv-dia b {
+  font-size: 13px;
+}
+.rv-dia small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 800;
+}
+.rv-dia.adelanto {
+  background: #ece4ff;
+  box-shadow: inset 0 -3px 0 #cdbff5;
+  color: var(--rv-morado-osc);
+}
+.rv-dia.hecho {
+  background: #dff5e8;
+  box-shadow: inset 0 -3px 0 #b3e2c6;
+  color: #1f6b4a;
+}
+.rv-dia.hoy {
+  background: #fff1c9;
+  box-shadow:
+    inset 0 -3px 0 #ecd58c,
+    inset 0 0 0 3px var(--rv-morado);
+  color: var(--rv-tinta);
+}
+.rv-dia.sel:not(.hoy) {
+  box-shadow:
+    inset 0 -3px 0 #cdbff5,
+    inset 0 0 0 3px var(--rv-morado);
+}
+.rv-dia.vacio {
+  opacity: 0.45;
+}
+.rv-hoy {
+  background: var(--rv-morado);
+  border-radius: 24px;
+  box-shadow: inset 0 -5px 0 var(--rv-morado-osc);
+  padding: 14px;
+  color: #fff;
+  animation: rv-entra 0.4s ease-out both;
+}
+.rv-hoy.hecho {
+  background: #2f8a5f;
+  box-shadow: inset 0 -5px 0 #1f6b4a;
+}
+.rv-hoy-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rv-hoy-cabeza .ic3d.rv-ic {
+  width: 52px;
+  height: 52px;
+}
+.rv-hoy-cabeza .rv-emoji {
+  font-size: 40px;
+  line-height: 52px;
+}
+.rv-hoy-cabeza small {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #e4ddff;
+}
+.rv-hoy-cabeza strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.rv-jugar {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 -4px 0 var(--rv-borde);
+  color: var(--rv-morado-osc);
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  transition: transform 0.08s ease-out;
+}
+.rv-jugar:active,
+.rv-otros button:active {
+  transform: translateY(3px);
+}
+.rv-otros {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.rv-otros small {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e4ddff;
+}
+.rv-otros button {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.rv-espera {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: #e4ddff;
+}
+.rv-pie {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: inset 0 -4px 0 var(--rv-borde);
+  padding: 12px 14px;
+}
+.reto-vac .ic3d.rv-trofeo {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  object-fit: contain;
+  animation: rv-brilla 2.4s ease-in-out infinite;
+}
+.rv-pie strong {
+  font-size: 16px;
+}
+.rv-pie p {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rv-suave);
+  line-height: 1.4;
+}
+.rv-barra {
+  height: 12px;
+  border-radius: 999px;
+  background: #ece4ff;
+  overflow: hidden;
+}
+.rv-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f2b33d, #e8932a);
+}
+.rv-diploma {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 999px;
+  background: #f2b33d;
+  box-shadow: inset 0 -4px 0 #c98a1c;
+  color: #3d2a00;
+  font-weight: 800;
+}
+.rv-estado {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+}
+
+/* La tarjeta de inicio. */
+.rv-tarjeta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 24px;
+  text-align: left;
+  background: linear-gradient(135deg, #5b3fd6, #7c5cf0);
+  box-shadow: inset 0 -5px 0 #4528b8;
+  color: #fff;
+  transition: transform 0.08s ease-out;
+}
+.rv-tarjeta:active {
+  transform: translateY(3px);
+}
+.rv-tarjeta-buho {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  object-fit: contain;
+  animation: rv-flota 3s ease-in-out infinite;
+}
+.rv-tarjeta-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.rv-tarjeta-txt small {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffe18a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rv-tarjeta-txt strong {
+  font-size: 18px;
+}
+.rv-tarjeta-txt span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e4ddff;
+}
+
+/* CHISPAS pinta los botones con sus colores de juego: aquí mandan los del reto. */
+.reto-vac .rv-volver,
+.reto-vac .rv-jugar {
+  color: var(--rv-morado-osc) !important;
+}
+.reto-vac .rv-curso {
+  color: var(--rv-morado) !important;
+}
+.reto-vac .rv-diploma {
+  color: #3d2a00 !important;
+}
+.reto-vac .rv-dia {
+  color: var(--rv-suave) !important;
+}
+.reto-vac .rv-dia.adelanto {
+  color: var(--rv-morado-osc) !important;
+}
+.reto-vac .rv-dia.hecho {
+  color: #1f6b4a !important;
+}
+.reto-vac .rv-dia.hoy {
+  color: var(--rv-tinta) !important;
+}
+
+@keyframes rv-flota {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes rv-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+@keyframes rv-brilla {
+  50% {
+    transform: scale(1.06) rotate(-4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-buho-img,
+  .rv-globo,
+  .rv-hoy,
+  .reto-vac .ic3d.rv-trofeo,
+  .rv-tarjeta-buho {
+    animation: none;
+  }
+}

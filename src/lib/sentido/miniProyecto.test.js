@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MARCA_MINI_PROYECTO,
+  TODOS_LOS_PROYECTOS,
+  agregarMiniProyecto,
+  lineaMiniProyecto,
+  proyectoDelArea,
+  proyectosDelArea,
+  puedeLlevarMiniProyecto,
+} from './miniProyecto.js'
+import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
+import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
+import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
+import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
+
+const sec = { nivel: 'Secundaria Comunitaria Productiva' }
+const area = (nombre, titulos) => ({
+  area: nombre,
+  semanas: titulos.map((titulo) => ({
+    contenido: { titulo },
+    secuencia: { produccion: { texto: 'Resolvemos problemas.' } },
+  })),
+})
+const produccion = (a) => a.semanas.map((s) => s.secuencia.produccion.texto)
+
+describe('el mini proyecto comunitario del trimestre', () => {
+  it('cada tema de los tres bancos que nombra un proyecto existe en su banco', () => {
+    const ids = new Set(
+      [
+        ...SENTIDO_MATEMATICA_SECUNDARIA,
+        ...SENTIDO_FISICA_SECUNDARIA,
+        ...SENTIDO_QUIMICA_SECUNDARIA,
+      ].map((t) => t.id),
+    )
+    for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
+  })
+
+  it('sale de los temas del PDC: gana el proyecto con más semanas', () => {
+    const a = area('Matemática', [
+      'Progresiones geométricas e interés compuesto',
+      'Interés simple',
+      'Estadística y probabilidad',
+      'Porcentajes',
+    ])
+    expect(proyectoDelArea(a, sec).id).toBe('prestamos')
+    expect(proyectoDelArea(area('Física', ['Ley de Ohm', 'Leyes de Kirchhoff']), sec).id).toBe(
+      'energia',
+    )
+    expect(proyectoDelArea(area('Química', ['Ácidos, bases y pH']), sec).id).toBe('agua-suelo')
+  })
+
+  it('un tema sin proyecto propio cae en el general del área', () => {
+    expect(proyectoDelArea(area('Matemática', ['Operaciones combinadas']), sec).id).toBe('tienda')
+  })
+
+  it('sólo en las áreas con banco de Secundaria', () => {
+    expect(proyectoDelArea(area('Matemática', ['Fracciones']), { nivel: 'Primaria' })).toBeNull()
+    expect(proyectoDelArea(area('Educación Física y Deportes', ['Atletismo']), sec)).toBeNull()
+    expect(proyectoDelArea(area('Biología-Geografía', ['La célula']), sec)).toBeNull()
+  })
+
+  it('va en la Producción de la última semana, rotulado al POA y no como PSP', () => {
+    const a = area('Física', ['Ley de Ohm', 'Potencia eléctrica', 'Circuitos', 'Resistencias'])
+    const con = agregarMiniProyecto(a, { ...sec, numPdc: 2 })
+    const textos = produccion(con)
+    expect(textos.slice(0, 3)).toEqual(produccion(a).slice(0, 3))
+    expect(textos[3]).toContain('Resolvemos problemas.')
+    expect(textos[3]).toContain(
+      `${MARCA_MINI_PROYECTO} (articulado al POA de la unidad educativa), fase 2 de 3`,
+    )
+    expect(textos[3]).toContain('armamos')
+    // Art. 5, RM 0001/2026: el PDC ya no lleva PSP.
+    expect(textos.join(' ')).not.toMatch(/socioproductivo|\bPSP\b/i)
+  })
+
+  it('el maestro elige el proyecto: el sugerido va primero y se puede cambiar', () => {
+    const a = area('Física', ['Ley de Ohm', 'Potencia eléctrica'])
+    const opciones = proyectosDelArea(a, sec)
+    expect(opciones[0].id).toBe('energia')
+    expect(new Set(opciones.map((p) => p.id)).size).toBe(opciones.length)
+    expect(opciones.map((p) => p.id)).toContain('oficios')
+    const otro = agregarMiniProyecto(a, { ...sec, numPdc: 1, proyectoId: 'agua' })
+    expect(produccion(otro).at(-1)).toContain('«El agua del colegio: caudal y fugas»')
+    // Un id de otra área no cuela: queda el sugerido.
+    const ajeno = agregarMiniProyecto(a, { ...sec, numPdc: 1, proyectoId: 'plastico' })
+    expect(produccion(ajeno).at(-1)).toContain('«Ahorro de energía en el colegio»')
+    expect(proyectosDelArea(area('Biología-Geografía', ['La célula']), sec)).toEqual([])
+  })
+
+  it('no se pone dos veces', () => {
+    const a = agregarMiniProyecto(area('Química', ['Las sales']), { ...sec, numPdc: 1 })
+    expect(puedeLlevarMiniProyecto(a, sec)).toBe(false)
+    expect(agregarMiniProyecto(a, { ...sec, numPdc: 1 })).toBe(a)
+  })
+
+  it('la fase sigue al número del PDC, de 1 a 3', () => {
+    const p = TODOS_LOS_PROYECTOS[0]
+    expect(lineaMiniProyecto(p, 1)).toContain('fase 1 de 3')
+    expect(lineaMiniProyecto(p, 1)).toContain('investigamos')
+    expect(lineaMiniProyecto(p, 3)).toContain('presentamos')
+    expect(lineaMiniProyecto(p, 7)).toContain('fase 3 de 3')
+    expect(lineaMiniProyecto(p, undefined)).toContain('fase 1 de 3')
+  })
+
+  it('sólo usa letras que el PDF sabe dibujar (WinAnsi)', () => {
+    const winAnsi = /^[\x20-\x7e¡-ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/
+    for (const p of TODOS_LOS_PROYECTOS)
+      for (const n of [1, 2, 3]) expect(lineaMiniProyecto(p, n)).toMatch(winAnsi)
+  })
+
+  it('la hoja del curso sale en una sola página', () => {
+    for (const p of TODOS_LOS_PROYECTOS) {
+      const doc = fichaMiniProyectoPdf(p, { area: 'Física', curso: '3.° de Secundaria' })
+      expect(doc.getNumberOfPages()).toBe(1)
+    }
+  })
+})

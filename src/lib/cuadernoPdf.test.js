@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { crearCuadernoPdf, crearHojaDelDiaPdf, disenoRegistro } from './cuadernoPdf.js'
+import { FECHA_MINIMA, crearCuadernoPdf, crearHojaDelDiaPdf, disenoCualitativa, disenoRegistro } from './cuadernoPdf.js'
 import { claveEstudiante } from './asistenciaCuaderno.js'
 
 // Carta horizontal: 279,4 mm menos 7 mm de margen a cada lado.
@@ -33,10 +33,42 @@ describe('la hoja de registro en carta, como el registro real', () => {
     }
   })
 
-  it('con clases diarias la asistencia no cabe y va aparte, por mes', () => {
-    const d = disenoRegistro({ anchoUtil: CARTA, nFechas: 60, criterios: {} })
-    expect(d.fechasEnHoja).toBe(false)
-    expect(ancho(d, 60)).toBeLessThanOrEqual(CARTA + 0.01)
+  it('con clase diaria (65 fechas) la asistencia entra en la misma hoja, aunque haya autoevaluación', () => {
+    // Pedido del usuario (29-12-2026): una sola hoja también con clase diaria.
+    for (const frases of [0, 6]) {
+      const d = disenoRegistro({ anchoUtil: CARTA, nFechas: 65, criterios: {}, frases })
+      expect(d.fechasEnHoja).toBe(true)
+      expect(d.frases).toBe(frases)
+      expect(d.anchoFecha).toBeGreaterThanOrEqual(FECHA_MINIMA)
+      expect(ancho(d, 65) + (d.frases ? d.frases * d.W.frase + d.W.suma : 0)).toBeLessThanOrEqual(CARTA + 0.01)
+    }
+  })
+
+  it('con 2 clases por semana las frases de la autoevaluación no achican las fechas de 2,6 mm', () => {
+    for (const n of [16, 26, 31]) {
+      const d = disenoRegistro({ anchoUtil: CARTA, nFechas: n, criterios: {}, frases: 6 })
+      expect(d.frases).toBe(6)
+      expect(d.anchoFecha).toBeGreaterThanOrEqual(2.6)
+      expect(ancho(d, n) + 6 * d.W.frase + d.W.suma).toBeLessThanOrEqual(CARTA + 0.01)
+    }
+  })
+
+  it('si ni así entra, primero sale la autoevaluación a su hoja y por último la asistencia va por mes', () => {
+    const sinFrases = disenoRegistro({ anchoUtil: CARTA, nFechas: 75, criterios: {}, frases: 6 })
+    expect(sinFrases.fechasEnHoja).toBe(true)
+    expect(sinFrases.frases).toBe(0)
+    const porMes = disenoRegistro({ anchoUtil: CARTA, nFechas: 120, criterios: {}, frases: 6 })
+    expect(porMes.fechasEnHoja).toBe(false)
+    expect(porMes.frases).toBe(6)
+    expect(ancho(porMes, 120) + 6 * porMes.W.frase + porMes.W.suma).toBeLessThanOrEqual(CARTA + 0.01)
+  })
+
+  it('Inicial: la asistencia de clase diaria va en la hoja cualitativa, con 30 mm por columna para escribir', () => {
+    const d = disenoCualitativa({ anchoUtil: CARTA, nFechas: 65 })
+    expect(d.fechasEnHoja).toBe(true)
+    expect(d.escribir).toBeGreaterThanOrEqual(29.99)
+    expect(d.num + d.nombre + 4 * d.resumen + 65 * d.anchoFecha + 3 * d.escribir).toBeLessThanOrEqual(CARTA + 0.01)
+    expect(disenoCualitativa({ anchoUtil: CARTA, nFechas: 120 }).fechasEnHoja).toBe(false)
   })
 
   it('el SER abre con Asistencia y Participación y trae al menos 2 casillas más; Saber y Hacer, 5; y todos los criterios de los PDC', () => {
@@ -106,10 +138,13 @@ describe('el cuaderno en PDF', () => {
       casillas: { A: { 'trimestre-3': { [claveEstudiante(a, c)]: { auto: '4' } } } },
       opciones: { hoja: 'carta', filiacion: false, avance: false },
     })
-    expect(doc.getNumberOfPages()).toBe(3)
+    // Desde el 29-12-2026 va en la misma hoja del registro: portada + 1 hoja.
+    expect(doc.getNumberOfPages()).toBe(2)
     const texto = doc.output()
-    expect(texto).toContain('REGISTRO DE AUTOEVALUACI')
+    expect(texto).toContain('AUTOEVALUACI')
     expect(texto).toContain('Respeto las reglas')
+    expect(texto).not.toContain('REGISTRO DE AUTOEVALUACI')
+    expect(texto).toContain('(4) Tj')
   })
 
   it('la hoja del día trae la asistencia que ya se pasó en la app', () => {

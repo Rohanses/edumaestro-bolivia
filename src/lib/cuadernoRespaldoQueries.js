@@ -1,4 +1,5 @@
 import { supabase, authReady } from './supabase.js'
+import { ocultarCisDelPaquete } from './ciRespaldo.js'
 
 /**
  * El cuaderno guardado en la cuenta del maestro (tabla `cuaderno_respaldos`,
@@ -38,9 +39,10 @@ export async function leerFechaRespaldoCuaderno() {
  */
 export async function guardarRespaldoCuaderno(userId, payload) {
   await authReady
+  // El C.I. sube recortado a los últimos 4, venga de donde venga (ciRespaldo.js).
   const { data, error } = await supabase
     .from('cuaderno_respaldos')
-    .upsert({ user_id: userId, payload }, { onConflict: 'user_id' })
+    .upsert({ user_id: userId, payload: ocultarCisDelPaquete(payload) }, { onConflict: 'user_id' })
     .select('actualizado_en')
     .maybeSingle()
   if (error) {

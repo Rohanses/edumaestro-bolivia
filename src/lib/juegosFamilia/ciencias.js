@@ -128,6 +128,19 @@ function opciones(buena, otras, rnd) {
 
 const llenar = (plantilla, a) => plantilla.replace('{a}', a)
 
+/** Hasta dos tarjetas de cada grupo, sin la que se pregunta: «ahí van…». */
+function ejemplosDe(tarjetas, grupos, sin) {
+  return Object.fromEntries(
+    grupos.map((g) => [
+      g,
+      tarjetas
+        .filter(([x, gg]) => gg === g && x !== sin)
+        .slice(0, 2)
+        .map(([x]) => conEmoji(x)[1]),
+    ]),
+  )
+}
+
 /** Las tarjetas de un juego de canastas o mapa: [[texto, grupo]]. */
 export function tarjetasDe(j) {
   return Object.entries(j.data.grupos).flatMap(([g, ts]) => lista(ts).map((t) => [t, g]))
@@ -216,6 +229,9 @@ function antesQue(lineas, rnd, cuantos) {
  * En «Arma el dibujo» la ronda trae además `hoja`: todas las partes, para ir
  * poniendo cada nombre en su lugar.
  */
+/** El primero fijo y tres de los demás, al azar y en desorden. */
+const primeroYTres = (xs, rnd) => [xs[0], ...mezclar(xs.slice(1), rnd).slice(0, 3)]
+
 export function armarCiencia(j, rnd = Math.random) {
   const d = j.data
   if (j.molde === 'canastas' || j.molde === 'mapa') {
@@ -229,13 +245,23 @@ export function armarCiencia(j, rnd = Math.random) {
         const alReves = alRevesCanasta(j, tarjetas, t, g, usados, rnd)
         if (alReves) return alReves
         const [emoji, texto] = conEmoji(t)
+        const ops = opciones(g, grupos, rnd)
         return {
           tipo: 'mc',
           pregunta: llenar(pregunta, texto),
           tarjeta: d.pregunta?.includes('{a}') ? null : texto,
           emoji,
           correcta: g,
-          ops: opciones(g, grupos, rnd),
+          ops,
+          // El error explicado (informe de calidad, 30-12-2026): la tabla
+          // «¿va aquí?» con otras tarjetas del mismo banco, nada inventado.
+          dibujo: {
+            tipo: 'canasta',
+            tarjeta: texto,
+            grupo: g,
+            grupos: ops,
+            ejemplos: ejemplosDe(tarjetas, ops, t),
+          },
         }
       })
     return { pasos }
@@ -331,7 +357,9 @@ export function armarCiencia(j, rnd = Math.random) {
     return { pasos: [{ tipo: 'reto', pasos: lista(d.pasos), papa: d.papa }] }
   }
   if (j.molde === 'ritmo') {
-    const pasos = d.patrones.slice(0, 4).map(([titulo, patron]) => ({
+    // El primero queda fijo (el más fácil, para entrar) y los otros tres
+    // rotan: antes la ronda era siempre la misma (revisión 30-12-2026).
+    const pasos = primeroYTres(d.patrones, rnd).map(([titulo, patron]) => ({
       tipo: 'ritmo',
       titulo,
       patron: [...patron],
@@ -339,14 +367,20 @@ export function armarCiencia(j, rnd = Math.random) {
     return { pasos }
   }
   if (j.molde === 'camino') {
-    const pasos = d.mapas
-      .slice(0, 4)
-      .map((m) => ({ tipo: 'camino', ...leerMapa(m), max: d.max ?? null }))
+    const pasos = primeroYTres(d.mapas, rnd).map((m) => ({
+      tipo: 'camino',
+      ...leerMapa(m),
+      max: d.max ?? null,
+    }))
     return { pasos }
   }
   if (j.molde === 'pinta') {
     return {
-      pasos: d.lienzos.slice(0, 4).map(([titulo, guia]) => ({ tipo: 'pinta', titulo, guia })),
+      pasos: primeroYTres(d.lienzos, rnd).map(([titulo, guia]) => ({
+        tipo: 'pinta',
+        titulo,
+        guia,
+      })),
     }
   }
   if (j.molde === 'pasos') {
