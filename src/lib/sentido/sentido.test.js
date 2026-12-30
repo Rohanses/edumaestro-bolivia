@@ -14,7 +14,7 @@ import {
 import { areaAFormato, semanaAFormato } from '../pdcFormato.js'
 import { clonarPDCComoBorrador } from '../clonarPDC.js'
 
-const id = (titulo, descripcion) => temaConSentido({ titulo, descripcion })?.id ?? null
+const id = (titulo, descripcion) => temaConSentido({ titulo, descripcion }, BANCO)?.id ?? null
 const idFisica = (titulo) => temaConSentido({ titulo }, BANCO_FISICA)?.id ?? null
 const idQuimica = (titulo) => temaConSentido({ titulo }, BANCO_QUIMICA)?.id ?? null
 
@@ -263,5 +263,20 @@ describe('el bloque en el PDC', () => {
     expect(semanaAFormato(s).momentos).toBe(
       areaAFormato(area([s], 'Biología-Geografía'), sec).semanas[0].momentos,
     )
+  })
+})
+
+describe('bancos que se bajan aparte', () => {
+  it('mientras el banco no llega, el texto impreso se conserva tal cual', async () => {
+    const { semanaAFormato } = await import('../pdcFormato.js')
+    const { PREFIJO_RETO } = await import('./prefijos.js')
+    const s = {
+      contenido: { id: 1, titulo: 'Ecuaciones' },
+      secuencia: { practica: { texto: `${PREFIJO_RETO} ¿Cuánto?\nResuelven.` } },
+    }
+    const conservado = semanaAFormato(s, null, null, { conservarSentido: true })
+    expect(conservado.momentos).toContain(PREFIJO_RETO)
+    const limpio = semanaAFormato(s, null, null)
+    expect(limpio.momentos).not.toContain(PREFIJO_RETO)
   })
 })
