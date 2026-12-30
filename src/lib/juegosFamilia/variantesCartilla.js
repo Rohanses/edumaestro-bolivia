@@ -1109,7 +1109,7 @@ export const CARTILLA_MAT_2 = {
           ok,
           [m1, m2],
           'Suma lo que das y compáralo con el precio.',
-          { largas: true },
+          { largas: true, dibujo: { tipo: 'billetes', partes, precio } },
         )
       }),
     },
@@ -1125,6 +1125,7 @@ export const CARTILLA_MAT_2 = {
           `Bs ${v}`,
           [v + 1, Math.max(1, v - 1), v + 10].map((x) => `Bs ${x}`),
           `Cuenta desde ${precio} hasta ${pago}.`,
+          { dibujo: { tipo: 'recta', desde: precio, hasta: pago } },
         )
       }),
     },
@@ -1210,7 +1211,7 @@ export const CARTILLA_MAT_2 = {
           `${pintadas}/${k}`,
           [`${k}/${pintadas}`, `${pintadas}/${k + 1}`, `${k - pintadas}/${k}`, `1/${k + 1}`],
           'Cuenta en cuántas partes iguales está partida.',
-          { visual: dibujo },
+          { visual: dibujo, dibujo: { tipo: 'torta', partes: k, pintadas, fraccion: true } },
         )
       }),
     },

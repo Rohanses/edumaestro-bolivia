@@ -109,10 +109,20 @@ const edadDe = (fechaNac, gestion) => {
 
 /**
  * El reparto del ancho de la hoja de registro. Puro, para probarlo sin dibujar.
- * Si las fechas de clase no caben a 3 mm cada una (clases diarias), la hoja
- * lleva sólo los totales de asistencia y la asistencia va en hojas por mes.
+ *
+ * Todo va en UNA hoja por curso y trimestre (pedido del usuario, 29-12-2026:
+ * «que también entren en una sola hoja los cursos con clase diaria y la
+ * autoevaluación»). Por eso se prueba de más holgado a más apretado:
+ *  1. medidas normales, fechas de 3 mm;
+ *  2. nombre y casillas más angostos, fechas de 2,6 mm (2 clases por semana);
+ *  3. todo al mínimo y fechas hasta de 1,5 mm (clase diaria: ~65 fechas en carta);
+ *  4. si aun así no entra, se quitan las frases de la autoevaluación (que vuelven
+ *     a su hoja) y, por último, la asistencia va en hojas por mes.
+ * Con `frases` (las de la ficha de autoevaluación), la hoja lleva una casilla por
+ * frase y la suma, antes de la nota de 5 puntos.
  */
-export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
+export const FECHA_MINIMA = 1.5
+export function disenoRegistro({ anchoUtil, nFechas, criterios, frases = 0 }) {
   // 5 casillas en Saber y Hacer aunque el PDC traiga menos criterios: el maestro
   // suma evaluaciones durante el trimestre y en carta sobra ancho (pedido del usuario).
   const minimos = { ser: 2, saber: 5, hacer: 5 }
@@ -129,18 +139,37 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
     }
   })
   const k = dims.reduce((s, d) => s + d.items.length, 0)
-  const fijoDe = (W) => W.num + W.nombre + 4 * W.resumen + k * W.item + 3 * W.prom + W.auto + W.nota + W.valor
-  const NORMAL = { num: 6, nombre: 52, resumen: 4.3, item: 5, prom: 6.3, auto: 6, nota: 7.5, valor: 6.5 }
-  // Con 2 clases por semana el 2.º trimestre llega a ~31 fechas: antes de mandar
-  // la asistencia a otra hoja se angostan el nombre y las casillas de nota, y la
-  // fecha baja de 3 a 2,6 mm: sigue entrando una letra (A, F, L, R).
-  const cabe = (W, min) => nFechas * min <= anchoUtil - fijoDe(W)
-  const W = cabe(NORMAL, 3) ? { ...NORMAL } : { ...NORMAL, nombre: 44, item: 4.4 }
-  const minFecha = cabe(W, 3) ? 3 : 2.6
-  const fechasEnHoja = nFechas > 0 && cabe(W, minFecha)
+  const NORMAL = { num: 6, nombre: 52, resumen: 4.3, item: 5, prom: 6.3, auto: 6, nota: 7.5, valor: 6.5, frase: 3.4, suma: 4.4 }
+  const APRETADO = { ...NORMAL, nombre: 44, item: 4.4 }
+  const MINIMO = { num: 5, nombre: 38, resumen: 3.6, item: 3.8, prom: 5.6, auto: 5, nota: 6.2, valor: 5.6, frase: 3, suma: 3.8 }
+  const intentar = (nFrases) => {
+    const fijoDe = (W) =>
+      W.num + W.nombre + 4 * W.resumen + k * W.item + 3 * W.prom + W.auto + W.nota + W.valor + (nFrases ? nFrases * W.frase + W.suma : 0)
+    const cabe = (W, min) => nFechas * min <= anchoUtil - fijoDe(W)
+    const pasos = [
+      [NORMAL, 3],
+      [APRETADO, 3],
+      [APRETADO, 2.6],
+      [MINIMO, 2.6],
+      [MINIMO, FECHA_MINIMA],
+    ]
+    const paso = nFechas > 0 ? pasos.find(([W, min]) => cabe(W, min)) : null
+    return { paso, fijoDe }
+  }
+  let nFrases = frases
+  let { paso, fijoDe } = intentar(nFrases)
+  if (!paso && nFrases) {
+    nFrases = 0
+    ;({ paso, fijoDe } = intentar(0))
+  }
+  const fechasEnHoja = Boolean(paso)
+  const W = { ...(paso?.[0] ?? (frases ? MINIMO : NORMAL)) }
+  // Sin fechas en la hoja, las frases entran igual (el ancho sobra).
+  if (!fechasEnHoja && frases) nFrases = frases
   const nF = fechasEnHoja ? nFechas : 0
-  let anchoFecha = fechasEnHoja ? minFecha : 0
+  let anchoFecha = fechasEnHoja ? paso[1] : 0
   let sobrante = anchoUtil - fijoDe(W) - nF * anchoFecha
+  if (!fechasEnHoja && frases) sobrante = anchoUtil - (fijoDe(W) + nFrases * W.frase + W.suma)
   const tomar = (quiero) => {
     const x = Math.max(0, Math.min(sobrante, quiero))
     sobrante -= x
@@ -151,6 +180,11 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
   const fechasHasta = (mm) => {
     if (nF) anchoFecha += tomar((mm - anchoFecha) * nF) / nF
   }
+  fechasHasta(2.6)
+  // Lo que se achicó al mínimo vuelve a su medida antes que nada más.
+  const veces = { num: 1, resumen: 4, prom: 3, auto: 1, nota: 1, valor: 1, suma: 1 }
+  for (const [c, x] of Object.entries(veces)) W[c] += tomar((APRETADO[c] - W[c]) * x) / x
+  if (nFrases) W.frase += tomar((APRETADO.frase - W.frase) * nFrases) / nFrases
   fechasHasta(3.2)
   W.item += tomar((NORMAL.item - W.item) * k) / k
   W.nombre += tomar(NORMAL.nombre - W.nombre)
@@ -159,7 +193,7 @@ export function disenoRegistro({ anchoUtil, nFechas, criterios }) {
   fechasHasta(5.5)
   W.nombre += tomar(80 - W.nombre)
   W.item += tomar(4 * k) / k
-  return { dims, fechasEnHoja, anchoFecha, W }
+  return { dims, fechasEnHoja, anchoFecha, W, frases: nFrases }
 }
 
 /** Una línea bajo la última tabla dibujada (o al pie de la hoja, si no cabe). */
@@ -274,13 +308,17 @@ function asistenciaDe(marcasCurso, estudiante, curso, fechas, diasSinClases = {}
 }
 
 /** La hoja de registro de un curso en un periodo: asistencia y evaluación juntas. */
-function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config, marcasCurso, casillasDe, marcaDe = () => '' }) {
+function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config, marcasCurso, casillasDe, marcaDe = () => '', conAutoevaluacion = false, notaAutoDe = () => null }) {
   const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
   // Con evidencias (EF 4°-6°), el Saber y el Hacer son las 5 casillas por tipo
   // de evidencia; sin ellas, los criterios de los PDC.
   const criterios = rotulosDelRegistro(plan, clases)
-  const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios })
+  // Las frases de la ficha de autoevaluación van en la misma hoja (29-12-2026).
+  const frasesAuto = conAutoevaluacion ? indicadoresAutoevaluacion(config.area) : []
+  const codigosAuto = frasesAuto.map((f, i) => `${f.dimension === 'Convivencia' ? 'C' : 'P'}${(i % 3) + 1}`)
+  const d = disenoRegistro({ anchoUtil: ancho - 2 * M, nFechas: fechas.length, criterios, frases: frasesAuto.length })
+  const conFrases = d.frases > 0
   const titulo = `REGISTRO DE EVALUACIÓN (${nombrePeriodo(periodo)})`
   const conAdaptada = curso.students.some((s) => marcaDe(s, curso))
   const leyenda = `A asistió · F falta · L licencia · R retraso · SC sin clases   |   Asistencia sobre 10: L no descuenta, 3 R = 1 F   |   ${
@@ -320,7 +358,17 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     tipo[cols.length] = 'prom'
     cols.push({ w: d.W.prom })
   })
+  const inicioFrases = cols.length
+  if (conFrases) {
+    codigosAuto.forEach((c, i) => {
+      vertical[cols.length] = `${c} ${frasesAuto[i].texto}`
+      cols.push({ w: d.W.frase })
+    })
+    vertical[cols.length] = `SUMA (0-${PUNTOS_FICHA})`
+    cols.push({ w: d.W.suma })
+  }
   const colAuto = cols.length
+  if (conFrases) vertical[colAuto] = 'NOTA (5 PTS)'
   cols.push({ w: d.W.auto })
   const colNota = cols.length
   tipo[colNota] = 'nota'
@@ -328,7 +376,7 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   const colValor = cols.length
   tipo[colValor] = 'valor'
   cols.push({ w: d.W.valor })
-  const nEval = colAuto - inicioEval
+  const nEval = inicioFrases - inicioEval
 
   const altoFilaAlta = criterios ? 36 : 26
 
@@ -340,13 +388,15 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     else meses.push({ m, n: 1 })
   })
 
+  // Con las frases, la columna de los 5 puntos lleva su rótulo abajo, como las demás.
+  const hastaFila = conFrases ? colAuto + 1 : colAuto
   const grupo = (content, colSpan, extra = {}) => ({ content, colSpan, styles: { fillColor: COLOR.grupo, fontStyle: 'bold', halign: 'center', ...extra } })
   const head = [
     [
       { content: infoCurso(curso, config), colSpan: 2, rowSpan: 3, styles: { halign: 'left', valign: 'top', fontSize: 6, fontStyle: 'normal', fillColor: [255, 255, 255] } },
       grupo(d.fechasEnHoja ? 'ASISTENCIA' : 'ASISTENCIA (detalle por mes al final)', fechasHoja.length + 4),
       grupo('EVALUACIÓN MAESTRO(A)', nEval),
-      grupo('EST.', 1),
+      grupo(conFrases ? 'AUTOEVALUACIÓN' : 'EST.', conFrases ? colAuto - inicioFrases + 1 : 1, conFrases ? { fontSize: 4.8 } : {}),
       { content: '', rowSpan: 4, styles: { fillColor: COLOR.nota } },
       { content: '', rowSpan: 4, styles: { fillColor: COLOR.nota } },
     ],
@@ -355,20 +405,20 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
       grupo('AUS.', 2, { fontSize: 4.8 }),
       grupo('ASIST.', 2, { fontSize: 4.8 }),
       ...d.dims.map((dim) => grupo(dim.nombre, dim.items.length + 1)),
-      { content: '', rowSpan: 3 },
+      ...(conFrases ? [grupo('S · A · N', colAuto - inicioFrases, { fontSize: 4.6 }), grupo('', 1)] : [{ content: '', rowSpan: 3 }]),
     ],
     // La fila de rótulos verticales va SIN celdas que abarquen varias filas: con
     // ellas autoTable reparte la altura sobrante entre las filas de arriba y los
     // rótulos quedan cortos. Debajo, una fila fina con «N°» y el nombre.
-    cols.slice(2, colAuto).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} })),
-    ['N°', { content: 'APELLIDOS Y NOMBRES', styles: { halign: 'center' } }, ...cols.slice(2, colAuto).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} }))],
+    cols.slice(2, hastaFila).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} })),
+    ['N°', { content: 'APELLIDOS Y NOMBRES', styles: { halign: 'center' } }, ...cols.slice(2, hastaFila).map((_, i) => ({ content: '', styles: tipo[i + 2] === 'prom' ? { fillColor: COLOR.promedio } : {} }))],
   ]
 
   const n = curso.students.length || 1
   // Las filas de grupo miden algo más que su mínimo (texto y relleno): se cuenta
   // con holgura para que el último estudiante no salte solo a otra hoja.
   const altoCabecera = 6 + 6 + altoFilaAlta + 5
-  const disponible = alto - y0 - altoCabecera - 12
+  const disponible = alto - y0 - altoCabecera - 12 - (conFrases ? 6 : 0)
   const altoFila = Math.max(3.3, Math.min(4.8, disponible / n))
   const fuente = altoFila < 3.8 ? 5.6 : 6.3
   // El nombre más largo entra entero: con muchas fechas la columna se angosta y
@@ -411,6 +461,12 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
         }
         if (c.participacion !== null && c.participacion !== undefined) fila[inicioEval + 1] = c.participacion
         if (c.auto !== null && c.auto !== undefined) fila[colAuto] = c.auto
+      }
+      if (conFrases && (fila[colAuto] === '' || fila[colAuto] === undefined)) {
+        const auto = notaAutoDe(s)
+        if (auto !== null && auto !== undefined) fila[colAuto] = auto
+      }
+      if (c) {
         if (c.nota !== null && c.nota !== undefined) {
           fila[colNota] = c.nota
           fila[colValor] = valoracionCualitativa(c.nota)
@@ -423,7 +479,17 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
     styles: { fontSize: fuente, cellPadding: 0.5, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', halign: 'center', minCellHeight: altoFila, overflow: 'ellipsize' },
     headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', fontSize: 5.4, minCellHeight: 4.2 },
     alternateRowStyles: { fillColor: COLOR.raya },
-    columnStyles: Object.fromEntries(cols.map((c, i) => [i, { cellWidth: c.w, ...(i === 1 ? { halign: 'left', fontSize: fuenteNombre } : {}) }])),
+    columnStyles: Object.fromEntries(
+      cols.map((c, i) => [
+        i,
+        {
+          cellWidth: c.w,
+          ...(i === 1 ? { halign: 'left', fontSize: fuenteNombre } : {}),
+          // Clase diaria: la casilla de la fecha mide ~1,5 mm y la letra va sin relleno.
+          ...(i >= 2 && i < 2 + fechasHoja.length && d.anchoFecha < 2.4 ? { fontSize: 4.3, cellPadding: 0, overflow: 'visible' } : {}),
+        },
+      ]),
+    ),
     didParseCell: (data) => {
       if (data.section === 'head' && data.row.index === 2) data.cell.styles.minCellHeight = altoFilaAlta
       if (data.section === 'head' && data.row.index === 3) data.cell.styles.minCellHeight = 3.6
@@ -437,9 +503,11 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
       const c = data.column.index
       if (data.row.index === 2 && vertical[c] !== undefined) {
         const esFecha = c >= 2 && c < 2 + fechasHoja.length
-        textoVertical(doc, vertical[c], data.cell, { tamano: esFecha || tipo[c] === 'prom' || tipo[c] === 'fija' ? 4.8 : 4.6, negrita: tipo[c] === 'prom' || tipo[c] === 'fija' })
+        // Con clase diaria la fecha mide menos de 2 mm: la letra baja para que entre.
+        const chica = esFecha && d.anchoFecha < 2.4 ? 3.9 : null
+        textoVertical(doc, vertical[c], data.cell, { tamano: chica ?? (esFecha || tipo[c] === 'prom' || tipo[c] === 'fija' ? 4.8 : 4.6), negrita: tipo[c] === 'prom' || tipo[c] === 'fija' || c === colAuto })
       }
-      if (data.row.index === 1 && c === colAuto) textoVertical(doc, 'AUTOEVALUACIÓN (5 PTS)', data.cell, { tamano: 5, negrita: true })
+      if (!conFrases && data.row.index === 1 && c === colAuto) textoVertical(doc, 'AUTOEVALUACIÓN (5 PTS)', data.cell, { tamano: 5, negrita: true })
       if (data.row.index === 0 && c === colNota) textoVertical(doc, 'NOTA TRIMESTRAL (100 PTS)', data.cell, { tamano: 5.4, negrita: true })
       if (data.row.index === 0 && c === colValor) textoVertical(doc, 'VALORACIÓN', data.cell, { tamano: 5.4, negrita: true })
     },
@@ -449,7 +517,26 @@ function paginaRegistro(doc, { curso, periodo, fechas, plan, clases = [], config
   })
   const pie = [conAdaptada ? LEYENDA_ADAPTADA : '', conPermiso ? LEYENDA_PERMISO : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
   if (pie) notaAlPie(doc, pie)
-  return d.fechasEnHoja
+  if (conFrases) pieAutoevaluacion(doc, frasesAuto, codigosAuto, pie ? 3 : 0)
+  return { fechasEnHoja: d.fechasEnHoja, conAutoevaluacion: conFrases }
+}
+
+/** Las frases de la ficha y la cuenta de la nota, en letra chica bajo el registro. */
+function pieAutoevaluacion(doc, frases, codigos, corrimiento = 0) {
+  const ancho = doc.internal.pageSize.getWidth()
+  const alto = doc.internal.pageSize.getHeight()
+  const cuenta = tablaFicha()
+    .map((t) => `${t.desde === t.hasta ? t.desde : `${t.desde}-${t.hasta}`}=${t.nota}`)
+    .join(' · ')
+  const texto = `AUTOEVALUACIÓN (S Siempre = 2 · A A veces = 1 · N Aún no = 0; suma de 0 a ${PUNTOS_FICHA}; nota sobre 5: ${cuenta}):   ${frases
+    .map((f, i) => `${codigos[i]} ${f.texto}`)
+    .join('   ·   ')}`
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(5.2)
+  doc.setTextColor(...COLOR.suave)
+  const lineas = doc.splitTextToSize(texto, ancho - 2 * M)
+  const y = Math.min((doc.lastAutoTable?.finalY ?? alto) + 3.5 + corrimiento, alto - 3 - (lineas.length - 1) * 2.2)
+  doc.text(lineas, M, y, { lineHeightFactor: 1.2 })
 }
 
 /** Asistencia de un mes, cuando las fechas no caben en la hoja de registro. */
@@ -918,31 +1005,106 @@ function paginaCentralizador(doc, { curso, periods, config, notaDe = {}, marcaDe
  * El registro de un curso de Inicial: asistencia y evaluación CUALITATIVA, sin
  * puntaje (ver evaluacionCualitativa). Tres columnas para escribir —logros, en
  * proceso, apoyos—, como la Libreta de Inicial.
+ *
+ * La asistencia del trimestre va en la misma hoja, fecha por fecha (29-12-2026):
+ * antes salía en una hoja aparte por mes. Las columnas para escribir no bajan de
+ * 30 mm; si aun así las fechas no entran (más de ~75 clases en carta), vuelven
+ * las hojas por mes. Devuelve si las fechas entraron.
  */
+export function disenoCualitativa({ anchoUtil, nFechas }) {
+  const fijo = { num: 6, nombre: 46, resumen: 4.3 }
+  const MIN_ESCRIBIR = 30
+  const libre = anchoUtil - fijo.num - fijo.nombre - 4 * fijo.resumen - 3 * MIN_ESCRIBIR
+  const fechasEnHoja = nFechas > 0 && nFechas * FECHA_MINIMA <= libre
+  const anchoFecha = fechasEnHoja ? Math.min(4, libre / nFechas) : 0
+  const escribir = (anchoUtil - fijo.num - fijo.nombre - (fechasEnHoja ? 4 * fijo.resumen + nFechas * anchoFecha : 26)) / 3
+  return { fechasEnHoja, anchoFecha, escribir, ...fijo }
+}
+
 function paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso }) {
+  const ancho = doc.internal.pageSize.getWidth()
   const alto = doc.internal.pageSize.getHeight()
+  const d = disenoCualitativa({ anchoUtil: ancho - 2 * M, nFechas: fechas.length })
+  const fechasHoja = d.fechasEnHoja ? fechas : []
   const y0 = bandaTitulo(
     doc,
     `REGISTRO DE EVALUACIÓN CUALITATIVA (${nombrePeriodo(periodo)})`,
-    `${config.area || ''} · ${curso.label} · Educación Inicial: la evaluación es cualitativa, sin puntaje. La asistencia por mes va en las hojas siguientes.`,
+    `${config.area || ''} · ${curso.label} · Educación Inicial: la evaluación es cualitativa, sin puntaje.   |   A asistió · F falta · L licencia · R retraso · SC sin clases${
+      d.fechasEnHoja || !fechas.length ? '' : '   |   La asistencia por mes va en las hojas siguientes.'
+    }`,
   )
+  const meses = []
+  fechasHoja.forEach((f) => {
+    const m = MESES[desdeISO(f).getMonth()]
+    if (meses.at(-1)?.m === m) meses.at(-1).n += 1
+    else meses.push({ m, n: 1 })
+  })
   const n = curso.students.length || 1
+  const nRes = d.fechasEnHoja ? 4 : 1
+  const colEscribir = 2 + fechasHoja.length + nRes
+  const head = d.fechasEnHoja
+    ? [
+        [
+          { content: 'N°', rowSpan: 3 },
+          { content: 'APELLIDOS Y NOMBRES', rowSpan: 3 },
+          { content: 'ASISTENCIA', colSpan: fechasHoja.length + 4 },
+          { content: 'LOGROS (lo que ya hace)', rowSpan: 3 },
+          { content: 'EN PROCESO (lo que aún necesita)', rowSpan: 3 },
+          { content: 'APOYOS Y RECOMENDACIONES', rowSpan: 3 },
+        ],
+        [...meses.map((x) => ({ content: x.n >= 3 ? x.m : x.m.slice(0, 3), colSpan: x.n, styles: { fontSize: 4.8 } })), { content: 'TOTALES', colSpan: 4, styles: { fontSize: 4.8 } }],
+        [...fechasHoja.map(() => ''), '', '', '', ''],
+      ]
+    : [['N°', 'APELLIDOS Y NOMBRES', 'ASISTENCIA', 'LOGROS (lo que ya hace)', 'EN PROCESO (lo que aún necesita)', 'APOYOS Y RECOMENDACIONES']]
+  const verticales = [...fechasHoja.map((f) => `${ddmm(f)} ${DIAS[desdeISO(f)?.getDay() ?? 0]}`), 'A asistió', 'F faltas', 'L licencias', 'R retrasos']
+  let conPermiso = false
   autoTable(doc, {
     startY: y0,
     margin: { left: M, right: M, top: M + 13, bottom: 9 },
     theme: 'grid',
-    head: [['N°', 'APELLIDOS Y NOMBRES', 'ASISTENCIA', 'LOGROS (lo que ya hace)', 'EN PROCESO (lo que aún necesita)', 'APOYOS Y RECOMENDACIONES']],
+    tableWidth: ancho - 2 * M,
+    head,
     body: curso.students.map((s, i) => {
-      const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases)
-      return [i + 1, s.name, a.clases ? `A ${a.A + a.R} · F ${a.F} · L ${a.L}` : '', '', '', '']
+      const a = asistenciaDe(marcasCurso, s, curso, fechas, config.diasSinClases, config.permisosConFoto)
+      if (!d.fechasEnHoja) return [i + 1, s.name, a.clases ? `A ${a.A + a.R} · F ${a.F} · L ${a.L}` : '', '', '', '']
+      if (a.marcas.includes('L*')) conPermiso = true
+      return [i + 1, s.name, ...a.marcas, a.clases ? a.A || '' : '', a.F || '', a.L || '', a.R || '', '', '', '']
     }),
     showHead: 'everyPage',
     rowPageBreak: 'avoid',
-    styles: { fontSize: 6.8, cellPadding: 0.8, lineColor: COLOR.linea, lineWidth: 0.1, textColor: COLOR.texto, valign: 'middle', minCellHeight: Math.max(5, Math.min(9, (alto - y0 - 20) / n)) },
-    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center' },
+    styles: {
+      fontSize: 6.8,
+      cellPadding: d.fechasEnHoja ? 0.4 : 0.8,
+      lineColor: COLOR.linea,
+      lineWidth: 0.1,
+      textColor: COLOR.texto,
+      valign: 'middle',
+      overflow: 'ellipsize',
+      minCellHeight: Math.max(4.4, Math.min(9, (alto - y0 - (d.fechasEnHoja ? 40 : 20)) / n)),
+    },
+    headStyles: { fillColor: COLOR.cabecera, textColor: COLOR.texto, fontStyle: 'bold', halign: 'center', valign: 'middle', fontSize: 6, minCellHeight: 4, overflow: 'linebreak' },
     alternateRowStyles: { fillColor: COLOR.raya },
-    columnStyles: { 0: { cellWidth: 7, halign: 'center' }, 1: { cellWidth: 62 }, 2: { cellWidth: 24, halign: 'center' } },
+    columnStyles: d.fechasEnHoja
+      ? {
+          0: { cellWidth: d.num, halign: 'center' },
+          1: { cellWidth: d.nombre, fontSize: 6 },
+          ...Object.fromEntries(fechasHoja.map((_, k) => [k + 2, { cellWidth: d.anchoFecha, halign: 'center', fontSize: d.anchoFecha < 2.4 ? 4.6 : 5.6, cellPadding: 0 }])),
+          ...Object.fromEntries([0, 1, 2, 3].map((k) => [2 + fechasHoja.length + k, { cellWidth: d.resumen, halign: 'center', fontSize: 5.6, cellPadding: 0 }])),
+          ...Object.fromEntries([0, 1, 2].map((k) => [colEscribir + k, { cellWidth: d.escribir }])),
+        }
+      : { 0: { cellWidth: 7, halign: 'center' }, 1: { cellWidth: 62 }, 2: { cellWidth: 24, halign: 'center' } },
+    didParseCell: (data) => {
+      if (d.fechasEnHoja && data.section === 'head' && data.row.index === 2) data.cell.styles.minCellHeight = 18
+    },
+    didDrawCell: (data) => {
+      if (!d.fechasEnHoja || data.section !== 'head' || data.row.index !== 2) return
+      const t = verticales[data.column.index - 2]
+      if (t) textoVertical(doc, t, data.cell, { tamano: d.anchoFecha < 2.4 ? 3.9 : 4.6 })
+    },
   })
+  const pie = [conPermiso ? LEYENDA_PERMISO : '', pieSinClases(fechasHoja, config.diasSinClases)].filter(Boolean).join('   ·   ')
+  if (pie) notaAlPie(doc, pie)
+  return d.fechasEnHoja
 }
 
 /**
@@ -1237,16 +1399,31 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
             })
           }
         : null
+      // La autoevaluación va en la hoja del registro si entra; si no, en su hoja.
+      let autoEnRegistro = false
       if (cualitativo) {
         if (conRegistro) {
-          paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
-          if (fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+          const conFechas = paginaCualitativa(doc, { curso, periodo, fechas, config, marcasCurso })
+          if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
           contar('conRegistro')
         }
       } else {
         if (conRegistro) {
-          const conFechas = paginaRegistro(doc, { curso, periodo, fechas, plan, clases, config, marcasCurso, casillasDe, marcaDe })
-          if (!conFechas && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
+          const hecho = paginaRegistro(doc, {
+            curso,
+            periodo,
+            fechas,
+            plan,
+            clases,
+            config,
+            marcasCurso,
+            casillasDe,
+            marcaDe,
+            conAutoevaluacion: opciones.autoevaluacion !== false,
+            notaAutoDe: (s) => valorDeCasilla(delPapel?.[claveEstudiante(s, curso)]?.auto, 'auto'),
+          })
+          autoEnRegistro = hecho.conAutoevaluacion
+          if (!hecho.fechasEnHoja && fechas.length) paginasAsistenciaMensual(doc, { curso, periodo, fechas, config, formato: hoja.format, marcasCurso })
           contar('conRegistro')
         }
         // La nota del trimestre se calcula igual: el centralizador la usa aunque
@@ -1260,7 +1437,7 @@ export function crearCuadernoPdf({ config, selectedGroups, calendarMap, periods,
       }
       // La autoevaluación del trimestre, dentro del cuaderno (RM 0001/2026,
       // Art. 6): llena si se cargó, en blanco para llenar a mano si no.
-      if (opciones.autoevaluacion !== false && !cualitativo) {
+      if (opciones.autoevaluacion !== false && !cualitativo && !autoEnRegistro) {
         desde()
         doc.addPage(hoja.format, 'landscape')
         paginaAutoevaluacion(doc, {

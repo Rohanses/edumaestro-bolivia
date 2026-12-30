@@ -77,6 +77,16 @@ import {
   puedeLlevarIntegrador,
   recursosEnLinea,
 } from '../lib/arreglosPDC.js'
+import {
+  agregarUnidadIntegrada,
+  puedeLlevarUnidad,
+  unidadesParaPdc,
+} from '../lib/sentido/unidadIntegrada.js'
+import {
+  agregarMiniProyecto,
+  proyectosDelArea,
+  puedeLlevarMiniProyecto,
+} from '../lib/sentido/miniProyecto.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
 import {
   OBJETIVOS_HOLISTICOS,
@@ -2688,6 +2698,86 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
+        miniProyectos={
+          vistaPreviaAbierta
+            ? (() => {
+                const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+                return a ? proyectosDelArea(a, { nivel: datos.nivel }) : []
+              })()
+            : []
+        }
+        // Ya puesto en la Producción, no se ofrece de nuevo; la hoja aparte sí.
+        onMiniProyecto={
+          vistaPreviaAbierta &&
+          pdc.areas.some((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
+            ? (proyectoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) =>
+                    agregarMiniProyecto(a, {
+                      nivel: datos.nivel,
+                      numPdc: datos.num_pdc,
+                      proyectoId,
+                    }),
+                  ),
+                }))
+            : null
+        }
+        onFichaMiniProyecto={async (proyectoId) => {
+          const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+          if (!a) return
+          const opciones = proyectosDelArea(a, { nivel: datos.nivel })
+          const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
+          const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
+          fichaMiniProyectoPdf(p, {
+            area: a.area,
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`mini-proyecto-${p.id}.pdf`)
+        }}
+        unidades={vistaPreviaAbierta ? unidadesParaPdc(pdc.areas, { nivel: datos.nivel }) : []}
+        onUnidad={
+          vistaPreviaAbierta && pdc.areas.some(puedeLlevarUnidad)
+            ? (fenomenoId) =>
+                setPdc((prev) => ({
+                  ...prev,
+                  areas: prev.areas.map((a) => agregarUnidadIntegrada(a, { fenomenoId })),
+                }))
+            : null
+        }
+        onFichaUnidad={async (fenomenoId) => {
+          const f = unidadesParaPdc(pdc.areas, { nivel: datos.nivel }).find(
+            (x) => x.id === fenomenoId,
+          )
+          if (!f) return
+          const { fichaUnidadIntegradaPdf } =
+            await import('../lib/sentido/fichaUnidadIntegradaPdf.js')
+          fichaUnidadIntegradaPdf(f, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`unidad-integrada-${f.id}.pdf`)
+        }}
+        // Las fichas pesan: se bajan recién al pedir una. La lista sólo filtra el nivel.
+        areasConOficios={
+          vistaPreviaAbierta && /secundaria/i.test(String(datos.nivel ?? ''))
+            ? [...new Set(pdc.areas.map((a) => a.area).filter(Boolean))]
+            : []
+        }
+        onFichaOficios={async (area) => {
+          const [{ fichaDeOficios }, { fichaOficiosPdf }] = await Promise.all([
+            import('../lib/sentido/oficiosPorArea.js'),
+            import('../lib/sentido/fichaOficiosPdf.js'),
+          ])
+          const ficha = fichaDeOficios({ nivel: datos.nivel, area })
+          if (!ficha) {
+            toast('Esta área todavía no tiene ficha de oficios y carreras.', 'info')
+            return
+          }
+          fichaOficiosPdf(ficha, {
+            curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
+            unidadEducativa: datos.unidad_educativa,
+          }).save(`oficios-y-carreras-${ficha.id}.pdf`)
+        }}
       />
       <EvaluacionModal
         open={evaluacionAbierta}

@@ -36,6 +36,16 @@ import {
  *    ofrece cambiarlos por material impreso (aula sin conexión)
  *  - conIntegrador: cuántas áreas pueden cerrar con un producto que une sus temas;
  *    con onIntegrador, se ofrece agregarlo a la Producción de la última semana
+ *  - miniProyectos: los mini proyectos comunitarios que se pueden elegir, el
+ *    sugerido primero ([{ id, titulo }], ver lib/sentido/miniProyecto.js). El
+ *    maestro elige uno y lo usa como quiera (decisión del usuario, 29-12-2026,
+ *    «ambos y elegible»): onMiniProyecto(id) suma su fase a la Producción y
+ *    onFichaMiniProyecto(id) baja la hoja aparte
+ *  - areasConOficios: las áreas (Secundaria) que tienen ficha de oficios y
+ *    carreras; onFichaOficios(area) la baja (lib/sentido/oficiosPorArea.js)
+ *  - unidades: fenómenos para la unidad integrada del trimestre ([{ id, titulo }],
+ *    lib/sentido/unidadIntegrada.js); onUnidad(id) suma la línea a la
+ *    Producción de la primera semana y onFichaUnidad(id) baja la hoja para los colegas
  */
 
 // El ANCHO REAL del papel a 96 dpi: A4 vertical son 210 mm y apaisado 297. Es
@@ -65,6 +75,14 @@ export default function VistaPreviaPDC({
   onSinInternet = null,
   conIntegrador = 0,
   onIntegrador = null,
+  miniProyectos = [],
+  onMiniProyecto = null,
+  onFichaMiniProyecto = null,
+  areasConOficios = [],
+  onFichaOficios = null,
+  unidades = [],
+  onUnidad = null,
+  onFichaUnidad = null,
 }) {
   const anchoHoja = ANCHO_HOJA[orientacion] ?? ANCHO_HOJA.vertical
   // En pantalla chica la hoja entera no cabe: se arranca alejado para ver la
@@ -73,6 +91,16 @@ export default function VistaPreviaPDC({
     typeof window !== 'undefined' && window.innerWidth < 900 ? 0.5 : 1,
   )
   const [obsAbiertas, setObsAbiertas] = useState(false)
+  // El mini proyecto que eligió el maestro; si no eligió (o ya no está en la
+  // lista), el sugerido por sus temas.
+  const [elegidoMP, setProyectoElegido] = useState('')
+  const [elegidaUI, setUnidadElegida] = useState('')
+  const unidadElegida = unidades.some((u) => u.id === elegidaUI)
+    ? elegidaUI
+    : (unidades[0]?.id ?? '')
+  const proyectoElegido = miniProyectos.some((p) => p.id === elegidoMP)
+    ? elegidoMP
+    : (miniProyectos[0]?.id ?? '')
   const marcoRef = useRef(null)
 
   if (!datos) return null
@@ -385,6 +413,122 @@ export default function VistaPreviaPDC({
         </div>
       )}
 
+      {/* Mini proyecto comunitario del trimestre: una fase por PDC, en la
+          Producción y no en un apartado (Art. 5, RM 0001/2026: el PSP pasó al POA). */}
+      {miniProyectos.length > 0 && (onMiniProyecto || onFichaMiniProyecto) && (
+        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <p className="text-slate-700">
+            <span aria-hidden="true">🏘️ </span>
+            Mini proyecto comunitario del trimestre, articulado al POA. Elige el proyecto y úsalo
+            como prefieras: dentro de la Producción de la última semana, como hoja aparte para el
+            curso, o las dos.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Mini proyecto"
+              value={proyectoElegido}
+              onChange={(event) => setProyectoElegido(event.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-xs"
+            >
+              {miniProyectos.map((p, i) => (
+                <option key={p.id} value={p.id}>
+                  {p.titulo}
+                  {i === 0 ? ' (sugerido por tus temas)' : ''}
+                </option>
+              ))}
+            </select>
+            {onMiniProyecto && (
+              <button
+                type="button"
+                onClick={() => onMiniProyecto(proyectoElegido)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Agregar a la Producción
+              </button>
+            )}
+            {onFichaMiniProyecto && (
+              <button
+                type="button"
+                onClick={() => onFichaMiniProyecto(proyectoElegido)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Hoja aparte para el curso
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Unidad integrada: una línea en la Producción de la primera semana,
+          nunca un apartado (Art. 5, RM 0001/2026), y una hoja para los colegas. */}
+      {unidades.length > 0 && (onUnidad || onFichaUnidad) && (
+        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <p className="text-slate-700">
+            <span aria-hidden="true">🔗 </span>
+            Unidad integrada del trimestre: un fenómeno de la comunidad que trabajan dos o tres
+            áreas a la vez. Ponlo en la Producción de la primera semana y comparte la hoja con los
+            maestros de las otras áreas.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Unidad integrada"
+              value={unidadElegida}
+              onChange={(event) => setUnidadElegida(event.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-xs"
+            >
+              {unidades.map((u, i) => (
+                <option key={u.id} value={u.id}>
+                  {u.titulo}
+                  {i === 0 ? ' (sugerida por tus áreas)' : ''}
+                </option>
+              ))}
+            </select>
+            {onUnidad && (
+              <button
+                type="button"
+                onClick={() => onUnidad(unidadElegida)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Agregar a la Producción
+              </button>
+            )}
+            {onFichaUnidad && (
+              <button
+                type="button"
+                onClick={() => onFichaUnidad(unidadElegida)}
+                className="shrink-0 rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Hoja para los colegas
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Oficios y carreras: una hoja aparte para orientar (Ley 070, BTH), no
+          parte del PDC. */}
+      {areasConOficios.length > 0 && onFichaOficios && (
+        <div className="mb-3 space-y-2 rounded-xl border border-border bg-card/60 px-3 py-2 text-sm">
+          <p className="text-slate-700">
+            <span aria-hidden="true">🧰 </span>
+            ¿En qué trabajan quienes usan esta materia? Una hoja para el curso con oficios de
+            Bolivia y las carreras técnicas del BTH que siguen ese camino.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {areasConOficios.map((area) => (
+              <button
+                key={area}
+                type="button"
+                onClick={() => onFichaOficios(area)}
+                className="rounded-lg border border-border bg-card px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+              >
+                Oficios y carreras · {area}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ── La hoja ─────────────────────────────────────────────
           El documento se dibuja sobre una hoja del ancho real del papel y se
           escala con el zoom. A ancho de pantalla la tabla se veía más holgada
@@ -492,7 +636,9 @@ export default function VistaPreviaPDC({
                     (lib/poa/poa.js): sin él, el PDC sale igual que siempre. */}
                 {datos.objetivoPOA?.trim() && (
                   <>
-                    <p className="font-semibold mb-1">Objetivo general del POA de la unidad educativa</p>
+                    <p className="font-semibold mb-1">
+                      Objetivo general del POA de la unidad educativa
+                    </p>
                     <p className="mb-3 text-justify whitespace-pre-line">{datos.objetivoPOA}</p>
                   </>
                 )}

@@ -859,6 +859,7 @@ const V3 = {
             ops: opciones(`${n}/${d}`, [`${d}/${n}`, `${d - n}/${d}`, `${n}/${d + 1}`]),
             pista: 'Abajo van las partes de toda la tira; arriba, las pintadas.',
             hablar: '¿Qué fracción está pintada?',
+            dibujo: { tipo: 'torta', partes: d, pintadas: n, fraccion: true },
           }
         },
         P: () => {

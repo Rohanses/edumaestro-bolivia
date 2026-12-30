@@ -101,6 +101,21 @@ const ITEMS = [
     ),
   },
   {
+    // Para el director (29-12-2026): el POA de la unidad educativa paso a paso.
+    // Va en Herramientas y no en la barra del celular: lo usa poca gente, unas
+    // veces al año.
+    to: '/poa',
+    etiqueta: 'POA del colegio',
+    grupo: 'herramientas',
+    icono: (
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+      />
+    ),
+  },
+  {
     // La única página que puede cobrar no tenía entrada en el menú. Estuvo en la
     // barra del móvil; desde que el saldo está siempre a la vista arriba (y abre
     // la recarga), va en «Mi cuenta» y su lugar en la barra lo ocupa «Mis PDC».

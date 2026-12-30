@@ -2,6 +2,7 @@ import { recursosDeSemana, formatearRecurso } from './coherenciaPDC.js'
 import { cargaHorariaSemanal } from './cargaHoraria.js'
 import { lineaDelCuaderno } from './cuadernoActividades.js'
 import { estrategiaDeArea, sinLineasEstrategia } from './estrategiaEnMateria.js'
+import { quitoSentido, sentidoDeArea, sinLineasSentido } from './sentido/index.js'
 
 /**
  * Aplana un área del editor ({ area, objetivo, semanas:[{contenido, secuencia, periodos}] })
@@ -69,8 +70,11 @@ export function lineasConVineta(texto) {
  * líneas van al final de ese momento. Las que ya traiga el texto (un PDC
  * reabierto las tiene impresas) se quitan siempre antes, para que no salgan
  * dos veces y para que «Quitar» funcione también en un PDC reabierto.
+ * @param sentido `{ inicio, cierre }` de lib/sentido: «¿Para qué me sirve?»
+ * abre la Práctica y la escritura del estudiante cierra la Valoración. Sus
+ * líneas viejas también se quitan siempre antes, por la misma razón.
  */
-export function semanaAFormato(s, estrategia = null) {
+export function semanaAFormato(s, estrategia = null, sentido = null) {
   // El tema elegido es un dato que el maestro YA dio: sale aunque el plan no
   // esté armado todavía. Antes, sin `secuencia` se devolvía todo vacío, así que
   // quien elegía sus temas y abría la vista previa la veía en blanco y no tenía
@@ -90,7 +94,7 @@ export function semanaAFormato(s, estrategia = null) {
   const cuaderno =
     s.cuaderno && s.cuaderno.contenidoId === s.contenido?.id ? lineaDelCuaderno(s.cuaderno) : ''
   const lista = momentosDeSecuencia(sec)
-    .map((m) => ({ ...m, texto: sinLineasEstrategia(m.texto) }))
+    .map((m) => ({ ...m, texto: sinLineasSentido(sinLineasEstrategia(m.texto)) }))
     .filter((m) => m.texto)
     .map((m) => {
       if (m.momento !== 'Práctica') return m
@@ -98,6 +102,19 @@ export function semanaAFormato(s, estrategia = null) {
       if (cuaderno && !texto.includes(cuaderno)) texto = `${texto}\n${cuaderno}`
       return { ...m, texto }
     })
+  if (sentido?.inicio?.length) {
+    // Al inicio de la Práctica: la clase abre con la situación y el reto, y
+    // el resto de la Práctica parte de ahí (resolución estructurada de Japón).
+    const inicio = sentido.inicio.join('\n')
+    const m = lista.find((x) => x.momento === 'Práctica')
+    if (m) m.texto = `${inicio}\n${m.texto}`
+    else lista.unshift({ momento: 'Práctica', texto: inicio })
+  }
+  if (sentido?.cierre) {
+    const m = lista.find((x) => x.momento === 'Valoración')
+    if (m) m.texto = `${m.texto}\n${sentido.cierre}`
+    else lista.push({ momento: 'Valoración', texto: sentido.cierre })
+  }
   if (estrategia?.lineas?.length) {
     const extra = estrategia.lineas.join('\n')
     const m = lista.find((x) => x.momento === estrategia.momento)
@@ -198,7 +215,9 @@ export function criteriosModulares(areaObj, periodosSemana) {
  */
 export function periodosDelArea(areaObj, { nivel, grado, periodosSemana } = {}) {
   return (
-    areaObj?.periodos ?? cargaHorariaSemanal({ nivel, area: areaObj?.area, grado }) ?? periodosSemana
+    areaObj?.periodos ??
+    cargaHorariaSemanal({ nivel, area: areaObj?.area, grado }) ??
+    periodosSemana
   )
 }
 
@@ -208,9 +227,13 @@ export function periodosDelArea(areaObj, { nivel, grado, periodosSemana } = {}) 
  */
 export function areaAFormato(areaObj, { nivel, grado, periodosSemana } = {}) {
   const estrategia = estrategiaDeArea(areaObj, { nivel, grado })
-  const semanas = (areaObj.semanas ?? []).map((s, i) =>
-    semanaAFormato(s, estrategia?.porSemana[i] ?? null),
-  )
+  const sentido = sentidoDeArea(areaObj, { nivel })
+  const semanas = (areaObj.semanas ?? []).map((s, i) => {
+    const f = semanaAFormato(s, estrategia?.porSemana[i] ?? null, sentido?.[i] ?? null)
+    // Lo que el maestro quitó viaja con el PDC guardado: sin la marca, al
+    // reabrirlo el bloque volvería solo (va por defecto).
+    return quitoSentido(s) ? { ...f, sinSentido: true } : f
+  })
   const periodos = periodosDelArea(areaObj, { nivel, grado, periodosSemana })
   return {
     area: areaObj.area,

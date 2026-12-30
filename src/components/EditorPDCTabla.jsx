@@ -9,6 +9,12 @@ import {
 import { cargaHorariaSemanal, periodosDeLaSemana } from '../lib/cargaHoraria.js'
 import { areaAFormato } from '../lib/pdcFormato.js'
 import { temaDelCuaderno } from '../lib/cuadernoActividades.js'
+import {
+  bancoSentido,
+  marcaSinSentido,
+  quitoSentido,
+  temaConSentido,
+} from '../lib/sentido/index.js'
 import { validarCoherenciaArea } from '../lib/coherenciaPDC.js'
 import { arregloDe } from '../lib/arreglosPDC.js'
 import { invalidarSecuenciasContenido } from '../hooks/useCatalogoSEP.js'
@@ -885,6 +891,14 @@ export default function EditorPDCTabla({
                             titulo: semana.contenido.titulo,
                           })
                         : null
+                      const bancoDelArea = bancoSentido({
+                        nivel: datos.nivel,
+                        area: areaActual.area,
+                      })
+                      const sentido =
+                        semana?.contenido && bancoDelArea
+                          ? temaConSentido(semana.contenido, bancoDelArea)
+                          : null
                       return (
                         <SemanaCard
                           key={`${areaActiva}-${n}`}
@@ -908,6 +922,12 @@ export default function EditorPDCTabla({
                                     }
                                   : null,
                             })
+                          }
+                          sentido={sentido}
+                          // Va por defecto: sólo se guarda cuando el maestro lo quita.
+                          incluirSentido={!quitoSentido(semana)}
+                          onIncluirSentido={(si) =>
+                            actualizarSemana(n, { sinSentido: marcaSinSentido(semana, si) })
                           }
                           expandido={semanaExpandida === n}
                           onToggle={() => setSemanaExpandida(semanaExpandida === n ? 0 : n)}
