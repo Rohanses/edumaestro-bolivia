@@ -76,6 +76,10 @@ const BANCOS = [
       import('./cosmovisionesSecundaria.js').then((m) => m.SENTIDO_COSMOVISIONES_SECUNDARIA),
   },
   {
+    area: /^valores/,
+    cargar: () => import('./valoresSecundaria.js').then((m) => m.SENTIDO_VALORES_SECUNDARIA),
+  },
+  {
     area: /^quimica/,
     cargar: () => import('./quimicaSecundaria.js').then((m) => m.SENTIDO_QUIMICA_SECUNDARIA),
   },

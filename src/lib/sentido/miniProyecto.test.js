@@ -20,6 +20,7 @@ import { SENTIDO_MUSICA_SECUNDARIA } from './musicaSecundaria.js'
 import { SENTIDO_ARTES_SECUNDARIA } from './artesSecundaria.js'
 import { SENTIDO_TECNICA_SECUNDARIA } from './tecnicaSecundaria.js'
 import { SENTIDO_COSMOVISIONES_SECUNDARIA } from './cosmovisionesSecundaria.js'
+import { SENTIDO_VALORES_SECUNDARIA } from './valoresSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -48,6 +49,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
         ...SENTIDO_ARTES_SECUNDARIA,
         ...SENTIDO_TECNICA_SECUNDARIA,
         ...SENTIDO_COSMOVISIONES_SECUNDARIA,
+        ...SENTIDO_VALORES_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -243,5 +245,17 @@ describe('mini proyecto de Cosmovisiones, Filosofía y Psicología', () => {
       'La resiliencia',
     ])
     expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('co-debate')
+  })
+})
+
+describe('mini proyecto de Valores, Espiritualidades y Religiones', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Valores, Espiritualidades y Religiones', [
+      'Ley 045 contra el racismo y la discriminación',
+      'Estereotipos que promueven discriminación y racismo',
+      'El respeto como base de la inclusión social',
+      'Ritos de gratitud del oriente boliviano',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('va-convivencia')
   })
 })

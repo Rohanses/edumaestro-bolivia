@@ -874,6 +874,64 @@ const COSMOVISIONES_GENERAL = P(
   'el curso y otros cursos',
 )
 
+const VALORES = [
+  P(
+    'va-fiestas',
+    ['cosmovision-pueblos', 'dialogo-interreligioso', 'religiones-mundo', 'espiritualidad'],
+    'Las fiestas y lugares sagrados de mi comunidad',
+    'los jóvenes participan en fiestas, ritos y celebraciones de la comunidad sin saber de dónde vienen ni qué significan',
+    'entrevistas a abuelos, autoridades y responsables de cada fiesta o lugar, con fotos y fechas',
+    'un calendario ilustrado de fiestas y lugares sagrados con lo que significa cada uno, respetando todas las creencias',
+    'la comunidad educativa y los vecinos',
+  ),
+  P(
+    'va-vocacion',
+    ['vocacion', 'liderazgo'],
+    'Feria de oficios y vocaciones',
+    'muchos estudiantes no conocen los oficios y carreras que hay en su región ni a quienes los ejercen',
+    'entrevistas a personas de la comunidad sobre su trabajo, qué estudiaron y qué les costó',
+    'una feria o un mural con testimonios, y el proyecto de vida de cada estudiante',
+    'el curso, las familias y los cursos menores',
+  ),
+  P(
+    'va-convivencia',
+    ['convivencia', 'genero', 'derechos'],
+    'Un colegio sin discriminación',
+    'en el colegio hay burlas por el apellido, el color de piel, la forma de hablar o de vestir, y pocos se animan a frenarlas',
+    'una encuesta anónima sobre burlas y discriminación vistas o vividas, y lo que dicen la Ley 045 y la Ley 548',
+    'una campaña con afiches y un acuerdo del curso contra la discriminación',
+    'toda la unidad educativa',
+  ),
+  P(
+    'va-redes',
+    ['redes', 'etica'],
+    'Redes con valores',
+    'circulan en los grupos del curso noticias falsas, fotos sin permiso y mensajes que dañan',
+    'una revisión de diez publicaciones reales (sin nombres) y cuántas eran falsas o dañinas',
+    'una guía de cinco reglas para usar redes con respeto y una charla para otros cursos',
+    'los cursos menores y las familias',
+  ),
+  P(
+    'va-madre-tierra',
+    ['madre-tierra', 'investigacion'],
+    'Consumir menos, cuidar más',
+    'la basura y el consumo innecesario dañan el entorno del colegio y del barrio',
+    'un registro de una semana de lo que se compra y se bota en el curso',
+    'una campaña de consumo responsable con propuestas concretas para el colegio',
+    'la comunidad educativa',
+  ),
+]
+
+const VALORES_GENERAL = P(
+  'va-gratitud',
+  [],
+  'Gracias a quienes nos sirven',
+  'el trabajo de porteros, cocineras, maestros y vecinos que sostienen el colegio casi nunca se reconoce',
+  'entrevistas a quienes sirven a la comunidad educativa sobre su trabajo',
+  'un acto o un mural de reconocimiento con sus historias',
+  'toda la unidad educativa',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
@@ -887,6 +945,7 @@ const PROYECTOS = [
   { area: /^artes plasticas/, lista: ARTES, general: ARTES_GENERAL },
   { area: /^tecnica tecnologica/, lista: TECNICA, general: TECNICA_GENERAL },
   { area: /^cosmovisiones/, lista: COSMOVISIONES, general: COSMOVISIONES_GENERAL },
+  { area: /^valores/, lista: VALORES, general: VALORES_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */
