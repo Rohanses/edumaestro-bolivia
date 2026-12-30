@@ -393,4 +393,22 @@ describe('VistaPreviaPDC — mini proyecto comunitario', () => {
     expect(screen.queryByText('Agregar a la Producción')).toBeNull()
     expect(screen.getByText('Hoja aparte para el curso')).toBeTruthy()
   })
+
+  it('propone el proyecto ya elegido en el trimestre y lo dice', () => {
+    render(
+      <VistaPreviaPDC
+        open
+        onClose={() => {}}
+        datos={datosCon('periodos')}
+        onConfirmar={() => {}}
+        miniProyectos={[proyectos[1], proyectos[0]]}
+        proyectoDelTrimestre="basura"
+        onFichaMiniProyecto={() => {}}
+      />,
+    )
+    abrirIdeas()
+    expect(screen.getByText(/La basura del barrio \(el de este trimestre\)/)).toBeTruthy()
+    expect(screen.queryByText(/sugerido por tus temas/)).toBeNull()
+    expect(screen.getByText(/ya elegiste para este trimestre/)).toBeTruthy()
+  })
 })
