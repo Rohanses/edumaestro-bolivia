@@ -441,7 +441,9 @@ export default function NuevoPDC() {
   // 'temas' → 'sumar' → 'listo'. `null` = el editor entero, como siempre.
   const [terminar, setTerminar] = useState(null)
   // true cuando el docente eligió el N° de PDC a mano: deja de autosugerirse.
-  const [numPdcTocado, setNumPdcTocado] = useState(false)
+  // El que pide el cuaderno trae su N° fijo (el lugar vacío que se tocó): con
+  // el historial, un PDC libre del mismo grado lo corría al siguiente número.
+  const [numPdcTocado, setNumPdcTocado] = useState(Boolean(borradorInicial?.numFijo))
 
   // Los estudiantes con necesidades que el maestro anotó en su cuaderno para
   // este curso: la sección de adaptaciones ofrece traerlos (sin nombres).
@@ -1328,20 +1330,25 @@ export default function NuevoPDC() {
   // adaptaciones, formato y hoja; los temas y las semanas empiezan de cero.
   const numSiguiente = admiteSiguiente(datos) ? periodoSiguiente(datos) : null
   const irAlSiguiente = () => {
-    const siguiente = borradorSiguiente({
-      ...datos,
-      grado: gradoConParalelo(datos),
-      pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
-      adaptaciones: pdc.adaptaciones,
-      formato_salida: { id: formatoActual, orientacion: orientacionActual },
-    })
+    // El que sigue a uno que abrió el cuaderno sigue siendo del cuaderno: la
+    // maestra está armando sus PDC del trimestre uno tras otro desde allí.
+    const siguiente = borradorSiguiente(
+      {
+        ...datos,
+        grado: gradoConParalelo(datos),
+        pdc_areas: pdc.areas.map((a) => ({ area: a.area })),
+        adaptaciones: pdc.adaptaciones,
+        formato_salida: { id: formatoActual, orientacion: orientacionActual },
+      },
+      { paraCuaderno: datos.destino === 'mios' },
+    )
     if (!siguiente) return
     track('pdc_siguiente_abierto', { desde: 'descarga', nivel: datos.nivel })
     setDatos(sanearGrado({ ...datos, ...siguiente.datos }))
     setPdc(siguiente.pdc)
     setSiguienteDe(siguiente.siguienteDe)
     setPdcGuardadoId(null)
-    setNumPdcTocado(false)
+    setNumPdcTocado(datos.destino === 'mios')
     setBorradorRestaurado(false)
     setYaDescargado(false)
     setAreaActiva(0)

@@ -121,8 +121,9 @@ const areasDe = (p) => {
 /**
  * El borrador del siguiente PDC a partir de uno GUARDADO (fila de `pdcs`), en el
  * formato que restaura NuevoPDC. `null` si no hay siguiente o el nivel no aplica.
+ * `paraCuaderno`: lo pide el cuaderno, y entonces es suyo.
  */
-export function borradorSiguiente(p) {
+export function borradorSiguiente(p, { paraCuaderno = false } = {}) {
   if (!admiteSiguiente(p) || esPlanSemestral(p)) return null
   const siguiente = periodoSiguiente(p)
   if (!siguiente) return null
@@ -141,10 +142,12 @@ export function borradorSiguiente(p) {
       unidad_educativa: p.unidad_educativa || '',
       director: p.director || '',
       maestro: p.maestro || '',
-      // Se hace en «Elaborar PDC», por fuera del cuaderno: es libre y no entra
-      // al cuaderno, aunque el anterior fuera suyo. Para el cuaderno, el que
-      // sigue se crea desde el cuaderno (dueño, 30-12-2026; lib/pdcsDelCuaderno.js).
-      destino: DESTINO_OTRO,
+      // Desde Mis PDC o el Inicio es libre y no entra al cuaderno, aunque el
+      // anterior fuera suyo. Para el cuaderno, el que sigue se arma desde el
+      // cuaderno (`paraCuaderno`), con la misma calidad (dueño, 30-12-2026:
+      // «que solo se arme para el cuaderno desde el cuaderno y con la misma
+      // cualidad»; lib/pdcsDelCuaderno.js).
+      destino: paraCuaderno ? 'mios' : DESTINO_OTRO,
       // CEA técnico: el semestre y el módulo van escritos en el documento.
       ...(esCeaTecnica(p)
         ? {

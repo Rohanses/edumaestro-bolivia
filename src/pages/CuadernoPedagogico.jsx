@@ -54,7 +54,7 @@ import { clonarPDCComoBorrador } from "../lib/clonarPDC.js";
 import {
   CLAVE_BORRADOR_PDC,
   borradorNuevoPDC,
-  guardarBorradorNuevoPDC,
+  guardarBorradorNuevoPDC, siguienteEnElCuaderno,
   nivelDelEditor,
 } from "../lib/borradorNuevoPDC.js";
 import { cargaHorariaSemanal } from "../lib/cargaHoraria.js";
@@ -2611,7 +2611,15 @@ function CuadernoEditor({ userId }) {
       toast("Para crear el PDC falta saber el área del cuaderno (paso 3).", "error");
       return;
     }
-    const abierto = await abrirEditor(() => guardarBorradorNuevoPDC(borrador));
+    // Secuencial (dueño, 30-12-2026): si el cuaderno ya tiene el anterior (el
+    // N° de antes, o el PDC 3 del trimestre anterior), éste sale como su
+    // siguiente, con la misma calidad que «Sigue donde quedaste».
+    const i = periods.findIndex((x) => x.id === period.id);
+    const anterior =
+      num > 1 ? planes[group.id]?.[period.id]?.elegidos?.[num - 1] : i > 0 ? planes[group.id]?.[periods[i - 1].id]?.elegidos?.[3] : null;
+    const usable = anterior && !anterior.deParalelo && !pdcVacio(anterior, config.area) ? anterior : null;
+    const final = siguienteEnElCuaderno(borrador, usable);
+    const abierto = await abrirEditor(() => guardarBorradorNuevoPDC(final));
     if (abierto) {
       track("cuaderno_crear_pdc", { num });
       toast("Abrimos «Nuevo PDC» en otra pestaña con tus datos puestos. Al volver, el cuaderno lo toma solo.", "info");
