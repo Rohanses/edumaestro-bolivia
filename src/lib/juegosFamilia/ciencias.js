@@ -229,6 +229,9 @@ function antesQue(lineas, rnd, cuantos) {
  * En «Arma el dibujo» la ronda trae además `hoja`: todas las partes, para ir
  * poniendo cada nombre en su lugar.
  */
+/** El primero fijo y tres de los demás, al azar y en desorden. */
+const primeroYTres = (xs, rnd) => [xs[0], ...mezclar(xs.slice(1), rnd).slice(0, 3)]
+
 export function armarCiencia(j, rnd = Math.random) {
   const d = j.data
   if (j.molde === 'canastas' || j.molde === 'mapa') {
@@ -354,7 +357,9 @@ export function armarCiencia(j, rnd = Math.random) {
     return { pasos: [{ tipo: 'reto', pasos: lista(d.pasos), papa: d.papa }] }
   }
   if (j.molde === 'ritmo') {
-    const pasos = d.patrones.slice(0, 4).map(([titulo, patron]) => ({
+    // El primero queda fijo (el más fácil, para entrar) y los otros tres
+    // rotan: antes la ronda era siempre la misma (revisión 30-12-2026).
+    const pasos = primeroYTres(d.patrones, rnd).map(([titulo, patron]) => ({
       tipo: 'ritmo',
       titulo,
       patron: [...patron],
@@ -362,14 +367,20 @@ export function armarCiencia(j, rnd = Math.random) {
     return { pasos }
   }
   if (j.molde === 'camino') {
-    const pasos = d.mapas
-      .slice(0, 4)
-      .map((m) => ({ tipo: 'camino', ...leerMapa(m), max: d.max ?? null }))
+    const pasos = primeroYTres(d.mapas, rnd).map((m) => ({
+      tipo: 'camino',
+      ...leerMapa(m),
+      max: d.max ?? null,
+    }))
     return { pasos }
   }
   if (j.molde === 'pinta') {
     return {
-      pasos: d.lienzos.slice(0, 4).map(([titulo, guia]) => ({ tipo: 'pinta', titulo, guia })),
+      pasos: primeroYTres(d.lienzos, rnd).map(([titulo, guia]) => ({
+        tipo: 'pinta',
+        titulo,
+        guia,
+      })),
     }
   }
   if (j.molde === 'pasos') {
