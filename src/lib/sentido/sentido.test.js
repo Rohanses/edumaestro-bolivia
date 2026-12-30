@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SENTIDO_MATEMATICA_SECUNDARIA as BANCO } from './matematicaSecundaria.js'
 import { SENTIDO_FISICA_SECUNDARIA as BANCO_FISICA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA as BANCO_QUIMICA } from './quimicaSecundaria.js'
+import { SENTIDO_BIOLOGIA_SECUNDARIA as BANCO_BIOLOGIA } from './biologiaSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -22,6 +23,8 @@ describe.each([
   ['Matemática', BANCO],
   ['Física', BANCO_FISICA],
   ['Química', BANCO_QUIMICA],
+  // Los temas sensibles casan para NO llevar bloque: no tienen textos.
+  ['Biología-Geografía', BANCO_BIOLOGIA.filter((t) => !t.sinBloque)],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -29,7 +32,8 @@ describe.each([
       expect(t.oficios.length).toBeGreaterThanOrEqual(3)
       // El reto trae la respuesta para el maestro: sin ella, abrir la clase
       // con una pregunta que el maestro no puede comprobar no sirve.
-      expect(t.reto).toMatch(/\(Respuesta: .+\)$/)
+      // En temas de opinión la respuesta es abierta, pero igual se dice qué esperar.
+      expect(t.reto).toMatch(/\(Respuesta( abierta)?: .+\)$/)
       expect(t.yAMi.length).toBeGreaterThan(30)
     }
   })
@@ -167,7 +171,7 @@ const area = (semanas, a = 'Matemática') => ({ area: a, semanas })
 const sec = { nivel: 'Secundaria Comunitaria Productiva', grado: '3°' }
 
 describe('el bloque en el PDC', () => {
-  it('sólo en Matemática, Física y Química de Secundaria', () => {
+  it('sólo en Secundaria y en las áreas con banco', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Matemática' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Matemática' })).toBe(
       false,
@@ -176,7 +180,7 @@ describe('el bloque en el PDC', () => {
     // «Educación Física» es otra área: no debe tomar el banco de Física.
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBe(false)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Química' })).toBe(true)
-    expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(false)
+    expect(llevaSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -261,7 +265,7 @@ describe('el bloque en el PDC', () => {
   it('las demás semanas y áreas quedan como estaban', () => {
     const s = semana('La célula y sus partes')
     expect(semanaAFormato(s).momentos).toBe(
-      areaAFormato(area([s], 'Biología-Geografía'), sec).semanas[0].momentos,
+      areaAFormato(area([s], 'Lengua Originaria'), sec).semanas[0].momentos,
     )
   })
 })
@@ -278,5 +282,35 @@ describe('bancos que se bajan aparte', () => {
     expect(conservado.momentos).toContain(PREFIJO_RETO)
     const limpio = semanaAFormato(s, null, null)
     expect(limpio.momentos).not.toContain(PREFIJO_RETO)
+  })
+})
+
+describe('Biología-Geografía', () => {
+  const idBio = (titulo) => temaConSentido({ titulo }, BANCO_BIOLOGIA)?.id ?? null
+
+  it.each([
+    ['La sangre: composición, grupos sanguíneos y donación', 'circulatorio'],
+    ['Enfermedades endémicas de Bolivia y su prevención', 'enfermedades-infecciosas'],
+    ['El cuadro de Punnett y la resolución de cruzamientos', 'genetica-herencia'],
+    ['La biotecnología y la ingeniería genética', 'biotecnologia'],
+    ['Observación de tejidos vegetales', 'plantas'],
+    ['Escalas termométricas', 'calor-temperatura'],
+    ['División de la Química', 'quimica-basica'],
+    ['Propiedades de la materia: generales y particulares', 'materia'],
+    ['La contaminación del agua y el caso del Lago Poopó', 'agua'],
+  ])('«%s» → %s', (titulo, id) => expect(idBio(titulo)).toBe(id))
+
+  it.each([
+    'El aborto: aspectos biológicos, psicológicos, sociales, culturales, éticos y legales',
+    'Consentimiento Sexual y violencia sexual',
+    'Violencia sexual comercial y prostitución',
+    'Conductas sexuales de riesgo y sus efectos en la salud mental: pornografía, cyber sexo y acoso sexual',
+    'Consecuencias de la violencia en la salud integral',
+  ])('«%s» no lleva bloque', (titulo) => expect(idBio(titulo)).toBeNull())
+
+  it('Educación Física no toma el banco de Biología ni el de Física', async () => {
+    const { bancoSentido } = await import('./index.js')
+    expect(bancoSentido({ nivel: 'Secundaria', area: 'Educación Física y Deportes' })).toBeNull()
+    expect(bancoSentido({ nivel: 'Secundaria', area: 'Biología-Geografía' })).toBe(BANCO_BIOLOGIA)
   })
 })

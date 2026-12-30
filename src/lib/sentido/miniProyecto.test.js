@@ -11,6 +11,7 @@ import {
 import { SENTIDO_MATEMATICA_SECUNDARIA } from './matematicaSecundaria.js'
 import { SENTIDO_FISICA_SECUNDARIA } from './fisicaSecundaria.js'
 import { SENTIDO_QUIMICA_SECUNDARIA } from './quimicaSecundaria.js'
+import { SENTIDO_BIOLOGIA_SECUNDARIA } from './biologiaSecundaria.js'
 import { fichaMiniProyectoPdf } from './fichaMiniProyectoPdf.js'
 
 const sec = { nivel: 'Secundaria Comunitaria Productiva' }
@@ -24,12 +25,13 @@ const area = (nombre, titulos) => ({
 const produccion = (a) => a.semanas.map((s) => s.secuencia.produccion.texto)
 
 describe('el mini proyecto comunitario del trimestre', () => {
-  it('cada tema de los tres bancos que nombra un proyecto existe en su banco', () => {
+  it('cada tema de los bancos que nombra un proyecto existe en su banco', () => {
     const ids = new Set(
       [
         ...SENTIDO_MATEMATICA_SECUNDARIA,
         ...SENTIDO_FISICA_SECUNDARIA,
         ...SENTIDO_QUIMICA_SECUNDARIA,
+        ...SENTIDO_BIOLOGIA_SECUNDARIA,
       ].map((t) => t.id),
     )
     for (const p of TODOS_LOS_PROYECTOS) for (const t of p.temas) expect(ids.has(t)).toBe(true)
@@ -56,7 +58,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
   it('sólo en las áreas con banco de Secundaria', () => {
     expect(proyectoDelArea(area('Matemática', ['Fracciones']), { nivel: 'Primaria' })).toBeNull()
     expect(proyectoDelArea(area('Educación Física y Deportes', ['Atletismo']), sec)).toBeNull()
-    expect(proyectoDelArea(area('Biología-Geografía', ['La célula']), sec)).toBeNull()
+    expect(proyectoDelArea(area('Lengua Originaria', ['Saludos']), sec)).toBeNull()
   })
 
   it('va en la Producción de la última semana, rotulado al POA y no como PSP', () => {
@@ -84,7 +86,7 @@ describe('el mini proyecto comunitario del trimestre', () => {
     // Un id de otra área no cuela: queda el sugerido.
     const ajeno = agregarMiniProyecto(a, { ...sec, numPdc: 1, proyectoId: 'plastico' })
     expect(produccion(ajeno).at(-1)).toContain('«Ahorro de energía en el colegio»')
-    expect(proyectosDelArea(area('Biología-Geografía', ['La célula']), sec)).toEqual([])
+    expect(proyectosDelArea(area('Lengua Originaria', ['Saludos']), sec)).toEqual([])
   })
 
   it('no se pone dos veces', () => {
@@ -113,5 +115,17 @@ describe('el mini proyecto comunitario del trimestre', () => {
       const doc = fichaMiniProyectoPdf(p, { area: 'Física', curso: '3.° de Secundaria' })
       expect(doc.getNumberOfPages()).toBe(1)
     }
+  })
+})
+
+describe('mini proyecto de Biología-Geografía', () => {
+  it('sale de los temas del PDC', () => {
+    const a = area('Biología-Geografía', [
+      'Enfermedades endémicas de Bolivia y su prevención',
+      'Los agentes patógenos y la transmisión de enfermedades',
+      'Las vacunas y la inmunización en la comunidad',
+      'La célula',
+    ])
+    expect(proyectoDelArea(a, { nivel: 'Secundaria' }).id).toBe('bio-dengue')
   })
 })

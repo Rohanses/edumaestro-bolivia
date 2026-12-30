@@ -303,10 +303,85 @@ const QUIMICA_GENERAL = P(
   'el curso y las familias en la feria del colegio',
 )
 
+const BIOLOGIA = [
+  P(
+    'bio-agua',
+    ['agua', 'ambiente', 'microorganismos'],
+    'El agua que tomamos en el barrio',
+    'no sabemos de dónde viene el agua del barrio ni si está limpia en todas las casas',
+    'el origen del agua, cómo se guarda en las casas (turriles, tanques) y señales de contaminación',
+    'un mapa del recorrido del agua y una guía para guardarla limpia',
+    'las familias y la junta vecinal',
+  ),
+  P(
+    'bio-dengue',
+    ['enfermedades-infecciosas', 'inmunologia-vacunas', 'salud-comunitaria', 'microorganismos'],
+    'Un barrio sin criaderos de mosquitos',
+    'en época de lluvia aparecen mosquitos y enfermedades como el dengue',
+    'cuántos recipientes con agua estancada hay en las casas y patios de una cuadra',
+    'una campaña casa por casa con volantes y un mapa de criaderos',
+    'los vecinos y el centro de salud',
+  ),
+  P(
+    'bio-alimentacion',
+    ['nutricion-humana', 'digestivo', 'biomoleculas', 'metabolismo', 'endocrino'],
+    'Lo que come el curso',
+    'muchos estudiantes llegan sin desayuno o comen sólo golosinas en el recreo',
+    'una encuesta de desayuno y recreo del curso y lo que vende el kiosco',
+    'una propuesta de recreo saludable con precios',
+    'la dirección, el kiosco y las familias',
+  ),
+  P(
+    'bio-huerto',
+    ['plantas', 'fotosintesis', 'suelo-compost', 'plagas-agricultura', 'ciclos-biogeoquimicos'],
+    'El huerto y el compost del colegio',
+    'el colegio bota restos orgánicos y tiene espacio sin aprovechar',
+    'cuántos kilos de restos orgánicos salen por semana y qué plantas crecen en la zona',
+    'una compostera y un pequeño huerto con su registro',
+    'otros cursos y las familias',
+  ),
+  P(
+    'bio-biodiversidad',
+    [
+      'biodiversidad',
+      'ecosistemas',
+      'animales',
+      'cadenas-troficas',
+      'clasificacion',
+      'leyes-ambientales',
+    ],
+    'Los seres vivos de nuestra zona',
+    'no conocemos las plantas y animales que viven cerca del colegio ni cuáles están en peligro',
+    'un inventario con dibujos o fotos de plantas, aves e insectos de la zona',
+    'una guía ilustrada de especies con su nombre común y científico',
+    'la comunidad educativa en la feria',
+  ),
+  P(
+    'bio-clima',
+    ['cambio-climatico', 'geografia', 'astronomia', 'calor-temperatura', 'tierra-relieve', 'mapas'],
+    'Nuestro mapa de riesgos',
+    'la zona sufre heladas, inundaciones, sequías o deslizamientos y no siempre estamos preparados',
+    'registros del clima del curso y relatos de las familias sobre desastres pasados',
+    'un mapa de riesgos del barrio con recomendaciones',
+    'la unidad educativa y la junta vecinal',
+  ),
+]
+
+const BIOLOGIA_GENERAL = P(
+  'bio-salud',
+  [],
+  'La salud de nuestra comunidad',
+  'hay enfermedades y hábitos que afectan a las familias del barrio',
+  'una encuesta breve a las familias sobre salud y hábitos',
+  'una feria de salud con un stand por grupo',
+  'las familias y el centro de salud',
+)
+
 const PROYECTOS = [
   { area: /^matematica/, lista: MATEMATICA, general: MATEMATICA_GENERAL },
   { area: /^fisica/, lista: FISICA, general: FISICA_GENERAL },
   { area: /^quimica/, lista: QUIMICA, general: QUIMICA_GENERAL },
+  { area: /^biologia/, lista: BIOLOGIA, general: BIOLOGIA_GENERAL },
 ]
 
 /** Todos los proyectos, para las pruebas. */

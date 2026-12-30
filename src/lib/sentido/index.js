@@ -38,6 +38,10 @@ const BANCOS = [
     cargar: () => import('./fisicaSecundaria.js').then((m) => m.SENTIDO_FISICA_SECUNDARIA),
   },
   {
+    area: /^biologia/,
+    cargar: () => import('./biologiaSecundaria.js').then((m) => m.SENTIDO_BIOLOGIA_SECUNDARIA),
+  },
+  {
     area: /^quimica/,
     cargar: () => import('./quimicaSecundaria.js').then((m) => m.SENTIDO_QUIMICA_SECUNDARIA),
   },
@@ -123,10 +127,12 @@ export function temaConSentido(contenido, temas) {
   if (!temas) return null
   const titulo = sinTildes(contenido?.titulo).trim()
   if (!titulo) return null
+  // Un tema marcado `sinBloque` casa pero no lleva nada (temas sensibles).
   const porTitulo = temas.find((t) => casa(t, titulo))
-  if (porTitulo) return porTitulo
+  if (porTitulo) return porTitulo.sinBloque ? null : porTitulo
   const conDescripcion = `${titulo} ${sinTildes(contenido?.descripcion)}`
-  return temas.find((t) => casa(t, conDescripcion)) ?? null
+  const porDescripcion = temas.find((t) => casa(t, conDescripcion)) ?? null
+  return porDescripcion?.sinBloque ? null : porDescripcion
 }
 
 const conPunto = (texto) => (/[.?!)»]$/.test(texto) ? texto : `${texto}.`)
