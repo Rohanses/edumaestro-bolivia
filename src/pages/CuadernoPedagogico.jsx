@@ -1588,6 +1588,16 @@ function CuadernoEditor({ userId }) {
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
   const [pasoAbierto, setPasoAbierto] = useState(abrirAlEntrar === "descargar" ? 4 : null);
+  // «Imprimir» del Inicio abre el paso 4, pero quedaba debajo de los pasos 1 a 3:
+  // en el celular el maestro veía «Mis estudiantes» y no lo que fue a buscar
+  // (revisión de botones, 30-12-2026). Como en irAPreparar, se baja al paso.
+  // Se fija al montar: el estado de la navegación se borra enseguida (arriba).
+  const [bajarAlPaso4] = useState(abrirAlEntrar === "descargar");
+  useEffect(() => {
+    if (!bajarAlPaso4) return undefined;
+    const t = setTimeout(() => document.getElementById("paso-cuaderno-4")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    return () => clearTimeout(t);
+  }, [bajarAlPaso4]);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
   const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
