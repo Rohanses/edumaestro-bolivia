@@ -80,6 +80,8 @@ import { CuadernoCuentas } from './Columna.jsx'
 import { sirveCuaderno } from '../../lib/juegosFamilia/columna.js'
 import './familiaSecundaria.css'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
+import { libreEnReto, salirDelReto } from '../../lib/juegosFamilia/retoVacaciones.js'
 import JuegoCiencia from './JuegoCiencia.jsx'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
 // Registra los temas y juegos de este nivel en la cartilla (sólo los de este nivel).
@@ -118,6 +120,11 @@ export default function FamiliaSecundaria({
   const [fiestas, setFiestas] = useState([])
   // La cartilla (19-12-2026) recuerda materia, trimestre y tema al volver de un juego.
   const [vistaCartilla, setVistaCartilla] = useState(null)
+  // El reto de vacaciones (30-12-2026) va por los caminos de la cartilla.
+  const [retoAbierto, setRetoAbierto] = useState(false)
+  useEffect(() => {
+    if (pantalla.tipo === 'inicio') salirDelReto()
+  }, [pantalla.tipo])
   // Lo de la última ronda de cada capacidad, para no repetir textos seguidos.
   const usados = useRef({})
   const fiesta = fiestas[0] ?? null
@@ -231,13 +238,31 @@ export default function FamiliaSecundaria({
   const aCartilla = () => setPantalla({ tipo: 'cartilla' })
   // El reto de 6.° de Primaria no lleva cartilla: su curso sigue siendo 6.°.
   const botonCartilla = hijo.puente ? null : (
-    <BotonCartilla hijo={hijo} hoy={hoy} onAbrir={aCartilla} />
+    <>
+      <TarjetaRetoVacaciones
+        hijo={hijo}
+        hoy={hoy}
+        onAbrir={() => {
+          setRetoAbierto(true)
+          aCartilla()
+        }}
+      />
+      <BotonCartilla
+        hijo={hijo}
+        hoy={hoy}
+        onAbrir={() => {
+          salirDelReto()
+          setRetoAbierto(false)
+          aCartilla()
+        }}
+      />
+    </>
   )
 
   // Pase familia: Lectura juega gratis siempre; con el pase vencido, el resto
   // de juegos abre la pantalla del pase (las actividades en casa nunca).
   const gratis = gratisPorMateria(lista)
-  const conCandado = (c) => juegoConCandado(pase?.estado, c, gratis)
+  const conCandado = (c) => !libreEnReto(hijo.id, c.id) && juegoConCandado(pase?.estado, c, gratis)
   const abrirPase = () => setPantalla({ tipo: 'pase' })
   // Sin elegir, rota: cada vez toca el juego siguiente de la capacidad.
   const jugar = (c, elegido, desde) => {
@@ -463,27 +488,40 @@ export default function FamiliaSecundaria({
     const cerrado = (j) =>
       j.capacidad
         ? conCandado(capacidadFamilia(j.capacidad)) && !j.libre
-        : pase?.estado === 'cerrado' && !j.libre
+        : pase?.estado === 'cerrado' && !j.libre && !libreEnReto(hijo.id)
+    const jugarDeCartilla = (j) => {
+      if (cerrado(j)) return abrirPase()
+      if (j.ciencia) return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: Date.now() })
+      const c = capacidadFamilia(j.capacidad)
+      // Desde la cartilla el tema manda: ya es gratis, sin pase que pedir.
+      jugarDesdeCartilla(c, j.variante)
+    }
     return (
       <div className="juegos-familia familia-sec min-h-screen bg-surface">
         <div className="mx-auto max-w-md px-4 pb-10 pt-4">
           {aviso}
-          <Cartilla
-            hijo={hijo}
-            hoy={hoy}
-            vista={vistaCartilla}
-            onVista={setVistaCartilla}
-            bloqueado={cerrado}
-            onVolver={inicio}
-            onJugar={(j) => {
-              if (cerrado(j)) return abrirPase()
-              if (j.ciencia)
-                return setPantalla({ tipo: 'ciencia', juego: j.ciencia, vez: Date.now() })
-              const c = capacidadFamilia(j.capacidad)
-              // Desde la cartilla el tema manda: ya es gratis, sin pase que pedir.
-              jugarDesdeCartilla(c, j.variante)
-            }}
-          />
+          {retoAbierto ? (
+            <RetoVacaciones
+              hijo={hijo}
+              hoy={hoy}
+              bloqueado={cerrado}
+              onVolver={() => {
+                setRetoAbierto(false)
+                inicio()
+              }}
+              onJugar={jugarDeCartilla}
+            />
+          ) : (
+            <Cartilla
+              hijo={hijo}
+              hoy={hoy}
+              vista={vistaCartilla}
+              onVista={setVistaCartilla}
+              bloqueado={cerrado}
+              onVolver={inicio}
+              onJugar={jugarDeCartilla}
+            />
+          )}
         </div>
         {capa}
       </div>
