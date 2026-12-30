@@ -84,6 +84,7 @@ export default function VistaPreviaPDC({
   onMiniProyecto = null,
   onFichaMiniProyecto = null,
   miniProyectoPuesto = false,
+  proyectoDelTrimestre = null,
   areasConOficios = [],
   onFichaOficios = null,
   unidades = [],
@@ -511,7 +512,11 @@ export default function VistaPreviaPDC({
                       {miniProyectos.map((p, i) => (
                         <option key={p.id} value={p.id}>
                           {p.titulo}
-                          {i === 0 ? ' (sugerido por tus temas)' : ''}
+                          {p.id === proyectoDelTrimestre
+                            ? ' (el de este trimestre)'
+                            : i === 0 && !proyectoDelTrimestre
+                              ? ' (sugerido por tus temas)'
+                              : ''}
                         </option>
                       ))}
                     </select>
@@ -536,13 +541,20 @@ export default function VistaPreviaPDC({
                       </button>
                     )}
                   </div>
+                  {proyectoDelTrimestre && proyectoElegido === proyectoDelTrimestre && (
+                    <p className="buho-suave text-xs">
+                      <span aria-hidden="true">📌 </span>
+                      Es el proyecto que ya elegiste para este trimestre: así las tres fases siguen
+                      el mismo proyecto. Puedes cambiarlo si quieres.
+                    </p>
+                  )}
                   {/* Antes el botón desaparecía sin decir nada y parecía que no
                       había hecho caso. */}
                   {miniProyectoPuesto && !onMiniProyecto && (
                     <p className="buho-suave text-xs" role="status">
                       <span aria-hidden="true">✅ </span>
-                      Ya está en la Producción de la última semana del PDC. La hoja aparte se
-                      puede bajar las veces que quieras.
+                      Ya está en la Producción de la última semana del PDC. La hoja aparte se puede
+                      bajar las veces que quieras.
                     </p>
                   )}
                 </div>

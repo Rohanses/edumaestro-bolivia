@@ -89,6 +89,12 @@ import {
   proyectosDelArea,
   puedeLlevarMiniProyecto,
 } from '../lib/sentido/miniProyecto.js'
+import {
+  claveDelTrimestre,
+  proyectoRecordado,
+  proyectosDelTrimestre,
+  recordarProyecto,
+} from '../lib/sentido/miniProyectoDelTrimestre.js'
 import { descargarPdf } from '../lib/descargarArchivo.js'
 import { siEsVersionVieja } from '../lib/recargaPorVersion.js'
 import { CARGA_INICIAL } from '../lib/cargaHoraria.js'
@@ -587,6 +593,23 @@ export default function NuevoPDC() {
       String(p.trimestre) === String(datos.trimestre) &&
       String(p.grado).startsWith(datos.grado),
   )
+
+  // El mini proyecto es uno por trimestre: si otro PDC de este trimestre ya lo
+  // nombra (o se eligió en este equipo), se propone ése y no otro según los
+  // temas de este PDC. Ver lib/sentido/miniProyectoDelTrimestre.js.
+  const miniDelTrimestre = (() => {
+    if (!vistaPreviaAbierta) return null
+    const area = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
+    if (!area) return null
+    const clave = claveDelTrimestre({ ...datos, area: area.area })
+    const r = proyectosDelTrimestre(area, {
+      nivel: datos.nivel,
+      previos: pdcsDelContexto,
+      numPdc: datos.num_pdc,
+      recordado: proyectoRecordado(clave),
+    })
+    return { ...r, area, clave }
+  })()
 
   // Autosugerir el N° de PDC: el siguiente al mayor ya guardado en ese contexto.
   // Solo mientras el docente no lo elija a mano ni venga de un borrador, y NUNCA
@@ -2764,19 +2787,14 @@ export default function NuevoPDC() {
         onIntegrador={() =>
           setPdc((prev) => ({ ...prev, areas: prev.areas.map(agregarProductoIntegrador) }))
         }
-        miniProyectos={
-          vistaPreviaAbierta
-            ? (() => {
-                const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
-                return a ? proyectosDelArea(a, { nivel: datos.nivel }) : []
-              })()
-            : []
-        }
+        miniProyectos={miniDelTrimestre?.proyectos ?? []}
+        proyectoDelTrimestre={miniDelTrimestre?.delTrimestre ?? null}
         // Ya puesto en la Producción, no se ofrece de nuevo; la hoja aparte sí.
         onMiniProyecto={
           vistaPreviaAbierta &&
           pdc.areas.some((x) => puedeLlevarMiniProyecto(x, { nivel: datos.nivel }))
-            ? (proyectoId) =>
+            ? (proyectoId) => {
+                if (miniDelTrimestre) recordarProyecto(miniDelTrimestre.clave, proyectoId)
                 setPdc((prev) => ({
                   ...prev,
                   areas: prev.areas.map((a) =>
@@ -2787,6 +2805,7 @@ export default function NuevoPDC() {
                     }),
                   ),
                 }))
+              }
             : null
         }
         miniProyectoPuesto={
@@ -2798,13 +2817,12 @@ export default function NuevoPDC() {
           )
         }
         onFichaMiniProyecto={(proyectoId) => {
-          const a = pdc.areas.find((x) => proyectosDelArea(x, { nivel: datos.nivel }).length)
-          if (!a) return undefined
-          const opciones = proyectosDelArea(a, { nivel: datos.nivel })
+          if (!miniDelTrimestre) return undefined
+          const { area: a, proyectos: opciones, clave } = miniDelTrimestre
           const p = opciones.find((x) => x.id === proyectoId) ?? opciones[0]
+          recordarProyecto(clave, p.id)
           return bajarHoja(async () => {
-            const { fichaMiniProyectoPdf } =
-              await import('../lib/sentido/fichaMiniProyectoPdf.js')
+            const { fichaMiniProyectoPdf } = await import('../lib/sentido/fichaMiniProyectoPdf.js')
             const doc = fichaMiniProyectoPdf(p, {
               area: a.area,
               curso: [datos.grado, datos.nivel].filter(Boolean).join(' de '),
