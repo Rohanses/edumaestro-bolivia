@@ -34,6 +34,7 @@ import { ALDEA, aldeaDe } from '../../lib/aldeaNavidena.js'
 import { TarjetaInforme } from './JuegosComunes.jsx'
 import { CaraHijo, ElegirAvatar } from './AvatarHijo.jsx'
 import { useAvatar } from '../../lib/juegosFamilia/avatar.js'
+import ProyectoFamilia from './ProyectoFamilia.jsx'
 
 function hablar(texto) {
   try {
@@ -511,6 +512,9 @@ export function ResumenPapas({ hijo, registros = [], onJugar, extra }) {
           ) : null}
         </div>
       ) : null}
+
+      {/* El mini proyecto comunitario del trimestre, versión familia. */}
+      {conJuegos ? <ProyectoFamilia hijo={hijo} /> : null}
 
       {!conJuegos || (inf && !filas.some((f) => f.empezado)) ? (
         <p className="text-sm leading-relaxed text-slate-600">
