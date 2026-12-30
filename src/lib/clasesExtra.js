@@ -1,3 +1,4 @@
+import { NORMA } from './normaVigente.js'
 /**
  * Clases extra fuera de horario: un sábado, una tarde, la demostración final.
  *
@@ -312,4 +313,4 @@ export function textoConvocatoria(clase, { cursos = [], maestro = '', area = '',
 export const marcaImpresaExtra = (m) => (m === 'N' ? '-' : CLAVES_MARCA.has(m) ? m : '')
 
 export const LEYENDA_EXTRA =
-  'A vino · R llegó tarde · L con permiso · - no vino (no es falta: fuera de horario la asistencia es voluntaria, RM 0001/2026 Art. 53)'
+  `A vino · R llegó tarde · L con permiso · - no vino (no es falta: fuera de horario la asistencia es voluntaria, ${NORMA.rm} Art. 53)`

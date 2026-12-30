@@ -8,6 +8,7 @@ import {
   esDeEducacionFisica,
   listaDeNivelacion,
 } from './evaluacionLogros.js'
+import { NORMA } from './normaVigente.js'
 
 /**
  * La evaluación de logros del trimestre en PDF (ver lib/evaluacionLogros.js):
@@ -92,7 +93,7 @@ export function crearEvaluacionLogrosPdf({
     },
   })
   parrafo(
-    'Al finalizar el trimestre (Reglamento de Evaluación, Art. 61), para ver qué se logró de los tres PDC y planificar la nivelación. No suma puntos: la nota del trimestre sale de los PDC y la autoevaluación (RM 0001/2026, Art. 29).',
+    `Al finalizar el trimestre (Reglamento de Evaluación, Art. 61), para ver qué se logró de los tres PDC y planificar la nivelación. No suma puntos: la nota del trimestre sale de los PDC y la autoevaluación (${NORMA.rm}, Art. 29).`,
     { tam: 8.5, color: GRIS },
   )
 
@@ -237,8 +238,8 @@ export function crearEvaluacionLogrosPdf({
     // En el 3.er trimestre no hay «siguiente»: se nivela antes del cierre de
     // la gestión, con la segunda instancia que propone la Comisión (Art. 6).
     /3/.test(String(periodo?.id ?? ''))
-      ? 'Último trimestre: la nivelación se trabaja antes del cierre de la gestión, con reforzamiento y una segunda oportunidad de mostrar lo aprendido (RM 0001/2026, Art. 50; Reglamento, Arts. 6 y 62).'
-      : 'La nivelación se trabaja en las primeras clases del trimestre siguiente, con reforzamiento y otra oportunidad de mostrar lo aprendido (RM 0001/2026, Art. 50; Reglamento, Art. 62).',
+      ? `Último trimestre: la nivelación se trabaja antes del cierre de la gestión, con reforzamiento y una segunda oportunidad de mostrar lo aprendido (${NORMA.rm}, Art. 50; Reglamento, Arts. 6 y 62).`
+      : `La nivelación se trabaja en las primeras clases del trimestre siguiente, con reforzamiento y otra oportunidad de mostrar lo aprendido (${NORMA.rm}, Art. 50; Reglamento, Art. 62).`,
     { tam: 8.5, color: GRIS },
   )
 

@@ -20,6 +20,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { track } from '../lib/analytics.js'
 import { instrumentoInicial, porQueNoSeDescarga } from '../lib/materialesPdc.js'
 import { traducirError } from '../lib/traducirError.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 // Los cinco documentos que salen del PDC, agrupados por para qué sirven. Antes
 // estaban en una fila plana bajo el rótulo «Evaluación», y ahí dentro había
@@ -245,7 +246,7 @@ function BandaPonderacion() {
   return (
     <div className="rounded-xl border border-border bg-card/60 p-3">
       <p className="mb-2 text-xs font-medium text-slate-600">
-        Ponderación oficial 2026 (RM N° 0001/2026)
+        Ponderación oficial 2026 ({NORMA.rmLarga})
       </p>
       <div className="flex flex-wrap gap-2">
         {cols.map((c) => (
@@ -359,8 +360,8 @@ function ActividadesVista({ pdc, variante, setVariante, esInicial }) {
       ) : (
         <p className="text-sm text-slate-600">
           Batería de <strong>10 a 15 actividades por tema</strong> elegidas según el{' '}
-          <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la RM
-          0001/2026 (Ser 10 · Saber 45 · Hacer 40, y la autoevaluación aparte): cada tema suma
+          <strong>área</strong> y el <strong>año de escolaridad</strong>, con su puntaje según la
+          {NORMA.rm} (Ser 10 · Saber 45 · Hacer 40, y la autoevaluación aparte): cada tema suma
           100. Descárgala como guía tuya o como cuadernillo imprimible.
         </p>
       )}

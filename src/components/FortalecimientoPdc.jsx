@@ -25,6 +25,7 @@ import {
   textoDiagnostico,
 } from '../lib/diagnosticoInicio.js'
 import { track } from '../lib/analytics.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 /**
  * «Añadir actividades de fortalecimiento», debajo de «Armar mi plan» (pedido
@@ -97,7 +98,7 @@ export default function FortalecimientoPdc({ datos, areas = [], valor = [], onCh
       </button>
       <p className="mt-1.5 text-center text-xs text-slate-500">
         Para los estudiantes que aún no logran un contenido básico del grado. Van en un apartado
-        propio del PDC (RM 0001/2026, Art. 50).
+        propio del PDC ({NORMA.rm}, Art. 50).
       </p>
 
       {sugeridas.length ? (

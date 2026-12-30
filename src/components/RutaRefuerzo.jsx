@@ -30,6 +30,7 @@ import {
   verificacion,
 } from '../lib/rutaRefuerzo.js'
 import { AREAS_REFUERZO } from '../lib/rutaRefuerzoDatos.js'
+import { NORMA } from '../lib/normaVigente.js'
 
 // Semáforo de la estrategia. Mismos colores que la evaluación de logros.
 const ENCENDIDO = {
@@ -102,7 +103,7 @@ export default function RutaRefuerzo({
           <strong>Inicial</strong> (1.er y 2.° año) y de <strong>Primaria</strong> de 1.° a 6.° en
           Matemática y Comunicación y Lenguajes. Ninguno de tus cursos elegidos es de esos niveles.
           En las demás áreas puedes anotar en cada semana de tu PDC el tema que necesitan reforzar
-          (RM 0001/2026, Art. 50).
+          ({NORMA.rm}, Art. 50).
         </p>
       </Modal>
     )
@@ -813,7 +814,7 @@ function Resumen({
         </span>
         <span className="block text-xs text-slate-500">
           Inicio y cierre de cada estudiante, quién sigue necesitando apoyo y la respuesta de las
-          familias. Para tu dirección (RM 0001/2026, Art. 50).
+          familias. Para tu dirección ({NORMA.rm}, Art. 50).
         </span>
       </button>
       {marcados ? (
