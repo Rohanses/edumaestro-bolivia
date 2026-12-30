@@ -98,7 +98,15 @@ import { ICONO_MATERIA, img3d } from '../lib/juegosFamilia/imagenes3d.js'
 const NAV_INICIO = { vista: 'inicio', hijo: '' }
 // Las pantallas de un hijo dependen de cuál; las demás son las mismas para todos.
 const claveNav = (n) =>
-  ['aprendizajes', 'patio', 'aldea', 'actividad', 'actividadPropia', 'imprimir'].includes(n.vista)
+  [
+    'aprendizajes',
+    'patio',
+    'aldea',
+    'cartilla',
+    'actividad',
+    'actividadPropia',
+    'imprimir',
+  ].includes(n.vista)
     ? `${n.vista}|${n.hijo}`
     : n.vista
 
@@ -409,14 +417,16 @@ export default function Familia() {
       vista === 'patio' ||
       vista === 'aldea' ||
       vista === 'guia' ||
+      vista === 'cartilla' ||
       (vista === 'inicio' && porQr)) &&
     propio?.nivel === 'Primaria'
   ) {
     return (
       <Suspense fallback={<PreparandoJuegos />}>
         <JuegosFamilia
-          key={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : 'juegos'}
-          inicio={vista === 'patio' || vista === 'aldea' || vista === 'guia' ? vista : undefined}
+          key={['patio', 'aldea', 'guia', 'cartilla'].includes(vista) ? vista : 'juegos'}
+          inicio={['patio', 'aldea', 'guia', 'cartilla'].includes(vista) ? vista : undefined}
+          cartilla={vista === 'cartilla' ? (nav.tema ?? null) : null}
           hijo={propio}
           encargo={encargo}
           pase={pase}
@@ -656,6 +666,11 @@ export default function Familia() {
                 hijo={h}
                 registros={registros}
                 onJugar={() => abrirHijo(h.id, 'aprendizajes')}
+                onTema={
+                  h.nivel === 'Primaria'
+                    ? (tema) => irA({ vista: 'cartilla', hijo: h.id, tema })
+                    : undefined
+                }
                 extra={<PasarDeCurso hijo={h} onCambiado={alPagar} />}
               />
             ))}

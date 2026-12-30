@@ -18,6 +18,7 @@ import {
   medallaDelTema,
 } from '../../lib/juegosFamilia/pruebaTema.js'
 import PruebaTema, { SelloMedalla } from './PruebaTema.jsx'
+import { anotarPrueba } from '../../lib/juegosFamilia/semanaFamilia.js'
 
 const Ic = ({ n, className = '' }) => (
   <img className={`ic3d ${className}`} src={img3d(n)} alt="" loading="lazy" />
@@ -85,7 +86,17 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
         preguntas={prueba.preguntas}
         mejor={medallaDelTema(jugados, claveDe(prueba.tema))}
         onTerminar={(aciertos, total) => {
-          guardarMedalla(hijo.id, claveDe(prueba.tema), medallaDe(aciertos, total))
+          const medalla = medallaDe(aciertos, total)
+          guardarMedalla(hijo.id, claveDe(prueba.tema), medalla)
+          // Para «La semana de…»: el puntaje y dónde está el tema, para volver a él.
+          anotarPrueba(hijo.id, {
+            clave: claveDe(prueba.tema),
+            tema: prueba.tema.titulo,
+            aciertos,
+            total,
+            medalla: medalla?.id,
+            vista: { area, tri, abierto: prueba.tema.n },
+          })
           setJugados(leerJugados(hijo.id))
         }}
         onOtra={() => empezarPrueba(prueba.tema)}
