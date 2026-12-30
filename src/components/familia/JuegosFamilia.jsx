@@ -166,6 +166,7 @@ import {
   sirveRecta,
 } from '../../lib/juegosFamilia/escenas.js'
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
+import BuhoSaluda from './BuhoSaluda.jsx'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
 import {
   libreEnReto,
@@ -1274,6 +1275,19 @@ function PantallasFamilia({
         </button>
         {aviso}
         {franjaPase}
+        <BuhoSaluda
+          hijo={hijo}
+          hoy={hoy}
+          onMateria={(area) => {
+            setVistaCartilla({ area })
+            setPantalla({ tipo: 'cartilla' })
+          }}
+          onCartilla={() => setPantalla({ tipo: 'cartilla' })}
+          onSeguir={(s) => {
+            setVistaCartilla({ area: s.area, tri: s.tri, abierto: s.tema.n })
+            setPantalla({ tipo: 'cartilla' })
+          }}
+        />
         <TarjetaRetoVacaciones
           hijo={hijo}
           hoy={hoy}
