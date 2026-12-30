@@ -23,6 +23,8 @@
  * de un aprendizaje que no es el suyo.
  */
 
+import { anotarJuego } from './semanaFamilia.js'
+
 // Cada nivel registra sus temas al cargarse (cartillaPrimaria.js,
 // cartillaSecundaria.js): este archivo es liviano y no arrastra ningún juego.
 const NIVELES = {}
@@ -155,6 +157,8 @@ export function alJugarDesdeCartilla(fn) {
 
 export function marcarJugado(hijoId, clave) {
   if (!clave) return
+  // Para «La semana de…» de los papás: cada vez que juega, aunque repita.
+  anotarJuego(hijoId, clave)
   const s = leerJugados(hijoId)
   const nuevas = [clave, ...(alJugar?.(hijoId, clave) ?? [])].filter((c) => !s.has(c))
   if (!nuevas.length) return

@@ -243,6 +243,8 @@ function primeraPantalla(hijo, pase, encargo, inicio) {
   if (inicio === 'aldea') return { tipo: 'aldea' }
   // Desde «Todo para tu familia» (24-11-2026): la guía para papá y mamá.
   if (inicio === 'guia') return { tipo: 'guia' }
+  // Desde «La semana de…» de los papás (30-12-2026): directo al tema que le cuesta.
+  if (inicio === 'cartilla') return { tipo: 'cartilla' }
   let qr = false
   try {
     qr = new URLSearchParams(window.location.search).get('juego') === 'tiendita'
@@ -344,6 +346,7 @@ function PantallasFamilia({
   cuenta,
   encargo = null,
   inicio,
+  cartilla = null,
   onPuente,
 }) {
   const [prog, setProg] = useState(null)
@@ -382,7 +385,7 @@ function PantallasFamilia({
   const [, setActividadesListas] = useState(false)
   // Dónde quedó la cartilla (materia, trimestre, tema abierto): al volver de
   // un juego sigue en el mismo tema.
-  const [vistaCartilla, setVistaCartilla] = useState(null)
+  const [vistaCartilla, setVistaCartilla] = useState(cartilla)
   // El tema de la cartilla que se eligió: la franja lo muestra en vez del
   // aprendizaje suelto (dueño, 21-12-2026: «que muestre el tema correcto»).
   const [temaCartilla, setTemaCartilla] = useState(null)

@@ -36,6 +36,7 @@ import { CaraHijo, ElegirAvatar } from './AvatarHijo.jsx'
 import { useAvatar } from '../../lib/juegosFamilia/avatar.js'
 import ProyectoFamilia from './ProyectoFamilia.jsx'
 import PreguntaEnCasa from './PreguntaEnCasa.jsx'
+import SemanaFamilia from './SemanaFamilia.jsx'
 
 function hablar(texto) {
   try {
@@ -351,7 +352,7 @@ function CaraEditable({ hijo }) {
 const DIAS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 
 /** Lo de los adultos sobre un hijo: cómo va, dónde le cuesta y qué hacer hoy. */
-export function ResumenPapas({ hijo, registros = [], onJugar, extra }) {
+export function ResumenPapas({ hijo, registros = [], onJugar, onTema, extra }) {
   const prog = useProgresoJuegos(hijo)
   const [inf, setInf] = useState(null)
   const sec = hijo.nivel === 'Secundaria'
@@ -512,6 +513,11 @@ export function ResumenPapas({ hijo, registros = [], onJugar, extra }) {
             </button>
           ) : null}
         </div>
+      ) : null}
+
+      {/* La semana para compartir por WhatsApp (paquete CHISPA, parte 5). */}
+      {conJuegos ? (
+        <SemanaFamilia hijo={hijo} prog={prog} onTema={onTema} onJugar={onJugar} />
       ) : null}
 
       {/* Secundaria: una pregunta de la vida diaria por semana. */}
