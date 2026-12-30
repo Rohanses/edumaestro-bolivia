@@ -26,6 +26,7 @@ import { ICONOS } from '../components/iconosH.jsx'
 import { CabeceraAzul, Fila, Icono } from '../components/DisenoH.jsx'
 import { useCuadernoGuardado } from '../hooks/useNeeDelCuaderno.js'
 import { esParaOtro, idsDelCuaderno } from '../lib/pdcsDelCuaderno.js'
+import { gradoLegible } from '../lib/chatBuho.js'
 
 const COLOR_NIVEL = {
   Inicial: 'amber',
@@ -414,8 +415,11 @@ export default function Historial() {
   )
 
   return (
-    <div className="space-y-5">
+    // Estilo del búho (30-12-2026): el mismo fondo y las tarjetas de arcilla
+    // del Inicio y del PDC; los colores salen del puente de index.css.
+    <div className="chat-buho -mx-4 -mt-6 min-h-[calc(100vh-3rem)] space-y-5 px-4 pb-8 pt-4 md:mx-0 md:mt-0 md:rounded-3xl md:px-6">
       <CabeceraAzul
+        buho
         titulo="Mis PDC"
         subtitulo={
           pdcs.length
@@ -426,7 +430,7 @@ export default function Historial() {
           <Link
             to="/nuevo-pdc"
             aria-label="Crear PDC"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+            className="arcilla-principal flex h-12 w-12 shrink-0 items-center justify-center"
           >
             <Icono d={ICONOS.mas} />
           </Link>
@@ -435,7 +439,7 @@ export default function Historial() {
 
       {/* Un solo formato de hoja para todos (05-10-2026): antes cada PDC salía
           como se guardó, unos verticales y otros horizontales. */}
-      <Card className="relative -mt-14 space-y-3 p-4">
+      <Card className="relative space-y-3 p-4">
         {pdcs.length > 6 && (
           <input
             type="search"
@@ -625,7 +629,10 @@ export default function Historial() {
                             <p className="font-semibold text-slate-800">
                               {etiquetaAreas(f.pdcs[0])}
                             </p>
-                            <p className="text-xs text-slate-500">{f.grado}</p>
+                            {/* Siempre el nivel con el curso (regla del dueño, 24-11-2026). */}
+                            <p className="text-xs text-slate-500">
+                              {f.grado ? `${gradoLegible(f.grado)} de ${f.nivel}` : f.nivel}
+                            </p>
                           </div>
                           <Badge variant={COLOR_NIVEL[f.nivel] ?? 'gray'}>{f.nivel}</Badge>
                         </div>
@@ -683,8 +690,8 @@ export default function Historial() {
                             {enCuaderno(elegido) && (
                               <p className="mb-2 rounded-lg bg-primary/5 px-2.5 py-1.5 text-xs text-slate-700">
                                 📒 <strong>En tu cuaderno.</strong> Este PDC lo usa tu cuaderno
-                                pedagógico y está protegido: sólo se corrige desde el cuaderno
-                                (✏️ Corregir). Aquí puedes descargarlo o clonarlo.
+                                pedagógico y está protegido: sólo se corrige desde el cuaderno (✏️
+                                Corregir). Aquí puedes descargarlo o clonarlo.
                               </p>
                             )}
                             {/* Si el mismo N° se guardó varias veces, se puede elegir la versión. */}
