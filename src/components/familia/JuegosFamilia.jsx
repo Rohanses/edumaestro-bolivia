@@ -169,6 +169,7 @@ import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import BuhoSaluda from './BuhoSaluda.jsx'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
 import {
+  diaEnCurso,
   libreEnReto,
   marcarDiaDelReto,
   salirDelReto,
@@ -989,6 +990,7 @@ function PantallasFamilia({
           <JuegoPatio
             key={pantalla.vez}
             juego={JUEGOS_PATIO[pantalla.juego]}
+            inicio={pantalla.inicio}
             hijo={hijo}
             prDe={prDe}
             animal={animal}
@@ -1173,6 +1175,9 @@ function PantallasFamilia({
           juego: j.patio,
           vez: nuevaVez(),
           desde: 'cartilla',
+          // En el reto, el juego abre en el aprendizaje y el curso del día:
+          // si no, la balanza salía en «Multiplicación» un día de «Sumo y resto».
+          inicio: diaEnCurso(hijo.id) ? { aprendizaje: j.aprendizaje, grado: t?.grado } : null,
         })
       }
       jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla')
