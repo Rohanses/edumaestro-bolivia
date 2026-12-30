@@ -164,6 +164,7 @@ import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
 import { EstiloBuho } from "../components/ui/estiloBuho.js";
+import { Buho } from "../components/buho/Buho.jsx";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
 import { diferido, precargarCuandoQuieto } from "../lib/cargaDiferida.js";
@@ -4927,7 +4928,9 @@ function CuadernoEditor({ userId }) {
       )}
 
       {esEjemplo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
+        <div className="flex items-start gap-2">
+        <Buho tamano={40} className="mt-1" />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
           <p className="min-w-0 flex-1">
             <strong>Estás probando con un curso de ejemplo</strong>
             <span className="hidden sm:inline">
@@ -4943,6 +4946,7 @@ function CuadernoEditor({ userId }) {
           >
             Usar mi lista
           </button>
+        </div>
         </div>
       )}
 

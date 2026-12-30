@@ -742,3 +742,16 @@ body::before {
     transform: none;
   }
 }
+/* Avisos crema → burbujas del búho (dueño, 30-12-2026: «sí, hazlo»). El crema
+   sobre el degradado lila se veía apagado; como burbuja blanca con la punta
+   abajo a la izquierda se lee como algo que el búho te dice. Sólo avisos (no
+   botones ni chips) y sin tocar los rojos, que siguen siendo alerta. */
+.cuaderno-buho :is([class*='bg-accent/'], [class*='bg-accent-soft'], [class*='bg-amber-50']):is(div, p, section, li, aside):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  background-color: var(--buho-burbuja);
+  border-color: transparent;
+  border-radius: 22px 22px 22px 6px;
+  padding-left: 1rem;
+  box-shadow:
+    inset 4px 0 0 var(--color-accent, #e8a33d),
+    0 2px 0 var(--buho-arcilla-sombra);
+}
