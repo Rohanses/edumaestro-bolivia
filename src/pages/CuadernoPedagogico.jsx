@@ -1557,7 +1557,9 @@ function CuadernoEditor({ userId }) {
   const [volverAlCierre, setVolverAlCierre] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
-  const [zona, setZona] = useState(conCursosGuardados && abrirAlEntrar !== "descargar" ? "dia" : "preparar");
+  // «Imprimir» y «Hacer mi PDC» del Inicio abren un paso de «Preparar» (4 y 3).
+  const pasoAlEntrar = { descargar: 4, "crear-pdc": 3 }[abrirAlEntrar] ?? null;
+  const [zona, setZona] = useState(conCursosGuardados && !pasoAlEntrar ? "dia" : "preparar");
   const [neeAbierto, setNeeAbierto] = useState(abrirAlEntrar === "nee" ? (guardado.data.groups?.[0]?.id ?? "") : null);
   const [importarNeeAbierto, setImportarNeeAbierto] = useState(false);
   // Los cuadernos de las otras unidades educativas del maestro (ver
@@ -1587,17 +1589,17 @@ function CuadernoEditor({ userId }) {
   );
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
-  const [pasoAbierto, setPasoAbierto] = useState(abrirAlEntrar === "descargar" ? 4 : null);
-  // «Imprimir» del Inicio abre el paso 4, pero quedaba debajo de los pasos 1 a 3:
-  // en el celular el maestro veía «Mis estudiantes» y no lo que fue a buscar
+  const [pasoAbierto, setPasoAbierto] = useState(pasoAlEntrar);
+  // El paso abierto desde el Inicio quedaba debajo de los de arriba: en el
+  // celular el maestro veía «Mis estudiantes» y no lo que fue a buscar
   // (revisión de botones, 30-12-2026). Como en irAPreparar, se baja al paso.
   // Se fija al montar: el estado de la navegación se borra enseguida (arriba).
-  const [bajarAlPaso4] = useState(abrirAlEntrar === "descargar");
+  const [bajarAlPaso] = useState(pasoAlEntrar);
   useEffect(() => {
-    if (!bajarAlPaso4) return undefined;
-    const t = setTimeout(() => document.getElementById("paso-cuaderno-4")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    if (!bajarAlPaso) return undefined;
+    const t = setTimeout(() => document.getElementById(`paso-cuaderno-${bajarAlPaso}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
     return () => clearTimeout(t);
-  }, [bajarAlPaso4]);
+  }, [bajarAlPaso]);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
   const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
@@ -5655,7 +5657,7 @@ function CuadernoEditor({ userId }) {
                       </div>
                       {!areasSugeridas.length ? (
                         <p className="text-xs text-amber-700">
-                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Puedes armarlos en «Nuevo PDC»: tu cuaderno queda guardado y lo encuentras igual al volver.
+                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Créalos aquí abajo con «Crear el PDC»: así entran a tu cuaderno (lo que se arma por fuera, en «Nuevo PDC», queda libre).
                         </p>
                       ) : null}
                     </div>
