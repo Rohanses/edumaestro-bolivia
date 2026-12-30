@@ -1763,6 +1763,553 @@ act(
   },
 )
 
+// ═══════ Ciencias Naturales: un experimento en cada tema (dueño, 30-12-2026) ═══════
+// Antes 35 temas sólo tenían preguntas. Cosas de la casa; lo peligroso, con un adulto.
+const E = (titulo, materiales, pregunta, ops, pasos, mira, explica, cuidado) =>
+  X(titulo, materiales, [pregunta, ...ops], pasos, [mira, ...ops], explica, cuidado)
+const exp = (g, en, id, emoji, nombre, ...xs) =>
+  act(g, 'cn', en, id, emoji, nombre, 'experimento', 'Un experimento de verdad, en casa.', {
+    experimentos: xs,
+  })
+// 1.°
+exp(
+  1,
+  [0, 0],
+  'exp-cuanto-mido',
+  '📏',
+  '¿Cuánto mido?',
+  E(
+    'Mi marca en la pared',
+    'Una puerta o pared|Un lápiz|Un adulto que ayude',
+    '¿Quién es más alto en tu casa?',
+    ['El adulto', 'Yo', 'Somos iguales'],
+    'Párate derecho, pegado a la puerta, sin zapatos.|Que el adulto marque con el lápiz sobre tu cabeza.|Ahora marca la altura del adulto.|Compara las dos marcas.',
+    '¿Quién es más alto?',
+    'Los niños crecen poco a poco. Si marcas otra vez en unos meses, verás que tu marca subió: tu cuerpo crece.',
+  ),
+)
+exp(
+  1,
+  [0, 1],
+  'exp-dia-noche',
+  '🌗',
+  'El día y la noche con una linterna',
+  E(
+    'La pelota y la linterna',
+    'Una pelota|Una linterna|Un cuarto oscuro',
+    '¿La luz alumbra toda la pelota?',
+    ['Sólo un lado', 'Toda la pelota', 'Nada'],
+    'Apaga la luz del cuarto.|Alumbra la pelota con la linterna: la linterna es el Sol.|Mira qué lado tiene luz y cuál está oscuro.|Gira la pelota despacio.',
+    '¿Qué parte tenía luz?',
+    'La Tierra es como la pelota: el lado que mira al Sol tiene día y el otro lado tiene noche. Como la Tierra gira, el día y la noche se turnan.',
+  ),
+)
+exp(
+  1,
+  [1, 1],
+  'exp-flota',
+  '🛁',
+  '¿Flota o se hunde?',
+  E(
+    'La tina de las cosas',
+    'Un balde con agua|Una piedra|Un corcho o tapa plástica|Una llave|Una hoja',
+    '¿Qué pasará con la piedra?',
+    ['Se hundirá', 'Flotará', 'Se derretirá'],
+    'Llena el balde con agua.|Pon la piedra en el agua.|Ahora pon la tapa, la llave y la hoja, una por una.|Separa lo que flota de lo que se hunde.',
+    '¿Qué pasó con la piedra?',
+    'Los materiales pesados para su tamaño, como la piedra y el metal, se hunden. Los livianos, como el plástico, el corcho y la hoja, flotan.',
+  ),
+)
+exp(
+  1,
+  [2, 0],
+  'exp-agua-turbia',
+  '🫙',
+  'El agua turbia se aclara',
+  E(
+    'Agua con tierra',
+    'Un frasco con agua|Una cuchara de tierra',
+    '¿Qué pasará si la dejas quieta?',
+    ['La tierra se irá abajo', 'Seguirá turbia siempre', 'La tierra subirá'],
+    'Echa la tierra al frasco con agua.|Revuelve: el agua queda turbia.|Déjala quieta media hora.|Mira el frasco sin moverlo.',
+    '¿Qué pasó con la tierra?',
+    'La tierra pesa más que el agua y se va al fondo. Así se limpia un poco el agua de los ríos y lagunas, pero esa agua todavía no se puede tomar: hay que hervirla.',
+  ),
+)
+exp(
+  1,
+  [2, 1],
+  'exp-helada',
+  '🧊',
+  'Hagamos una helada',
+  E(
+    'El agua en el congelador',
+    'Un vasito con agua|El congelador',
+    '¿Qué le pasará al agua con mucho frío?',
+    ['Se volverá hielo', 'Se volverá vapor', 'Seguirá igual'],
+    'Llena el vasito con agua.|Ponlo en el congelador.|Espera tres horas.|Sácalo y tócalo.',
+    '¿Qué le pasó al agua?',
+    'Con mucho frío el agua se vuelve hielo. En las noches de helada pasa lo mismo con el agua de las plantas y los charcos.',
+  ),
+)
+// 2.°
+exp(
+  2,
+  [0, 0],
+  'exp-suelo-aire',
+  '🫧',
+  'El suelo tiene aire',
+  E(
+    'Tierra en el agua',
+    'Un vaso con agua|Un puñado de tierra seca',
+    '¿Qué saldrá de la tierra?',
+    ['Burbujas de aire', 'Fuego', 'Nada'],
+    'Llena el vaso con agua.|Echa la tierra seca de golpe.|Mira de cerca el vaso.',
+    '¿Qué salió de la tierra?',
+    'Entre los granitos de tierra hay aire. Al entrar el agua, el aire sale en burbujas. Las raíces y los gusanitos necesitan ese aire.',
+  ),
+)
+exp(
+  2,
+  [0, 1],
+  'exp-sombra',
+  '🌞',
+  'Mi sombra cambia',
+  E(
+    'La sombra en el patio',
+    'El patio con sol|Una tiza o piedrita',
+    '¿Tu sombra será igual en la mañana y al mediodía?',
+    ['Cambia de tamaño', 'Siempre igual', 'Desaparece'],
+    'En la mañana, párate en el patio y que alguien marque dónde termina tu sombra.|Al mediodía, párate en el mismo lugar y marca otra vez.|Compara las dos marcas.',
+    '¿Cómo fue tu sombra?',
+    'En la mañana el Sol está bajo y la sombra es larga. Al mediodía el Sol está alto y la sombra es corta. Así se sabía la hora antes de los relojes.',
+  ),
+)
+exp(
+  2,
+  [1, 1],
+  'exp-corazon',
+  '❤️',
+  'Mi corazón y el ejercicio',
+  E(
+    'Siente tu corazón',
+    'Un reloj o celular|Un adulto que ayude',
+    '¿Cómo latirá tu corazón después de saltar?',
+    ['Más rápido', 'Más lento', 'Igual'],
+    'Pon la mano en tu pecho y siente el corazón.|Salta 20 veces en tu lugar.|Pon otra vez la mano en el pecho.',
+    '¿Cómo latía después de saltar?',
+    'Al moverte, tus músculos necesitan más sangre y el corazón late más rápido. Moverse cada día hace fuerte al corazón.',
+  ),
+)
+exp(
+  2,
+  [2, 0],
+  'exp-luz-planta',
+  '🌱',
+  '¿La planta necesita luz?',
+  E(
+    'Dos plantitas',
+    'Dos plantitas iguales en macetas|Una caja',
+    '¿Qué planta estará mejor en una semana?',
+    ['La que tiene luz', 'La de la caja', 'Las dos igual'],
+    'Pon una planta junto a la ventana.|Tapa la otra con la caja.|Riega las dos igual.|Míralas en una semana.',
+    '¿Cuál estaba mejor?',
+    'Las plantas hacen su alimento con la luz del Sol. Sin luz se ponen pálidas y débiles. Por eso los bosques necesitan sol, agua y suelo.',
+  ),
+)
+exp(
+  2,
+  [2, 1],
+  'exp-hielo-sol',
+  '☀️',
+  'Sólido y líquido',
+  E(
+    'El hielo al sol',
+    'Dos cubos de hielo|Dos platos',
+    '¿Cuál se derretirá primero?',
+    ['El del sol', 'El de la sombra', 'Los dos igual'],
+    'Pon un hielo en un plato al sol.|Pon el otro en la sombra.|Míralos cada cinco minutos.',
+    '¿Cuál se derritió primero?',
+    'El hielo es agua sólida. Con calor se vuelve líquida. El sol da más calor que la sombra, por eso ese hielo se derrite antes.',
+  ),
+)
+// 3.°
+exp(
+  3,
+  [0, 0],
+  'exp-arriba-frio',
+  '🏔️',
+  'Sol y sombra, como en los pisos ecológicos',
+  E(
+    '¿Dónde está más tibio?',
+    'Dos vasos con agua del grifo|Un lugar con sol|Un lugar con sombra',
+    '¿Qué agua estará más tibia en una hora?',
+    ['La del sol', 'La de la sombra', 'Las dos igual'],
+    'Llena los dos vasos con la misma agua.|Pon uno al sol y otro a la sombra.|Espera una hora.|Mete el dedo en cada uno.',
+    '¿Cuál estaba más tibia?',
+    'Donde llega más calor, la temperatura sube. En las montañas, arriba hace más frío y abajo más calor: por eso cada piso ecológico tiene plantas y animales distintos.',
+  ),
+)
+exp(
+  3,
+  [0, 1],
+  'exp-filtro',
+  '🧪',
+  'Un filtro de agua',
+  E(
+    'Arena, piedras y algodón',
+    'Una botella plástica cortada|Algodón|Arena|Piedritas|Agua con tierra|Un adulto que ayude',
+    '¿Cómo saldrá el agua por el filtro?',
+    ['Más clara', 'Más sucia', 'No saldrá'],
+    'Pide al adulto que corte la botella; pon la boca hacia abajo.|Pon algodón, después arena y arriba piedritas.|Echa despacio el agua con tierra.|Mira el agua que sale abajo.',
+    '¿Cómo salió el agua?',
+    'Las capas atrapan la tierra y el agua sale más clara. Pero todavía tiene microbios: el agua segura para tomar se hierve o se clora.',
+    'No tomes el agua del filtro.',
+  ),
+)
+exp(
+  3,
+  [1, 0],
+  'exp-papa-brota',
+  '🥔',
+  'La papa que brota',
+  E(
+    'Una papa con ojitos',
+    'Una papa con ojitos|Un frasco con agua|Tres palillos',
+    '¿Qué le saldrá a la papa?',
+    ['Raíces y brotes', 'Pelo', 'Nada'],
+    'Clava los palillos en la papa.|Ponla sobre el frasco, con la mitad dentro del agua.|Déjala junto a la ventana.|Mírala cada día por diez días.',
+    '¿Qué le salió?',
+    'De los ojitos de la papa nace una planta nueva, con raíces y tallos. Así empieza el ciclo de vida de una planta de papa.',
+  ),
+)
+exp(
+  3,
+  [2, 0],
+  'exp-pulmones',
+  '🎈',
+  'El aire de mis pulmones',
+  E(
+    'Infla un globo',
+    'Un globo|Una cinta para medir o una pita',
+    '¿Podrás inflar el globo en un solo soplo?',
+    ['Un poco, no todo', 'Todo de una vez', 'Nada'],
+    'Respira hondo por la nariz.|Sopla todo tu aire en el globo, de una sola vez.|Aprieta la boca del globo y mira su tamaño.',
+    '¿Cuánto se infló?',
+    'Ese aire estaba en tus pulmones. Los pulmones toman el aire, el cuerpo usa el oxígeno y botamos el aire usado. Hacer ejercicio ayuda a que trabajen mejor.',
+  ),
+)
+exp(
+  3,
+  [2, 1],
+  'exp-lavado-manos',
+  '🧼',
+  'El jabón espanta los microbios',
+  E(
+    'Pimienta y jabón',
+    'Un plato con agua|Pimienta molida|Jabón líquido',
+    '¿Qué hará la pimienta al tocar el jabón?',
+    ['Se alejará', 'Se juntará', 'Nada'],
+    'Echa la pimienta sobre el agua: son los microbios.|Moja un dedo en jabón.|Toca el centro del agua con ese dedo.',
+    '¿Qué hizo la pimienta?',
+    'El jabón empuja la pimienta, como empuja la suciedad y los microbios de las manos. Por eso lavarse con jabón nos protege.',
+  ),
+)
+// 4.°
+exp(
+  4,
+  [0, 0],
+  'exp-reaccion',
+  '📏',
+  'Atrapa la regla',
+  E(
+    'El tiempo de reacción',
+    'Una regla larga|Un adulto que ayude',
+    '¿Mejorarás si lo intentas varias veces?',
+    ['Sí, la atrapo antes', 'No, siempre igual', 'Me sale peor'],
+    'El adulto sostiene la regla colgando, con el cero entre tus dedos abiertos.|Sin avisar, la suelta.|Atrápala lo más rápido que puedas y lee el número.|Hazlo cinco veces.',
+    '¿Qué pasó al repetirlo?',
+    'Tus ojos ven la regla, el nervio lleva el aviso al cerebro y el cerebro manda a los músculos de los dedos. Con práctica, ese camino se hace más rápido.',
+  ),
+)
+exp(
+  4,
+  [0, 1],
+  'exp-grasa-papel',
+  '🍟',
+  'La grasa escondida',
+  E(
+    'La mancha en el papel',
+    'Una hoja de papel|Una papa frita o galleta|Un pedazo de manzana',
+    '¿Cuál dejará una mancha transparente?',
+    ['La papa frita', 'La manzana', 'Ninguna'],
+    'Frota la papa frita en una parte del papel.|Frota la manzana en otra parte.|Espera diez minutos a que se seque el agua.|Mira el papel contra la luz.',
+    '¿Cuál dejó la mancha?',
+    'La grasa deja una mancha que no se seca. Los alimentos procesados y fritos tienen mucha grasa; las frutas, casi nada.',
+  ),
+)
+exp(
+  4,
+  [0, 2],
+  'exp-huevo-tierra',
+  '🥚',
+  'La Tierra como un huevo',
+  E(
+    'Las capas del huevo duro',
+    'Un huevo duro|Un cuchillo y un adulto que ayude',
+    '¿Cuántas capas tendrá por dentro?',
+    ['Tres', 'Una', 'Ninguna'],
+    'Pide al adulto que corte el huevo duro por la mitad, con cáscara.|Mira la cáscara, la clara y la yema.|Compáralas con la corteza, el manto y el núcleo de la Tierra.',
+    '¿Cuántas capas viste?',
+    'La cáscara delgada es como la corteza, donde vivimos. La clara es como el manto y la yema, como el núcleo. La Tierra también tiene capas.',
+  ),
+)
+exp(
+  4,
+  [1, 0],
+  'exp-invernadero',
+  '🫙',
+  'El efecto invernadero en un frasco',
+  E(
+    'Frasco tapado y destapado',
+    'Dos frascos de vidrio|Una tapa o bolsa plástica|Agua|Un lugar con sol',
+    '¿Qué agua se calentará más?',
+    ['La del frasco tapado', 'La del destapado', 'Las dos igual'],
+    'Pon la misma agua en los dos frascos.|Tapa uno con la bolsa plástica.|Ponlos al sol una hora.|Toca el agua de cada uno.',
+    '¿Cuál se calentó más?',
+    'La bolsa atrapa el calor, como algunos gases atrapan el calor del Sol alrededor de la Tierra. Si hay demasiados de esos gases, el planeta se calienta.',
+  ),
+)
+exp(
+  4,
+  [1, 1],
+  'exp-que-se-pudre',
+  '♻️',
+  '¿Qué se descompone?',
+  E(
+    'Enterrados en una maceta',
+    'Una maceta con tierra|Una cáscara de plátano|Un pedazo de bolsa plástica',
+    '¿Qué habrá cambiado en dos semanas?',
+    ['La cáscara', 'El plástico', 'Los dos igual'],
+    'Entierra la cáscara y el plástico en la maceta, separados.|Riega un poco cada dos días.|En dos semanas, desentiérralos con cuidado.',
+    '¿Qué cambió?',
+    'La cáscara es orgánica: los microbios la deshacen y se vuelve abono. El plástico es inorgánico y dura cientos de años. Por eso separamos la basura.',
+    'Lávate las manos al terminar.',
+  ),
+)
+exp(
+  4,
+  [2, 0],
+  'exp-picos',
+  '🐦',
+  'Los picos de las aves',
+  E(
+    'Pinza, cuchara y palitos',
+    'Una pinza de ropa|Una cuchara|Dos palitos|Granos de arroz|Agua en un plato',
+    '¿Qué «pico» sirve mejor para tomar agua?',
+    ['La cuchara', 'La pinza', 'Los palitos'],
+    'La pinza, la cuchara y los palitos son tres picos.|Intenta tomar arroz con cada uno.|Intenta tomar agua con cada uno.',
+    '¿Cuál sirvió mejor para el agua?',
+    'Cada ave tiene el pico que le sirve para lo que come: el pato, uno ancho para el agua; el picaflor, uno largo para las flores. Eso es adaptarse.',
+  ),
+)
+// 5.°
+exp(
+  5,
+  [0, 0],
+  'exp-erosion',
+  '🌧️',
+  'La lluvia se lleva el suelo',
+  E(
+    'Tierra con y sin pasto',
+    'Dos bandejas|Tierra|Un poco de pasto con raíz|Una regadera o botella con agujeros',
+    '¿De qué bandeja se escapará más tierra?',
+    ['De la sin pasto', 'De la con pasto', 'Igual'],
+    'Pon tierra en las dos bandejas, inclinadas.|En una, planta el pasto con su raíz.|Riega las dos como lluvia fuerte.|Mira el agua que baja.',
+    '¿De dónde se escapó más tierra?',
+    'Las raíces sujetan el suelo. Sin plantas, la lluvia arrastra la tierra: eso es la erosión. Por eso es importante cuidar las plantas en las cuencas.',
+  ),
+)
+exp(
+  5,
+  [0, 1],
+  'exp-ciclo-bolsa',
+  '💧',
+  'El ciclo del agua en una bolsa',
+  E(
+    'Una bolsa en la ventana',
+    'Una bolsa con cierre|Un poco de agua|Cinta adhesiva|Una ventana con sol',
+    '¿Qué pasará en la parte de arriba de la bolsa?',
+    ['Se formarán gotitas', 'Se secará toda', 'Nada'],
+    'Echa un poco de agua en la bolsa y ciérrala.|Pégala en la ventana con sol.|Mírala en dos horas.',
+    '¿Qué pasó arriba?',
+    'El sol evapora el agua, el vapor sube, se enfría y forma gotitas (condensación) que bajan como lluvia (precipitación). Es el ciclo del agua.',
+  ),
+)
+exp(
+  5,
+  [1, 0],
+  'exp-pulso',
+  '💓',
+  'Mi pulso antes y después',
+  E(
+    'Cuenta tus latidos',
+    'Un reloj o celular con segundero|Papel y lápiz para anotar',
+    '¿Cómo será tu pulso después de correr?',
+    ['Más rápido', 'Más lento', 'Igual'],
+    'Pon dos dedos en tu muñeca o cuello y cuenta los latidos en 15 segundos.|Corre en tu lugar un minuto.|Cuenta otra vez 15 segundos.|Multiplica cada número por cuatro.',
+    '¿Cómo fue el pulso después?',
+    'El sistema respiratorio toma más oxígeno y el circulatorio lo lleva más rápido a los músculos. Los sistemas del cuerpo trabajan juntos.',
+  ),
+)
+exp(
+  5,
+  [1, 1],
+  'exp-almidon',
+  '🍞',
+  '¿Qué alimentos tienen almidón?',
+  E(
+    'Gotas de yodo',
+    'Yodo del botiquín (povidona)|Una rodaja de papa|Un pedazo de pan|Un pedazo de manzana|Un adulto que ayude',
+    '¿Cuál se pondrá azul oscuro?',
+    ['La papa y el pan', 'La manzana', 'Ninguno'],
+    'Pon los tres alimentos en un plato.|El adulto echa una gota de yodo en cada uno.|Espera un minuto y mira el color.',
+    '¿Cuáles se pusieron azul oscuro?',
+    'El yodo se pone azul oscuro con el almidón. La papa y el pan tienen mucho almidón: dan energía. Una dieta equilibrada combina energía, proteínas, frutas y verduras.',
+    'El yodo no se come: bota esos pedazos.',
+  ),
+)
+exp(
+  5,
+  [2, 0],
+  'exp-hoja-burbujas',
+  '🍃',
+  'La hoja que respira',
+  E(
+    'Una hoja bajo el agua',
+    'Un vaso transparente con agua|Una hoja recién cortada|Un lugar con sol',
+    '¿Qué saldrá de la hoja con el sol?',
+    ['Burbujitas', 'Humo', 'Nada'],
+    'Llena el vaso con agua.|Hunde la hoja; pon una piedrita encima.|Déjala al sol una hora.|Mira la hoja de cerca.',
+    '¿Qué salió de la hoja?',
+    'Con la luz, la hoja hace fotosíntesis: fabrica su alimento y bota oxígeno. Esas burbujitas son oxígeno, el mismo que respiramos.',
+  ),
+)
+exp(
+  5,
+  [2, 1],
+  'exp-huevo-sal',
+  '🥚',
+  'Agua dulce y agua salada',
+  E(
+    'El huevo que flota',
+    'Un vaso con agua|Un huevo crudo|Sal|Una cuchara',
+    '¿Qué pasará con el huevo al echar mucha sal?',
+    ['Flotará', 'Se hundirá más', 'Se romperá'],
+    'Pon el huevo en el agua dulce: se hunde.|Sácalo y echa seis cucharas de sal; revuelve.|Pon otra vez el huevo.',
+    '¿Qué pasó con el huevo?',
+    'El agua salada es más densa que la dulce y empuja más hacia arriba. Por eso en el mar se flota más fácil que en un lago de agua dulce.',
+  ),
+)
+// 6.°
+exp(
+  6,
+  [0, 0],
+  'exp-levadura',
+  '🎈',
+  'Los microorganismos inflan un globo',
+  E(
+    'Levadura con azúcar',
+    'Una botella pequeña|Un sobre de levadura|Dos cucharas de azúcar|Agua tibia|Un globo',
+    '¿Qué le pasará al globo?',
+    ['Se inflará solo', 'Se reventará', 'Nada'],
+    'Echa en la botella el agua tibia, la levadura y el azúcar.|Agita y pon el globo en la boca de la botella.|Espera media hora.',
+    '¿Qué le pasó al globo?',
+    'La levadura está hecha de microorganismos vivos (hongos). Comen el azúcar y botan un gas que infla el globo. Así se hace crecer el pan.',
+  ),
+)
+exp(
+  6,
+  [0, 1],
+  'exp-azucar-bebida',
+  '🥤',
+  'El azúcar de una bebida',
+  E(
+    'Las cucharitas escondidas',
+    'Una botella de gaseosa o jugo con etiqueta|Una cucharita|Azúcar|Un plato',
+    '¿Cuántas cucharitas de azúcar tendrá la botella?',
+    ['Más de cinco', 'Una', 'Ninguna'],
+    'Busca en la etiqueta los gramos de azúcar de la botella.|Divide entre 4: una cucharita tiene unos 4 gramos.|Pon esas cucharitas de azúcar en el plato.',
+    '¿Cuántas cucharitas fueron?',
+    'Muchas bebidas tienen tanto azúcar como seis o más cucharitas. Demasiada azúcar daña los dientes y la salud: el agua es la mejor bebida.',
+  ),
+)
+exp(
+  6,
+  [1, 0],
+  'exp-cuenca',
+  '🏞️',
+  'Una cuenca en la mesa',
+  E(
+    'Papel arrugado y agua',
+    'Una hoja de papel|Marcadores lavables|Un rociador o goteros con agua',
+    '¿A dónde irá el agua?',
+    ['A la parte más baja', 'A la parte más alta', 'Se quedará quieta'],
+    'Arruga el papel y estíralo un poco: son montañas.|Pinta con marcador las cumbres.|Rocía agua encima, como lluvia.|Mira por dónde corren los colores.',
+    '¿A dónde fue el agua?',
+    'El agua baja por las laderas y se junta en el punto más bajo, como un río. Todo el terreno que manda agua al mismo río es una cuenca.',
+  ),
+)
+exp(
+  6,
+  [1, 1],
+  'exp-basura-dia',
+  '🗑️',
+  'La basura de un día',
+  E(
+    'Separa y compara',
+    'Dos bolsas|Guantes|La basura de la cocina de un día|Un adulto que ayude',
+    '¿Qué habrá más: orgánico o inorgánico?',
+    ['Orgánico', 'Inorgánico', 'Igual'],
+    'Ponte guantes.|En una bolsa pon lo orgánico (cáscaras, restos de comida).|En otra, lo inorgánico (plástico, papel, latas).|Compara qué bolsa está más llena.',
+    '¿Qué hubo más?',
+    'En las casas, casi la mitad de la basura es orgánica y puede volverse abono. Separar la basura reduce lo que va al botadero y evita riesgos.',
+    'Lávate bien las manos al terminar.',
+  ),
+)
+exp(
+  6,
+  [2, 0],
+  'exp-semilla-abierta',
+  '🫘',
+  'Lo que hay dentro de una semilla',
+  E(
+    'Un frejol remojado',
+    'Dos frejoles|Un vaso con agua|Una lupa si tienes',
+    '¿Qué habrá dentro del frejol?',
+    ['Una plantita', 'Agua', 'Nada'],
+    'Deja los frejoles en agua toda la noche.|Quítales la cáscara con cuidado.|Ábrelos por la mitad.|Busca la plantita y las dos mitades de alimento.',
+    '¿Qué encontraste?',
+    'La semilla tiene un embrión (la plantita) y su alimento (los cotiledones). La planta adulta la produce después de la flor: así se reproducen las plantas.',
+  ),
+)
+exp(
+  6,
+  [2, 1],
+  'exp-aire-ocupa',
+  '🥛',
+  'El aire ocupa lugar',
+  E(
+    'El papel que no se moja',
+    'Un vaso|Un papel arrugado|Un balde con agua',
+    '¿Se mojará el papel?',
+    ['No, queda seco', 'Sí, se moja', 'Se deshace'],
+    'Pega el papel arrugado al fondo del vaso.|Pon el vaso boca abajo, bien derecho.|Húndelo en el balde y sácalo derecho.|Toca el papel.',
+    '¿Se mojó el papel?',
+    'El vaso estaba lleno de aire, y el aire no deja entrar el agua. El aire es materia: ocupa lugar y pesa. La atmósfera es una capa de aire alrededor de la Tierra.',
+  ),
+)
+
 export const JUEGOS_PRACTICA_PRI = lista.map((x) => x.juego)
 
 /**
