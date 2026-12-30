@@ -318,7 +318,13 @@ export const MAS_SEC_2 = {
       "Todos Santos=Fiesta para recibir a las almas, el 1 y 2 de noviembre|Ch'utillos=Fiesta de Potosí a San Bartolomé|la fiesta de Cotoca=Fiesta de Santa Cruz a la Virgen de Cotoca",
   },
   'carnival-s2': { pares: 'confetti=papel picado|streamer=serpentina|drum=tambor' },
-  'weather-s2': { pares: '🌈=rainbow' },
+  // 4.° de Primaria ya escucha la palabra sola; aquí se escucha la frase.
+  'weather-s2': {
+    cambiar: {
+      pares:
+        '☀️=It is sunny and hot.|🌧️=It is raining a lot.|☁️=The sky is cloudy.|🌬️=The wind is very strong.|❄️=It is snowing in the mountains.|⛈️=There is a big storm.|🌈=There is a rainbow after the rain.|🌫️=It is foggy this morning.|🥶=It is freezing at night.|🌡️=It is 25 degrees today.',
+    },
+  },
   'like-s2': {
     grupos: {
       'Likes (le gusta)': 'He likes chess.|My mom loves cooking.',

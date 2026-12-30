@@ -249,4 +249,17 @@ export const MAS_5 = {
       },
     },
   },
+  // 1.° clasifica por lo que hace el alimento; 5.° por grupos y con otros alimentos.
+  'arma-plato-5': {
+    cambiar: {
+      grupos: {
+        '🌾 Cereales y tubérculos': '🌾 la quinua|🍝 el fideo|🌽 el maíz|🥔 el chuño|🥣 la avena',
+        '🥕 Verduras': '🧅 la cebolla|🥬 la espinaca|🌶️ el locoto|🫛 la vaina|🥒 el pepino',
+        '🍊 Frutas': '🥭 el mango|🍐 la pera|🍑 el durazno|🍉 la sandía|🍈 la chirimoya',
+        '🥩 Carnes, huevo y legumbres':
+          '🍖 la carne de llama|🫘 la lenteja|🫛 el haba|🐟 el pejerrey|🥜 el maní',
+        '🥛 Lácteos': '🥛 la leche de vaca|🧀 el quesillo|🥣 el yogur|🍦 el helado de leche',
+      },
+    },
+  },
 }

@@ -157,7 +157,15 @@ export const MAS_6 = {
   },
   'wh-6': { pares: 'Which?=¿Cuál?|How much?=¿Cuánto?' },
   'jobs-6': { pares: '👩‍💻=programmer' },
-  'was-were-6': { grupos: { was: 'my mom', were: 'Ana and Luis' } },
+  // 4.° ya practica I/you/he con «to be»: aquí van sobre todo frases con nombre.
+  'was-were-6': {
+    cambiar: {
+      grupos: {
+        was: 'I|the teacher|my grandmother|the dog|La Paz|the bus|my brother',
+        were: 'you|the children|my cousins|the llamas|Ana and Luis|the books',
+      },
+    },
+  },
   'diary-6': {
     lineas: [
       {
@@ -293,5 +301,16 @@ export const MAS_6 = {
         'Ofrecer mi dama',
       ],
     ],
+  },
+  // 4.° separa en cuatro contenedores; 6.° separa orgánico e inorgánico con otros residuos.
+  'contenedor-6': {
+    cambiar: {
+      grupos: {
+        '🍂 Orgánico':
+          '🥔 la cáscara de papa|☕ la borra del café|🌽 la chala del choclo|🍞 el pan duro|🌿 el pasto cortado|🍊 la cáscara de naranja',
+        '🧴 Inorgánico':
+          '🥫 la lata de atún|🔋 la pila usada|🧃 la cajita de jugo|🥤 la pajita|🪥 el cepillo de dientes viejo|💡 el foco quemado',
+      },
+    },
   },
 }

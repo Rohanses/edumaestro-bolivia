@@ -35,11 +35,12 @@ export function piezasDe(j) {
     case 'escucha':
       return lista(d.pares)
     case 'quehacer':
-      return (d.casos ?? []).map((c) => c[0])
+      // El enunciado puede ir vacío («¿Cuál está bien dicha?»): la pregunta es enunciado + respuesta.
+      return (d.casos ?? []).map((c) => `${c[0]} → ${c[1]}`)
     case 'dibujo':
       return lista(d.partes)
     case 'linea':
-      return (d.lineas ?? []).map((l) => l.titulo)
+      return (d.lineas ?? []).map((l) => `${l.titulo} → ${l.pasos}`)
     case 'ritmo':
       return (d.patrones ?? []).map((p) => p[0])
     case 'camino':
@@ -49,7 +50,7 @@ export function piezasDe(j) {
     case 'pasos':
       return (d.ejercicios ?? []).map((e) => e.e)
     case 'grafica':
-      return (d.casos ?? []).map((c) => c[1])
+      return (d.casos ?? []).map((c) => `${c[0]} → ${c[1]}`)
     default:
       return []
   }
@@ -58,5 +59,6 @@ export function piezasDe(j) {
 /** Lo que le falta al juego para su mínimo (0 si ya llega o el molde no tiene mínimo). */
 export function faltaDe(j) {
   const min = MINIMO_MOLDE[j.molde]
-  return min ? Math.max(0, min - piezasDe(j).length) : 0
+  // Se cuentan distintas: una tarjeta repetida no es otra pregunta.
+  return min ? Math.max(0, min - new Set(piezasDe(j)).size) : 0
 }
