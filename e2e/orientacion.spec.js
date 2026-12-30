@@ -38,6 +38,8 @@ test('el PDC se puede descargar con la hoja horizontal', async ({ page }) => {
   // anterior la dejó en horizontal. Se arranca desde vertical, a mano, igual
   // que lo haría el maestro en «Mis PDC».
   await page.goto('/historial')
+  // Va plegada al final de la lista: se abre como lo haría el maestro.
+  await page.getByText('Hoja de todos tus PDC:').click()
   await page
     .getByRole('group', { name: 'Hoja de todos tus PDC' })
     .getByRole('button', { name: 'Vertical' })
