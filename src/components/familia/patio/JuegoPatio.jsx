@@ -21,8 +21,15 @@ import './patio.css'
  *   respuesta(reto) → valor                  enunciado(reto) → { titulo, sub }
  *   Area({ reto, valor, setValor, listo, nivel }) → la parte para tocar
  */
+/** El modo del juego que trabaja ese aprendizaje en ese curso (o null). */
+function modoDelAprendizaje(juego, grado, aprendizaje) {
+  if (!aprendizaje) return null
+  return juego.modos(grado).find((m) => juego.aprendizaje(grado, m.k) === aprendizaje)?.k ?? null
+}
+
 export default function JuegoPatio({
   juego,
+  inicio = null,
   hijo,
   prDe,
   animal,
@@ -32,10 +39,12 @@ export default function JuegoPatio({
   onSalir,
   onTerminar,
 }) {
-  const [modo, setModo] = useState(null)
   // Dueño, 14-11-2026: empieza en su curso, pero si ya puede, avanza. El curso
   // siguiente se abre al superar (✅) el de abajo; el suyo nunca se cierra.
-  const [grado, setGrado] = useState(Number(hijo.grado))
+  // Desde el reto de vacaciones (`inicio`) abre en el curso y el aprendizaje
+  // del día, directo a la ronda.
+  const [grado, setGrado] = useState(() => Number(inicio?.grado) || Number(hijo.grado))
+  const [modo, setModo] = useState(() => modoDelAprendizaje(juego, Number(inicio?.grado) || Number(hijo.grado), inicio?.aprendizaje))
   // Un juego con tutorial lo muestra la primera vez (en este celular); después,
   // con «¿Cómo se usa?» en la portada.
   const claveTut = `familia-tutorial:${hijo.id}:${juego.id}`

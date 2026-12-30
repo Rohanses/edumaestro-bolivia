@@ -95,7 +95,9 @@ export default function RetoVacaciones({ hijo, hoy, bloqueado, onJugar, onVolver
   const jugar = (j) => {
     if (!dia?.tema || !empezo || dia.fecha > hoy) return
     empezarDiaReto(hijo.id, dia)
-    onJugar(j, dia.tema)
+    // Con el curso del día: el juego del patio abre en ese curso y tema, no en
+    // el que la ficha tenga ahora (revisión del 30-12-2026).
+    onJugar(j, { ...dia.tema, grado: dia.grado })
   }
   const volver = () => {
     salirDelReto()
