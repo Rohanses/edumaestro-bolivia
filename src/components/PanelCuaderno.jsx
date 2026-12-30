@@ -24,6 +24,9 @@ import { GRUPOS, esNueva, filtrarHerramientas, tarjetasALaVista } from '../lib/p
  * el nombre, mantenerla apretada dice para qué sirve.
  */
 const MANTENER_MS = 500
+// Los tres de cada día llevan el dibujo del boceto del búho (public/buho/);
+// el resto, su emoji en un círculo de color.
+const DIBUJOS = { lista: '/buho/clase.webp', evaluar: '/buho/notas.webp' }
 const TONOS = {
   primary: 'bg-primary/10 text-primary',
   success: 'bg-success/15 text-success',
@@ -60,7 +63,9 @@ function Tarjeta({ h, onExplicar }) {
       onPointerCancel={soltar}
       onContextMenu={(event) => event.preventDefault()}
       disabled={h.ocupado}
-      className={`relative flex h-full w-full flex-row items-start gap-2 rounded-xl border px-2 py-2.5 text-left transition-colors disabled:opacity-60 sm:gap-3 sm:p-3 ${h.destacada ? 'border-primary/40 bg-primary/5 hover:bg-primary/10' : 'border-border bg-card hover:border-primary hover:bg-primary/5'}`}
+      // .arcilla es píldora: en una tarjeta de dos o tres líneas se veía ovalada.
+      style={{ borderRadius: 20 }}
+      className={`arcilla relative flex h-full w-full flex-row items-start gap-2 rounded-[20px] px-2.5 py-3 text-left disabled:opacity-60 sm:gap-3 sm:p-3 ${h.destacada ? 'shadow-[inset_0_0_0_2px_var(--buho-violeta),inset_0_-4px_0_var(--buho-arcilla-sombra)]' : ''}`}
     >
       <span
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg sm:h-11 sm:w-11 sm:text-xl ${TONOS[h.tono] ?? TONOS.primary}`}
@@ -69,7 +74,7 @@ function Tarjeta({ h, onExplicar }) {
         {h.icono}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold leading-tight text-slate-800 sm:text-sm">{h.titulo}</span>
+        <span className="buho-tinta block text-[13px] font-extrabold leading-tight sm:text-sm">{h.titulo}</span>
         {/* En el celular, una línea corta (`corto`); la descripción completa en la computadora. */}
         <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 sm:hidden">{h.corto ?? h.que}</span>
         <span className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:block">{h.que}</span>
@@ -137,11 +142,17 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
               key={h.id}
               type="button"
               onClick={h.onClick}
-              className="flex flex-col items-center gap-1 rounded-2xl bg-primary px-2 py-3.5 text-center text-white shadow-sm hover:bg-primary-dark sm:flex-row sm:justify-center sm:gap-2"
+              className="arcilla-principal flex flex-col items-center justify-center gap-1 px-2 py-3 text-center sm:flex-row sm:gap-2"
+              // .arcilla-principal es píldora; tres en fila quedaban como círculos.
+              style={{ borderRadius: 24 }}
             >
-              <span className="text-2xl" aria-hidden="true">
-                {h.icono}
-              </span>
+              {DIBUJOS[h.id] ? (
+                <img src={DIBUJOS[h.id]} alt="" width={44} height={44} decoding="async" className="h-11 w-11 rounded-xl bg-white/90 object-contain p-0.5" />
+              ) : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/90 text-2xl" aria-hidden="true">
+                  {h.icono}
+                </span>
+              )}
               <span className="text-sm font-bold leading-tight">{h.grande ?? h.titulo}</span>
             </button>
           ))}
@@ -169,9 +180,9 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
         </div>
       ) : null}
 
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-3 sm:p-4">
+      <div className="space-y-4">
         {!todas && (
-          <ul className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {aLaVista.map((h) => (
               <li key={h.id}>
                 <Tarjeta h={h} onExplicar={setExplicando} />
@@ -182,8 +193,8 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
         {!todas && explicacion}
         {todas && grupos.map((g) => (
           <div key={g.id}>
-            <h3 className="mb-1.5 px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">{g.etiqueta}</h3>
-            <ul className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-4">
+            <h3 className="buho-suave mb-2 px-1 text-xs font-extrabold uppercase tracking-wider">{g.etiqueta}</h3>
+            <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
               {g.items.map((h) => (
                 <li key={h.id}>
                   <Tarjeta h={h} onExplicar={setExplicando} />
@@ -195,7 +206,7 @@ export default function PanelCuaderno({ resumen = [], herramientas = [], detalle
           </div>
         ))}
         {ocultas > 0 && (
-          <button type="button" onClick={() => setTodas((v) => !v)} className="w-full rounded-xl border border-dashed border-border py-2.5 text-sm font-semibold text-primary">
+          <button type="button" onClick={() => setTodas((v) => !v)} className="arcilla arcilla-chica w-full rounded-full py-2.5 text-sm font-extrabold text-primary">
             {todas ? 'Ver menos' : `Más herramientas (${ocultas})`}
           </button>
         )}

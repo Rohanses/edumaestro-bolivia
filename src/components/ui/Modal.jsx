@@ -1,5 +1,6 @@
-import { useEffect, useId } from 'react'
+import { useContext, useEffect, useId } from 'react'
 import { Buho } from '../buho/Buho.jsx'
+import { EstiloBuho } from './estiloBuho.js'
 
 const ANCHO_POR_SIZE = {
   sm: 'max-w-sm',
@@ -23,9 +24,11 @@ export default function Modal({
   children,
   footer,
   size = 'md',
-  buho = false,
+  buho: buhoPedido,
 }) {
   const tituloId = useId()
+  const enPantallaBuho = useContext(EstiloBuho)
+  const buho = buhoPedido ?? enPantallaBuho
 
   useEffect(() => {
     if (!open) return

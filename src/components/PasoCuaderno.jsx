@@ -23,8 +23,10 @@ export default function PasoCuaderno({
   return (
     <section
       id={`paso-cuaderno-${numero}`}
-      className={`scroll-mt-20 overflow-hidden rounded-[20px] border bg-card transition-colors ${
-        abierto ? 'border-accent/50 shadow-[0_2px_10px_-4px_rgba(120,90,50,0.18)]' : 'border-border'
+      // Estilo del búho (30-12-2026): tarjeta de arcilla; la abierta se marca con
+      // el violeta, como el botón elegido, en vez de un borde crema que no se veía.
+      className={`tarjeta-buho scroll-mt-20 overflow-hidden transition-shadow ${
+        abierto ? 'shadow-[inset_0_0_0_2px_var(--buho-violeta),inset_0_-4px_0_var(--buho-arcilla-sombra)]' : ''
       }`}
     >
       <button
@@ -34,15 +36,21 @@ export default function PasoCuaderno({
         className="flex w-full items-center gap-3 p-4 text-left"
       >
         <span
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-            listo ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent-strong'
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-extrabold ${
+            listo
+              ? 'bg-success/15 text-success'
+              : abierto
+                ? 'arcilla-principal'
+                : 'arcilla'
           }`}
+          // .arcilla-principal pide 50 px de alto para los botones; el número no lo es.
+          style={{ minHeight: 0 }}
         >
           {listo ? '✓' : numero}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-semibold text-slate-900">{titulo}</span>
-          <span className="block truncate text-sm text-slate-500">{resumen || descripcion}</span>
+          <span className="buho-tinta block text-[17px] font-extrabold">{titulo}</span>
+          <span className="buho-suave block truncate text-sm">{resumen || descripcion}</span>
         </span>
         <svg
           className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${abierto ? 'rotate-180' : ''}`}
@@ -55,7 +63,7 @@ export default function PasoCuaderno({
           <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
         </svg>
       </button>
-      {abierto ? <div className="border-t border-border p-4 pt-4">{children}</div> : null}
+      {abierto ? <div className="px-4 pb-5 pt-1">{children}</div> : null}
     </section>
   )
 }

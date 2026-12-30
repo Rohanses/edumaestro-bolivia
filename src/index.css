@@ -673,3 +673,85 @@ body::before {
   color: var(--buho-violeta);
   font-weight: 800;
 }
+
+/* ── Cuaderno con el estilo del búho (30-12-2026) ────────────────────────────
+   El dueño pidió el Cuaderno «mejorado», no sólo con otros colores. Son unas 40
+   herramientas escritas cada una con sus clases de Tailwind; en vez de
+   reescribirlas una por una, dentro de `.cuaderno-buho` las piezas de siempre
+   (tarjetas con borde, campos, chips y botones) toman la forma de arcilla:
+   esquinas grandes, sin línea de borde y con su sombra de abajo. Son sombras
+   fijas (inset), nada que se recalcule al desplazarse en un Android modesto. */
+.cuaderno-buho :is(.bg-card, .bg-surface).border:not(button):not(input):not(select):not(textarea) {
+  border-color: transparent;
+  border-radius: 22px;
+  box-shadow: inset 0 -4px 0 var(--buho-arcilla-sombra);
+}
+.cuaderno-buho :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea) {
+  border-radius: 16px;
+  border-color: var(--color-border);
+  background-color: var(--buho-nota);
+}
+.cuaderno-buho :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select) {
+  min-height: 44px;
+}
+.cuaderno-buho :is(input, select, textarea):focus {
+  border-color: var(--buho-violeta);
+  background-color: var(--buho-burbuja);
+}
+.cuaderno-buho input[type='checkbox'],
+.cuaderno-buho input[type='radio'] {
+  accent-color: var(--buho-violeta);
+}
+/* Botones de acción: píldora violeta con su borde de arcilla. */
+.cuaderno-buho button.bg-primary,
+.cuaderno-buho a.bg-primary {
+  border-radius: 999px;
+  font-weight: 800;
+  box-shadow: inset 0 -3px 0 var(--buho-violeta-oscuro);
+}
+/* Botones secundarios y chips (los que tienen borde y fondo claro). */
+/* Sólo los de fondo claro: los A·F·L·R marcados llevan su color y lo conservan. */
+.cuaderno-buho button.border:not([class*=' bg-'], [class^='bg-'], .border-dashed),
+.cuaderno-buho button.border:is(.bg-card, .bg-white, .bg-surface):not(.border-dashed) {
+  border-color: transparent;
+  background-color: var(--buho-burbuja);
+  box-shadow:
+    inset 0 0 0 1px var(--color-border),
+    inset 0 -3px 0 var(--buho-arcilla-sombra);
+}
+.cuaderno-buho button.border.rounded-full:not(.bg-primary),
+.cuaderno-buho button.border.rounded-lg:not(.bg-primary),
+.cuaderno-buho button.border.rounded-xl:not(.bg-primary) {
+  border-radius: 999px;
+}
+.cuaderno-buho button.border[aria-pressed='true']:not([class*=' bg-'], [class^='bg-']),
+.cuaderno-buho button.border[aria-checked='true']:not([class*=' bg-'], [class^='bg-']) {
+  box-shadow:
+    inset 0 0 0 2px var(--buho-violeta),
+    inset 0 -3px 0 var(--buho-arcilla-sombra);
+}
+.cuaderno-buho button:is(.bg-primary, .border):active:not(:disabled) {
+  transform: translateY(2px);
+}
+/* Los avisos de color (crema, verde, rojo) quedan como notas redondeadas. */
+.cuaderno-buho :is([class*='bg-accent'], [class*='bg-success'], [class*='bg-danger'], [class*='bg-primary\/']):is(.rounded-lg, .rounded-xl) {
+  border-radius: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuaderno-buho button:active {
+    transform: none;
+  }
+}
+/* Avisos crema → burbujas del búho (dueño, 30-12-2026: «sí, hazlo»). El crema
+   sobre el degradado lila se veía apagado; como burbuja blanca con la punta
+   abajo a la izquierda se lee como algo que el búho te dice. Sólo avisos (no
+   botones ni chips) y sin tocar los rojos, que siguen siendo alerta. */
+.cuaderno-buho :is([class*='bg-accent/'], [class*='bg-accent-soft'], [class*='bg-amber-50']):is(div, p, section, li, aside):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  background-color: var(--buho-burbuja);
+  border-color: transparent;
+  border-radius: 22px 22px 22px 6px;
+  padding-left: 1rem;
+  box-shadow:
+    inset 4px 0 0 var(--color-accent, #e8a33d),
+    0 2px 0 var(--buho-arcilla-sombra);
+}

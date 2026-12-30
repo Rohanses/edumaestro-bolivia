@@ -163,6 +163,8 @@ import { creditosDe, esIlimitado } from "../lib/planes.js";
 import { gastarCreditos } from "../lib/herramientasQueries.js";
 import { cursoDeEjemplo, esCuadernoDeEjemplo } from "../lib/cursoEjemplo.js";
 import { parseSieLines, normalizeText, slug } from "../lib/sieParser.js";
+import { EstiloBuho } from "../components/ui/estiloBuho.js";
+import { Buho } from "../components/buho/Buho.jsx";
 import { conCursosLegibles } from "../lib/cursoLegible.js";
 import { descargarArchivo, descargarPdf } from "../lib/descargarArchivo.js";
 import { CabeceraAzul } from "../components/DisenoH.jsx";
@@ -4860,7 +4862,8 @@ function CuadernoEditor({ userId }) {
   return (
     // Estilo del búho (30-12-2026): fondo y cabecera del búho; los colores de
     // las herramientas salen del puente de index.css (.chat-buho).
-    <div className="chat-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
+    <EstiloBuho.Provider value={true}>
+    <div className="chat-buho cuaderno-buho -mx-4 -mt-6 flex min-h-[calc(100vh-3rem)] w-full flex-col gap-5 px-4 pb-8 pt-4 text-slate-900 md:mx-0 md:mt-0 md:w-auto md:rounded-3xl md:px-6">
       <CabeceraAzul
         buho
         sinFlotante={!!data?.groups?.length}
@@ -4928,7 +4931,9 @@ function CuadernoEditor({ userId }) {
       )}
 
       {esEjemplo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
+        <div className="flex items-start gap-2">
+        <Buho tamano={40} className="mt-1" />
+        <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/50 bg-accent/10 p-3 text-sm text-slate-700">
           <p className="min-w-0 flex-1">
             <strong>Estás probando con un curso de ejemplo</strong>
             <span className="hidden sm:inline">
@@ -4944,6 +4949,7 @@ function CuadernoEditor({ userId }) {
           >
             Usar mi lista
           </button>
+        </div>
         </div>
       )}
 
@@ -6725,5 +6731,6 @@ function CuadernoEditor({ userId }) {
         />
       ) : null}
     </div>
+    </EstiloBuho.Provider>
   );
 }
