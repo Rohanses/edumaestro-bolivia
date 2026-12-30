@@ -7,6 +7,11 @@ import { SENTIDO_SOCIALES_SECUNDARIA as BANCO_SOCIALES } from './socialesSecunda
 import { SENTIDO_LENGUAJE_SECUNDARIA as BANCO_LENGUAJE } from './lenguajeSecundaria.js'
 import { SENTIDO_INGLES_SECUNDARIA as BANCO_INGLES } from './inglesSecundaria.js'
 import { SENTIDO_EDUCACION_FISICA_SECUNDARIA as BANCO_EF } from './educacionFisicaSecundaria.js'
+import { SENTIDO_MUSICA_SECUNDARIA as BANCO_MUSICA } from './musicaSecundaria.js'
+import { SENTIDO_ARTES_SECUNDARIA as BANCO_ARTES } from './artesSecundaria.js'
+import { SENTIDO_TECNICA_SECUNDARIA as BANCO_TECNICA } from './tecnicaSecundaria.js'
+import { SENTIDO_COSMOVISIONES_SECUNDARIA as BANCO_COSMOVISIONES } from './cosmovisionesSecundaria.js'
+import { SENTIDO_VALORES_SECUNDARIA as BANCO_VALORES } from './valoresSecundaria.js'
 import {
   PREFIJO_CIERRE,
   PREFIJO_RETO,
@@ -33,6 +38,11 @@ describe.each([
   ['Comunicación y Lenguajes', BANCO_LENGUAJE],
   ['Lengua Extranjera', BANCO_INGLES],
   ['Educación Física y Deportes', BANCO_EF.filter((t) => !t.sinBloque)],
+  ['Educación Musical', BANCO_MUSICA],
+  ['Artes Plásticas y Visuales', BANCO_ARTES],
+  ['Técnica Tecnológica General', BANCO_TECNICA],
+  ['Cosmovisiones, Filosofía y Psicología', BANCO_COSMOVISIONES.filter((t) => !t.sinBloque)],
+  ['Valores, Espiritualidades y Religiones', BANCO_VALORES.filter((t) => !t.sinBloque)],
 ])('el banco «¿Para qué me sirve?» de %s de Secundaria', (_, BANCO) => {
   it('cada tema trae situación, oficios, reto con respuesta y escritura de cierre', () => {
     for (const t of BANCO) {
@@ -192,6 +202,12 @@ describe('el bloque en el PDC', () => {
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Ciencias Sociales' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Comunicación y Lenguajes' })).toBe(true)
     expect(llevaSentido({ nivel: 'Secundaria', area: 'Lengua Extranjera' })).toBe(true)
+    expect(
+      llevaSentido({ nivel: 'Secundaria', area: 'Cosmovisiones, Filosofía y Psicología' }),
+    ).toBe(true)
+    expect(
+      llevaSentido({ nivel: 'Secundaria', area: 'Valores, Espiritualidades y Religiones' }),
+    ).toBe(true)
     expect(llevaSentido({ nivel: 'Primaria Comunitaria Vocacional', area: 'Física' })).toBe(false)
     expect(sentidoDeArea(area([semana('La función lineal')]), { nivel: 'Primaria' })).toBeNull()
   })
@@ -403,4 +419,97 @@ describe('Educación Física y Deportes', () => {
     'Conocimiento del propio cuerpo, la sexualidad y las relaciones entre hombres y mujeres',
     'Las relaciones de pareja y la responsabilidad afectiva, la prevención de noviazgos violentos',
   ])('«%s» no lleva bloque', (titulo) => expect(idEf(titulo)).toBeNull())
+})
+
+describe('Educación Musical', () => {
+  const idMu = (titulo) => temaConSentido({ titulo }, BANCO_MUSICA)?.id ?? null
+
+  it.each([
+    ['El solfeo entonado por grados conjuntos', 'ritmo-lectura'], // no «conjuntos folclóricos»
+    ['Compás simple y valores', 'ritmo-lectura'], // valores de las figuras, no éticos
+    ['La estructura del Himno Nacional: verso y coro', 'himnos'],
+    ['Música y danza de Brasil, Paraguay y Argentina', 'folclore-bolivia'],
+    ['Origen del charango y su importancia en la música boliviana', 'charango-instrumentos'],
+    ['Los formatos de audio y partitura: PDF, MP3 y MIDI', 'tecnologia-musical'],
+    ['Contaminación acústica y cuidado auditivo', 'acustica-audicion'],
+  ])('«%s» → %s', (titulo, id) => expect(idMu(titulo)).toBe(id))
+})
+
+describe('Artes Plásticas y Visuales', () => {
+  const idAr = (titulo) => temaConSentido({ titulo }, BANCO_ARTES)?.id ?? null
+
+  it.each([
+    ['Técnica témperas: Producción de pintura artística (plantas, animales, paisaje)', 'pintura'], // «plantas» no es planta arquitectónica
+    ['Artistas plásticos nacionales en dibujo, arquitectura, pintura y escultura', 'historia-arte'],
+    ['La planta arquitectónica', 'arquitectura'],
+    ['La síntesis sustractiva del color CMYK', 'color'],
+    ['El barroco mestizo boliviano', 'historia-arte'],
+    ['Serigrafía (aplicación de recursos caseros de la región)', 'diseno-grafico'],
+    ['El sistema isométrico', 'perspectiva-sistemas'],
+  ])('«%s» → %s', (titulo, id) => expect(idAr(titulo)).toBe(id))
+})
+
+describe('Técnica Tecnológica General', () => {
+  const idTt = (titulo) => temaConSentido({ titulo }, BANCO_TECNICA)?.id ?? null
+
+  it.each([
+    ['Herramientas de marketing digital para emprendimientos productivos', 'marketing'], // no mecanismos
+    ['Servicios financieros: Cuenta de ahorro, cuenta corriente, créditos', 'finanzas'], // no «corriente eléctrica»
+    ['Crédito, microcrédito y medios de pago electrónicos', 'finanzas'], // no electrónica
+    ['Sistemas programables en las empresas y fábricas', 'robotica'],
+    ['Formularios tributarios: IVA, IT, IUE, RC-IVA', 'tributos'],
+    ['Punto de equilibrio y precio de venta del producto', 'costos'],
+  ])('«%s» → %s', (titulo, id) => expect(idTt(titulo)).toBe(id))
+})
+
+describe('Cosmovisiones, Filosofía y Psicología', () => {
+  const idCo = (titulo) => temaConSentido({ titulo }, BANCO_COSMOVISIONES)?.id ?? null
+
+  it.each([
+    // Sexualidad, violencia y suicidio no llevan bloque: los arma el maestro.
+    ['Métodos anticonceptivos (Naturales, barrera, hormonales, quirúrgicos)', null],
+    ['Feminicidio, consecuencias y señales de la violencia', null],
+    ['Identidad de género y diversidad sexual', null], // no «género» de estereotipos
+    [
+      'Problemas y desajustes sociales en la adolescencia (suicidio, anorexia, bulimia, drogadicción, alcoholismo',
+      null,
+    ],
+    ['Fisiología del cerebro en relación con las emociones', 'emociones'],
+    ['Imre Lakatos y los programas de investigación', 'conocimiento'],
+    ['Juan José Bautista y su pensamiento sobre la descolonización', 'filosofia-bolivia'],
+    ['Carácter trivalente de la lógica aymara', 'cosmovisiones'], // no lógica clásica
+    ['Noción de la antropología filosófica', 'antropologia'],
+    ['Problemáticas de género en la filosofía', 'genero'],
+  ])('«%s» → %s', (titulo, id) => expect(idCo(titulo)).toBe(id))
+})
+
+describe('Valores, Espiritualidades y Religiones', () => {
+  const idVa = (titulo) => temaConSentido({ titulo }, BANCO_VALORES)?.id ?? null
+
+  it.each([
+    ['La sexualidad: concepto y sus dimensiones', null],
+    ['Ley 348: una vida libre de violencia', null],
+    ['Dilemas bioéticos actuales: eutanasia, clonación, aborto y experimentación', null],
+    ['Advocaciones marianas en los pueblos de Bolivia', 'dialogo-interreligioso'], // «advocaciones» contiene «vocacion»
+    ['Desarrollo espiritual para una vida armoniosa: cuerpo, alma y espíritu', 'espiritualidad'], // «espiritual» contiene «ritual»
+    ['Derecho a la vida, la libertad y la salud', 'derechos'],
+    ['Presentación de proyectos de vida y compromisos en familia', 'vocacion'],
+    [
+      'Principios de convivencia de nuestros pueblos ancestrales (relacionalidad, reciprocidad complementariedad y',
+      'cosmovision-pueblos',
+    ],
+    [
+      'Autoridades religiosas: líderes, pastores y sacerdotes del contexto',
+      'dialogo-interreligioso',
+    ],
+    ['El confucianismo: Confucio y su enseñanza', 'religiones-mundo'],
+  ])('«%s» → %s', (titulo, id) => expect(idVa(titulo)).toBe(id))
+
+  it('ningún texto toma partido por una religión', () => {
+    for (const t of BANCO_VALORES.filter((x) => !x.sinBloque)) {
+      expect(`${t.situacion} ${t.reto} ${t.yAMi}`).not.toMatch(
+        /verdadera religion|el unico dios|debes creer/i,
+      )
+    }
+  })
 })
