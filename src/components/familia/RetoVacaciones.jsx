@@ -14,6 +14,16 @@ import {
   retoVisible,
   salirDelReto,
 } from '../../lib/juegosFamilia/retoVacaciones.js'
+import {
+  comparar,
+  guardarResultado,
+  mensajeParaElProfe,
+  pruebaDelReto,
+  pruebaQueToca,
+  resultadosReto,
+  semillaReto,
+} from '../../lib/juegosFamilia/pruebaReto.js'
+import PruebaTema from './PruebaTema.jsx'
 import './retoVacaciones.css'
 
 const BUHO = '/familia/3d/cosas/buho.webp'
@@ -57,6 +67,7 @@ export default function RetoVacaciones({ hijo, hoy, bloqueado, onJugar, onVolver
   const [jugados, setJugados] = useState(() => leerJugados(hijo.id))
   const [listo, setListo] = useState(0)
   const [elegido, setElegido] = useState(null)
+  const [enPrueba, setEnPrueba] = useState(null)
 
   // Los juegos de ciencias y materias chicas de Primaria se bajan por grado:
   // el reto usa el curso que terminó y el siguiente.
@@ -91,6 +102,53 @@ export default function RetoVacaciones({ hijo, hoy, bloqueado, onJugar, onVolver
   const dia = (elegido && plan.find((d) => d.fecha === elegido)) || sugerido
   const adelantoDe = plan.find((d) => d.adelanto)?.grado
   const apodo = hijo.apodo || 'Tu hijo'
+  const curso = `${terminado}.° de ${nivel}`
+
+  // La prueba de inicio y de cierre (pruebaReto.js): las mismas 10 preguntas.
+  // Se espera a que bajen los juegos del curso, para que entren todas las materias.
+  const semilla = semillaReto(hijo.id, terminado, nivel)
+  const preguntasReto = useMemo(
+    () => (cargarGrado && !listo ? null : pruebaDelReto(plan, nivel, semilla)),
+    [plan, nivel, semilla, cargarGrado, listo],
+  )
+  const resultados = resultadosReto(jugados)
+  const toca = preguntasReto
+    ? pruebaQueToca({ hoy, resultados, diasHechos: nHechos, totalDias: conTema.length })
+    : null
+  const comparacion = comparar(resultados.inicio, resultados.cierre, preguntasReto ?? [])
+
+  if (enPrueba && preguntasReto)
+    return (
+      <section className="reto-vac" aria-label="Prueba del reto de vacaciones">
+        <PruebaTema
+          tema={{ titulo: 'Reto de vacaciones' }}
+          preguntas={preguntasReto}
+          titulo={enPrueba === 'inicio' ? 'Prueba de inicio del reto' : 'Prueba de cierre del reto'}
+          pie={
+            enPrueba === 'inicio'
+              ? 'Son 10 preguntas de los temas del mes. El 29 de enero haces las mismas y vemos cuánto aprendiste.'
+              : 'Son las mismas 10 preguntas del 4 de enero.'
+          }
+          onTerminar={(_a, _t, bien) => {
+            guardarResultado(hijo.id, enPrueba, bien)
+            setJugados(leerJugados(hijo.id))
+          }}
+          onSalir={() => setEnPrueba(null)}
+          renderFin={({ aciertos }) => (
+            <FinPruebaReto
+              momento={enPrueba}
+              aciertos={aciertos}
+              total={preguntasReto.length}
+              apodo={apodo}
+              curso={curso}
+              resultados={resultadosReto(leerJugados(hijo.id))}
+              preguntas={preguntasReto}
+              onSalir={() => setEnPrueba(null)}
+            />
+          )}
+        />
+      </section>
+    )
 
   const jugar = (j) => {
     if (!dia?.tema || !empezo || dia.fecha > hoy) return
@@ -152,6 +210,38 @@ export default function RetoVacaciones({ hijo, hoy, bloqueado, onJugar, onVolver
         <img className="rv-buho-img" src={BUHO} alt="El búho" />
         <p className="rv-globo">{dice}</p>
       </div>
+
+      {toca ? (
+        <div className="rv-prueba">
+          <div>
+            <small>
+              {toca === 'inicio' ? 'Antes del día 1 · 5 minutos' : '¡Llegaste al final!'}
+            </small>
+            <strong>
+              {toca === 'inicio'
+                ? '¿Cuánto sabes hoy? Prueba de 10 preguntas'
+                : 'La misma prueba del 4 de enero: ¿cuánto aprendiste?'}
+            </strong>
+            <p>
+              {toca === 'inicio'
+                ? 'Sin reloj y sin pistas. El 29 de enero haces la misma y comparamos.'
+                : `Al empezar tuviste ${resultados.inicio?.aciertos ?? '—'} de ${resultados.inicio?.total ?? 10}. ¡Vamos!`}
+            </p>
+          </div>
+          <button type="button" className="rv-jugar" onClick={() => setEnPrueba(toca)}>
+            {toca === 'inicio' ? 'Empezar la prueba' : 'Hacer la prueba de cierre'}
+          </button>
+        </div>
+      ) : null}
+
+      {resultados.inicio || resultados.cierre ? (
+        <ResultadosReto
+          resultados={resultados}
+          comparacion={comparacion}
+          apodo={apodo}
+          curso={curso}
+        />
+      ) : null}
 
       <div className="rv-calendario">
         <div className="rv-semana rv-dias-nombre" aria-hidden="true">
@@ -258,6 +348,88 @@ export default function RetoVacaciones({ hijo, hoy, bloqueado, onJugar, onVolver
         </div>
       </div>
     </section>
+  )
+}
+
+/** Las dos pruebas lado a lado y, al terminar, lo que aprendió. */
+function ResultadosReto({ resultados, comparacion, apodo, curso }) {
+  const { inicio, cierre } = resultados
+  return (
+    <div className="rv-resultados" aria-label="Lo que aprendió en el reto">
+      <div className="rv-res-fila">
+        <span>
+          <small>4 de enero</small>
+          <b>{inicio ? `${inicio.aciertos}/${inicio.total}` : '—'}</b>
+        </span>
+        <i aria-hidden="true">→</i>
+        <span className={cierre ? 'fin' : 'pendiente'}>
+          <small>29 de enero</small>
+          <b>{cierre ? `${cierre.aciertos}/${cierre.total}` : '¿?'}</b>
+        </span>
+      </div>
+      {comparacion ? (
+        <>
+          <p className="rv-res-dif">
+            {comparacion.dif > 0
+              ? `¡${comparacion.dif} ${comparacion.dif === 1 ? 'respuesta' : 'respuestas'} más que al empezar!`
+              : comparacion.dif === 0
+                ? 'Igual que al empezar: el repaso lo mantuvo.'
+                : 'Esta vez salió más bajo: repasen juntos los temas de abajo.'}
+          </p>
+          {comparacion.aprendio.length ? (
+            <p className="rv-res-lista">
+              <b>Ya lo sabe:</b> {comparacion.aprendio.join(' · ')}
+            </p>
+          ) : null}
+          {comparacion.sigue.length ? (
+            <p className="rv-res-lista">
+              <b>Le sigue costando:</b> {comparacion.sigue.join(' · ')}
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="rv-res-dif">
+          El 29 de enero hace la misma prueba y aquí ven cuánto aprendió.
+        </p>
+      )}
+      <a
+        className="rv-res-profe"
+        href={`https://wa.me/?text=${encodeURIComponent(
+          mensajeParaElProfe({ apodo, curso, resultados, comparacion }),
+        )}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Mandar el resultado al profe por WhatsApp
+      </a>
+    </div>
+  )
+}
+
+function FinPruebaReto({ momento, aciertos, total, apodo, curso, resultados, preguntas, onSalir }) {
+  const comparacion = comparar(resultados.inicio, resultados.cierre, preguntas)
+  return (
+    <div className="rv-fin-prueba">
+      <div className="rv-buho">
+        <img className="rv-buho-img" src={BUHO} alt="El búho" />
+        <p className="rv-globo">
+          {momento === 'inicio'
+            ? `¡Listo! ${aciertos} de ${total}. Ahora a jugar 10 minutos al día: el 29 de enero haces la misma prueba y vemos cuánto aprendiste.`
+            : comparacion && comparacion.dif > 0
+              ? `¡${aciertos} de ${total}! Al empezar tuviste ${resultados.inicio.aciertos}. ¡Aprendiste un montón!`
+              : `${aciertos} de ${total}. ¡Gracias por terminar el reto!`}
+        </p>
+      </div>
+      <ResultadosReto
+        resultados={resultados}
+        comparacion={comparacion}
+        apodo={apodo}
+        curso={curso}
+      />
+      <button type="button" className="rv-jugar" onClick={onSalir}>
+        {momento === 'inicio' ? 'Ir al día 1' : 'Volver al reto'}
+      </button>
+    </div>
   )
 }
 

@@ -25,12 +25,25 @@ export function SelloMedalla({ id, grande = false, apagado = false }) {
  * juegos del tema, una por una, sin reloj y sin pistas. Al final, la medalla.
  * `onTerminar(aciertos)` guarda la medalla; `onOtra` arma otra prueba.
  */
-export default function PruebaTema({ tema, preguntas, mejor, onTerminar, onOtra, onSalir }) {
+export default function PruebaTema({
+  tema,
+  preguntas,
+  mejor,
+  onTerminar,
+  onOtra,
+  onSalir,
+  titulo = `Prueba: ${tema.titulo}`,
+  pie = `Las ${preguntas.length} preguntas salen de los juegos del tema, mezcladas.`,
+  // Otra pantalla final (la prueba del reto de vacaciones no da medalla).
+  renderFin = null,
+}) {
   const [i, setI] = useState(0)
   const [elegida, setElegida] = useState(null)
   const [respuestas, setRespuestas] = useState([])
   const terminado = respuestas.length === preguntas.length
 
+  if (terminado && renderFin)
+    return renderFin({ aciertos: respuestas.filter((r) => r.bien).length, respuestas })
   if (terminado) {
     const aciertos = respuestas.filter((r) => r.bien).length
     const total = preguntas.length
@@ -105,11 +118,16 @@ export default function PruebaTema({ tema, preguntas, mejor, onTerminar, onOtra,
     const r = [...respuestas, { n: i, p, bien: elegida === p.buena }]
     setRespuestas(r)
     setElegida(null)
-    if (r.length === preguntas.length) onTerminar(r.filter((x) => x.bien).length, preguntas.length)
+    if (r.length === preguntas.length)
+      onTerminar(
+        r.filter((x) => x.bien).length,
+        preguntas.length,
+        r.map((x) => x.bien),
+      )
     else setI(i + 1)
   }
   return (
-    <section className="prueba-tema" aria-label={`Prueba: ${tema.titulo}`}>
+    <section className="prueba-tema" aria-label={titulo}>
       <div className="pz-arriba">
         <button
           type="button"
@@ -119,7 +137,7 @@ export default function PruebaTema({ tema, preguntas, mejor, onTerminar, onOtra,
         >
           ✕
         </button>
-        <strong>Prueba: {tema.titulo}</strong>
+        <strong>{titulo}</strong>
       </div>
       <div className="pz-avance">
         <div>
@@ -180,7 +198,7 @@ export default function PruebaTema({ tema, preguntas, mejor, onTerminar, onOtra,
         >
           {i + 1 === preguntas.length ? 'Terminar' : 'Siguiente'}
         </button>
-        <p>Las {preguntas.length} preguntas salen de los juegos del tema, mezcladas.</p>
+        <p>{pie}</p>
       </div>
     </section>
   )
