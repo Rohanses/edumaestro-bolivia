@@ -71,7 +71,7 @@ function anotar(hijoId, evento, hoy = hoyLocal()) {
 }
 
 // Las marcas que pasan por marcarJugado y NO son un juego jugado.
-const NO_ES_JUEGO = /^(saber:|reto:)/
+const NO_ES_JUEGO = /^(saber:|reto:|prueba:)/
 
 /** Cada juego terminado desde la cartilla (aunque ya lo hubiera jugado antes). */
 export function anotarJuego(hijoId, clave, hoy) {
