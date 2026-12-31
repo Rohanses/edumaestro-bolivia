@@ -264,6 +264,67 @@ export function cerrarCasa(pr, resultado, hoy) {
   }
 }
 
+// ── Que el niño elija (dueño, 31-12-2026): fácil, normal o difícil ─────────
+// «Normal» es su escalón de siempre y mueve la escalera como hasta ahora.
+// «Fácil» juega un escalón más abajo y «difícil» uno más arriba: son rondas de
+// práctica que dan chispas por los aciertos pero NO cambian la escalera (5 de
+// 6 en lo fácil no es saber lo de su escalón). Sólo una cosa sube: si gana el
+// difícil (5 de 6 solo), demostró el escalón de arriba y pasa a él.
+export const DIFICULTADES = {
+  facil: { nombre: 'Fácil', emoji: '🟢', paso: -1 },
+  normal: { nombre: 'Normal', emoji: '🟡', paso: 0 },
+  dificil: { nombre: 'Difícil', emoji: '🔴', paso: 1 },
+}
+const JUGABLES = ['N', 'P', 'L']
+
+/** El escalón que se juega con esa dificultad (en ✅ se juega como ⭐). */
+export function nivelConDificultad(nivel, dificultad = 'normal') {
+  const base = nivel === 'OK' ? 'L' : nivel
+  const i = JUGABLES.indexOf(base) + (DIFICULTADES[dificultad]?.paso ?? 0)
+  return JUGABLES[Math.max(0, Math.min(JUGABLES.length - 1, i))]
+}
+/** ¿Esa dificultad cambia algo? (en 🌱 no hay fácil; en ⭐ o ✅ no hay difícil) */
+export const dificultadPosible = (nivel, dificultad) =>
+  dificultad === 'normal' || nivelConDificultad(nivel, dificultad) !== nivelConDificultad(nivel)
+
+/** Cierra una ronda de práctica en fácil o difícil. */
+export function cerrarPractica(pr, res, hoy, dificultad, errores = []) {
+  if (!dificultad || dificultad === 'normal' || !dificultadPosible(pr.nivel, dificultad))
+    return cerrarRonda(pr, res, hoy, errores)
+  const total = res.length
+  const solo = res.filter((r) => r === 'solo').length
+  const ayuda = res.filter((r) => r === 'ayuda').length
+  const no = res.filter((r) => r === 'no').length
+  const jugado = nivelConDificultad(pr.nivel, dificultad)
+  const gano = dificultad === 'dificil' && solo >= umbral(total)
+  const err = {}
+  for (const e of errores) if (e?.tipo) err[e.tipo] = (err[e.tipo] ?? 0) + 1
+  const h = {
+    fecha: hoy,
+    nivel: jugado,
+    solo,
+    ayuda,
+    no,
+    tipo: gano ? 'sube' : 'practica',
+    dif: dificultad,
+  }
+  if (Object.keys(err).length) h.err = err
+  const nuevo = gano ? cambiarNivel(pr, jugado) : pr
+  const msg = gano
+    ? `¡Le ganó al difícil! ${solo} de ${total} solo en ${ESCALON[jugado]}: sube a ese escalón.`
+    : dificultad === 'facil'
+      ? `Ronda fácil (${ESCALON[jugado]}) para practicar: no cambia su escalera.`
+      : `Ronda difícil (${ESCALON[jugado]}): para ganarla necesita ${umbral(total)} solo. Su escalera no baja.`
+  return {
+    pr: conHistorial(nuevo, h),
+    tipo: gano ? 'sube' : 'practica',
+    msg,
+    bajar: false,
+    cuenta: { solo, ayuda, no, total },
+    dificultad,
+  }
+}
+
 /** El padre corrige el nivel (por ejemplo, porque el maestro lo marcó distinto). */
 export const cambiarNivel = (pr, nivel) => ({
   ...pr,
