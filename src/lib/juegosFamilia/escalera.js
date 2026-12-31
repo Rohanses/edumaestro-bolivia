@@ -531,7 +531,7 @@ export const estrellasDe = ({ solo, ayuda, total }) =>
   solo / total >= 0.84 ? 3 : (solo + ayuda) / total >= 0.5 ? 2 : 1
 
 export const MONEDAS = {
-  mejoro: 1,
+  record: 2,
   miniReto: 1,
   sube: 5,
   super: 10,
@@ -564,20 +564,39 @@ const conMonedas = (cierre, detalle, sinMonedas) => {
   }
 }
 
+// ── Chispas por aprender (dueño, 31-12-2026) ────────────────────────────────
+// Antes cada ronda daba de 1 a 3 chispas por terminarla, aunque no saliera
+// ninguna. Ahora se ganan por lo que resolvió solito (una por cada 2 aciertos,
+// así el álbum se llena al mismo ritmo) y por superar su propio récord. Con
+// ayuda no da chispas: ayuda a entender, pero todavía no es saber.
+export const chispasPorAciertos = (solo) => Math.ceil(Math.max(0, solo) / 2)
+
+/** Su mejor ronda antes de hoy en el mismo escalón (null si es la primera). */
+export function recordAnterior(prDespues) {
+  const rondas = rondasDeJuego(prDespues)
+  const hoy = rondas.at(-1)
+  if (!hoy) return null
+  const antes = rondas.slice(0, -1).filter((h) => h.nivel === hoy.nivel)
+  return antes.length ? Math.max(...antes.map((h) => h.solo)) : null
+}
+
 /** Las monedas de una ronda de juego, con el detalle de qué dio cada una. */
 export function monedasRonda(cierre, { miniReto = false, sinMonedas = false } = {}) {
-  const c = comparacionRonda(cierre.pr, cierre.cuenta)
-  return conMonedas(
+  const { solo, total } = cierre.cuenta
+  const antes = recordAnterior(cierre.pr)
+  const nuevoRecord = antes !== null && solo > antes
+  const r = conMonedas(
     cierre,
     [
-      [`Ronda: ${cierre.cuenta.solo} de ${cierre.cuenta.total} solo`, estrellasDe(cierre.cuenta)],
+      [`Aciertos solito: ${solo} de ${total}`, chispasPorAciertos(solo)],
       ['Mini reto sorpresa', miniReto ? MONEDAS.miniReto : 0],
-      ['Mejoró desde la vez pasada', c?.dif > 0 ? MONEDAS.mejoro : 0],
+      [`¡Nuevo récord! Antes tu mejor era ${antes}`, nuevoRecord ? MONEDAS.record : 0],
       ['¡Subió de escalón!', cierre.tipo === 'sube' ? MONEDAS.sube : 0],
       ['¡Superado en casa!', cierre.tipo === 'super' ? MONEDAS.super : 0],
     ],
     sinMonedas,
   )
+  return { ...r, monedas: { ...r.monedas, record: { antes, nuevo: nuevoRecord } } }
 }
 
 /** Las monedas de una actividad en casa: intentarlo también cuenta. */

@@ -87,3 +87,14 @@
 .explica .buho-dice .bd-globo {
   background: #f4f0ff !important;
 }
+/* «¡Lo aprendiste!» al terminar una ronda (chispas por aprender, 31-12-2026). */
+.buho-dice.bd-ok .bd-globo {
+  box-shadow: 0 3px 0 #9fdcb9;
+}
+.buho-dice.bd-ok .bd-titulo {
+  color: #1f7a4d !important;
+}
+.buho-dice.lo-aprendido {
+  margin: 10px 0;
+  text-align: left;
+}
