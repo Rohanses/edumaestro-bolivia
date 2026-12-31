@@ -78,14 +78,17 @@ describe('Preguntas desde los moldes de ciencias', () => {
 })
 
 describe('Preguntas desde ejercicios', () => {
-  it('toma las de opción múltiple y deja las que necesitan su dibujo', () => {
+  it('toma las de opción múltiple, con su dibujo o su serie, y deja las que necesitan otra pantalla', () => {
     const ps = preguntasDeEjercicios([
       { tipo: 'carrera', pregunta: '2 + 2', correcta: 4, ops: [3, 4, 5] },
       { tipo: 'conteo', pregunta: '¿Cuántos hay?', correcta: 3, ops: [2, 3], visual: '<svg/>' },
+      { tipo: 'serie', pregunta: '¿Qué sigue?', serie: [2, 4, '?'], correcta: 6, ops: [5, 6] },
+      { tipo: 'arma', pregunta: 'Ordena', correcta: 'a', ops: ['a', 'b'], items: ['a', 'b'] },
       { tipo: 'carrera', pregunta: 'mal armada', correcta: 9, ops: [1, 2] },
     ])
-    expect(ps).toHaveLength(1)
-    expect(ps[0].buena).toBe('4')
+    expect(ps.map((p) => p.buena)).toEqual(['4', '3', '6'])
+    expect(ps[1].visual).toBe('<svg/>')
+    expect(ps[2].serie).toEqual(['2', '4', '?'])
   })
 })
 
@@ -102,11 +105,24 @@ describe.each(CASOS)('La prueba de los temas de %s, %i.°', (nivel, g) => {
     expect(pruebas.length).toBeGreaterThanOrEqual(Math.floor(conJuegos * 0.4))
   })
 
+  // Dueño, 31-12-2026: la medalla por saber también en Matemática y Lenguaje,
+  // que antes sólo tenían la escalera. En Secundaria quedan sin prueba los
+  // temas de Matemática de un solo juego por pasos (4 ejercicios).
+  it('todo tema de Lenguaje, y de Matemática en Primaria, tiene su prueba', () => {
+    const areas = nivel === 'Primaria' ? ['mat', 'cyl'] : ['lyc']
+    for (const a of areas)
+      for (const t of temasDe(g, a, nivel).flat())
+        if (t.juegos.some((j) => !j.pronto))
+          expect(armarPruebaTema(t, g, nivel), `${a} ${t.titulo}`).not.toBeNull()
+  })
+
   it('cada prueba trae de 6 a 10 preguntas bien armadas y sin repetir', () => {
     for (const [t, p] of pruebas) {
       expect(p.length, t.titulo).toBeGreaterThanOrEqual(MINIMO_PRUEBA)
       expect(p.length).toBeLessThanOrEqual(PREGUNTAS_PRUEBA)
-      const textos = p.map((x) => `${x.contexto ?? ''}|${x.texto}`)
+      const textos = p.map((x) =>
+        [x.contexto, x.visual, x.serie, x.lectura?.texto, x.texto, x.buena].join('|'),
+      )
       expect(new Set(textos).size).toBe(p.length)
       for (const x of p) {
         expect(x.opciones.length).toBeGreaterThanOrEqual(2)

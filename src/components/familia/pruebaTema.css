@@ -380,3 +380,22 @@
     animation: none;
   }
 }
+
+/* El dibujo o la serie de la pregunta (Matemática y Lenguaje, 31-12-2026). */
+.prueba-tema .pz-visual,
+.prueba-tema .pz-serie {
+  margin: 4px 0 12px;
+  padding: 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.prueba-tema .pz-opciones button.emoji {
+  font-size: 44px;
+  line-height: 1;
+}
+.prueba-tema .pz-serie span:not(.hueco) {
+  color: #fff !important;
+}
