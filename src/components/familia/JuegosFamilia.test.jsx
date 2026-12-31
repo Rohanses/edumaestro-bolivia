@@ -9,6 +9,8 @@ import { rachaDeDias } from '../../lib/juegosFamilia/escalera.js'
 // El avance se guarda en la base (progreso.js crea el cliente de Supabase al
 // cargar): aquí se sustituye por memoria para ver qué se guardaría.
 let guardado = {}
+const META_CHISPAS = { ninos: 14, jugaron_semana: 9, monedas: 1240, curso: '3.° A' }
+let metaMock = META_CHISPAS
 vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
   sincronizarJugados: async () => null,
   cargarProgreso: async () => ({ ...guardado }),
@@ -16,7 +18,7 @@ vi.mock('../../lib/juegosFamilia/progreso.js', () => ({
     guardado[id] = pr
   }),
   minutosHoy: () => 0,
-  metaDelCurso: async () => ({ ninos: 14, jugaron_semana: 9, monedas: 1240, curso: '3.° A' }),
+  metaDelCurso: async () => metaMock,
   sumarSegundos: () => {},
   retosHoy: () => 0,
   retosConMonedasHoy: () => 6,
@@ -454,6 +456,22 @@ describe('JuegosFamilia', () => {
     expect(escena[2].querySelector('svg')).toBeTruthy()
     fireEvent.click(escena[2])
     expect(document.querySelector('.juego-balanza')).toBeTruthy()
+  })
+
+  it('con la base al día, la meta del curso cuenta temas con medalla, sin ranking', async () => {
+    metaMock = { ...META_CHISPAS, medallas: 37, con_medalla: 9, dias_reto: 0 }
+    try {
+      await montar()
+      fireEvent.click(document.querySelector('.patio-boton'))
+      await act(async () => {})
+      const meta = document.querySelector('.meta-curso').textContent
+      expect(meta).toContain('37 temas con medalla entre todos')
+      expect(meta).toContain('Faltan 13 temas para llegar a 50 entre todos.')
+      expect(meta).toContain('9 de 14 niños ya aportaron')
+      expect(meta).not.toContain('chispas entre todos')
+    } finally {
+      metaMock = META_CHISPAS
+    }
   })
 
   it('un juego del patio superado abre el curso siguiente; el suyo sigue abierto', async () => {

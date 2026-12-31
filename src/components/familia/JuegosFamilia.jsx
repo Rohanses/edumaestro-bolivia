@@ -171,11 +171,13 @@ import BuhoSaluda from './BuhoSaluda.jsx'
 import BuhoDice, { BUHO_3D } from './BuhoDice.jsx'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
 import {
+  RETO_VACACIONES,
   diaEnCurso,
   libreEnReto,
   marcarDiaDelReto,
   salirDelReto,
 } from '../../lib/juegosFamilia/retoVacaciones.js'
+import { textoMeta, tieneMedallas } from '../../lib/juegosFamilia/metaCurso.js'
 import VozYLetras from './VozYLetras.jsx'
 import { juegoVoz } from '../../lib/juegosFamilia/vozYLetras.js'
 import { marcarJugado } from '../../lib/juegosFamilia/cartilla.js'
@@ -4278,6 +4280,8 @@ function Llama({ estado }) {
  * Meta del curso (dueño, 14-11-2026, eligió esto en vez de un ranking con
  * nombres): lo que juntó TODO el curso, sin nombres, y los récords propios del
  * niño. Nadie queda último: se compite con uno mismo y se suma con el curso.
+ * Desde el 31-12-2026 cuenta TEMAS CON MEDALLA (lo aprendido) cuando la base ya
+ * los trae; sin esa migración sigue en chispas.
  */
 function MetaCurso({ hijo, prog }) {
   const [meta, setMeta] = useState(null)
@@ -4290,11 +4294,43 @@ function MetaCurso({ hijo, prog }) {
   }, [hijo.id])
   const racha = rachaDeDias(prog)
   const superados = Object.values(prog ?? {}).filter((pr) => pr?.nivel === 'OK').length
-  const conMeta = meta && !meta.pocos && meta.ninos >= 3
+  const conMedallas = tieneMedallas(meta)
+  const conMeta = !conMedallas && meta && !meta.pocos && meta.ninos >= 3
+  const hoy = hoyLocal()
+  const enReto = hoy >= RETO_VACACIONES.inicio && hoy <= RETO_VACACIONES.cierra
+  const tm = conMedallas ? textoMeta(meta, { enReto }) : null
   const paso = (meta?.monedas ?? 0) < 1000 ? 250 : 1000
   const proxima = conMeta ? (Math.floor(meta.monedas / paso) + 1) * paso : 0
   return (
     <div className="meta-curso">
+      {tm ? (
+        <>
+          <span className="mc-eti">
+            <Ic n={ICONO.trofeo} /> Meta de {meta.curso || 'su curso'}
+          </span>
+          <strong className="mc-total">
+            <Ic n={ICONO.medalla} /> {tm.medallas.toLocaleString('es-BO')}{' '}
+            <small>
+              {tm.medallas === 1 ? 'tema con medalla' : 'temas con medalla'} entre todos
+            </small>
+          </strong>
+          <div
+            className="mc-barra"
+            role="progressbar"
+            aria-label={`Meta del curso: ${tm.medallas} de ${tm.meta} temas con medalla`}
+            aria-valuemin={0}
+            aria-valuemax={tm.meta}
+            aria-valuenow={tm.medallas}
+          >
+            <i style={{ width: `${tm.avance * 100}%` }} />
+          </div>
+          {tm.lineas.map((l) => (
+            <small key={l} className="mc-sub">
+              {l}
+            </small>
+          ))}
+        </>
+      ) : null}
       {conMeta ? (
         <>
           <span className="mc-eti">
