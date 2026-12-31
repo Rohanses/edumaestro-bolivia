@@ -379,6 +379,19 @@ describe('JuegosFamilia', () => {
     expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
   })
 
+  it('el patio tiene el taller práctico del grado y la práctica vuelve al patio', async () => {
+    await montar()
+    fireEvent.click(document.querySelector('.patio-boton'))
+    const taller = document.querySelector('.taller-patio')
+    expect(taller.textContent).toContain('No necesitas la cartilla')
+    for (const m of ['Artes', 'Educación Física', 'Musical', 'Ciencias Naturales'])
+      expect(taller.textContent).toContain(m)
+    fireEvent.click(taller.querySelector('.tp-juego'))
+    expect(document.querySelector('.taller-patio')).toBeNull()
+    fireEvent.click(screen.getAllByRole('button', { name: /Al patio/ })[0])
+    expect(document.querySelector('h1').textContent).toBe('Patio de juegos de Mateo')
+  })
+
   it('el tutorial del ábaco avanza sólo cuando el ábaco marca el número pedido', async () => {
     await montar()
     fireEvent.click(document.querySelector('.patio-boton'))
@@ -636,34 +649,44 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('2.º trimestre'))
     fireEvent.click(boton('Animales, materia y calor'))
     fireEvent.click(boton('¿Tiene huesos?'))
-    // La primera vez sale «Mírame primero» con el búho; se puede saltar.
+    // Aprender haciendo (30-12-2026): la primera vez sale la mini clase con las
+    // mismas tarjetas del juego; se puede saltar.
+    expect(document.querySelector('.pr-leccion').textContent).toContain('Aprende primero')
+    expect(document.querySelector('.pr-leccion').textContent).toContain('Mira cada grupo')
+    fireEvent.click(boton('Ya lo sé, jugar'))
+    // Después, «Mírame primero» con el búho; también se puede saltar.
     expect(document.querySelector('.mirame').textContent).toContain('Mírame primero')
     fireEvent.click(boton('Saltar'))
     expect(document.querySelector('.vl-consigna').textContent).toContain('columna')
-    // Responde bien cada tarjeta: la buena es el grupo donde está escrita.
+    // Ya no son preguntas (30-12-2026): cada tarjeta se lleva a su canasta.
     const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
     const grupo = new Map(
       tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
     )
-    const enGrupo = new Map(tarjetasDe(juegoCiencia('huesos-3')))
-    for (let k = 0; k < 6; k++) {
-      const tarjeta = document.querySelector('.jc-tarjeta span:last-child')
-      if (tarjeta) fireEvent.click(boton(grupo.get(tarjeta.textContent)))
-      else {
-        // Pregunta al revés: «¿Cuál va en X?» — la buena es la tarjeta de ese grupo.
-        const g = /«(.+)»/.exec(document.querySelector('.vl-dato').textContent)[1]
-        const ops = [...document.querySelectorAll('.vl-parte')].map((b) => b.textContent)
-        fireEvent.click(boton(ops.find((o) => enGrupo.get(o) === g)))
+    let total = 0
+    for (let mesa = 0; mesa < 3 && !document.querySelector('.vl-fin'); mesa++) {
+      const tarjetas = [...document.querySelectorAll('.tb-tarjeta')]
+      total += tarjetas.length
+      for (const t of tarjetas) {
+        const texto = t.querySelector('span:last-child').textContent
+        fireEvent.click(t)
+        const canasta = [...document.querySelectorAll('.tb-canasta')].find((c) =>
+          c.querySelector('b').textContent.includes(grupo.get(texto)),
+        )
+        fireEvent.click(canasta)
+        expect(document.querySelector('.tb-aviso').textContent).toContain('¡Sí!')
       }
-      fireEvent.click(boton('¡Muy bien! Siguiente ›'))
+      fireEvent.click(boton('Seguir'))
     }
     expect(document.querySelector('.vl-fin h2').textContent).toContain('¡Lo lograste!')
-    expect(document.querySelector('.vl-fin').textContent).toContain('6 de 6 a la primera')
+    expect(document.querySelector('.vl-fin').textContent).toContain(
+      `${total} de ${total} a la primera`,
+    )
     fireEvent.click(boton('A la cartilla'))
     expect(document.querySelector('.ca-juego.hecho').textContent).toContain('¿Tiene huesos?')
   })
 
-  it('canastas: al fallar el búho muestra la tabla «¿va aquí?» y la tarjeta vuelve al final', async () => {
+  it('canastas: al poner mal una tarjeta el búho muestra la tabla «¿va aquí?» y a la segunda la pone', async () => {
     localStorage.setItem('familia-mirame:h1:huesos-3', '1')
     await montar(undefined, null, { ...hijo, grado: 3 })
     fireEvent.click(boton('Mi cartilla'))
@@ -671,30 +694,33 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('2.º trimestre'))
     fireEvent.click(boton('Animales, materia y calor'))
     fireEvent.click(boton('¿Tiene huesos?'))
+    if (document.querySelector('.pr-leccion')) fireEvent.click(boton('Ya lo sé, jugar'))
+    // Vista o saltada la lección, queda el botón para repasarla.
+    expect(boton('📖 Aprender')).toBeTruthy()
     expect(document.querySelector('.mirame')).toBeNull()
     const { juegoCiencia, tarjetasDe } = await import('../../lib/juegosFamilia/ciencias.js')
     const grupo = new Map(
       tarjetasDe(juegoCiencia('huesos-3')).map(([t, g]) => [t.replace(/^\S+\s/, ''), g]),
     )
-    // Busca una pregunta de tarjeta (no al revés) y falla a propósito.
-    for (let k = 0; k < 6 && !document.querySelector('.jc-tarjeta span:last-child'); k++) {
-      const g = /«(.+)»/.exec(document.querySelector('.vl-dato').textContent)[1]
-      const ops = [...document.querySelectorAll('.vl-parte')].map((b) => b.textContent)
-      const enGrupo = new Map(tarjetasDe(juegoCiencia('huesos-3')))
-      fireEvent.click(boton(ops.find((o) => enGrupo.get(o) === g)))
-      fireEvent.click(boton('¡Muy bien! Siguiente ›'))
-    }
-    const antes = document.querySelectorAll('.jc-avance span').length
-    const buena = grupo.get(document.querySelector('.jc-tarjeta span:last-child').textContent)
-    const mala = [...document.querySelectorAll('.vl-parte')].find((b) => b.textContent !== buena)
-    fireEvent.click(mala)
-    expect(document.querySelector('.explica-dibujo .ed-tabla').textContent).toContain(
-      `¿Va en «${mala.textContent}»?✗ No`,
+    // Falla a propósito: rebota, el búho muestra la tabla y a la segunda la pone él.
+    const t = document.querySelector('.tb-tarjeta')
+    const texto = t.querySelector('span:last-child').textContent
+    const mala = [...document.querySelectorAll('.tb-canasta')].find(
+      (c) => !c.querySelector('b').textContent.includes(grupo.get(texto)),
     )
-    fireEvent.click(boton(buena))
-    expect(document.querySelector('.explica-dibujo.ok').textContent).toContain('vuelve al final')
-    fireEvent.click(boton('¡Muy bien! Siguiente ›'))
-    expect(document.querySelectorAll('.jc-avance span').length).toBe(antes + 1)
+    const nombreMala = mala.querySelector('b').textContent.replace(/^\S+\s/, '')
+    fireEvent.click(t)
+    fireEvent.click(mala)
+    expect(document.querySelector('.tb-aviso.mal').textContent).toContain(
+      `No va en «${nombreMala}»`,
+    )
+    expect(document.querySelector('.explica-dibujo .ed-tabla').textContent).toContain(
+      `¿Va en «${nombreMala}»?✗ No`,
+    )
+    fireEvent.click(t)
+    fireEvent.click(mala)
+    expect(document.querySelector('.tb-aviso.mal').textContent).toContain('Ya la puse ahí')
+    expect(document.querySelector('.tb-dentro .ayudada').textContent).toContain(texto)
   })
 
   it('Sociales: los temas con mapas abren el rincón del explorador y la lectura en familia no tiene juego', async () => {
@@ -715,6 +741,9 @@ describe('Mi cartilla (19-12-2026)', () => {
     fireEvent.click(boton('Inglés'))
     fireEvent.click(boton('1.er trimestre'))
     fireEvent.click(boton('Colores en inglés'))
+    // La mini clase de Inglés: cada palabra con su 🔊 para oírla antes de jugar.
+    expect(document.querySelectorAll('.pr-leccion .pr-oir').length).toBeGreaterThan(0)
+    fireEvent.click(boton('Ya lo sé, jugar'))
     expect(document.querySelector('.jc-oir').textContent).toContain('Escuchar otra vez')
     expect(document.querySelectorAll('.jc-dibujos .vl-parte').length).toBe(4)
     fireEvent.click(boton('A la cartilla'))

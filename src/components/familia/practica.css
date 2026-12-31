@@ -1,0 +1,513 @@
+/* Aprender haciendo (Practica.jsx). Prefijo pr-: pt- y pz- ya están usados. */
+.juegos-familia .pr-repasar {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14px;
+}
+.juegos-familia .pr-repasar.en-pista {
+  margin: 6px 0 0;
+  display: inline-block;
+}
+.juegos-familia .pr-etiqueta {
+  margin: 8px 0 4px;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fam);
+}
+.juegos-familia .pr-titulo {
+  margin: 4px 0 8px;
+  font: 900 22px/1.2 var(--display);
+}
+.juegos-familia .pr-intro,
+.juegos-familia .pr-ayuda {
+  margin: 4px 0 8px;
+  color: var(--muted);
+}
+.juegos-familia .pr-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.juegos-familia .pr-items li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+.juegos-familia .pr-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+.juegos-familia .pr-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fam);
+  color: #fff;
+  font-weight: 900;
+}
+.juegos-familia .pr-texto {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.juegos-familia .pr-texto span {
+  color: var(--muted);
+}
+.juegos-familia .pr-oir {
+  flex: none;
+  font-size: 22px;
+  border: 0;
+  background: none;
+}
+.juegos-familia .pr-puntos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.juegos-familia .pr-puntos span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.juegos-familia .pr-puntos span.hecho {
+  background: var(--fam);
+}
+.juegos-familia .pr-puntos span.aqui {
+  background: var(--sun);
+  transform: scale(1.3);
+}
+
+/* ── taller de color ── */
+.juegos-familia .pr-muestras {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0 14px;
+}
+.juegos-familia .pr-muestras figure {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.juegos-familia .pr-muestra {
+  display: block;
+  width: 110px;
+  height: 110px;
+  border-radius: 50% 50% 46% 54% / 55% 48% 52% 45%;
+  border: 4px solid var(--line);
+  margin-bottom: 4px;
+  transition: background 0.35s;
+}
+.juegos-familia .pr-muestra.ok {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+.juegos-familia .pr-botes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.juegos-familia .pr-bote {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-width: 64px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.juegos-familia .pr-gota {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #0003;
+}
+.juegos-familia .pr-cuenta {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: #2b2118;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.juegos-familia .pr-logro {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--ok-soft);
+}
+
+/* ── técnicas ── */
+.juegos-familia .pr-demo {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 6px;
+  border-radius: 14px;
+  background: #fffdf3;
+  border: 3px solid var(--line);
+  font:
+    700 12px system-ui,
+    sans-serif;
+  fill: #2d241e;
+}
+.juegos-familia .pr-pasos {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+.juegos-familia .pr-grosor {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.juegos-familia .pr-grosor button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.juegos-familia .pr-grosor button.sel {
+  border-color: var(--fam);
+}
+.juegos-familia .pr-grosor span {
+  display: inline-block;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── sesión guiada ── */
+.juegos-familia .pr-ejercicio {
+  text-align: center;
+}
+.juegos-familia .pr-grande {
+  font-size: 64px;
+  line-height: 1;
+}
+.juegos-familia .pr-meta {
+  margin: 2px 0 8px;
+  font-weight: 800;
+  color: var(--muted);
+  text-align: center;
+}
+.juegos-familia .pr-reloj {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.juegos-familia .pr-reloj svg {
+  width: 200px;
+  height: 200px;
+  transform: rotate(-90deg);
+}
+.juegos-familia .pr-reloj circle {
+  fill: none;
+  stroke-width: 12;
+}
+.juegos-familia .pr-reloj .fondo {
+  stroke: var(--line);
+}
+.juegos-familia .pr-reloj .avance {
+  stroke: var(--fam);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.9s linear;
+}
+.juegos-familia .pr-reloj > b {
+  position: absolute;
+  top: 62px;
+  font: 900 64px/1 var(--display);
+}
+.juegos-familia .pr-reps {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.juegos-familia .pr-mas {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 6px solid var(--fam);
+  background: var(--fam-soft);
+  color: var(--ink);
+  display: grid;
+  place-content: center;
+  gap: 4px;
+}
+.juegos-familia .pr-mas b {
+  font: 900 72px/1 var(--display);
+}
+.juegos-familia .pr-mas:active {
+  transform: scale(0.96);
+}
+
+/* ── xilófono ── */
+.juegos-familia .pr-partitura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 6px 0 12px;
+}
+.juegos-familia .pr-partitura span {
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 3px solid;
+  font-weight: 800;
+  background: var(--card);
+}
+.juegos-familia .pr-partitura span.puesta {
+  opacity: 0.35;
+}
+.juegos-familia .pr-xilofono {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 200px;
+  margin-bottom: 10px;
+}
+.juegos-familia .pr-xilofono button {
+  flex: 1;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 900;
+  text-shadow: 0 1px 2px #0008;
+  box-shadow: inset 0 -6px 0 #0003;
+  transition: transform 0.1s;
+}
+.juegos-familia .pr-xilofono button.suena {
+  transform: scale(0.94) translateY(4px);
+  filter: brightness(1.25);
+}
+
+/* ── experimento ── */
+.juegos-familia .pr-etapas {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.juegos-familia .pr-etapas li {
+  flex: 1;
+  text-align: center;
+  padding: 4px 0;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+}
+.juegos-familia .pr-etapas li.hecho {
+  background: var(--fam-soft);
+  color: var(--fam);
+}
+.juegos-familia .pr-etapas li.aqui {
+  background: var(--sun);
+  color: #2b2118;
+}
+
+/* Mesas para manipular (Tablero.jsx): clasificar y unir. Prefijo tb-. */
+.juegos-familia .tb-mesa {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.juegos-familia .tb-canastas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.juegos-familia .tb-canastas.n3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.juegos-familia .tb-canasta {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 3px dashed var(--line);
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+}
+.juegos-familia .tb-canasta.lista {
+  border-color: var(--fam);
+  border-style: solid;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam) 25%, transparent);
+}
+.juegos-familia .tb-canasta.lugar {
+  background: color-mix(in srgb, var(--fam) 8%, var(--card));
+}
+.juegos-familia .tb-canasta b {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.juegos-familia .tb-dentro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.juegos-familia .tb-dentro i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok, #2f9e44) 18%, var(--card));
+}
+.juegos-familia .tb-dentro i.ayudada {
+  background: color-mix(in srgb, #f59f00 22%, var(--card));
+}
+.juegos-familia .tb-tarjetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.juegos-familia .tb-tarjeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+  box-shadow: 0 3px 0 var(--line);
+}
+.juegos-familia .tb-tarjeta.elegida {
+  border-color: var(--fam);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 var(--fam);
+}
+.juegos-familia .tb-tarjeta.mal {
+  border-color: #e03131;
+  animation: tb-no 0.3s;
+}
+.juegos-familia .tb-tarjeta.unida {
+  opacity: 1;
+  box-shadow: none;
+}
+.juegos-familia .tb-tarjeta.unida.c0 {
+  background: #d3f9d8;
+  border-color: #2f9e44;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c1 {
+  background: #d0ebff;
+  border-color: #1c7ed6;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c2 {
+  background: #fff3bf;
+  border-color: #f08c00;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c3 {
+  background: #f3d9fa;
+  border-color: #ae3ec9;
+  color: #1d2140;
+}
+.juegos-familia .tb-tarjeta.unida.c4 {
+  background: #ffe3e3;
+  border-color: #e03131;
+  color: #1d2140;
+}
+@keyframes tb-no {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+.juegos-familia .tb-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+.juegos-familia .tb-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.juegos-familia .tb-une {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.juegos-familia .tb-col {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.juegos-familia .tb-col .tb-tarjeta {
+  width: 100%;
+}
+.juegos-familia .tb-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.juegos-familia .tb-aviso.ayuda {
+  color: var(--muted);
+}
+.juegos-familia .tb-aviso.bien {
+  background: color-mix(in srgb, #2f9e44 15%, var(--card));
+}
+.juegos-familia .tb-aviso.mal {
+  background: color-mix(in srgb, #e03131 12%, var(--card));
+}
+.juegos-familia .tb-listo {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  font-weight: 800;
+}

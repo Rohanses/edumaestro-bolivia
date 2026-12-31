@@ -14,6 +14,8 @@ import { materiasDe, resolverJuego, temasDe, tieneCartilla } from '../juegosFami
 import { CARTILLA_SEC, JUEGOS_SEC, MATERIAS_SEC } from './juegosCartillaSec.js'
 import { juegosCap } from './rondasSecundaria.js'
 
+const PRACTICOS = ['color', 'sesion', 'melodia', 'experimento']
+
 const SEC = 'Secundaria'
 const GRADOS = [1, 2, 3, 4, 5, 6]
 const semilla = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
@@ -65,11 +67,13 @@ describe('cartilla de Secundaria', () => {
       for (let s = 1; s <= 20; s++) {
         const { pasos } = armarCiencia(j, semilla(s * 7919))
         expect(pasos.length, j.id).toBeGreaterThanOrEqual(
-          ['linea', 'reto'].includes(j.molde) ? 1 : 4,
+          ['linea', 'reto', 'experimento'].includes(j.molde) ? 1 : 4,
         )
         for (const p of pasos) {
           // Ritmo, camino y pinta ya los revisa ciencias.test.js con sus propias reglas.
           if (['ritmo', 'camino', 'pinta'].includes(p.tipo)) continue
+          // Los moldes prácticos tienen su propia prueba (practica.test.js).
+          if (PRACTICOS.includes(p.tipo)) continue
           if (p.tipo === 'reto' || p.tipo === 'orden') {
             expect(p.pasos.length, j.id).toBeGreaterThanOrEqual(3)
             expect(new Set(p.pasos).size, j.id).toBe(p.pasos.length)

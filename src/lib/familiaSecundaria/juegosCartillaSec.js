@@ -12,6 +12,8 @@ import { MAS_SEC_5, MAS_SEC_6 } from './masSec56.js'
 import { AGREGAR_SEC_12, NUEVOS_SEC_12 } from './nuevosSec12.js'
 import { AGREGAR_SEC_34, NUEVOS_SEC_34 } from './nuevosSec34.js'
 import { AGREGAR_SEC_56, NUEVOS_SEC_56 } from './nuevosSec56.js'
+import { JUEGOS_PRACTICA_SEC, PRACTICA_SEC } from './practicaSec.js'
+import { conPractica } from '../juegosFamilia/practica.js'
 
 // Revisión de calidad (30-12-2026): lo que se sumó a cada grado vive aparte.
 export const JUEGOS_SEC = ampliar(
@@ -22,6 +24,7 @@ export const JUEGOS_SEC = ampliar(
     ...NUEVOS_SEC_12,
     ...NUEVOS_SEC_34,
     ...NUEVOS_SEC_56,
+    ...JUEGOS_PRACTICA_SEC,
   ],
   {
     ...MAS_SEC_1,
@@ -55,7 +58,8 @@ function conNuevos(g, areas) {
 export const CARTILLA_SEC = Object.fromEntries(
   [1, 2, 3, 4, 5, 6].map((g) => [
     g,
-    conNuevos(g, Object.assign({}, ...PARTES.map((p) => p[g] ?? {}))),
+    // Aprender haciendo (dueño, 30-12-2026): lo práctico va primero en su tema.
+    conPractica(conNuevos(g, Object.assign({}, ...PARTES.map((p) => p[g] ?? {}))), PRACTICA_SEC[g]),
   ]),
 )
 
