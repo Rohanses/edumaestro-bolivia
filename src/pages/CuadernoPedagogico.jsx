@@ -87,6 +87,7 @@ import PasoCuaderno from "../components/PasoCuaderno.jsx";
 // El cuadernillo trae los dibujos y las 137 clases ilustradas: se carga al
 // descargarlo, no con la página.
 const pdfCuadernillo = () => import("../lib/cuadernilloPdf.js");
+import { cargarGuiasDeAula, guiasDeAulaListas } from "../lib/guiasClase/index.js";
 import { clasesDelPeriodo, idDelMes, mesesConGuias, mesesDelCurso, porEvidencias, rotulosDelRegistro } from "../lib/clasesDelMes.js";
 import { cuantasCasillas, hayCasillas, valorDeCasilla } from "../lib/registroEnPapel.js";
 const RegistroEnPapel = diferido(() => import("../components/RegistroEnPapel.jsx"));
@@ -1389,10 +1390,45 @@ export default function CuadernoPedagogico() {
   const { profile } = useAuth();
   const userId = profile?.id ?? null;
   useEffect(() => precargarCuandoQuieto(VENTANAS_DIFERIDAS), []);
-  return <CuadernoEditor key={userId ?? "anon"} userId={userId} />;
+  // Las guías de aula se bajan sólo con un curso de Primaria (guiasClase/index.js).
+  // Sin cuaderno en este equipo no se sabe qué vendrá de la cuenta: se bajan antes
+  // de abrir, para que ninguna clase se evalúe sin su guía. Con cuaderno sin
+  // Primaria no se bajan; si después se pega una lista de Primaria, el editor
+  // las pide y se vuelve a montar con ellas (al desmontar guarda lo último).
+  const guardadoInicial = useMemo(() => (userId ? leerGuardado(STORAGE_PREFIX + userId) : null), [userId]);
+  const [guiasListas, setGuiasListas] = useState(guiasDeAulaListas);
+  const [pedidas, setPedidas] = useState(false);
+  const antesDeAbrir = Boolean(userId) && !guiasListas && (!guardadoInicial || tienePrimaria(guardadoInicial));
+  useEffect(() => {
+    if (guiasListas || !(antesDeAbrir || pedidas)) return undefined;
+    let vivo = true;
+    cargarGuiasDeAula()
+      .then(() => vivo && setGuiasListas(true))
+      .catch(() => vivo && setPedidas(false));
+    return () => {
+      vivo = false;
+    };
+  }, [guiasListas, antesDeAbrir, pedidas]);
+  if (antesDeAbrir) return <p className="py-10 text-center text-sm text-muted-foreground">Un momentito…</p>;
+  return (
+    <CuadernoEditor
+      key={`${userId ?? "anon"}${guiasListas ? ":guias" : ""}`}
+      userId={userId}
+      pedirGuiasDeAula={guiasListas ? null : () => setPedidas(true)}
+    />
+  );
 }
 
-function CuadernoEditor({ userId }) {
+// ¿Algún curso de Primaria, en esta unidad educativa o en las otras?
+function tienePrimaria(estado) {
+  const grupos = [
+    ...(estado?.data?.groups ?? []),
+    ...Object.values(estado?.unidades?.otras ?? {}).flatMap((u) => u?.estado?.data?.groups ?? []),
+  ];
+  return grupos.some((g) => /primaria/i.test(String(g?.level ?? "")));
+}
+
+function CuadernoEditor({ userId, pedirGuiasDeAula }) {
   const { profile, identidad, refreshProfile } = useAuth();
   const { pdcs, fetchPDCs, savePDC, updatePDC, loading: cargandoPdcs } = usePDC();
   // Los del maestro para sus cursos: sin los hechos para otros (lib/pdcsDelCuaderno.js).
@@ -1557,12 +1593,20 @@ function CuadernoEditor({ userId }) {
   const [volverAlCierre, setVolverAlCierre] = useState(false);
   // Dos zonas (revisión del recorrido, 30-09-2026): lo de cada día y lo que se
   // prepara una vez o se descarga al cerrar. Con la lista lista, se abre en el día.
-  const [zona, setZona] = useState(conCursosGuardados && abrirAlEntrar !== "descargar" ? "dia" : "preparar");
+  // «Imprimir» y «Hacer mi PDC» del Inicio abren un paso de «Preparar» (4 y 3).
+  const pasoAlEntrar = { descargar: 4, "crear-pdc": 3 }[abrirAlEntrar] ?? null;
+  const [zona, setZona] = useState(conCursosGuardados && !pasoAlEntrar ? "dia" : "preparar");
   const [neeAbierto, setNeeAbierto] = useState(abrirAlEntrar === "nee" ? (guardado.data.groups?.[0]?.id ?? "") : null);
   const [importarNeeAbierto, setImportarNeeAbierto] = useState(false);
   // Los cuadernos de las otras unidades educativas del maestro (ver
   // lib/unidadesCuaderno.js). El activo vive en los estados de arriba.
   const [unidades, setUnidades] = useState(guardado?.unidades ?? SIN_UNIDADES);
+  // Llegó un curso de Primaria (lista pegada, ejemplo o lo de la cuenta) sin las
+  // guías de aula: se piden y el cuaderno se vuelve a abrir con ellas.
+  const conPrimaria = tienePrimaria({ data: dataGuardada, unidades });
+  useEffect(() => {
+    if (conPrimaria) pedirGuiasDeAula?.();
+  }, [conPrimaria, pedirGuiasDeAula]);
   // Dos líneas de trabajo (dueño, 30-12-2026; lib/pdcsDelCuaderno.js): sólo los
   // hechos para ESTE cuaderno entran. Los sueltos y los de «Elaborar PDC» ya no
   // se ofrecen: sólo el cuaderno crea PDC para el cuaderno.
@@ -1587,17 +1631,17 @@ function CuadernoEditor({ userId }) {
   );
   // Qué paso está abierto. `null` = todavía no lo eligió y manda el primero
   // que esté sin terminar: al volver, el maestro cae donde se quedó.
-  const [pasoAbierto, setPasoAbierto] = useState(abrirAlEntrar === "descargar" ? 4 : null);
-  // «Imprimir» del Inicio abre el paso 4, pero quedaba debajo de los pasos 1 a 3:
-  // en el celular el maestro veía «Mis estudiantes» y no lo que fue a buscar
+  const [pasoAbierto, setPasoAbierto] = useState(pasoAlEntrar);
+  // El paso abierto desde el Inicio quedaba debajo de los de arriba: en el
+  // celular el maestro veía «Mis estudiantes» y no lo que fue a buscar
   // (revisión de botones, 30-12-2026). Como en irAPreparar, se baja al paso.
   // Se fija al montar: el estado de la navegación se borra enseguida (arriba).
-  const [bajarAlPaso4] = useState(abrirAlEntrar === "descargar");
+  const [bajarAlPaso] = useState(pasoAlEntrar);
   useEffect(() => {
-    if (!bajarAlPaso4) return undefined;
-    const t = setTimeout(() => document.getElementById("paso-cuaderno-4")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    if (!bajarAlPaso) return undefined;
+    const t = setTimeout(() => document.getElementById(`paso-cuaderno-${bajarAlPaso}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
     return () => clearTimeout(t);
-  }, [bajarAlPaso4]);
+  }, [bajarAlPaso]);
   // Guardar el cuaderno en la cuenta (apagado por defecto: son datos de menores).
   const syncKey = userId ? SYNC_PREFIX + userId : null;
   const tsKey = userId ? SYNC_TS_PREFIX + userId : null;
@@ -5655,7 +5699,7 @@ function CuadernoEditor({ userId }) {
                       </div>
                       {!areasSugeridas.length ? (
                         <p className="text-xs text-amber-700">
-                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Puedes armarlos en «Nuevo PDC»: tu cuaderno queda guardado y lo encuentras igual al volver.
+                          No encontramos PDC tuyos del mismo nivel y grado que estos cursos. Créalos aquí abajo con «Crear el PDC»: así entran a tu cuaderno (lo que se arma por fuera, en «Nuevo PDC», queda libre).
                         </p>
                       ) : null}
                     </div>

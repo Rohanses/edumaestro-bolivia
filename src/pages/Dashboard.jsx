@@ -129,6 +129,10 @@ export default function Dashboard() {
   const tituloToca = toca
     ? `PDC ${toca.siguiente.datos.num_pdc} · ${areasDePDC(toca.fila.pdcs[0]).join(', ')}`
     : ''
+  // Con cuaderno, sus PDC salen del Cuaderno (#321): el «te toca» de Mis PDC
+  // mira también los libres y armaría uno que el Cuaderno no toma. Lo a medias
+  // sí se ofrece: es trabajo ya hecho (revisión de botones, 30-12-2026).
+  const conCuaderno = (resumenCuaderno?.cursos?.length ?? 0) > 0
   const pendientes = [
     ...aMedias.map((b) => ({
       clave: b.id,
@@ -136,14 +140,18 @@ export default function Dashboard() {
       boton: 'Seguir',
       abrir: () => seguirBorrador(b),
     })),
-    ...(toca
+    ...(toca && !conCuaderno
       ? [{ clave: 'toca', texto: `${tituloToca} · te toca`, boton: 'Crear', abrir: crearToca }]
       : []),
   ]
   const principalPDC = pendientes[0] ?? null
   const otrosPendientes = pendientes.slice(1)
   const sinPDC = !loading && pdcs.length === 0 && aMedias.length === 0
-  const accionPDC = principalPDC ? principalPDC.abrir : () => navigate('/nuevo-pdc')
+  const accionPDC = principalPDC
+    ? principalPDC.abrir
+    : conCuaderno
+      ? () => navigate('/cuaderno', { state: { herramienta: 'crear-pdc' } })
+      : () => navigate('/nuevo-pdc')
   const enlaceChico = 'buho-suave font-bold underline underline-offset-2'
 
   // «¿Qué necesitas hoy?» como conversación con el búho (dueño, 29-12-2026):
@@ -153,12 +161,14 @@ export default function Dashboard() {
     nombre,
     hoy,
     aMedias: aMedias.length,
-    tocaNum: toca?.siguiente?.datos?.num_pdc ?? null,
+    tocaNum: conCuaderno ? null : (toca?.siguiente?.datos?.num_pdc ?? null),
     ue: identidad?.unidad_educativa,
   })
   const detalleCorto = aMedias[0]
     ? 'Sigue el que dejaste'
-    : toca
+    : conCuaderno
+      ? 'Desde tu Cuaderno'
+      : toca
       ? `Te toca el PDC ${toca.siguiente.datos.num_pdc}`
       : sinPDC
         ? 'Yo lo armo contigo'
@@ -180,7 +190,9 @@ export default function Dashboard() {
       return navigate('/cuaderno', {
         state: b.cursoId ? { pasarLista: b.cursoId } : { herramienta: 'lista' },
       })
-    if (b.id === 'notas') return navigate('/cuaderno', { state: { herramienta: 'notas' } })
+    // «Poner notas» abría «Notas del trimestre», que sólo muestra los totales:
+    // la nota de la clase se pone en «Evaluar la clase» (revisión 30-12-2026).
+    if (b.id === 'notas') return navigate('/cuaderno', { state: { herramienta: 'evaluar' } })
     return navigate('/cuaderno', { state: { herramienta: 'descargar' } })
   }
   // «Martes 29»: con el mes, la fecha se cortaba en el celular.
@@ -335,14 +347,14 @@ export default function Dashboard() {
           </span>
         </button>
       ))}
-      {(principalPDC || pdcs.length > 0) && (
+      {(principalPDC || conCuaderno || pdcs.length > 0) && (
         <AccionesChicas>
-          {principalPDC && (
+          {(principalPDC || conCuaderno) && (
             <Link to="/nuevo-pdc" className={enlaceChico}>
-              Hacer otro PDC
+              {conCuaderno ? 'Un PDC libre (para un colega o de prueba)' : 'Hacer otro PDC'}
             </Link>
           )}
-          {principalPDC && pdcs.length > 0 && '·'}
+          {(principalPDC || conCuaderno) && pdcs.length > 0 && '·'}
           {pdcs.length > 0 && (
             <Link to="/historial" className={enlaceChico}>
               Ver mis PDC
