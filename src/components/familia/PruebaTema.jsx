@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { ICONO, img3d } from '../../lib/juegosFamilia/imagenes3d.js'
 import { MEDALLAS, medallaDe, umbral } from '../../lib/juegosFamilia/pruebaTema.js'
+import { conRelieve3d } from '../../lib/juegosFamilia/relieve3d.js'
 import './pruebaTema.css'
 
 const BUHO = '/familia/3d/cosas/buho.webp'
+// Una opción que es sólo un dibujo (🚪, 🍕): se ve grande, como en el juego.
+const SOLO_EMOJI = /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s)+$/u
 const EMOJI = { oro: '🥇', plata: '🥈', bronce: '🥉' }
 const sinHtml = (s) =>
   String(s ?? '')
@@ -159,13 +162,30 @@ export default function PruebaTema({ tema, preguntas, mejor, onTerminar, onOtra,
           <p className="pz-texto" dangerouslySetInnerHTML={{ __html: p.texto }} />
         </div>
       </div>
+      {p.serie ? (
+        <div className="serie pz-serie">
+          {p.serie.map((v, k) =>
+            v === '?' ? (
+              <span key={k} className="hueco">
+                ?
+              </span>
+            ) : (
+              <span key={k}>{v}</span>
+            ),
+          )}
+        </div>
+      ) : null}
+      {p.visual ? (
+        // El dibujo sale de los generadores (HTML propio, nunca del usuario), como en el juego.
+        <div className="pz-visual" dangerouslySetInnerHTML={{ __html: conRelieve3d(p.visual) }} />
+      ) : null}
       <div className={`pz-opciones ${p.opciones.some((o) => o.length > 18) ? 'largas' : ''}`}>
         {p.opciones.map((o) => (
           <button
             key={o}
             type="button"
             aria-pressed={elegida === o}
-            className={elegida === o ? 'sel' : ''}
+            className={`${elegida === o ? 'sel' : ''} ${SOLO_EMOJI.test(o) ? 'emoji' : ''}`}
             onClick={() => setElegida(o)}
             dangerouslySetInnerHTML={{ __html: o }}
           />

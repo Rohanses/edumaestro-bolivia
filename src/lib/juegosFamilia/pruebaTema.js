@@ -150,6 +150,14 @@ const TEXTO = new Set([
   'como',
   'explica',
   'nivelPrueba',
+  // Desde el 31-12-2026 también con su dibujo (Matemática y Lenguaje usan
+  // muchos): el dibujo es HTML de los generadores y la prueba lo muestra igual.
+  'visual',
+  'contexto',
+  'largas',
+  'serie',
+  // El dibujo que explica DESPUÉS de responder: la prueba no da pistas, no se muestra.
+  'dibujo',
 ])
 
 /** Preguntas de una ronda de ejercicios (camino de Primaria, Secundaria). */
@@ -165,22 +173,43 @@ export function preguntasDeEjercicios(ronda = [], azar = Math.random) {
         e.ops.map(String).includes(String(e.correcta)) &&
         Object.keys(e).every((k) => TEXTO.has(k)),
     )
+    .filter((e) => e.serie === undefined || Array.isArray(e.serie))
     .map((e) =>
-      pregunta(
-        e.pregunta,
-        e.correcta,
-        e.ops.map(String),
-        azar,
-        e.texto && e.tipo === 'lectura' ? { lectura: { titulo: e.titulo, texto: e.texto } } : {},
-      ),
+      pregunta(e.pregunta, e.correcta, e.ops.map(String), azar, {
+        ...(e.texto && e.tipo === 'lectura'
+          ? { lectura: { titulo: e.titulo, texto: e.texto } }
+          : {}),
+        ...(typeof e.visual === 'string' ? { visual: e.visual } : {}),
+        ...(typeof e.contexto === 'string' ? { contexto: e.contexto } : {}),
+        ...(Array.isArray(e.serie) ? { serie: e.serie.map(String) } : {}),
+      }),
     )
     .filter(Boolean)
 }
 
+// Un juego del camino trae una ronda al azar: para juntar las 10 preguntas en
+// los temas de pocos juegos, se piden algunas rondas más y se quitan repetidas.
+const RONDAS_POR_JUEGO = 3
+// Dos preguntas con el mismo enunciado son distintas si cambia el texto que se
+// lee, el dibujo o la respuesta («¿Cuál está bien escrita?» con otras palabras).
+const claveDePregunta = (p) =>
+  [p.contexto, p.visual, p.serie?.join(','), p.lectura?.texto, p.texto, p.buena]
+    .map((x) => x ?? '')
+    .join('|')
+
 /** Las preguntas que aporta un juego de la cartilla (ya resuelto). */
 export function preguntasDe(j, grado, nivel = 'Primaria', azar = Math.random) {
   if (j.ciencia) return preguntasDeCiencia(juegoCiencia(j.ciencia), azar)
-  return preguntasDeEjercicios(preguntasDeJuego(j, grado, nivel), azar)
+  const vistas = new Set()
+  const sale = []
+  for (let r = 0; r < RONDAS_POR_JUEGO; r++)
+    for (const p of preguntasDeEjercicios(preguntasDeJuego(j, grado, nivel), azar)) {
+      const k = claveDePregunta(p)
+      if (vistas.has(k)) continue
+      vistas.add(k)
+      sale.push(p)
+    }
+  return sale
 }
 
 /**
@@ -205,7 +234,7 @@ export function armarPruebaTema(tema, grado, nivel = 'Primaria', azar = Math.ran
     for (const l of porJuego) {
       const p = l[vuelta]
       if (!p || salen.length >= PREGUNTAS_PRUEBA) continue
-      const k = `${p.contexto ?? ''}|${p.texto}`
+      const k = claveDePregunta(p)
       if (vistas.has(k)) continue
       vistas.add(k)
       salen.push(p)
