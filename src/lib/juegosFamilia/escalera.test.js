@@ -17,6 +17,9 @@ import {
   cambiarNivel,
   cerrarCasa,
   cerrarRonda,
+  cerrarPractica,
+  nivelConDificultad,
+  dificultadPosible,
   clasificar,
   comparacionRonda,
   diasDeLaSemana,
@@ -372,5 +375,39 @@ describe('monedas y álbum', () => {
       completo: true,
       faltan: 0,
     })
+  })
+})
+
+describe('Que el niño elija: fácil, normal o difícil', () => {
+  it('fácil baja un escalón y difícil sube uno, sin salirse de 🌱 a ⭐', () => {
+    expect(nivelConDificultad('P', 'facil')).toBe('N')
+    expect(nivelConDificultad('P', 'dificil')).toBe('L')
+    expect(nivelConDificultad('N', 'facil')).toBe('N')
+    expect(nivelConDificultad('OK', 'dificil')).toBe('L')
+    expect(dificultadPosible('N', 'facil')).toBe(false)
+    expect(dificultadPosible('L', 'dificil')).toBe(false)
+    expect(dificultadPosible('P', 'dificil')).toBe(true)
+  })
+  it('una ronda fácil da sus chispas pero no mueve la escalera', () => {
+    const c = monedasRonda(cerrarPractica(pr('P'), ronda(6), D1, 'facil'))
+    expect(c.tipo).toBe('practica')
+    expect(c.pr.nivel).toBe('P')
+    expect(c.pr.historial.at(-1)).toMatchObject({ nivel: 'N', solo: 6, dif: 'facil' })
+    expect(c.monedas.ganadas).toBeGreaterThan(0)
+  })
+  it('ganar el difícil (5 de 6 solo) sube a ese escalón; perderlo no lo baja', () => {
+    const gana = cerrarPractica(pr('N'), ronda(5, 1), D1, 'dificil')
+    expect(gana.tipo).toBe('sube')
+    expect(gana.pr.nivel).toBe('P')
+    const pierde = cerrarPractica(pr('P'), ronda(1, 0, 5), D1, 'dificil')
+    expect(pierde.tipo).toBe('practica')
+    expect(pierde.pr.nivel).toBe('P')
+    expect(pierde.bajar).toBe(false)
+  })
+  it('normal (o una dificultad que no cambia nada) es la ronda de siempre', () => {
+    expect(cerrarPractica(pr('N'), ronda(6), D1, 'normal').tipo).toBe(
+      cerrarRonda(pr('N'), ronda(6), D1).tipo,
+    )
+    expect(cerrarPractica(pr('L'), ronda(6), D1, 'dificil').tipo).not.toBe('practica')
   })
 })

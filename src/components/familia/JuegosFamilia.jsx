@@ -72,6 +72,8 @@ import {
   cambiarNivel,
   cerrarCasa,
   cerrarRonda,
+  cerrarPractica,
+  nivelConDificultad,
   clasificar,
   comparacionRonda,
   diasDeLaSemana,
@@ -557,7 +559,7 @@ function PantallasFamilia({
   )
   // Varios juegos por aprendizaje (31-10-2026): «▶ Jugar» va rotando entre
   // ellos para que cada día toque una forma distinta; también se puede elegir.
-  const jugar = (id, reto = false, variante, desde) => {
+  const jugar = (id, reto = false, variante, desde, dificultad = null) => {
     const a = buscar(id)
     // La prueba de cierre del refuerzo en casa (pruebaInicio.js).
     if (variante === CIERRE)
@@ -580,7 +582,15 @@ function PantallasFamilia({
         vez: nuevaVez(),
       })
     if (!reto) recordarJuego(hijo.id, id, v)
-    setPantalla({ tipo: 'juego', id, reto, variante: v, vez: nuevaVez(), desde: desde ?? null })
+    setPantalla({
+      tipo: 'juego',
+      id,
+      reto,
+      variante: v,
+      vez: nuevaVez(),
+      desde: desde ?? null,
+      dificultad: reto ? null : dificultad,
+    })
   }
   const abrirCasa = (a, nivel) =>
     setPantalla({
@@ -694,10 +704,16 @@ function PantallasFamilia({
       )
     // La fecha del momento en que termina, no la del último dibujo:
     // una ronda que acaba pasada la medianoche cuenta para el día nuevo.
-    const cierre = monedasRonda(cerrarRonda(pr, fin.res, fechaLocal(), fin.errores), {
-      miniReto: fin.miniReto,
-      sinMonedas: rondaSinMonedas(minutosHoy(hijo.id)),
-    })
+    // Fácil o difícil (elegido en la cartilla): ronda de práctica, sin mover la escalera.
+    const cierre = monedasRonda(
+      fin.dificultad
+        ? cerrarPractica(pr, fin.res, fechaLocal(), fin.dificultad, fin.errores)
+        : cerrarRonda(pr, fin.res, fechaLocal(), fin.errores),
+      {
+        miniReto: fin.miniReto,
+        sinMonedas: rondaSinMonedas(minutosHoy(hijo.id)),
+      },
+    )
     guardar(a.id, cierre.pr)
     setPantalla({
       tipo: 'resultado',
@@ -722,6 +738,7 @@ function PantallasFamilia({
             reto={pantalla.reto}
             prueba={pantalla.prueba}
             variante={pantalla.variante}
+            dificultad={pantalla.dificultad ?? null}
             hijo={hijo}
             desdeCartilla={pantalla.desde === 'cartilla'}
             tema={pantalla.desde === 'cartilla' ? temaCartilla : null}
@@ -756,6 +773,7 @@ function PantallasFamilia({
                 ...fin,
                 desde: pantalla.desde ?? fin.desde,
                 variante: pantalla.variante ?? null,
+                dificultad: pantalla.dificultad ?? null,
               })
             }}
           />
@@ -1170,7 +1188,7 @@ function PantallasFamilia({
       const a = j.aprendizaje && buscar(j.aprendizaje)
       return Boolean(a && conCandado(a))
     }
-    const jugarDeCartilla = (j, t) => {
+    const jugarDeCartilla = (j, t, dificultad = null) => {
       setTemaCartilla(t ? { titulo: t.titulo, n: t.n } : null)
       if (j.ciencia) {
         if (cienciaCerrada(j)) return abrirPase()
@@ -1197,7 +1215,7 @@ function PantallasFamilia({
           inicio: diaEnCurso(hijo.id) ? { aprendizaje: j.aprendizaje, grado: t?.grado } : null,
         })
       }
-      jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla')
+      jugar(j.aprendizaje, false, j.variante ?? null, 'cartilla', dificultad)
     }
     return (
       <div className="juegos-familia min-h-screen bg-surface">
@@ -1224,6 +1242,8 @@ function PantallasFamilia({
               bloqueado={bloqueado}
               onVolver={() => setPantalla({ tipo: 'materias' })}
               onJugar={jugarDeCartilla}
+              conDificultad
+              nivelDe={(id) => prDe(id).nivel}
             />
           )}
         </div>
@@ -3558,13 +3578,16 @@ function Juego({
   reto,
   prueba = false,
   variante = null,
+  dificultad = null,
   hijo,
   onSalir,
   onSaltarPrueba,
   onTerminar,
 }) {
   const repaso = pr.nivel === 'OK'
-  const nivel = repaso ? 'L' : pr.nivel
+  // Fácil o difícil: un escalón más abajo o más arriba (escalera.js).
+  const nivel =
+    dificultad && !prueba ? nivelConDificultad(pr.nivel, dificultad) : repaso ? 'L' : pr.nivel
   const chico = esChiquito(hijo.grado)
   // Seguir donde quedó (dueño, 07-11-2026, idea de Oppia): si una llamada o la
   // batería cortan la ronda, al volver el mismo día sigue en la misma pregunta

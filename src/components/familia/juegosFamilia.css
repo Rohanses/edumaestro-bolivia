@@ -6301,3 +6301,49 @@
     0 3px 0 #d9cfbb,
     0 6px 14px rgb(0 0 0 / 0.25);
 }
+
+/* Que el niño elija: fácil, normal o difícil (31-12-2026) */
+.juegos-familia .ca-dificultad {
+  margin: 8px 0 10px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+.juegos-familia .ca-dificultad > small,
+.juegos-familia .ca-elige {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
+.juegos-familia .ca-dificultad > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.juegos-familia .ca-dificultad button {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  font-weight: 800;
+  font-size: 14px;
+}
+.juegos-familia .ca-dificultad button.sel {
+  border-color: var(--fam);
+  background: color-mix(in srgb, var(--fam) 18%, var(--card));
+}
+.juegos-familia .ca-dificultad p {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.juegos-familia .ca-juego .ca-dif-nota {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.75;
+}

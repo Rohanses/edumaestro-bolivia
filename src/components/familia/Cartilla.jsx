@@ -19,6 +19,26 @@ import {
 } from '../../lib/juegosFamilia/pruebaTema.js'
 import PruebaTema, { SelloMedalla } from './PruebaTema.jsx'
 import { anotarPrueba } from '../../lib/juegosFamilia/semanaFamilia.js'
+import {
+  DIFICULTADES,
+  dificultadPosible,
+  nivelConDificultad,
+  ESCALON,
+} from '../../lib/juegosFamilia/escalera.js'
+
+// Que el niño elija (31-12-2026): la dificultad se recuerda en este celular.
+const claveDif = (hijoId) => `familia-dificultad:${hijoId}`
+function leerDificultad(hijoId) {
+  try {
+    const d = localStorage.getItem(claveDif(hijoId))
+    return DIFICULTADES[d] ? d : 'normal'
+  } catch {
+    return 'normal'
+  }
+}
+// Los juegos del camino (Matemática y Lenguaje) tienen escalones; los del
+// patio, de hablar o de ciencias se juegan igual en cualquier dificultad.
+const conEscalones = (j) => j.aprendizaje && !j.patio && !j.voz && !j.ciencia && !j.explorador
 
 const Ic = ({ n, className = '' }) => (
   <img className={`ic3d ${className}`} src={img3d(n)} alt="" loading="lazy" />
@@ -33,7 +53,26 @@ const TRI = ['1.er trimestre', '2.º trimestre', '3.er trimestre']
  * `vista` ({ area, tri, abierto }) la guarda la pantalla de arriba: al volver
  * de un juego, la cartilla sigue en el mismo tema.
  */
-export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar, onVolver }) {
+export default function Cartilla({
+  hijo,
+  hoy,
+  vista,
+  onVista,
+  bloqueado,
+  onJugar,
+  onVolver,
+  conDificultad = false,
+  nivelDe = null,
+}) {
+  const [dificultad, setDificultadEstado] = useState(() => leerDificultad(hijo.id))
+  const elegirDificultad = (d) => {
+    setDificultadEstado(d)
+    try {
+      localStorage.setItem(claveDif(hijo.id), d)
+    } catch {
+      /* sin almacenamiento: vale para esta vez */
+    }
+  }
   const grado = Number(hijo.grado)
   const nivel = hijo.nivel === 'Secundaria' ? 'Secundaria' : 'Primaria'
   const sec = nivel === 'Secundaria'
@@ -214,35 +253,87 @@ export default function Cartilla({ hijo, hoy, vista, onVista, bloqueado, onJugar
                 <div className="ca-tema-cuerpo">
                   <p className="ca-sub">{t.sub}</p>
                   {t.lectura ? <p className="ca-lectura">{t.lectura}</p> : null}
-                  {listos.length ? (
-                    <div className="ca-juegos">
-                      {listos.map((j) => {
-                        const hecho = jugados.has(j.clave)
-                        const candado = bloqueado(j)
-                        return (
+                  {conDificultad && listos.some(conEscalones) ? (
+                    <div className="ca-dificultad" role="group" aria-label="¿Cómo lo quieres hoy?">
+                      <small>¿Cómo lo quieres hoy?</small>
+                      <div>
+                        {Object.entries(DIFICULTADES).map(([k, d]) => (
                           <button
-                            key={j.clave}
+                            key={k}
                             type="button"
-                            className={`ca-juego ${hecho ? 'hecho' : ''}`}
-                            onClick={() => onJugar(j, t)}
+                            aria-pressed={dificultad === k}
+                            className={dificultad === k ? 'sel' : ''}
+                            onClick={() => elegirDificultad(k)}
                           >
-                            {j.imagen ? (
-                              <img src={j.imagen} alt="" loading="lazy" />
-                            ) : j.emoji ? (
-                              <i className="ca-emoji" aria-hidden="true">
-                                {j.emoji}
-                              </i>
-                            ) : (
-                              <Ic n={ICONO.jugar} />
-                            )}
-                            <span>{j.nombre}</span>
-                            <b aria-label={hecho ? 'Ya jugado' : candado ? 'Con el Pase' : 'Jugar'}>
-                              {hecho ? '✓' : candado ? '🔒' : '▶'}
-                            </b>
+                            {d.emoji} {d.nombre}
                           </button>
-                        )
-                      })}
+                        ))}
+                      </div>
+                      <p>
+                        {dificultad === 'normal'
+                          ? 'En su escalón: es la que lo hace subir.'
+                          : dificultad === 'facil'
+                            ? 'Un escalón más abajo, para practicar sin presión. No cambia su escalera.'
+                            : 'Un escalón más arriba. Si gana 5 de 6 solo, ¡sube a ese escalón!'}
+                      </p>
                     </div>
+                  ) : null}
+                  {listos.length ? (
+                    <>
+                      {' '}
+                      <small className="ca-elige">
+                        Elige tu reto:{' '}
+                        {listos.length === 1
+                          ? 'este juego'
+                          : `cualquiera de los ${listos.length}, en el orden que quieras`}
+                      </small>
+                      <div className="ca-juegos">
+                        {listos.map((j) => {
+                          const hecho = jugados.has(j.clave)
+                          const candado = bloqueado(j)
+                          return (
+                            <button
+                              key={j.clave}
+                              type="button"
+                              className={`ca-juego ${hecho ? 'hecho' : ''}`}
+                              onClick={() =>
+                                onJugar(
+                                  j,
+                                  t,
+                                  conDificultad && conEscalones(j) && dificultad !== 'normal'
+                                    ? dificultad
+                                    : null,
+                                )
+                              }
+                            >
+                              {j.imagen ? (
+                                <img src={j.imagen} alt="" loading="lazy" />
+                              ) : j.emoji ? (
+                                <i className="ca-emoji" aria-hidden="true">
+                                  {j.emoji}
+                                </i>
+                              ) : (
+                                <Ic n={ICONO.jugar} />
+                              )}
+                              <span>
+                                {j.nombre}
+                                {conDificultad && conEscalones(j) && nivelDe ? (
+                                  <DificultadDe
+                                    nivel={nivelDe(j.aprendizaje)}
+                                    dificultad={dificultad}
+                                  />
+                                ) : null}
+                              </span>
+                              <b
+                                aria-label={hecho ? 'Ya jugado' : candado ? 'Con el Pase' : 'Jugar'}
+                              >
+                                {hecho ? '✓' : candado ? '🔒' : '▶'}
+                              </b>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </>
                   ) : null}
                   {abiertoEste && hayPrueba && !t.lectura ? (
                     <div className="ca-prueba-caja">
@@ -337,4 +428,16 @@ export function BotonCartilla({ hijo, hoy, onAbrir }) {
       </span>
     </button>
   )
+}
+
+/** En qué escalón se juega con la dificultad elegida (o por qué no cambia). */
+function DificultadDe({ nivel, dificultad }) {
+  if (dificultad === 'normal') return null
+  if (!dificultadPosible(nivel, dificultad))
+    return (
+      <small className="ca-dif-nota">
+        {dificultad === 'facil' ? 'Ya es lo más fácil' : 'Ya está en lo más alto'}
+      </small>
+    )
+  return <small className="ca-dif-nota">{ESCALON[nivelConDificultad(nivel, dificultad)]}</small>
 }
