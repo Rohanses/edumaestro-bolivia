@@ -1514,6 +1514,8 @@ function Resultado({
   const inf = informeSecundaria(fin.fallos)
   const comparacion = comparacionRonda(cierre.pr, cierre.cuenta)
   const subio = pr.nivel !== 'OK' && ORDEN.indexOf(pr.nivel) > ORDEN.indexOf(nivelJugado)
+  // El búho nombra la capacidad que trabajó (31-12-2026).
+  const yaLoSabe = subio || cierre.tipo === 'super' || solo >= Math.ceil((total * 5) / 6)
   return (
     <section className="resultado">
       <div className="estrellas" aria-label={`${estrellas} de 3 estrellas`}>
@@ -1523,6 +1525,15 @@ function Resultado({
       <h2>
         {estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'}
       </h2>
+      <BuhoDice
+        titulo={yaLoSabe ? '¡Lo aprendiste!' : 'Vas aprendiendo'}
+        tono={yaLoSabe ? 'ok' : ''}
+        className="lo-aprendido"
+      >
+        {yaLoSabe
+          ? `¡Ya sabes más de ${c.nombre.toLowerCase()}! Resolviste ${solo} de ${total} sin ayuda.`
+          : `Vas mejorando en ${c.nombre.toLowerCase()}. Cada acierto solito suma chispas.`}
+      </BuhoDice>
       <div className="trabajo">
         <span className="eti">📌 Hoy trabajaste</span>
         <strong>
@@ -1749,7 +1760,15 @@ function MonedasSec({ m, total }) {
         </p>
       </div>
     )
-  if (!m.ganadas) return null
+  if (!m.ganadas)
+    return (
+      <div className="ganadas-mon">
+        <p className="mini">
+          Esta vez no hubo chispas: se ganan con las respuestas que resuelve solito. ¡La próxima
+          sale! ✨
+        </p>
+      </div>
+    )
   const al = albumDe(total, LUGARES)
   return (
     <div className="ganadas-mon">
@@ -1821,8 +1840,9 @@ function Coleccion({ hijo, total, onVolver }) {
         </div>
       ) : null}
       <p className="ficha">
-        Las chispas nunca se pierden y no se comparan con otros estudiantes. Son para motivar: no
-        cambian la escalera ni la nota del colegio.
+        Se ganan por aprender: una por cada 2 respuestas resueltas solito y 2 más al superar su
+        propio récord. Las chispas nunca se pierden y no se comparan con otros estudiantes. Son para
+        motivar: no cambian la escalera ni la nota del colegio.
       </p>
     </section>
   )

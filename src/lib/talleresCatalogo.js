@@ -73,7 +73,7 @@ export const TALLERES_CATALOGO = [
       {
         titulo: 'Jugar y ganar chispas ✨',
         texto:
-          'En «¿Quién juega hoy?» el niño toca su nombre y entra a su patio de juegos. Elige Matemática o Lenguaje y sigue su camino de aprendizajes, que son los de su curso. Por cada ronda gana chispas ✨, que nunca se pierden. Con unos 10 minutos al día basta; si algo no le sale, el botón «¿No te sale?» le da una ayuda.',
+          'En «¿Quién juega hoy?» el niño toca su nombre y entra a su patio de juegos. Elige Matemática o Lenguaje y sigue su camino de aprendizajes, que son los de su curso. Gana chispas ✨ por lo que resuelve solito y por superar su propio récord; nunca se pierden. Con unos 10 minutos al día basta; si algo no le sale, el botón «¿No te sale?» le da una ayuda.',
         actividad:
           'Deja que tu hijo juegue una ronda completa y cuenten juntos cuántas chispas ganó.',
       },

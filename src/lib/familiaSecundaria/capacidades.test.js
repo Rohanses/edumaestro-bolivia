@@ -132,8 +132,8 @@ describe('la misma recompensa que Primaria', () => {
       cerrarRonda(progresoVacio(), ['solo', 'solo', 'solo', 'solo', 'solo', 'ayuda'], '2026-10-20'),
     )
     expect(c.pr.nivel).toBe('P')
-    // 2 estrellas (5 de 6 solo) + 5 por subir.
-    expect(c.monedas.ganadas).toBe(2 + 5)
+    // 5 de 6 solo (una chispa cada 2 aciertos: 3) + 5 por subir.
+    expect(c.monedas.ganadas).toBe(3 + 5)
   })
 
   it('en casa, «Lo hicimos» mueve la escalera y «No pudimos» igual da una moneda', () => {

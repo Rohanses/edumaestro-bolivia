@@ -169,6 +169,7 @@ import {
 import Cartilla, { BotonCartilla } from './Cartilla.jsx'
 import BuhoSaluda from './BuhoSaluda.jsx'
 import BuhoDice, { BUHO_3D } from './BuhoDice.jsx'
+import { loAprendido } from '../../lib/juegosFamilia/loAprendido.js'
 import RetoVacaciones, { TarjetaRetoVacaciones } from './RetoVacaciones.jsx'
 import {
   diaEnCurso,
@@ -2917,7 +2918,15 @@ function MonedasGanadas({ m, total }) {
         </p>
       </div>
     )
-  if (!m.ganadas) return null
+  if (!m.ganadas)
+    return (
+      <div className="ganadas-mon">
+        <p className="mini">
+          Esta vez no hubo chispas: se ganan con las respuestas que resuelve solito. ¡La próxima
+          sale! ✨
+        </p>
+      </div>
+    )
   const al = albumDe(total)
   return (
     <div className="ganadas-mon">
@@ -3315,8 +3324,9 @@ function Album({ hijo, total, onVolver }) {
         </div>
       ) : null}
       <p className="ficha">
-        Las chispas nunca se pierden y no se comparan con otros niños. Son para motivar: no cambian
-        la escalera ni la nota de la escuela.
+        Se ganan por aprender: una por cada 2 respuestas resueltas solito y 2 más al superar su
+        propio récord. Las chispas nunca se pierden y no se comparan con otros niños. Son para
+        motivar: no cambian la escalera ni la nota de la escuela.
       </p>
     </section>
   )
@@ -4734,10 +4744,13 @@ function Resultado({
   const chico = useChico()
   const titulo =
     estrellas === 3 ? '¡Lo lograste!' : estrellas === 2 ? '¡Vas muy bien!' : '¡Buen intento!'
+  // Lo que ya sabe (31-12-2026): el búho nombra el aprendizaje, no sólo «terminaste».
+  const yaLoSabe = cierre.tipo === 'sube' || cierre.tipo === 'super' || solo >= umbral(total)
+  const aprendido = loAprendido(a.texto, yaLoSabe)
   // Al niño se le dice lo suyo; el informe de abajo es para la mamá o el papá.
   const paraElNino = `${titulo} ${hijo.apodo ? hijo.apodo + ', r' : 'R'}esolviste ${solo} de ${total} solito. ${
     cierre.tipo === 'sube' ? '¡Subiste un escalón!' : ''
-  }`
+  } ${aprendido}`
   useKusiDice(paraElNino)
   return (
     <section className={`resultado ${chico ? 'chiquito' : ''}`}>
@@ -4748,6 +4761,13 @@ function Resultado({
       </div>
       <h2>{titulo}</h2>
       <BotonOir texto={paraElNino} />
+      <BuhoDice
+        titulo={yaLoSabe ? '¡Lo aprendiste!' : 'Vas aprendiendo'}
+        tono={yaLoSabe ? 'ok' : ''}
+        className="lo-aprendido"
+      >
+        {aprendido}
+      </BuhoDice>
       <div className="trabajo">
         <span className="eti">📌 Hoy trabajaste</span>
         <strong>{a.texto}</strong>

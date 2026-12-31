@@ -12,6 +12,7 @@ import {
   minutosConMonedas,
   rondaSinMonedas,
   monedasRonda,
+  chispasPorAciertos,
   totalMonedas,
   cambiarNivel,
   cerrarCasa,
@@ -298,15 +299,34 @@ describe('que el avance se note', () => {
 })
 
 describe('monedas y álbum', () => {
-  it('una ronda da sus estrellas en monedas, más lo que mejoró y si subió', () => {
+  it('las chispas son por aciertos solito y por superar su récord, no por terminar', () => {
     let p = pr('N')
     p = monedasRonda(cerrarRonda(p, ronda(2, 1, 3), D1)).pr
-    expect(p.monedas).toBe(2) // 2 solo + 1 con ayuda de 6: la mitad, 2 estrellas
+    expect(p.monedas).toBe(1) // 2 solo: una chispa por cada 2 aciertos; con ayuda no suma
     const c = monedasRonda(cerrarRonda(p, ronda(6), D2), { miniReto: true })
-    // 3 estrellas + mini reto + mejoró + subió de escalón
-    expect(c.monedas.ganadas).toBe(3 + 1 + 1 + 5)
+    // 6 solo (3) + mini reto + nuevo récord (antes 2) + subió de escalón
+    expect(c.monedas.ganadas).toBe(3 + 1 + 2 + 5)
     expect(c.pr.monedas).toBe(12)
+    expect(c.monedas.record).toEqual({ antes: 2, nuevo: true })
     expect(c.monedas.detalle.map(([t]) => t)).toContain('¡Subió de escalón!')
+  })
+
+  it('una ronda sin ningún acierto solito no da chispas (antes daba 1 por terminar)', () => {
+    const c = monedasRonda(cerrarRonda(pr('N'), ronda(0, 3, 3), D1))
+    expect(c.monedas.ganadas).toBe(0)
+    expect(chispasPorAciertos(0)).toBe(0)
+    expect(chispasPorAciertos(1)).toBe(1)
+    expect(chispasPorAciertos(5)).toBe(3)
+  })
+
+  it('el récord se compara sólo con rondas del mismo escalón y no se gana igualándolo', () => {
+    let p = pr('N')
+    p = monedasRonda(cerrarRonda(p, ronda(3, 0, 3), D1)).pr
+    const igual = monedasRonda(cerrarRonda(p, ronda(3, 0, 3), D2))
+    expect(igual.monedas.record).toEqual({ antes: 3, nuevo: false })
+    expect(igual.monedas.ganadas).toBe(2)
+    // La primera ronda no tiene récord que superar.
+    expect(monedasRonda(cerrarRonda(pr('N'), ronda(4, 0, 2), D1)).monedas.record.antes).toBeNull()
   })
 
   it('en la temporada navideña (hasta el 31-12) da monedas hasta 30 minutos; después, 10', () => {
