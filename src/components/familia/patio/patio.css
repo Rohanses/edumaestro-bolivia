@@ -2202,6 +2202,12 @@
   background: linear-gradient(180deg, #fff3bf, #ffe066);
   box-shadow: 0 6px 0 var(--tinta);
 }
+/* El papel amarillo es claro también en el modo noche: sin esto la línea de
+   abajo heredaba el texto claro del tema oscuro y no se leía. */
+.juegos-familia .patio .meta-curso .mc-sub {
+  color: color-mix(in srgb, var(--tinta) 80%, transparent);
+  font-weight: 700;
+}
 .juegos-familia .patio .mc-records span {
   border: 3px solid var(--tinta);
   background: #fff;
